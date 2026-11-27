@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-11-27T12:58:08.811Z",
+  "appDatabaseOwnAccess": true,
+  "appDatabaseKeycloakAccessDenied": true,
+  "chatDatabaseOwnAccess": true,
+  "chatDatabaseAdminAccessDenied": true,
+  "chatUserCountBeforeBrowserLogin": 0,
+  "existingArlo": {
+    "apiStartedAt": "2026-11-27T12:13:39.994743088Z",
+    "databaseStartedAt": "2026-11-27T11:23:22.328591323Z",
+    "gatewayStartedAt": "2026-11-27T12:17:13.591038756Z"
+  },
+  "modelRequests": 0
+}

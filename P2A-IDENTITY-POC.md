@@ -1,0 +1,102 @@
+# P2-A 统一登录隔离验证报告
+
+日期：2026-11-27，Asia/Shanghai。
+
+**状态：隔离环境已建立，预检查通过；浏览器完整登录验收等待本地证书人工确认。尚不能标为两端账号互通已通过。**
+
+## 范围
+
+仅使用新建合成账号和空数据库。没有迁移真实数据，没有读取现有 API Key，没有调用模型，没有创建付费云服务或切换生产。
+
+AlgoVerse 3000 与现用原生阿洛 3087/3088 未改动。新增的是独立 Next.js 16.4.6 认证验证端，不能把它称为正式主站已接入统一登录。
+
+## 服务与依赖
+
+| 项目 | 版本与隔离方式 |
+| --- | --- |
+| Next.js 验证端 | 16.4.6，独立目录、依赖和 Docker 镜像 |
+| React | 19.3.1，与现有安装版本一致 |
+| Better Auth | 1.7.28，启用原生 OIDC、数据库会话与 OAuth Token 加密 |
+| PostgreSQL 驱动 | pg 8.23.1 |
+| Keycloak | 26.8.2，固定镜像摘要 `sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3` |
+| PostgreSQL | 17-alpine 拉取后固定摘要 `sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73` |
+| LibreChat | 沿用已验证的 v0.8.9 固定镜像，建立新实例，不修改上游源码 |
+| MongoDB | 8.0.20 固定镜像，新认证数据库与新卷 |
+| Node | 24-alpine，固定摘要 `sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5` |
+| Nginx | 复用已下载的固定官方镜像，新增独立代理实例 |
+
+主项目 `package.json`、锁文件、首页及实验引擎没有改动。
+
+## 目标实际链路
+
+```text
+浏览器 → app.p2a.localhost:3443
+  → Better Auth 原生 sign-in/social
+  → Keycloak 授权码 + PKCE
+  → 主站验证端 callback，建立独立数据库会话
+  → chat.p2a.localhost:3443/oauth/openid
+  → 同一 Keycloak 身份会话
+  → LibreChat 原生 callback，建立原生用户与会话
+```
+
+两个应用分别注册 `algoverse-p2a`、`librechat-p2a` 客户端。
+issuer 固定为 `https://auth.p2a.localhost:3443/realms/algoverse-p2a`。
+完整验收还需比较两端记录的 issuer/subject，并观察进入第二端时不重复输入密码。
+
+## 已实测
+
+`evidence/preflight.json` 保存 10 项通过结果，未调用模型：
+
+1. Next 验证端通过本地 CA 校验的 HTTPS health。
+2. 隔离 LibreChat 通过本地 CA 校验的 HTTPS health。
+3. Keycloak discovery 返回正确 issuer，并支持 S256。
+4. 原生 LibreChat OIDC 已启用，本地邮箱登录与注册关闭。
+5. Next 未登录身份接口返回 401。
+6. LibreChat 未登录用户接口返回 401。
+7. Next 不开放另一套密码注册。
+8. LibreChat 生成请求返回网关 403。
+9. Next 发起原生授权码流程，包含 PKCE S256、state、nonce。
+10. LibreChat 发起原生授权码流程，包含 PKCE S256、state、nonce。
+
+数据库访问检查：AlgoVerse 数据库账号可以访问自己的库，连接 Keycloak 库被拒绝；LibreChat 数据库账号能访问自己的 MongoDB，但读取 admin 库用户集合被拒绝。
+
+`evidence/security-checks.json` 另记录 7 项负向认证检查：伪造主站 Cookie、伪造聊天 Bearer、两端无效 OAuth state、禁用密码授权，以及负向测试未产生有效会话。测试客户端最初仅接受 error 路径，原生 LibreChat 实际重定向到 `/login`；已修正测试判断，未修改上游认证逻辑。
+
+在浏览器登录前，新 LibreChat 用户数量为 0。尚未将“配置启用”当作“登录互通成功”。
+
+独立验证端类型检查与容器内生产构建通过。容器 npm 安装阶段报告 0 个已知漏洞；宿主机单独 audit 因镜像源未实现接口、随后官方接口连接超时而未完成，不能声称宿主审计通过。
+
+## 证书与当前人工步骤
+
+浏览器实际报 `NET::ERR_CERT_AUTHORITY_INVALID`。原因是新建本地 CA 未加入浏览器信任，服务端与 CLI 已通过显式 CA 验证。
+
+- 服务器主题：`CN=*.p2a.localhost`。
+- 签发者：`AlgoVerse P2A Synthetic Local CA`。
+- 服务器证书 SHA-256：`9E:1A:46:64:59:6C:F1:90:AF:33:13:C1:30:94:92:69:E6:B8:18:5B:97:12:71:83:D6:E0:87:46:80:59:5F:CA`。
+- 服务器证书有效至北京时间 2026-12-04 20:48:44。
+- 没有关闭 TLS 验证，也没有修改系统证书信任库。
+
+浏览器安全警告需用户本人确认后继续。完整登录、第二端免再次输入密码、两端 subject 一致与账号隔离当前仍待测。
+
+## 已遇到并处理的问题
+
+- 全内部网络在本机 Docker Desktop 上未发布宿主端口。已仅给入口代理增加发布网络；后端仍只连接内部网络，宿主只开放回环端口。
+- 身份源冷启动时，发现接口暂未就绪。LibreChat 原生重试后成功配置；后续登录需等身份源就绪。
+- 受限执行环境无法运行已安装的 Git OpenSSL，改在获授权的宿主环境生成本地证书，没有新增系统软件或信任。
+
+## 生产限制
+
+本地 Keycloak 使用开发模式，尚无邮件、MFA、生产数据库维护权限拆分、统一停用/退出和多副本验收。
+Better Auth 已启用安装版本的原生加密选项；需待实际登录后检查合成 OAuth Token 的数据库密文形态，不能先标为存储验收通过。
+
+当前主站游客数据和两套原有 Key 存储完全不参与 P2-A。后续认领和旧账号关联按 P2-B 以后阶段另行实施。
+
+## 保留与回退
+
+新项目名为 `algoverse-identity-p2a`，与现有 `algoverse-librechat-poc` 分离。
+停止新项目即可退出本阶段运行环境，不删除任何卷，不更改现有阿洛路由开关。
+
+启动、停止、证据路径和操作边界见 `.poc/identity/README.md`。
+当前只增加 `.poc/identity/` 与本报告，未执行 Git 提交。
+
+本地新增依赖和容器没有创建云账单。P2-A 模型请求为 0；Railway 费用尚未发生，也未作生产资源测量。

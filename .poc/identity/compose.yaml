@@ -1,0 +1,122 @@
+name: algoverse-identity-p2a
+services:
+  postgres:
+    image: docker.io/library/postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: "no"
+    mem_limit: 384m
+    env_file: [./private/postgres.env]
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/10-p2a.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U p2a_bootstrap -d postgres]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [p2a]
+  keycloak:
+    image: quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    restart: "no"
+    mem_limit: 1g
+    env_file: [./private/keycloak.env]
+    environment:
+      KC_HOSTNAME: https://auth.p2a.localhost:3443
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+    command: [start-dev, --import-realm]
+    volumes:
+      - ./private/realm.json:/opt/keycloak/data/import/algoverse-p2a-realm.json:ro
+      - ./keycloak-theme/p2a:/opt/keycloak/themes/p2a:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [p2a]
+  mongodb:
+    image: docker.io/library/mongo:8.0.20@sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef
+    restart: "no"
+    mem_limit: 512m
+    env_file: [./private/mongo.env]
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/10-p2a.js:ro
+    networks: [p2a]
+  librechat:
+    image: registry.librechat.ai/librechat-ai/librechat:v0.8.9@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b
+    restart: "no"
+    mem_limit: 1536m
+    env_file: [./private/librechat.env]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3080"
+      NODE_ENV: production
+      DOMAIN_CLIENT: https://chat.p2a.localhost:3443
+      DOMAIN_SERVER: https://chat.p2a.localhost:3443
+      APP_TITLE: 阿洛 · P2-A 隔离验证
+      CUSTOM_FOOTER: '[身份验证端](https://app.p2a.localhost:3443)'
+      CONFIG_PATH: /app/p2a.yaml
+      ENDPOINTS: custom,agents
+      SEARCH: "false"
+      USE_REDIS: "false"
+      ALLOW_EMAIL_LOGIN: "false"
+      ALLOW_REGISTRATION: "false"
+      ALLOW_SOCIAL_LOGIN: "true"
+      ALLOW_SOCIAL_REGISTRATION: "true"
+      OPENID_SCOPE: openid profile email
+      OPENID_CALLBACK_URL: /oauth/openid/callback
+      OPENID_USE_PKCE: "true"
+      OPENID_GENERATE_NONCE: "true"
+      OPENID_REUSE_TOKENS: "false"
+      OPENID_AUTO_REDIRECT: "false"
+      OPENID_BUTTON_LABEL: 统一登录
+      DEBUG_LOGGING: "false"
+      DEBUG_CONSOLE: "false"
+      DEBUG_OPENID_REQUESTS: "false"
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+      LIBRECHAT_TEMP_CREDENTIALS_PATH: /app/data/.env.temp
+    volumes:
+      - ./librechat.yaml:/app/p2a.yaml:ro
+      - ./private/tls/ca.crt:/certs/ca.crt:ro
+      - lc-data:/app/data
+      - lc-uploads:/app/uploads
+      - lc-images:/app/client/public/images
+      - lc-logs:/app/logs
+    depends_on: [mongodb]
+    networks: [p2a]
+  app:
+    build: ./app
+    image: algoverse-identity-p2a-app:local
+    restart: "no"
+    mem_limit: 768m
+    env_file: [./private/app.env]
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./private/tls/ca.crt:/certs/ca.crt:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [p2a]
+  gateway:
+    image: docker.io/library/nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: "no"
+    mem_limit: 96m
+    ports: ["127.0.0.1:3443:3443"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./private/tls/server.crt:/certs/server.crt:ro
+      - ./private/tls/server.key:/certs/server.key:ro
+    depends_on: [keycloak, librechat, app]
+    networks:
+      p2a:
+        aliases: [auth.p2a.localhost, app.p2a.localhost, chat.p2a.localhost]
+      p2a-edge:
+networks:
+  p2a:
+    internal: true
+  p2a-edge:
+volumes:
+  pg-data:
+  mongo-data:
+  lc-data:
+  lc-uploads:
+  lc-images:
+  lc-logs:

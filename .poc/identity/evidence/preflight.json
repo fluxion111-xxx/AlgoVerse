@@ -1,0 +1,70 @@
+{
+  "testedAt": "2026-11-27T12:54:41.504Z",
+  "modelRequests": 0,
+  "findings": [
+    {
+      "name": "app.p2a.localhost_health_tls",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "chat.p2a.localhost_health_tls",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "oidc_discovery",
+      "passed": true,
+      "status": 200,
+      "issuer": "https://auth.p2a.localhost:3443/realms/algoverse-p2a",
+      "pkceS256": true
+    },
+    {
+      "name": "native_oidc_enabled",
+      "passed": true,
+      "openidLoginEnabled": true,
+      "emailLoginEnabled": false,
+      "registrationEnabled": false
+    },
+    {
+      "name": "app_unauthenticated_denied",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "chat_unauthenticated_denied",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "no_second_password_registration",
+      "passed": true,
+      "status": 400
+    },
+    {
+      "name": "inference_hard_blocked",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "name": "app_code_pkce_start",
+      "passed": true,
+      "status": 200,
+      "authorizationHost": "auth.p2a.localhost:3443",
+      "clientId": "algoverse-p2a",
+      "responseType": "code",
+      "statePresent": true,
+      "noncePresent": true
+    },
+    {
+      "name": "chat_code_pkce_start",
+      "passed": true,
+      "status": 302,
+      "authorizationHost": "auth.p2a.localhost:3443",
+      "clientId": "librechat-p2a",
+      "responseType": "code",
+      "statePresent": true,
+      "noncePresent": true
+    }
+  ]
+}

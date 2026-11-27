@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<-EOSQL
+CREATE ROLE keycloak_p2a LOGIN PASSWORD '${P2A_KEYCLOAK_PASSWORD}';
+CREATE ROLE algoverse_p2a LOGIN PASSWORD '${P2A_APP_PASSWORD}';
+CREATE DATABASE keycloak_p2a OWNER keycloak_p2a;
+CREATE DATABASE algoverse_p2a OWNER algoverse_p2a;
+REVOKE CONNECT ON DATABASE keycloak_p2a FROM PUBLIC;
+REVOKE CONNECT ON DATABASE algoverse_p2a FROM PUBLIC;
+REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
+GRANT CONNECT ON DATABASE keycloak_p2a TO keycloak_p2a;
+GRANT CONNECT ON DATABASE algoverse_p2a TO algoverse_p2a;
+EOSQL

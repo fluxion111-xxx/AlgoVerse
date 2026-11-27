@@ -1,0 +1,11 @@
+/* Native Keycloak forms; only local P2-A colors and layout are customized. */
+.login-pf body { background: repeating-linear-gradient(101deg,#897a540e 0 1px,transparent 1px 5px),radial-gradient(ellipse at 86% 12%,#d0dfcf,transparent 63%),#f5efe4; color:#263c33; }
+#kc-header { text-align:left; color:#263c33; padding-left:9vw; }
+#kc-header-wrapper { padding-left:0; text-transform:none; letter-spacing:.08em; font-size:20px; }
+.login-pf-page .card-pf { margin-left:9vw; margin-right:auto; max-width:550px; border:1px solid #8c9b7e66; border-top:3px solid #436b54; background:linear-gradient(130deg,#f8f3e9,#e8ebdc); box-shadow:none; padding:30px 38px; }
+.login-pf-page .login-pf-header { text-align:left; }
+.btn-primary { background:linear-gradient(125deg,#2b5747,#436b54); border:0; border-radius:3px; padding:12px 18px; }
+.btn-primary:hover,.btn-primary:focus { background:#315c48; }
+.form-control { border-color:#8c9b7e; background:#f8f4e9; border-radius:3px; }
+a { color:#315c48; }
+@media(max-width:650px) { .login-pf-page .card-pf { margin:0 20px; padding:25px; } #kc-header { padding-left:25px; } }

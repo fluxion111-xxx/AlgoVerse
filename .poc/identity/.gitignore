@@ -1,0 +1,7 @@
+private/
+.env*
+app/node_modules/
+app/.next/
+app/.env*
+app/*.tsbuildinfo
+*.log

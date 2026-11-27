@@ -1,0 +1,42 @@
+{
+  "testedAt": "2026-11-27T12:58:08.769Z",
+  "modelRequests": 0,
+  "checks": [
+    {
+      "name": "forged_app_cookie_denied",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "forged_chat_bearer_denied",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "app.p2a.localhost_invalid_oauth_state_denied",
+      "passed": true,
+      "status": 302,
+      "redirectPath": "/api/auth/error"
+    },
+    {
+      "name": "chat.p2a.localhost_invalid_oauth_state_denied",
+      "passed": true,
+      "status": 302,
+      "redirectPath": "/login"
+    },
+    {
+      "name": "password_grant_disabled",
+      "passed": true,
+      "status": 400,
+      "errorCode": "unauthorized_client"
+    },
+    {
+      "name": "negative_tests_created_no_app_session",
+      "passed": true
+    },
+    {
+      "name": "negative_tests_created_no_chat_session",
+      "passed": true
+    }
+  ]
+}
