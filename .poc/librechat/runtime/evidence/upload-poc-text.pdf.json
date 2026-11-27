@@ -1,0 +1,25 @@
+{
+  "message": "Agent file uploaded and processed successfully",
+  "_id": "6b0966cfa6e51558742dac4e",
+  "file_id": "67b336c7-ad0b-4294-bb56-5e3b56d29231",
+  "__v": 0,
+  "bytes": 598,
+  "context": "message_attachment",
+  "createdAt": "2026-11-27T11:17:35.123Z",
+  "embeddingOwnersComplete": true,
+  "embeddingOwnersTrackedAt": "2026-11-27T11:17:35.122Z",
+  "filename": "poc-text.pdf",
+  "filepath": "/uploads/6b0966974f12d256b3416b4c/67b336c7-ad0b-4294-bb56-5e3b56d29231__poc-text.pdf",
+  "llmDeliveryPath": "text",
+  "metadata": {
+    "destinationChosen": true
+  },
+  "object": "file",
+  "source": "local",
+  "temp_file_id": "9fb93287-c28e-4134-81b8-21724e16596f",
+  "text": "POC_PDF_314 text layer.\n",
+  "type": "application/pdf",
+  "updatedAt": "2026-11-27T11:17:35.123Z",
+  "usage": 0,
+  "user": "6b0966974f12d256b3416b4c"
+}

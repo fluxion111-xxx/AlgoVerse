@@ -1,0 +1,2 @@
+/algoverse-librechat-poc-api-1 {"3080/tcp":[{"HostIp":"127.0.0.1","HostPort":"3087"}]} "running" 0
+/algoverse-librechat-poc-mongodb-1 {"27017/tcp":null} "running" 0

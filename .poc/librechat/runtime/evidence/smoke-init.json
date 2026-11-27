@@ -1,0 +1,170 @@
+{
+  "executedAt": "2026-11-27T11:16:40.219Z",
+  "modelRequests": 0,
+  "results": [
+    {
+      "name": "register_1",
+      "status": 200
+    },
+    {
+      "name": "login_1",
+      "status": 200,
+      "role": "ADMIN",
+      "hasToken": true
+    },
+    {
+      "name": "register_2",
+      "status": 200
+    },
+    {
+      "name": "login_2",
+      "status": 200,
+      "role": "USER",
+      "hasToken": true
+    },
+    {
+      "name": "/health",
+      "status": 200,
+      "keys": []
+    },
+    {
+      "name": "/api/config",
+      "status": 200,
+      "keys": [
+        "appTitle",
+        "discordLoginEnabled",
+        "facebookLoginEnabled",
+        "githubLoginEnabled",
+        "googleLoginEnabled",
+        "appleLoginEnabled",
+        "passkeyLoginEnabled",
+        "openidLoginEnabled",
+        "openidLabel",
+        "openidAutoRedirect",
+        "samlLoginEnabled",
+        "serverDomain",
+        "emailLoginEnabled",
+        "registrationEnabled",
+        "socialLoginEnabled",
+        "emailEnabled",
+        "passwordResetEnabled",
+        "twoFactorAuthenticationRequired",
+        "ldap",
+        "showBirthdayIcon",
+        "helpAndFaqURL",
+        "sharedLinksEnabled",
+        "publicSharedLinksEnabled",
+        "openidReuseTokens",
+        "ragEnabled",
+        "allowAccountDeletion",
+        "allowEmailChange",
+        "maxPasskeysPerUser",
+        "conversationTitleOwnershipVersion",
+        "conversationListLimits",
+        "sharedLinksSnapshotFilesEnabled",
+        "socialLogins",
+        "projects",
+        "interface",
+        "titleGenerationTiming",
+        "turnstile",
+        "balance",
+        "sharePointFilePickerEnabled",
+        "conversationImportMaxFileSize",
+        "langfuseFanoutEnabled",
+        "langfuseConnectionAccess",
+        "langfusePromptSyncAccess",
+        "langfusePromptManageAccess",
+        "insightsEnabled",
+        "pullRequestsEnabled",
+        "compactionEnabled",
+        "codeEnvironmentDecisionVersion",
+        "mcpApps",
+        "codeWorkspaceInheritanceVersion",
+        "fileUploadSseEnabled",
+        "endpointsDropParamsMap",
+        "buildInfo"
+      ]
+    },
+    {
+      "name": "/api/endpoints",
+      "status": 200,
+      "keys": [
+        "agents",
+        "DeepSeek",
+        "DashScope-Beijing"
+      ]
+    },
+    {
+      "name": "/api/models",
+      "status": 200,
+      "keys": [
+        "openAI",
+        "google",
+        "anthropic",
+        "azureOpenAI",
+        "assistants",
+        "azureAssistants",
+        "bedrock",
+        "DeepSeek",
+        "DashScope-Beijing"
+      ]
+    },
+    {
+      "name": "/api/files/config",
+      "status": 200,
+      "keys": []
+    },
+    {
+      "name": "memory_create",
+      "status": 201,
+      "created": true
+    },
+    {
+      "name": "memory_read_owner",
+      "status": 200,
+      "count": 1,
+      "containsSynthetic": true
+    },
+    {
+      "name": "memory_other_user",
+      "status": 200,
+      "containsSynthetic": false
+    },
+    {
+      "name": "memory_character_limit",
+      "status": 400,
+      "rejected": true
+    },
+    {
+      "name": "synthetic_key_store",
+      "status": 201
+    },
+    {
+      "name": "synthetic_key_metadata",
+      "status": 200,
+      "hasMetadata": true,
+      "echoesPlaintext": false
+    },
+    {
+      "name": "synthetic_key_other_user",
+      "status": 200,
+      "data": {
+        "expiresAt": null
+      }
+    },
+    {
+      "name": "history_native_import",
+      "status": 201
+    },
+    {
+      "name": "history_owner",
+      "status": 200,
+      "containsSynthetic": true
+    },
+    {
+      "name": "history_other_user",
+      "status": 200,
+      "containsSynthetic": false
+    }
+  ]
+}

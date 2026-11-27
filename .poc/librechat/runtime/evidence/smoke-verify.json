@@ -1,0 +1,89 @@
+{
+  "executedAt": "2026-11-27T11:22:19.290Z",
+  "modelRequests": 0,
+  "results": [
+    {
+      "name": "login_1",
+      "status": 200,
+      "role": "ADMIN",
+      "hasToken": true
+    },
+    {
+      "name": "login_2",
+      "status": 200,
+      "role": "USER",
+      "hasToken": true
+    },
+    {
+      "name": "history_owner",
+      "status": 200,
+      "containsSynthetic": true
+    },
+    {
+      "name": "history_other_user",
+      "status": 200,
+      "containsSynthetic": false
+    },
+    {
+      "name": "history_messages_owner",
+      "status": 200,
+      "containsSynthetic": true
+    },
+    {
+      "name": "history_messages_other_user",
+      "status": 404,
+      "containsSynthetic": false
+    },
+    {
+      "name": "files_after_restart",
+      "status": 200,
+      "filenames": [
+        "poc-icon.png",
+        "sample.docx",
+        "poc-text.pdf",
+        "poc-code.py"
+      ]
+    },
+    {
+      "name": "file_download_owner",
+      "status": 404,
+      "containsSynthetic": false
+    },
+    {
+      "name": "file_download_other_user",
+      "status": 404,
+      "containsSynthetic": false
+    },
+    {
+      "name": "synthetic_key_after_restart",
+      "status": 200,
+      "hasMetadata": true
+    },
+    {
+      "name": "synthetic_key_delete",
+      "status": 204
+    },
+    {
+      "name": "memory_after_restart",
+      "status": 200,
+      "containsSynthetic": true
+    },
+    {
+      "name": "memory_opt_out",
+      "status": 200
+    },
+    {
+      "name": "memory_opt_in",
+      "status": 200
+    },
+    {
+      "name": "memory_delete",
+      "status": 200
+    },
+    {
+      "name": "memory_after_delete",
+      "status": 200,
+      "containsSynthetic": false
+    }
+  ]
+}

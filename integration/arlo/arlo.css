@@ -1,0 +1,8 @@
+/* Native LibreChat layout, with AlgoVerse paper/forest styling.
+   Reference: One Page Love's restrained typography and clear action hierarchy.
+   No replacement renderer, transport, chat state or attachment components. */
+body { background-image: repeating-linear-gradient(101deg, #897a5410 0 1px, transparent 1px 5px); }
+.bg-surface-primary { background-image: radial-gradient(ellipse at 87% 5%, #7f9e7c17, transparent 65%), repeating-linear-gradient(101deg, #897a5408 0 1px, transparent 1px 5px); }
+textarea { letter-spacing: .01em; }
+button, input, textarea { border-radius: 4px; }
+button:focus-visible, a:focus-visible { outline-offset: 4px; }

@@ -1,0 +1,19 @@
+{
+  "source": "CUA browser observations during the 2026-11-27 local acceptance session",
+  "conversationId": "5e45d6af-87e3-528c-ba7e-62707dee0f63",
+  "nativeTopLevelOrigin": "http://localhost:3088",
+  "firstAnswerKatexNodes": 2,
+  "firstAnswerMathMLNodes": 2,
+  "nativeInternalIframe": { "title": "audio-silence", "src": "assets/silence.mp3" },
+  "secondAnswer": {
+    "previousTurnMarker": "松果731",
+    "attachmentMarker": "ARLO_FILE_842",
+    "halve9": 4
+  },
+  "afterRefresh": { "fourMessagesRestored": true, "attachmentVisible": true, "katexNodes": 2 },
+  "afterApplicationRestart": { "attachmentMarkerVisible": true, "katexNodes": 2, "siteNavigationLinksVisible": true },
+  "modelSelectionOnly": { "qwenFlashSelected": true, "deepseekFlashRestored": true, "qwenModelRequestMade": false },
+  "courseHandoffPage": { "downloadLinkVisible": true, "nativeChatLinkVisible": true, "rollbackLinkVisible": true, "visualInspectionCompleted": true },
+  "stopGeneration": { "nativeButtonObserved": true, "cancellationSemanticsTested": false },
+  "modelRequestCount": 2
+}

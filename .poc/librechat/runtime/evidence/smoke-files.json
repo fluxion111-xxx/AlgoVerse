@@ -1,0 +1,140 @@
+{
+  "executedAt": "2026-11-27T11:17:35.208Z",
+  "modelRequests": 0,
+  "results": [
+    {
+      "name": "login_1",
+      "status": 200,
+      "role": "ADMIN",
+      "hasToken": true
+    },
+    {
+      "name": "login_2",
+      "status": 200,
+      "role": "USER",
+      "hasToken": true
+    },
+    {
+      "name": "upload_poc-code.py",
+      "status": 200,
+      "responseKeys": [
+        "message",
+        "_id",
+        "file_id",
+        "__v",
+        "bytes",
+        "context",
+        "createdAt",
+        "embeddingOwnersComplete",
+        "embeddingOwnersTrackedAt",
+        "filename",
+        "filepath",
+        "llmDeliveryPath",
+        "metadata",
+        "object",
+        "source",
+        "temp_file_id",
+        "text",
+        "type",
+        "updatedAt",
+        "usage",
+        "user"
+      ],
+      "textMatch": true
+    },
+    {
+      "name": "upload_poc-text.pdf",
+      "status": 200,
+      "responseKeys": [
+        "message",
+        "_id",
+        "file_id",
+        "__v",
+        "bytes",
+        "context",
+        "createdAt",
+        "embeddingOwnersComplete",
+        "embeddingOwnersTrackedAt",
+        "filename",
+        "filepath",
+        "llmDeliveryPath",
+        "metadata",
+        "object",
+        "source",
+        "temp_file_id",
+        "text",
+        "type",
+        "updatedAt",
+        "usage",
+        "user"
+      ],
+      "textMatch": true
+    },
+    {
+      "name": "upload_sample.docx",
+      "status": 200,
+      "responseKeys": [
+        "message",
+        "_id",
+        "file_id",
+        "__v",
+        "bytes",
+        "context",
+        "createdAt",
+        "embeddingOwnersComplete",
+        "embeddingOwnersTrackedAt",
+        "filename",
+        "filepath",
+        "llmDeliveryPath",
+        "metadata",
+        "object",
+        "source",
+        "temp_file_id",
+        "text",
+        "type",
+        "updatedAt",
+        "usage",
+        "user"
+      ],
+      "textMatch": true
+    },
+    {
+      "name": "upload_poc-icon.png",
+      "status": 200,
+      "responseKeys": [
+        "message",
+        "_id",
+        "file_id",
+        "__v",
+        "bytes",
+        "context",
+        "createdAt",
+        "embeddingOwnersComplete",
+        "embeddingOwnersTrackedAt",
+        "filename",
+        "filepath",
+        "height",
+        "llmDeliveryPath",
+        "metadata",
+        "object",
+        "source",
+        "temp_file_id",
+        "type",
+        "updatedAt",
+        "usage",
+        "user",
+        "width"
+      ]
+    },
+    {
+      "name": "history_owner",
+      "status": 200,
+      "containsSynthetic": true
+    },
+    {
+      "name": "history_other_user",
+      "status": 200,
+      "containsSynthetic": false
+    }
+  ]
+}

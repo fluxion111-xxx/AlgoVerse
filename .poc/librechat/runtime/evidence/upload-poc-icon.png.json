@@ -1,0 +1,26 @@
+{
+  "message": "Agent file uploaded and processed successfully",
+  "_id": "6b0966cfa6e51558742dac50",
+  "file_id": "7f386330-0b5b-4e78-bfbc-d2975f5d33a3",
+  "__v": 0,
+  "bytes": 2049,
+  "context": "message_attachment",
+  "createdAt": "2026-11-27T11:17:35.196Z",
+  "embeddingOwnersComplete": true,
+  "embeddingOwnersTrackedAt": "2026-11-27T11:17:35.196Z",
+  "filename": "poc-icon.png",
+  "filepath": "/images/6b0966974f12d256b3416b4c/7f386330-0b5b-4e78-bfbc-d2975f5d33a3__poc-icon.png",
+  "height": 32,
+  "llmDeliveryPath": "provider",
+  "metadata": {
+    "destinationChosen": false
+  },
+  "object": "file",
+  "source": "local",
+  "temp_file_id": "55a42766-0ac4-4d9c-b31c-bea51a77b514",
+  "type": "image/png",
+  "updatedAt": "2026-11-27T11:17:35.196Z",
+  "usage": 0,
+  "user": "6b0966974f12d256b3416b4c",
+  "width": 32
+}

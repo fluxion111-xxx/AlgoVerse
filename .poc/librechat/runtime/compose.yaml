@@ -1,0 +1,57 @@
+name: algoverse-librechat-poc
+
+services:
+  api:
+    image: registry.librechat.ai/librechat-ai/librechat:v0.8.9@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b
+    restart: "no"
+    ports:
+      - "127.0.0.1:3087:3080"
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3080"
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongodb:27017/LibreChatPOC
+      DOMAIN_CLIENT: http://localhost:3087
+      DOMAIN_SERVER: http://localhost:3087
+      CONFIG_PATH: /app/librechat.yaml
+      ENDPOINTS: custom,agents
+      SEARCH: "false"
+      USE_REDIS: "false"
+      ALLOW_EMAIL_LOGIN: "true"
+      ALLOW_REGISTRATION: "true"
+      ALLOW_SOCIAL_LOGIN: "false"
+      ALLOW_SOCIAL_REGISTRATION: "false"
+      DEBUG_LOGGING: "false"
+      DEBUG_CONSOLE: "false"
+      LIBRECHAT_TEMP_CREDENTIALS_PATH: /app/data/.env.temp
+    volumes:
+      - ./librechat.yaml:/app/librechat.yaml:ro
+      - app-data:/app/data
+      - uploads:/app/uploads
+      - images:/app/client/public/images
+      - logs:/app/logs
+    depends_on:
+      - mongodb
+    networks:
+      - poc
+
+  mongodb:
+    image: docker.io/library/mongo:8.0.20@sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef
+    restart: "no"
+    command: ["mongod", "--bind_ip_all", "--noauth"]
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - poc
+
+networks:
+  poc:
+
+volumes:
+  app-data:
+  uploads:
+  images:
+  logs:
+  mongo-data:

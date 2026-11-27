@@ -1,0 +1,51 @@
+{
+  "agents": {
+    "userProvide": false,
+    "capabilities": [
+      "deferred_tools",
+      "execute_code",
+      "file_search",
+      "web_search",
+      "artifacts",
+      "subagents",
+      "actions",
+      "context",
+      "skills",
+      "memory",
+      "ask_user_question",
+      "tools",
+      "ocr"
+    ],
+    "order": 1,
+    "channels": {
+      "enabled": false
+    },
+    "disableBuilder": false,
+    "maxSubagents": 10,
+    "linkedInstructions": {
+      "langfuse": {
+        "enabled": false
+      }
+    },
+    "toolApproval": {
+      "enabled": false,
+      "agentModes": false
+    }
+  },
+  "DeepSeek": {
+    "order": 0,
+    "type": "custom",
+    "userProvide": true,
+    "userProvideURL": false,
+    "modelDisplayLabel": "DeepSeek",
+    "providerId": "deepseek"
+  },
+  "DashScope-Beijing": {
+    "order": 0,
+    "type": "custom",
+    "userProvide": true,
+    "userProvideURL": false,
+    "modelDisplayLabel": "DashScope Beijing",
+    "providerId": "qwen"
+  }
+}

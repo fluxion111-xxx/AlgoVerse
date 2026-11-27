@@ -1,0 +1,127 @@
+{
+  "appTitle": "LibreChat",
+  "discordLoginEnabled": false,
+  "facebookLoginEnabled": false,
+  "githubLoginEnabled": false,
+  "googleLoginEnabled": false,
+  "appleLoginEnabled": false,
+  "passkeyLoginEnabled": false,
+  "openidLoginEnabled": false,
+  "openidLabel": "Continue with OpenID",
+  "openidAutoRedirect": false,
+  "samlLoginEnabled": false,
+  "serverDomain": "http://localhost:3087",
+  "emailLoginEnabled": true,
+  "registrationEnabled": true,
+  "socialLoginEnabled": false,
+  "emailEnabled": false,
+  "passwordResetEnabled": false,
+  "twoFactorAuthenticationRequired": false,
+  "ldap": {
+    "enabled": false
+  },
+  "showBirthdayIcon": false,
+  "helpAndFaqURL": "https://librechat.ai",
+  "sharedLinksEnabled": true,
+  "publicSharedLinksEnabled": false,
+  "openidReuseTokens": false,
+  "ragEnabled": false,
+  "allowAccountDeletion": true,
+  "allowEmailChange": true,
+  "maxPasskeysPerUser": 20,
+  "conversationTitleOwnershipVersion": 1,
+  "conversationListLimits": {
+    "maxEndpointFilters": 50,
+    "maxEndpointNameLength": 128
+  },
+  "sharedLinksSnapshotFilesEnabled": true,
+  "socialLogins": [
+    "google",
+    "facebook",
+    "openid",
+    "github",
+    "discord",
+    "saml"
+  ],
+  "projects": {
+    "maxFiles": 50,
+    "maxInstructionsLength": 16000,
+    "maxDescriptionLength": 1000
+  },
+  "interface": {
+    "modelSelect": true,
+    "runningChatRename": true,
+    "codeHighlightThrottleMs": 300,
+    "agentSelectorLimit": 10,
+    "parameters": true,
+    "presets": true,
+    "mcpServers": {
+      "use": true,
+      "create": true,
+      "share": false,
+      "public": false
+    },
+    "landingHeading": "entity",
+    "landingFooter": true,
+    "messageAuthor": "always",
+    "autoSubmitFromUrl": true,
+    "colorModeFromUrl": false,
+    "buildInfo": true,
+    "mascot": true,
+    "contextUsage": true,
+    "artifactUndocking": true,
+    "contextCost": false,
+    "feedback": true,
+    "steerArmConfirmationTimeoutMs": 10000,
+    "queuedTurnReconciliationTimeoutMs": 60000,
+    "queuedSendLockTimeoutMs": 60000,
+    "composerRecentFiles": 5,
+    "historyCacheTtlMs": 60000,
+    "historyCacheRecent": 1,
+    "historyCacheMaxBytes": 8388608,
+    "replyNotifications": {
+      "tabBadge": true,
+      "desktop": true,
+      "sound": true,
+      "pollLimit": 100,
+      "pollIntervalMs": 30000,
+      "focusedRefreshMs": 300000
+    }
+  },
+  "titleGenerationTiming": "immediate",
+  "turnstile": {},
+  "balance": {
+    "enabled": false
+  },
+  "sharePointFilePickerEnabled": false,
+  "conversationImportMaxFileSize": 0,
+  "langfuseFanoutEnabled": false,
+  "langfuseConnectionAccess": true,
+  "langfusePromptSyncAccess": false,
+  "langfusePromptManageAccess": true,
+  "insightsEnabled": false,
+  "pullRequestsEnabled": false,
+  "compactionEnabled": true,
+  "codeEnvironmentDecisionVersion": 1,
+  "mcpApps": {
+    "enabled": false,
+    "legacyHtmlEnabled": true,
+    "cspLimits": {
+      "maxSourcesPerDirective": 32,
+      "maxSerializedLength": 4096
+    },
+    "maxPersistedAppBytes": 1048576,
+    "maxAdmissionRequestsPerMinute": 240,
+    "maxActiveViews": 3,
+    "maxActionPreviewChars": 16384
+  },
+  "codeWorkspaceInheritanceVersion": 1,
+  "fileUploadSseEnabled": false,
+  "endpointsDropParamsMap": {},
+  "buildInfo": {
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "commitShort": "d4e85d2",
+    "branch": "v0.8.9",
+    "buildDate": "2026-11-17T14:25:53Z"
+  }
+}

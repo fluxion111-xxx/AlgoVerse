@@ -1,0 +1,25 @@
+{
+  "message": "Agent file uploaded and processed successfully",
+  "_id": "6b0966cea6e51558742dac4d",
+  "file_id": "9525cd9a-aa3e-42af-9fc6-5f9f801ddcc8",
+  "__v": 0,
+  "bytes": 47,
+  "context": "message_attachment",
+  "createdAt": "2026-11-27T11:17:34.970Z",
+  "embeddingOwnersComplete": true,
+  "embeddingOwnersTrackedAt": "2026-11-27T11:17:34.970Z",
+  "filename": "poc-code.py",
+  "filepath": "/uploads/6b0966974f12d256b3416b4c/9525cd9a-aa3e-42af-9fc6-5f9f801ddcc8__poc-code.py",
+  "llmDeliveryPath": "text",
+  "metadata": {
+    "destinationChosen": true
+  },
+  "object": "file",
+  "source": "local",
+  "temp_file_id": "59fe6bd5-b1ca-47d8-85a2-9cfec082a55e",
+  "text": "def add(a, b):\n    return a + b\n# POC_CODE_314\n",
+  "type": "text/x-python",
+  "updatedAt": "2026-11-27T11:17:34.970Z",
+  "usage": 0,
+  "user": "6b0966974f12d256b3416b4c"
+}

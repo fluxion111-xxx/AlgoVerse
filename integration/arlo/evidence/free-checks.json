@@ -1,0 +1,135 @@
+{
+  "testedAt": "2026-11-27T12:19:35.361Z",
+  "modelRequests": 0,
+  "checks": [
+    {
+      "name": "synthetic_native_login_1",
+      "passed": true
+    },
+    {
+      "name": "synthetic_native_login_2",
+      "passed": true
+    },
+    {
+      "name": "unauthenticated_/api/memories",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "unauthenticated_/api/convos",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "unauthenticated_/api/files",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "native_branding",
+      "passed": true
+    },
+    {
+      "name": "native_theme",
+      "passed": true
+    },
+    {
+      "name": "native_specs",
+      "passed": true,
+      "specs": [
+        {
+          "name": "arlo-deepseek-flash",
+          "endpoint": "DeepSeek",
+          "model": "deepseek-flash",
+          "maxContextTokens": 32768,
+          "max_tokens": 1024
+        },
+        {
+          "name": "arlo-deepseek-pro",
+          "endpoint": "DeepSeek",
+          "model": "deepseek-v4-pro",
+          "maxContextTokens": 32768,
+          "max_tokens": 1024
+        },
+        {
+          "name": "arlo-qwen-flash",
+          "endpoint": "DashScope-Beijing",
+          "model": "qwen3.8-flash",
+          "maxContextTokens": 32768,
+          "max_tokens": 1024
+        },
+        {
+          "name": "arlo-qwen-plus",
+          "endpoint": "DashScope-Beijing",
+          "model": "qwen3.7-plus",
+          "maxContextTokens": 32768,
+          "max_tokens": 1024
+        }
+      ]
+    },
+    {
+      "name": "native_footer",
+      "passed": true
+    },
+    {
+      "name": "native_memory_create",
+      "passed": true,
+      "status": 201
+    },
+    {
+      "name": "native_memory_read",
+      "passed": true
+    },
+    {
+      "name": "native_memory_other_user_isolated",
+      "passed": true
+    },
+    {
+      "name": "synthetic_memory_cleanup",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "site_native_redirect",
+      "passed": true,
+      "status": 307,
+      "location": "http://localhost:3088/c/new?spec=arlo-deepseek-flash"
+    },
+    {
+      "name": "rollback_cookie_scoped",
+      "passed": true
+    },
+    {
+      "name": "legacy_page_reachable",
+      "passed": true
+    },
+    {
+      "name": "native_reset",
+      "passed": true
+    },
+    {
+      "name": "native_reset_preserves_only_learning_context",
+      "passed": true
+    },
+    {
+      "name": "course_context_download",
+      "passed": true
+    },
+    {
+      "name": "course_download_no_practice_or_credentials",
+      "passed": true
+    },
+    {
+      "name": "experiment_without_owner_denied",
+      "passed": true
+    },
+    {
+      "name": "gateway_never_routes_old_tutor",
+      "passed": true
+    },
+    {
+      "name": "native_stylesheet_served",
+      "passed": true
+    }
+  ]
+}

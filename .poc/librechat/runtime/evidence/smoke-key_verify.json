@@ -1,0 +1,52 @@
+{
+  "executedAt": "2026-11-27T11:23:30.479Z",
+  "modelRequests": 0,
+  "results": [
+    {
+      "name": "login_1",
+      "status": 200,
+      "role": "ADMIN",
+      "hasToken": true
+    },
+    {
+      "name": "login_2",
+      "status": 200,
+      "role": "USER",
+      "hasToken": true
+    },
+    {
+      "name": "history_owner",
+      "status": 200,
+      "containsSynthetic": true
+    },
+    {
+      "name": "history_other_user",
+      "status": 200,
+      "containsSynthetic": false
+    },
+    {
+      "name": "history_messages_owner",
+      "status": 200,
+      "containsSynthetic": true
+    },
+    {
+      "name": "history_messages_other_user",
+      "status": 404,
+      "containsSynthetic": false
+    },
+    {
+      "name": "synthetic_key_after_restart",
+      "status": 200,
+      "expiresAt": "never"
+    },
+    {
+      "name": "synthetic_key_other_user",
+      "status": 200,
+      "expiresAt": null
+    },
+    {
+      "name": "synthetic_key_delete",
+      "status": 204
+    }
+  ]
+}

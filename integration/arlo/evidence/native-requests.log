@@ -1,0 +1,10 @@
+2026-11-27T12:06:56+00:00 POST /api/agents/chat/DeepSeek 200 upstream=200 seconds=0.027
+2026-11-27T12:07:07+00:00 GET /api/agents/chat/stream/5e45d6af-87e3-528c-ba7e-62707dee0f63 200 upstream=200 seconds=10.408
+2026-11-27T12:07:07+00:00 GET /api/messages/5e45d6af-87e3-528c-ba7e-62707dee0f63 200 upstream=200 seconds=0.009
+2026-11-27T12:07:07+00:00 GET /api/convos/5e45d6af-87e3-528c-ba7e-62707dee0f63 200 upstream=200 seconds=0.009
+2026-11-27T12:08:29+00:00 POST /api/files 200 upstream=200 seconds=0.028
+2026-11-27T12:08:39+00:00 POST /api/agents/chat/DeepSeek 200 upstream=200 seconds=0.013
+2026-11-27T12:08:42+00:00 GET /api/agents/chat/stream/5e45d6af-87e3-528c-ba7e-62707dee0f63 200 upstream=200 seconds=3.090
+2026-11-27T12:08:42+00:00 GET /api/convos/5e45d6af-87e3-528c-ba7e-62707dee0f63 200 upstream=200 seconds=0.008
+2026-11-27T12:09:29+00:00 GET /api/convos/5e45d6af-87e3-528c-ba7e-62707dee0f63 200 upstream=200 seconds=0.013
+2026-11-27T12:09:29+00:00 GET /api/messages/5e45d6af-87e3-528c-ba7e-62707dee0f63 200 upstream=200 seconds=0.014

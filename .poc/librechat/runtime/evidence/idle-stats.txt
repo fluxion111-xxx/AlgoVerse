@@ -1,0 +1,2 @@
+algoverse-librechat-poc-api-1 0.19% 485.6MiB / 15.23GiB
+algoverse-librechat-poc-mongodb-1 0.57% 209.4MiB / 15.23GiB

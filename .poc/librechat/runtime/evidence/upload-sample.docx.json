@@ -1,0 +1,25 @@
+{
+  "message": "Agent file uploaded and processed successfully",
+  "_id": "6b0966cfa6e51558742dac4f",
+  "file_id": "3301dd7a-6624-4c33-97a9-1e3ee4ed4b6b",
+  "__v": 0,
+  "bytes": 6553,
+  "context": "message_attachment",
+  "createdAt": "2026-11-27T11:17:35.182Z",
+  "embeddingOwnersComplete": true,
+  "embeddingOwnersTrackedAt": "2026-11-27T11:17:35.182Z",
+  "filename": "sample.docx",
+  "filepath": "/uploads/6b0966974f12d256b3416b4c/3301dd7a-6624-4c33-97a9-1e3ee4ed4b6b__sample.docx",
+  "llmDeliveryPath": "text",
+  "metadata": {
+    "destinationChosen": true
+  },
+  "object": "file",
+  "source": "local",
+  "temp_file_id": "93bebb8b-5767-4076-ac3e-d13dac0751c2",
+  "text": "This is a sample DOCX file.\n\n",
+  "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "updatedAt": "2026-11-27T11:17:35.182Z",
+  "usage": 0,
+  "user": "6b0966974f12d256b3416b4c"
+}
