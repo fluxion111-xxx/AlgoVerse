@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-27",
+  "timezone": "Asia/Shanghai",
+  "origin": "http://localhost:3088",
+  "observations": {
+    "logoutText": "退出登录",
+    "nativeSvgPresent": true,
+    "nativeMenuItemClass": "select-item text-sm",
+    "nativeLogoutMenuClicked": true,
+    "afterLogoutPath": "/login",
+    "revisitingProtectedChatReturnedToLogin": true,
+    "loginFormVisible": true,
+    "accountMenuPresent": false,
+    "chatComposerPresent": false
+  },
+  "credentialValuesReadFromBrowser": false,
+  "modelRequests": 0,
+  "productionChanged": false
+}

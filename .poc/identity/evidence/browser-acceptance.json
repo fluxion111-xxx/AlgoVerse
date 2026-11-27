@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-27",
+  "timezone": "Asia/Shanghai",
+  "status": "awaiting_manual_certificate_confirmation_in_controlled_browser",
+  "userReportedConfirmation": true,
+  "observations": [
+    {
+      "origin": "https://app.p2a.localhost:3443",
+      "page": "chrome-error://chromewebdata/",
+      "error": "NET::ERR_CERT_AUTHORITY_INVALID",
+      "normalReloadAttempted": true
+    },
+    {
+      "origin": "https://auth.p2a.localhost:3443",
+      "page": "chrome-error://chromewebdata/",
+      "error": "NET::ERR_CERT_AUTHORITY_INVALID"
+    },
+    {
+      "origin": "https://chat.p2a.localhost:3443",
+      "page": "chrome-error://chromewebdata/",
+      "error": "NET::ERR_CERT_AUTHORITY_INVALID"
+    }
+  ],
+  "syntheticCredentialSubmissions": 0,
+  "sameSubject": "not_tested",
+  "secondApplicationWithoutPassword": "not_tested",
+  "browserCertificateBypassPerformedByAgent": false,
+  "modelRequests": 0,
+  "productionSwitched": false,
+  "lastRecheckedAt": "2026-11-27T13:35:54.2252557Z",
+  "currentCheck": "Reopened all three validation pages after the login-logo visual change; all remain on NET::ERR_CERT_AUTHORITY_INVALID. No credential submission or OIDC callback was attempted."
+}

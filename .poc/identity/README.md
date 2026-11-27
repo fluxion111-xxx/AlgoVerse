@@ -1,7 +1,7 @@
 # P2-A：统一登录隔离验证
 
 独立 Next.js 认证验证端、Keycloak、PostgreSQL、LibreChat 与认证 MongoDB。
-这不是已经修改过的 AlgoVerse 主站。主站 3000 与现用阿洛 3087/3088 保持原样。
+这不是已经接入统一登录的 AlgoVerse 主站。本轮后续导航改造见根目录 `AI-PORTAL-INTEGRATION.md`；主站与现用阿洛没有切换到本隔离身份源。
 
 ## 地址
 
@@ -47,6 +47,8 @@ node .poc/identity/security-checks.mjs
 ```
 
 首次启动 Keycloak 需要时间初始化。其就绪后再发起登录。
+代理复用 `integration/arlo/shell/` 导航及返回主站资源。该目录已包含生成物；若重新生成，请在主站运行时执行 `node integration/arlo/build-navigation.mjs`。
+Keycloak 表单仅附加返回主站链接。所有代理位置显式包含 `proxy-headers.conf`，保留 HTTPS Origin 和转发信息。
 原生 LibreChat 具备 OIDC discovery 重试；认证端若在身份源就绪前初始化失败，可只重启本项目 app 服务。
 
 停止仅此项目：

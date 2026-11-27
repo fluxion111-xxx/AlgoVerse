@@ -1,5 +1,7 @@
 # LibreChat 与 AlgoVerse 正式集成方案
 
+> 最新本地入口与导航实施结果见 [AI-PORTAL-INTEGRATION.md](AI-PORTAL-INTEGRATION.md)。P2-A 17 项预检查通过，完整浏览器登录仍待本地证书人工确认；主站尚未切换统一登录。
+
 > 日期：2026-11-27（Asia/Shanghai）  
 > 状态：用户已确认；本地原生接入阶段已实施，生产尚未切换  
 > 范围：源码检查、架构设计、迁移与验收规划  

@@ -1,0 +1,17 @@
+/* Only the added navigation and outer viewport. Native chat controls are untouched. */
+:root { --algoverse-navigation-height:75px; --algoverse-native-banner-height:0px; }
+html,body { height:100%; overflow:hidden; }
+#algoverse-navigation { min-height:0; position:relative; z-index:20; flex:none; }
+#algoverse-navigation * { box-sizing:border-box; }
+#algoverse-navigation .editorial-brand svg { width:22px; height:22px; }
+#algoverse-navigation .editorial-nav-cta svg { width:15px; height:15px; }
+#algoverse-navigation .editorial-nav-toggle svg { width:19px; height:19px; }
+#algoverse-navigation .editorial-nav-toggle { background:transparent; }
+#algoverse-navigation .editorial-mobile-nav[hidden] { display:none; }
+#algoverse-navigation .algoverse-context-link { display:inline-flex; align-items:center; min-height:44px; margin-inline-end:8px; color:var(--signal); font-size:13px; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+body #root { height:calc(100dvh - var(--algoverse-navigation-height)); min-height:0; }
+/* Fixed upstream Root.tsx uses an inline 100dvh minus its own banner. Keep both offsets. */
+#root div.flex[style^="height: calc(100dvh -"] { height:calc(100dvh - var(--algoverse-navigation-height) - var(--algoverse-native-banner-height))!important; }
+#root .min-h-screen { min-height:calc(100dvh - var(--algoverse-navigation-height)); }
+@media(max-width:940px) { :root { --algoverse-navigation-height:65px; } }
+@media(max-width:650px) { #algoverse-navigation .algoverse-context-link { font-size:12px; } #algoverse-navigation { --content-pad:16px; } }

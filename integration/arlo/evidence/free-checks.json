@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-11-27T12:19:35.361Z",
+  "testedAt": "2026-11-27T13:21:39.205Z",
   "modelRequests": 0,
   "checks": [
     {
@@ -68,7 +68,7 @@
       ]
     },
     {
-      "name": "native_footer",
+      "name": "native_footer_links_removed",
       "passed": true
     },
     {
@@ -96,11 +96,11 @@
       "location": "http://localhost:3088/c/new?spec=arlo-deepseek-flash"
     },
     {
-      "name": "rollback_cookie_scoped",
+      "name": "old_entry_clears_legacy_preference",
       "passed": true
     },
     {
-      "name": "legacy_page_reachable",
+      "name": "old_preferences_and_ids_do_not_open_old_chat",
       "passed": true
     },
     {
@@ -129,6 +129,26 @@
     },
     {
       "name": "native_stylesheet_served",
+      "passed": true
+    },
+    {
+      "name": "existing_header_in_native_shell",
+      "passed": true
+    },
+    {
+      "name": "navigation_script_correct_mime",
+      "passed": true
+    },
+    {
+      "name": "native_login_has_return_navigation",
+      "passed": true
+    },
+    {
+      "name": "native_register_has_return_navigation",
+      "passed": true
+    },
+    {
+      "name": "welcome_preview_honest_auth_status",
       "passed": true
     }
   ]

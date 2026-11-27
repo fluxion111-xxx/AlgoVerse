@@ -6,3 +6,9 @@ body { background-image: repeating-linear-gradient(101deg, #897a5410 0 1px, tran
 textarea { letter-spacing: .01em; }
 button, input, textarea { border-radius: 4px; }
 button:focus-visible, a:focus-visible { outline-offset: 4px; }
+/* Native AuthLayout shares its logo with other auth screens. Hide the whole
+   40px logo / 24px margin block only when a login or registration form exists. */
+#root .min-h-screen:has(> main form[aria-label="Login form"]) > .bg-cover:has(> img[src="assets/logo.svg"]),
+#root .min-h-screen:has(> main form[aria-label="Registration form"]) > .bg-cover:has(> img[src="assets/logo.svg"]) {
+  display: none;
+}

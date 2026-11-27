@@ -15,6 +15,16 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File integration/arlo/Start-Arlo.ps1
 ```
 
+主站导航变更后，先在主站运行时重新生成导航资源（只取匿名 Header）：
+
+```powershell
+node integration/arlo/build-navigation.mjs
+```
+
+首次生成会从 Iconify 下载 3 个 Lucide SVG，以后复用本地缓存。没有新增 npm 包。
+设置 `ALGOVERSE_NAV_ORIGIN` 可改变主站根地址；只允许 HTTPS 或本机 HTTP，不接受凭证。
+生成物和字体位于 `shell/`，修改生成的 Nginx filter 后需要重载网关。
+
 修改绑定的 `librechat.yaml` 后，显式重载：
 
 ```powershell
@@ -23,14 +33,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File integration/arlo/Start-Arlo.
 
 重载会短暂中断正在生成的会话。卷和历史不会删除。
 
-- 主站入口：`http://127.0.0.1:3000/ai-tutor/native`。
+- 主站入口：`http://127.0.0.1:3000/ai-tutor`，直接打开原生聊天。
 - 阿洛原生入口：`http://localhost:3088`。
 - 原 POC 直连端口：`http://localhost:3087`。测试期间保留；不是生产旁路设计。
 - 两个端口指向同一原生应用和数据库，不是两套账号。
 - 原生注册/登录可继续使用 POC 账号。
 - 自定义 Key 在原生界面的 Provider API keys 中配置。
 - DeepSeek 与百炼北京的 Key 分开保存，端点名保持不变。
-- 课程入口先下载上下文，再在原生附件菜单上传。
+- 课程与实验入口直接打开聊天。顶部“学习资料”下载上下文，再在原生附件菜单上传。
 - 实验结果下载仍需要主站原有游客身份的读取权限。
 - 不会自动共享整段旧聊天、答题记录或主站凭据。
 
@@ -51,10 +61,8 @@ ALGOVERSE_ARLO_BACKEND=librechat
 LIBRECHAT_PUBLIC_URL=https://arlo.<正式域名>
 ```
 
-用户即时回退：访问主站 `/ai-tutor/legacy`。
-它设置仅限 `/ai-tutor` 的偏好 Cookie，不是登录凭证。
-旧版的历史、新会话及站内链接继续工作。
-再次进入 `/ai-tutor/native` 会清除该偏好。
+旧版面向用户的入口已移除。历史 `/ai-tutor/legacy` 地址只清除旧偏好并转到当前入口。
+旧 Cookie 和旧 agentId 不能再选择旧聊天。旧会话代码和数据仍完整保留，旧 ID 不会自动迁入 LibreChat。
 
 运维全站回退：设置 `ALGOVERSE_ARLO_BACKEND=legacy` 并重新启动 Next 服务。
 原生新历史留在 MongoDB，不会写回或覆盖旧历史。
@@ -91,7 +99,7 @@ npm run build
 - 用户主动打开记忆等工具可能触发额外模型调用。
 - 当前教学预设窗口为 32768 Token，输出参数为 `max_tokens: 1024`；可在后续验收后调整。
 - Nginx 请求体上限为 20 MiB。原生默认文件配置可能显示更高上限，超过代理限制会返回 413；生产前应统一限额并验证提示。
-- 未安装 RAG、向量库、OCR、病毒扫描、Redis、统一身份服务。
+- 此原生聊天栈未增加 RAG、向量库、OCR、病毒扫描、Redis。统一身份服务仅存在于独立 P2-A 环境，尚未接入主站。
 - 图片理解要另测具体视觉模型；文件上传成功不等于视觉识别通过。
 
 这套 Compose 仅绑定本机地址，继承原 POC 的无外露 MongoDB。
@@ -102,9 +110,33 @@ npm run build
 ## 设计与上游边界
 
 参考 [One Page Love](https://onepagelove.com/) 的字体留白与主操作层级。
-新增入口使用纸色纹理、森林绿和不等宽布局，不添加新图标素材。
+新增入口使用纸色纹理、森林绿和不等宽布局。导航复用既有 Header，图标来自 Iconify 的 Lucide。
 原生应用通过官方主题配置与独立 CSS 调整颜色、纹理和控件圆角。
 没有改动上游源码，也没有重写其渲染器。
-更完整的品牌 UI 和统一登录留到后续阶段。
+导航位于原生 React root 外部，代理仅修改 HTML 文档，不接管认证、SSE 或聊天状态。
+外层高度适配依赖固定 LibreChat 版本的 Root 容器，升级前需复查。
+`/welcome` 仅为入口预览，登录和注册按钮暂不可用；未启用首次访问拦截。
+P2-A 证书人工确认与真实 OIDC 登录验收通过后，才继续统一登录接线。
 
-查看根目录 `AI-INTEGRATION-RESULTS.md`，区分实测、源码支持和未验证项。
+最新导航与入口结果见根目录 `AI-PORTAL-INTEGRATION.md`。早期模型实测见 `AI-INTEGRATION-RESULTS.md`。
+
+## 账户菜单文案与退出验收
+
+简体中文原生翻译 `com_nav_log_out` 已适配为“退出登录”。菜单图标、样式、点击事件及原生退出后端均未替换；删除账号仍为独立操作，不属于退出流程。
+
+适配来源为 `locales/zh-Hans.json`。`prepare-locales.mjs` 从本地 3087 获取固定 v0.8.9 的公开资源，仅修改这一项翻译，并更新入口对该资源的引用。生成物使用新内容哈希文件名，避免原生 Service Worker 的语言缓存继续显示旧文案。原生其他导入及认证代码保持原样，未改上游源码或安装依赖。
+
+```powershell
+node integration/arlo/prepare-locales.mjs
+node integration/arlo/logout-checks.mjs
+```
+
+生成后校验并平滑重载代理即可，不需要重启 LibreChat 或数据库。当前生成物位于 `shell/locale.conf`、`locale-filter.conf`、`locale-provenance.json` 和两份带 `algoverse-` 内容哈希的 JS 资源。现用 3088 与独立 P2-A 聊天代理均加载该适配；3087 是保留的原始 POC 端口。升级 LibreChat 后，固定版本检查会拒绝直接套用，需重新检查资源结构。
+
+2026-11-27：`evidence/logout-checks.json` 记录 14 项免费实测，使用既有合成账号。当前刷新会话退出后无法再签发令牌；同账号另一独立会话仍可刷新；账号可再次登录；历史、文件及记忆响应在退出前后保持一致。没有账号删除、数据删除或模型请求。
+
+浏览器另验证：原账户菜单显示“退出登录”，包含原生 SVG 图标及 `select-item text-sm` 样式；点击后回到原生登录页，再访问 `/c/new` 仍停留在登录页，账户菜单与聊天输入框均不再显示。证据见 `evidence/logout-ui.json`。浏览器验证未读取或导出凭证值；API 检查只在内存使用合成账号的临时会话，报告不保存 Cookie、Bearer 或 Key。
+
+源码链路为 `AccountSettings.tsx` → `AuthContext.tsx` → `POST /api/auth/logout` → `LogoutController.js` → `AuthService.logoutUser`。后端按当前用户与刷新令牌查找并删除会话，清除会话 Cookie；前端清除当前 token/用户状态并转到 `/login`。删除账号单独使用 `DELETE /api/user/delete`，菜单退出不调用它。主站学习与实验记录接口不在退出调用链中，本轮未改动它们。
+
+退出会清理原生临时草稿和会话缓存，这与保留已保存的对话、附件和个人数据不同。上述运行验收针对当前本地原生登录；完整 OIDC 退出与跨端注销仍需 P2-A 证书放行后的独立验收，不能用本次结果替代。

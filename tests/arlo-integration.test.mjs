@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getArloIntegration, isArloAvailable } from '../src/lib/arloIntegration.ts';
+import { arloChatLink, getArloIntegration, isArloAvailable } from '../src/lib/arloIntegration.ts';
 
 test('development uses native Arlo; production requires explicit cutover', () => {
   assert.equal(getArloIntegration({ NODE_ENV: 'development' }).chatUrl, 'http://localhost:3088/c/new?spec=arlo-deepseek-flash');
@@ -19,6 +19,16 @@ test('native production origin must be HTTPS and cannot smuggle credentials or d
 test('HTTP is confined to local development, bad backend never silently falls back', () => {
   assert.equal(getArloIntegration({ NODE_ENV: 'development', LIBRECHAT_PUBLIC_URL: 'http://external.example.test' }).origin, null);
   assert.equal(getArloIntegration({ NODE_ENV: 'development', ALGOVERSE_ARLO_BACKEND: 'typo' }).chatUrl, null);
+});
+
+test('native entry carries only validated reference IDs, never a legacy chat or untrusted destination', () => {
+  const base='http://localhost:3088/c/new?spec=arlo-deepseek-flash';
+  const url=new URL(arloChatLink(base,{topic:'binary-search',runId:'11111111-1111-4111-8111-111111111111',agentId:'old',returnTo:'https://external.example.test'}));
+  assert.equal(url.origin,'http://localhost:3088');
+  assert.equal(url.searchParams.get('av_topic'),'binary-search');
+  assert.equal(url.searchParams.get('av_run'),'11111111-1111-4111-8111-111111111111');
+  assert.equal(url.searchParams.size,3);
+  assert.equal(arloChatLink(base,{topic:'<script>',runId:['11111111-1111-4111-8111-111111111111']}),base);
 });
 
 test('health failures do not launch the old inference implementation', async () => {

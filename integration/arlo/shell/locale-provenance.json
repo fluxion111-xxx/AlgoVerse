@@ -1,0 +1,14 @@
+{
+  "sourceUrl": "http://127.0.0.1:3087/assets/locale-zh-Hans.CCnQkXVm.js",
+  "asset": "locale-zh-Hans.CCnQkXVm.js",
+  "entry": "index.ggnZObIL.js",
+  "localeAsset": "locale-zh-Hans.algoverse-c792c4a67de10510.js",
+  "entryAsset": "index.algoverse-676338c0efeb1898.js",
+  "override": "locales/zh-Hans.json",
+  "key": "com_nav_log_out",
+  "originalSha256": "e92aa0407447b577f1251d25faf4d45338be8e3d5b5729ee073109c1c8b641b7",
+  "patchedSha256": "c792c4a67de105102dfcc5dd475edf2f2fdeaa98950cfb349e5d001acb47a57a",
+  "originalEntrySha256": "da66418657ed625146e9853c0459324e05755a6dbd83162d33da944b1c0500ae",
+  "patchedEntrySha256": "676338c0efeb18981bbc56a7dcfb7c02b6a9752018aeadb36c01cd262015e3a8",
+  "changedStrings": 1
+}

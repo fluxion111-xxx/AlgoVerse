@@ -1,0 +1,66 @@
+{
+  "testedAt": "2026-11-27T13:42:10.340Z",
+  "modelRequests": 0,
+  "accountDeletionRequests": 0,
+  "checks": [
+    {
+      "name": "two_independent_native_sessions",
+      "passed": true
+    },
+    {
+      "name": "synthetic_data_readable_before_logout",
+      "passed": true
+    },
+    {
+      "name": "native_logout_succeeds",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "session_cookies_expired",
+      "passed": true
+    },
+    {
+      "name": "logged_out_refresh_cannot_issue_token",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "without_credentials_returns_unauthenticated",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "other_session_can_still_refresh",
+      "passed": true
+    },
+    {
+      "name": "account_preserved",
+      "passed": true
+    },
+    {
+      "name": "history_unchanged",
+      "passed": true
+    },
+    {
+      "name": "files_unchanged",
+      "passed": true
+    },
+    {
+      "name": "memories_unchanged",
+      "passed": true
+    },
+    {
+      "name": "same_account_can_login_again",
+      "passed": true
+    },
+    {
+      "name": "native_locale_uses_logout_wording",
+      "passed": true
+    },
+    {
+      "name": "native_locale_cache_invalidated_by_versioned_urls",
+      "passed": true
+    }
+  ]
+}
