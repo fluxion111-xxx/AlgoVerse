@@ -1,0 +1,68 @@
+{
+  "testedAt": "2026-11-28T11:44:43.561Z",
+  "modelRequests": 0,
+  "checks": [
+    {
+      "name": "new_visitor_defaults_to_simplified_chinese",
+      "passed": true
+    },
+    {
+      "name": "default_preference_is_not_authentication",
+      "passed": true
+    },
+    {
+      "name": "initial_document_uses_chinese_language",
+      "passed": true
+    },
+    {
+      "name": "new_versioned_native_entry_in_html",
+      "passed": true
+    },
+    {
+      "name": "explicit_language_is_preserved",
+      "passed": true
+    },
+    {
+      "name": "saved_chinese_preference_is_preserved",
+      "passed": true
+    },
+    {
+      "name": "locale_served_as_javascript",
+      "passed": true
+    },
+    {
+      "name": "locale_integrity_matches_manifest",
+      "passed": true
+    },
+    {
+      "name": "native_loader_contract_preserved",
+      "passed": true
+    },
+    {
+      "name": "all_english_keys_have_chinese_resources",
+      "passed": true,
+      "englishKeys": 4070,
+      "added": 2685
+    },
+    {
+      "name": "context_token_labels_localized",
+      "passed": true
+    },
+    {
+      "name": "upload_project_settings_and_tooltips_localized",
+      "passed": true
+    },
+    {
+      "name": "professional_model_names_are_not_translated",
+      "passed": true
+    },
+    {
+      "name": "native_entry_logic_is_byte_identical_except_locale_import",
+      "passed": true
+    },
+    {
+      "name": "no_remaining_native_english_fallback_keys",
+      "passed": true
+    }
+  ]
+}

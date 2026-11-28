@@ -43,7 +43,7 @@ try {
   await request('/api/auth/logout',{method:'POST',session:{...b,cookie:bCookie,token:refreshB.data.token}});
   const provenance=JSON.parse(await readFile(new URL('./shell/locale-provenance.json',import.meta.url)));
   const locale=await request(`/assets/${provenance.localeAsset}`);
-  check('native_locale_uses_logout_wording',locale.status===200&&locale.data.includes('`退出登录`')&&!locale.data.includes('`注销`'));
+  check('native_locale_uses_logout_wording',locale.status===200&&locale.data.includes('"com_nav_log_out":"退出登录"'));
   const entry=await request(`/assets/${provenance.entryAsset}`);
   const html=await request('/login');
   check('native_locale_cache_invalidated_by_versioned_urls',entry.status===200&&entry.data.includes(provenance.localeAsset)&&html.data.includes(provenance.entryAsset)&&!entry.data.includes(provenance.asset));

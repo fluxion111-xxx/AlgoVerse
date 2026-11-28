@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-27",
+  "timezone": "Asia/Shanghai",
+  "origin": "http://localhost:3088",
+  "accountType": "existing synthetic POC account",
+  "checks": [
+    { "name": "native_login_chinese", "passed": true },
+    { "name": "language_choices_chinese", "passed": true },
+    { "name": "native_language_switch_english_and_back", "passed": true },
+    { "name": "general_chat_speech_data_account_settings_reviewed", "passed": true },
+    { "name": "langfuse_labels_translated_without_enabling_connection", "passed": true },
+    { "name": "context_popup_and_token_statistics", "passed": true, "observed": "上下文窗口：已用 23 / 12.8万 Token（0%）", "note": "Existing imported synthetic conversation metadata; no new inference." },
+    { "name": "projects_list_empty_state_and_create_dialog", "passed": true, "projectCreated": false },
+    { "name": "native_file_manager_toolbar", "passed": true },
+    { "name": "synthetic_text_file_upload", "passed": true, "file": "localization-check.txt" },
+    { "name": "attachment_survives_reload_and_type_is_chinese", "passed": true, "type": "文档", "lang": "zh-Hans" },
+    { "name": "synthetic_upload_removed_from_draft", "passed": true },
+    { "name": "native_logout_retains_chinese", "passed": true },
+    { "name": "required_email_and_password_errors_chinese", "passed": true },
+    { "name": "registration_labels_and_removed_logo_preserved", "passed": true, "accountCreated": false },
+    { "name": "native_relogin_retains_simplified_chinese", "passed": true, "lang": "zh-Hans" },
+    { "name": "four_original_model_names_retained", "passed": true },
+    { "name": "mobile_390x844_no_horizontal_overflow", "passed": true, "navigationTop": 0 },
+    { "name": "viewport_restored", "passed": true, "width": 1280 }
+  ],
+  "knownRemaining": [
+    "Native file manager dates still use English month abbreviations, e.g. 27 Nov 2026.",
+    "Browser-provided speech voice names retain their original names.",
+    "Raw external provider errors, uploaded content and user-supplied names are not forcibly translated."
+  ],
+  "modelRequests": 0,
+  "realCredentialsExported": false,
+  "productionChanged": false
+}

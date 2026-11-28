@@ -1,4 +1,5 @@
-// Navigation only: no auth tokens, native chat state, storage or model requests.
+// Outer navigation and fixed upstream control labels only.
+// No auth tokens, native chat state, storage or model requests.
 (() => {
   const entry = new URL(window.location.href);
   const topic = entry.searchParams.get('av_topic');
@@ -47,6 +48,89 @@
       sync();layoutObserver=new MutationObserver(sync);layoutObserver.observe(layout,{attributes:true,attributeFilter:['style']});
     };
     findLayout();new MutationObserver(findLayout).observe(root,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
+
+// A few upstream shared controls have literal English aria labels instead of i18n keys.
+// Keep original labels for other languages. Never replaces user or message text.
+(() => {
+  const fixed = new Map([
+    ['Show secret','显示内容'],['Hide secret','隐藏内容'],
+    ['Increase Value','增大数值'],['Decrease Value','减小数值'],
+    ['Resize sidebar','调整侧边栏宽度'],['Conversations','对话列表'],
+    ['Notifications (F8)','通知（F8）'],
+    ['Login form','登录表单'],['Registration form','注册表单'],
+    ['Submit registration','注册'],['Login','登录'],
+    ['Password reset form','重置密码表单'],['Continue with password reset','继续重置密码'],
+    ['Dismiss banner','关闭公告'],['Bookmark form','书签表单'],
+    ['Close added conversation','移除附加对话'],['Spinner','正在加载'],
+    ['Add Bookmark','添加书签'],['cancel','取消'],
+    ['Artifacts panel','内容预览面板'],['Agent configuration form','智能体配置表单'],
+    ['Settings','设置'],['Tabs','标签页'],['Select all','全选'],
+    ['pagination','分页导航'],['Go to previous page','上一页'],['Go to next page','下一页'],
+    ['OpenID Logo','OpenID 标识'],['SAML Logo','SAML 标识'],
+    ['Agent avatar','智能体头像'],['avatar','头像'],
+    ['View Preview image in full size','查看图片原图'],
+    ['Search...','搜索…'],['Set example input. Example is ignored if empty.','填写示例输入。留空则忽略。'],
+  ]);
+  function mount() {
+    // Native dialogs render through portals outside #root.
+    const root=document.body;if(!root)return;
+    const originals=new WeakMap(),tracked=new Set(),textOriginals=new WeakMap(),textTracked=new Set();
+    const chinese=()=>/^zh(?:-Hans|-CN|-SG)?$/i.test(document.documentElement.lang);
+    // Only fixed slots in native shared controls. Never scans chat/user text nodes.
+    const slots=[
+      ['button[aria-label="删除所选项目"] > span.ms-2',new Map([['Delete','删除']])],
+      ['td[colspan].p-4.text-center',new Map([['No data available','暂无数据']])],
+      ['nav[aria-label="分页导航"] span',new Map([['Previous','上一页'],['Next','下一页'],['Page link','页码链接'],['More pages','更多页']])],
+      ['button.absolute > span.sr-only',new Map([['Close','关闭']])],
+      ['button.relative.overflow-hidden.rounded-2xl[aria-label] div.text-text-secondary.truncate[title]',new Map([['Document','文档'],['Image','图片'],['Spreadsheet','电子表格'],['Presentation','演示文稿'],['Text','文本'],['Code','代码'],['Audio','音频'],['Video','视频'],['Archive','压缩包'],['File','文件']])],
+    ];
+    function labelText(el){
+      if(!chinese()||!(el instanceof Element)||el.childElementCount)return;
+      for(const [selector,values]of slots)if(el.matches(selector)){
+        const original=el.textContent.trim();if(!values.has(original))continue;
+        const originalTitle=el.getAttribute('title')===original?original:null;
+        textOriginals.set(el,{original,translated:values.get(original),originalTitle});textTracked.add(el);el.textContent=values.get(original);
+        if(originalTitle)el.setAttribute('title',values.get(original));
+      }
+    }
+    function apply(el) {
+      if(!(el instanceof Element))return;
+      for(const attr of ['aria-label','title','alt','placeholder']){
+        const current=el.getAttribute(attr);
+        const translation=fixed.get(current)??(attr==='alt'&&current?.endsWith("'s avatar")?`${current.slice(0,-9)}的头像`:null);
+        if(!translation)continue;
+        if(!chinese())continue;
+        const saved=originals.get(el)||{};saved[attr]=current;originals.set(el,saved);tracked.add(el);
+        el.setAttribute(attr,translation);
+      }
+      labelText(el);
+      if(el.matches('button[aria-label],nav[aria-label]'))el.querySelectorAll('span').forEach(labelText);
+    }
+    function scan(node){apply(node);node.querySelectorAll?.('[aria-label],[title],[alt],[placeholder],button > span,td[colspan],nav[aria-label] span').forEach(apply);}
+    function languageChanged(){
+      if(chinese()){scan(root);return;}
+      for(const el of tracked){
+        if(!el.isConnected){tracked.delete(el);continue;}
+        for(const [attr,value]of Object.entries(originals.get(el)||{})){
+          const translation=fixed.get(value)??(attr==='alt'&&value.endsWith("'s avatar")?`${value.slice(0,-9)}的头像`:null);
+          if(el.getAttribute(attr)===translation)el.setAttribute(attr,value);
+        }
+      }
+      for(const el of textTracked){if(!el.isConnected){textTracked.delete(el);continue;}const saved=textOriginals.get(el);if(el.textContent===saved.translated)el.textContent=saved.original;if(saved.originalTitle&&el.getAttribute('title')===saved.translated)el.setAttribute('title',saved.originalTitle);}
+    }
+    scan(root);
+    new MutationObserver(records=>{
+      for(const record of records){
+        if(record.type==='attributes')apply(record.target);
+        else {for(const node of record.addedNodes)if(node instanceof Element)scan(node);else if(node.nodeType===Node.TEXT_NODE)labelText(node.parentElement);}
+      }
+      for(const el of tracked)if(!el.isConnected)tracked.delete(el);
+      for(const el of textTracked)if(!el.isConnected)textTracked.delete(el);
+    }).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','title','alt','placeholder']});
+    new MutationObserver(languageChanged).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();

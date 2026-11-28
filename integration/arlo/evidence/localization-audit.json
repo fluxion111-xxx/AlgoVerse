@@ -1,0 +1,394 @@
+{
+  "englishKeys": 4070,
+  "nativeChineseKeys": 1447,
+  "originalMissing": 2685,
+  "overrides": 2771,
+  "added": 2685,
+  "remainingFallbackKeys": [],
+  "literalCandidates": [
+    {
+      "file": "client/src/components/Auth/Login.tsx",
+      "line": 101,
+      "kind": "alt",
+      "text": "OpenID Logo"
+    },
+    {
+      "file": "client/src/components/Auth/LoginForm.tsx",
+      "line": 99,
+      "kind": "aria-label",
+      "text": "Login form"
+    },
+    {
+      "file": "client/src/components/Auth/Registration.tsx",
+      "line": 153,
+      "kind": "aria-label",
+      "text": "Registration form"
+    },
+    {
+      "file": "client/src/components/Auth/Registration.tsx",
+      "line": 234,
+      "kind": "aria-label",
+      "text": "Submit registration"
+    },
+    {
+      "file": "client/src/components/Auth/Registration.tsx",
+      "line": 253,
+      "kind": "aria-label",
+      "text": "Login"
+    },
+    {
+      "file": "client/src/components/Auth/RequestPasswordReset.tsx",
+      "line": 95,
+      "kind": "aria-label",
+      "text": "Password reset form"
+    },
+    {
+      "file": "client/src/components/Auth/RequestPasswordReset.tsx",
+      "line": 141,
+      "kind": "aria-label",
+      "text": "Continue with password reset"
+    },
+    {
+      "file": "client/src/components/Auth/ResetPassword.tsx",
+      "line": 81,
+      "kind": "aria-label",
+      "text": "Password reset form"
+    },
+    {
+      "file": "client/src/components/Auth/SocialLoginRender.tsx",
+      "line": 94,
+      "kind": "alt",
+      "text": "OpenID Logo"
+    },
+    {
+      "file": "client/src/components/Auth/SocialLoginRender.tsx",
+      "line": 111,
+      "kind": "alt",
+      "text": "SAML Logo"
+    },
+    {
+      "file": "client/src/components/Banners/Banner.tsx",
+      "line": 74,
+      "kind": "aria-label",
+      "text": "Dismiss banner"
+    },
+    {
+      "file": "client/src/components/Bookmarks/BookmarkForm.tsx",
+      "line": 83,
+      "kind": "aria-label",
+      "text": "Bookmark form"
+    },
+    {
+      "file": "client/src/components/Channels/Links.tsx",
+      "line": 175,
+      "kind": "title",
+      "text": "com_ui_channel_link_revoke_title"
+    },
+    {
+      "file": "client/src/components/Chat/Input/AddedConvo.tsx",
+      "line": 57,
+      "kind": "aria-label",
+      "text": "Close added conversation"
+    },
+    {
+      "file": "client/src/components/Chat/Input/ChatForm.tsx",
+      "line": 721,
+      "kind": "placeholder",
+      "text": "com_ui_add_model_preset"
+    },
+    {
+      "file": "client/src/components/Chat/Menus/BookmarkMenu.tsx",
+      "line": 27,
+      "kind": "aria-label",
+      "text": "Spinner"
+    },
+    {
+      "file": "client/src/components/Chat/Menus/Bookmarks/BookmarkMenuItems.tsx",
+      "line": 37,
+      "kind": "aria-label",
+      "text": "Add Bookmark"
+    },
+    {
+      "file": "client/src/components/Chat/Menus/PresetsMenu.tsx",
+      "line": 140,
+      "kind": "aria-label",
+      "text": "cancel"
+    },
+    {
+      "file": "client/src/components/Chat/Trace/Inspector.tsx",
+      "line": 158,
+      "kind": "label",
+      "text": "com_ui_trace_input"
+    },
+    {
+      "file": "client/src/components/Chat/Trace/Inspector.tsx",
+      "line": 159,
+      "kind": "label",
+      "text": "com_ui_trace_output"
+    },
+    {
+      "file": "client/src/components/Chat/Trace/Inspector.tsx",
+      "line": 160,
+      "kind": "label",
+      "text": "com_ui_trace_metadata"
+    },
+    {
+      "file": "client/src/components/Chat/Trace/Inspector.tsx",
+      "line": 252,
+      "kind": "label",
+      "text": "com_ui_trace_tool_sent"
+    },
+    {
+      "file": "client/src/components/Chat/Trace/Inspector.tsx",
+      "line": 256,
+      "kind": "label",
+      "text": "com_ui_trace_tool_returned"
+    },
+    {
+      "file": "client/src/components/Chat/Trace/Inspector.tsx",
+      "line": 437,
+      "kind": "title",
+      "text": "com_ui_trace_timing"
+    },
+    {
+      "file": "client/src/components/Chat/Trace/Inspector.tsx",
+      "line": 439,
+      "kind": "title",
+      "text": "com_ui_trace_model"
+    },
+    {
+      "file": "client/src/components/Chat/Trace/Inspector.tsx",
+      "line": 444,
+      "kind": "title",
+      "text": "com_ui_trace_usage"
+    },
+    {
+      "file": "client/src/components/Chat/Trace/Inspector.tsx",
+      "line": 446,
+      "kind": "title",
+      "text": "com_ui_trace_identifiers"
+    },
+    {
+      "file": "client/src/components/Conversations/Conversations.tsx",
+      "line": 658,
+      "kind": "aria-label",
+      "text": "Conversations"
+    },
+    {
+      "file": "client/src/components/Endpoints/Icon.tsx",
+      "line": 81,
+      "kind": "alt",
+      "text": "avatar"
+    },
+    {
+      "file": "client/src/components/Endpoints/Settings/Examples.tsx",
+      "line": 44,
+      "kind": "placeholder",
+      "text": "Set example input. Example is ignored if empty."
+    },
+    {
+      "file": "client/src/components/Prompts/sidebar/FilterPrompts.tsx",
+      "line": 122,
+      "kind": "label",
+      "text": "Filter:"
+    },
+    {
+      "file": "client/src/components/Share/ShareArtifacts.tsx",
+      "line": 216,
+      "kind": "aria-label",
+      "text": "Artifacts panel"
+    },
+    {
+      "file": "client/src/components/SidePanel/Agents/AgentPanel.tsx",
+      "line": 1054,
+      "kind": "aria-label",
+      "text": "Agent configuration form"
+    },
+    {
+      "file": "client/src/components/SidePanel/Agents/AgentTool.tsx",
+      "line": 124,
+      "kind": "jsxText",
+      "text": "&quot;"
+    },
+    {
+      "file": "client/src/components/SidePanel/Agents/AgentTool.tsx",
+      "line": 124,
+      "kind": "jsxText",
+      "text": "&quot;"
+    },
+    {
+      "file": "client/src/components/SidePanel/Agents/Channels.tsx",
+      "line": 747,
+      "kind": "label",
+      "text": "com_ui_channels_loading"
+    },
+    {
+      "file": "client/src/components/SidePanel/Agents/Images.tsx",
+      "line": 44,
+      "kind": "alt",
+      "text": "Agent avatar"
+    },
+    {
+      "file": "client/src/components/SidePanel/Builder/Action.tsx",
+      "line": 32,
+      "kind": "aria-label",
+      "text": "Settings"
+    },
+    {
+      "file": "client/src/components/SidePanel/Builder/ActionsAuth.tsx",
+      "line": 239,
+      "kind": "placeholder",
+      "text": "<HIDDEN>"
+    },
+    {
+      "file": "client/src/components/SidePanel/Builder/ActionsAuth.tsx",
+      "line": 258,
+      "kind": "placeholder",
+      "text": "X-Api-Key"
+    },
+    {
+      "file": "client/src/components/SidePanel/Builder/ActionsAuth.tsx",
+      "line": 281,
+      "kind": "placeholder",
+      "text": "<HIDDEN>"
+    },
+    {
+      "file": "client/src/components/SidePanel/Builder/ActionsAuth.tsx",
+      "line": 290,
+      "kind": "placeholder",
+      "text": "<HIDDEN>"
+    },
+    {
+      "file": "client/src/components/SidePanel/Builder/ActionsInput.tsx",
+      "line": 279,
+      "kind": "placeholder",
+      "text": "https://api.example-weather-app.com/privacy"
+    },
+    {
+      "file": "client/src/components/SidePanel/Builder/Images.tsx",
+      "line": 44,
+      "kind": "alt",
+      "text": "GPT"
+    },
+    {
+      "file": "client/src/components/SidePanel/MCPBuilder/MCPServerDialog/sections/AuthSection.tsx",
+      "line": 191,
+      "kind": "placeholder",
+      "text": "X-Api-Key"
+    },
+    {
+      "file": "client/src/components/SidePanel/MCPBuilder/MCPServerDialog/sections/AuthSection.tsx",
+      "line": 267,
+      "kind": "placeholder",
+      "text": "https://..."
+    },
+    {
+      "file": "client/src/components/SidePanel/MCPBuilder/MCPServerDialog/sections/AuthSection.tsx",
+      "line": 277,
+      "kind": "placeholder",
+      "text": "https://..."
+    },
+    {
+      "file": "client/src/components/SidePanel/MCPBuilder/MCPServerDialog/sections/AuthSection.tsx",
+      "line": 288,
+      "kind": "placeholder",
+      "text": "read write"
+    },
+    {
+      "file": "client/src/components/SidePanel/MCPBuilder/MCPServerDialog/sections/AuthSection.tsx",
+      "line": 373,
+      "kind": "placeholder",
+      "text": "api://<client-id>/Mcp.Tools.ReadWrite"
+    },
+    {
+      "file": "client/src/components/UnifiedSidebar/Sidebar.tsx",
+      "line": 62,
+      "kind": "aria-label",
+      "text": "Resize sidebar"
+    },
+    {
+      "file": "packages/client/src/components/AnimatedTabs.tsx",
+      "line": 130,
+      "kind": "aria-label",
+      "text": "Tabs"
+    },
+    {
+      "file": "packages/client/src/components/DataTable.tsx",
+      "line": 216,
+      "kind": "jsxText",
+      "text": "Delete"
+    },
+    {
+      "file": "packages/client/src/components/DataTable.tsx",
+      "line": 265,
+      "kind": "aria-label",
+      "text": "Select all"
+    },
+    {
+      "file": "packages/client/src/components/DataTable.tsx",
+      "line": 446,
+      "kind": "placeholder",
+      "text": "Search..."
+    },
+    {
+      "file": "packages/client/src/components/DataTable.tsx",
+      "line": 519,
+      "kind": "jsxText",
+      "text": "No data available"
+    },
+    {
+      "file": "packages/client/src/components/OriginalDialog.tsx",
+      "line": 392,
+      "kind": "jsxText",
+      "text": "Close"
+    },
+    {
+      "file": "packages/client/src/components/Pagination.tsx",
+      "line": 13,
+      "kind": "aria-label",
+      "text": "pagination"
+    },
+    {
+      "file": "packages/client/src/components/Pagination.tsx",
+      "line": 64,
+      "kind": "jsxText",
+      "text": "Page link"
+    },
+    {
+      "file": "packages/client/src/components/Pagination.tsx",
+      "line": 74,
+      "kind": "aria-label",
+      "text": "Go to previous page"
+    },
+    {
+      "file": "packages/client/src/components/Pagination.tsx",
+      "line": 80,
+      "kind": "jsxText",
+      "text": "Previous"
+    },
+    {
+      "file": "packages/client/src/components/Pagination.tsx",
+      "line": 90,
+      "kind": "aria-label",
+      "text": "Go to next page"
+    },
+    {
+      "file": "packages/client/src/components/Pagination.tsx",
+      "line": 95,
+      "kind": "jsxText",
+      "text": "Next"
+    },
+    {
+      "file": "packages/client/src/components/Pagination.tsx",
+      "line": 111,
+      "kind": "jsxText",
+      "text": "More pages"
+    },
+    {
+      "file": "packages/client/src/components/SplitText.tsx",
+      "line": 193,
+      "kind": "jsxText",
+      "text": "&nbsp;"
+    }
+  ]
+}
