@@ -65,6 +65,8 @@ services:
       OPENID_USE_PKCE: "true"
       OPENID_GENERATE_NONCE: "true"
       OPENID_REUSE_TOKENS: "false"
+      OPENID_USE_END_SESSION_ENDPOINT: "true"
+      OPENID_POST_LOGOUT_REDIRECT_URI: https://chat.p2a.localhost:3443/login
       OPENID_AUTO_REDIRECT: "false"
       OPENID_BUTTON_LABEL: 统一登录
       DEBUG_LOGGING: "false"
@@ -101,6 +103,7 @@ services:
     mem_limit: 96m
     ports: ["127.0.0.1:3443:3443"]
     volumes:
+      - ./manual:/usr/share/nginx/p2a-manual:ro
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./proxy-headers.conf:/etc/nginx/p2a-proxy-headers.conf:ro
       - ../../integration/arlo/shell:/usr/share/nginx/algoverse:ro

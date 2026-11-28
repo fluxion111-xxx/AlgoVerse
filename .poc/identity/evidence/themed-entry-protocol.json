@@ -1,0 +1,881 @@
+{
+  "testedAt": "2026-11-28T15:21:17.269Z",
+  "modelRequests": 0,
+  "browserAutomation": false,
+  "tlsVerification": true,
+  "syntheticOnly": true,
+  "results": [
+    {
+      "name": "real_main_ready",
+      "passed": true
+    },
+    {
+      "name": "first_visit_stays_on_real_home",
+      "passed": true
+    },
+    {
+      "name": "home_has_modal_markup_and_three_entries",
+      "passed": true
+    },
+    {
+      "name": "home_entry_has_requested_copy_without_fake_password_fields",
+      "passed": true
+    },
+    {
+      "name": "first_visit_has_no_authenticated_identity_or_dismissal",
+      "passed": true
+    },
+    {
+      "name": "old_welcome_returns_to_home",
+      "passed": true
+    },
+    {
+      "name": "legacy_login_opens_home_modal",
+      "passed": true
+    },
+    {
+      "name": "legacy_register_opens_home_modal",
+      "passed": true
+    },
+    {
+      "name": "modal_dismiss_json_does_not_navigate",
+      "passed": true
+    },
+    {
+      "name": "dismissal_persists_without_granting_identity",
+      "passed": true
+    },
+    {
+      "name": "dismissed_visitor_keeps_real_home",
+      "passed": true
+    },
+    {
+      "name": "guest_entry_works",
+      "passed": true
+    },
+    {
+      "name": "real_home_design_preserved",
+      "passed": true
+    },
+    {
+      "name": "guest_experiments",
+      "passed": true
+    },
+    {
+      "name": "guest_learning-path",
+      "passed": true
+    },
+    {
+      "name": "guest_ai_requires_login",
+      "passed": true
+    },
+    {
+      "name": "guest_cross_origin_denied",
+      "passed": true
+    },
+    {
+      "name": "guest_temporary_workflow_saved",
+      "passed": true
+    },
+    {
+      "name": "registration_native_signin_start",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "registration_code_pkce_state_nonce",
+      "passed": true
+    },
+    {
+      "name": "registration_prompt_create",
+      "passed": true
+    },
+    {
+      "name": "registration_native_theme_title_and_subtitle",
+      "passed": true
+    },
+    {
+      "name": "registration_real_provider_password_form",
+      "passed": true
+    },
+    {
+      "name": "registration_native_guest_and_close_return_to_main",
+      "passed": true
+    },
+    {
+      "name": "registration_theme_stylesheet_link",
+      "passed": true
+    },
+    {
+      "name": "registration_theme_stylesheet_served",
+      "passed": true
+    },
+    {
+      "name": "registration_native_password_toggle_script_served",
+      "passed": true
+    },
+    {
+      "name": "registration_input_hint_script_link",
+      "passed": true
+    },
+    {
+      "name": "registration_input_hint_script_served",
+      "passed": true
+    },
+    {
+      "name": "native_registration_form",
+      "passed": true
+    },
+    {
+      "name": "registration_creates_real_main_session",
+      "passed": true,
+      "status": 200,
+      "callbackStatus": 200
+    },
+    {
+      "name": "registration_returns_to_requested_query_and_fragment",
+      "passed": true
+    },
+    {
+      "name": "registration_native_provider_logout",
+      "passed": true
+    },
+    {
+      "name": "registration_provider_logout_completed",
+      "passed": true
+    },
+    {
+      "name": "A_native_signin_start",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "A_code_pkce_state_nonce",
+      "passed": true
+    },
+    {
+      "name": "A_native_theme_title_and_subtitle",
+      "passed": true
+    },
+    {
+      "name": "A_real_provider_password_form",
+      "passed": true
+    },
+    {
+      "name": "A_native_guest_and_close_return_to_main",
+      "passed": true
+    },
+    {
+      "name": "A_theme_stylesheet_link",
+      "passed": true
+    },
+    {
+      "name": "A_theme_stylesheet_served",
+      "passed": true
+    },
+    {
+      "name": "A_native_password_toggle_script_served",
+      "passed": true
+    },
+    {
+      "name": "A_input_hint_script_link",
+      "passed": true
+    },
+    {
+      "name": "A_input_hint_script_served",
+      "passed": true
+    },
+    {
+      "name": "A_native_keycloak_form",
+      "passed": true
+    },
+    {
+      "name": "A_main_session_created",
+      "passed": true,
+      "status": 200,
+      "callbackStatus": 200
+    },
+    {
+      "name": "A_return_query_and_fragment_preserved",
+      "passed": true
+    },
+    {
+      "name": "A_logout_credential_not_exposed",
+      "passed": true
+    },
+    {
+      "name": "A_main_enters_native_arlo",
+      "passed": true
+    },
+    {
+      "name": "A_second_app_no_password",
+      "passed": true,
+      "passwordForms": 0
+    },
+    {
+      "name": "A_native_refresh",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "A_native_user_authenticated",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "A_ordinary_user_role",
+      "passed": true,
+      "role": "USER"
+    },
+    {
+      "name": "A_same_issuer_subject",
+      "passed": true,
+      "subjectHash": "12d463fa4d3087342d2f83678e19a5f495bcd8f43307bf76c6a1008cae995e20",
+      "hasSessionId": true
+    },
+    {
+      "name": "A_entry_logout_native_provider_logout",
+      "passed": true
+    },
+    {
+      "name": "A_entry_logout_provider_logout_completed",
+      "passed": true
+    },
+    {
+      "name": "entry_main_logout_rejects_old_cookie",
+      "passed": true
+    },
+    {
+      "name": "entry_main_logout_rejects_chat_token_before_expiry",
+      "passed": true
+    },
+    {
+      "name": "B_entry_native_signin_start",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "B_entry_code_pkce_state_nonce",
+      "passed": true
+    },
+    {
+      "name": "B_entry_native_theme_title_and_subtitle",
+      "passed": true
+    },
+    {
+      "name": "B_entry_real_provider_password_form",
+      "passed": true
+    },
+    {
+      "name": "B_entry_native_guest_and_close_return_to_main",
+      "passed": true
+    },
+    {
+      "name": "B_entry_theme_stylesheet_link",
+      "passed": true
+    },
+    {
+      "name": "B_entry_theme_stylesheet_served",
+      "passed": true
+    },
+    {
+      "name": "B_entry_native_password_toggle_script_served",
+      "passed": true
+    },
+    {
+      "name": "B_entry_input_hint_script_link",
+      "passed": true
+    },
+    {
+      "name": "B_entry_input_hint_script_served",
+      "passed": true
+    },
+    {
+      "name": "B_entry_native_keycloak_form",
+      "passed": true
+    },
+    {
+      "name": "B_entry_main_session_created",
+      "passed": true,
+      "status": 200,
+      "callbackStatus": 200
+    },
+    {
+      "name": "B_entry_return_query_and_fragment_preserved",
+      "passed": true
+    },
+    {
+      "name": "B_entry_logout_credential_not_exposed",
+      "passed": true
+    },
+    {
+      "name": "B_entry_main_enters_native_arlo",
+      "passed": true
+    },
+    {
+      "name": "B_entry_second_app_no_password",
+      "passed": true,
+      "passwordForms": 0
+    },
+    {
+      "name": "B_entry_native_refresh",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "B_entry_native_user_authenticated",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "B_entry_ordinary_user_role",
+      "passed": true,
+      "role": "USER"
+    },
+    {
+      "name": "B_entry_same_issuer_subject",
+      "passed": true,
+      "subjectHash": "c2daddb85a7dd7ced141748b1a04435dde6c4c7d016ced9e46b961fa6e729b4a",
+      "hasSessionId": true
+    },
+    {
+      "name": "entry_two_accounts_have_distinct_subjects",
+      "passed": true
+    },
+    {
+      "name": "entry_native_chat_logout_returns_provider",
+      "passed": true
+    },
+    {
+      "name": "entry_chat_logout_revokes_main_session",
+      "passed": true
+    },
+    {
+      "name": "entry_chat_logout_rejects_old_bearer",
+      "passed": true
+    }
+  ],
+  "trace": [
+    {
+      "stage": "readiness",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/health",
+      "status": 200
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/identity",
+      "status": 401
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/welcome",
+      "status": 307
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/login",
+      "status": 307
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/register",
+      "status": 307
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/identity/guest",
+      "status": 200
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/identity",
+      "status": 401
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/identity/guest",
+      "status": 303
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/experiments",
+      "status": 200
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/learning-path",
+      "status": 200
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/ai-tutor",
+      "status": 307
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/identity/guest",
+      "status": 403
+    },
+    {
+      "stage": "guest",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/experiments/history",
+      "status": 201
+    },
+    {
+      "stage": "registration",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/auth/sign-in/social",
+      "status": 200
+    },
+    {
+      "stage": "registration",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/auth",
+      "status": 200
+    },
+    {
+      "stage": "registration",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/resources/59183/login/p2a/css/algoverse-auth-v3.css",
+      "status": 200
+    },
+    {
+      "stage": "registration",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/resources/59183/login/p2a/js/passwordVisibility.js",
+      "status": 200
+    },
+    {
+      "stage": "registration",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/resources/59183/login/p2a/js/form-presentation-v1.js",
+      "status": 200
+    },
+    {
+      "stage": "registration",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/realms/algoverse-p2a/login-actions/registration",
+      "status": 302
+    },
+    {
+      "stage": "registration",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/auth/callback/keycloak-p2a",
+      "status": 302
+    },
+    {
+      "stage": "registration",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "registration",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/identity",
+      "status": 200
+    },
+    {
+      "stage": "registration",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/identity/sign-out",
+      "status": 200
+    },
+    {
+      "stage": "registration",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/logout",
+      "status": 302
+    },
+    {
+      "stage": "registration",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/welcome",
+      "status": 307
+    },
+    {
+      "stage": "registration",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/auth/sign-in/social",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/auth",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/resources/59183/login/p2a/css/algoverse-auth-v3.css",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/resources/59183/login/p2a/js/passwordVisibility.js",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/resources/59183/login/p2a/js/form-presentation-v1.js",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/realms/algoverse-p2a/login-actions/authenticate",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/auth/callback/keycloak-p2a",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/identity",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/auth/get-session",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/ai-tutor",
+      "status": 307
+    },
+    {
+      "stage": "A",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/oauth/openid",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/auth",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/oauth/openid/callback",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/auth/refresh",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/user",
+      "status": 200
+    },
+    {
+      "stage": "A_entry_logout",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/identity/sign-out",
+      "status": 200
+    },
+    {
+      "stage": "A_entry_logout",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/logout",
+      "status": 302
+    },
+    {
+      "stage": "A_entry_logout",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/welcome",
+      "status": 307
+    },
+    {
+      "stage": "A_entry_logout",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "A_entry_logout",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/identity",
+      "status": 401
+    },
+    {
+      "stage": "A_entry_logout",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/user",
+      "status": 401
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/auth/sign-in/social",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/auth",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/resources/59183/login/p2a/css/algoverse-auth-v3.css",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/resources/59183/login/p2a/js/passwordVisibility.js",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/resources/59183/login/p2a/js/form-presentation-v1.js",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/realms/algoverse-p2a/login-actions/authenticate",
+      "status": 302
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/auth/callback/keycloak-p2a",
+      "status": 302
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/identity",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/auth/get-session",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/ai-tutor",
+      "status": 307
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/oauth/openid",
+      "status": 302
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/auth",
+      "status": 302
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/oauth/openid/callback",
+      "status": 302
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/auth/refresh",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/user",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/logout",
+      "status": 302
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/identity",
+      "status": 401
+    },
+    {
+      "stage": "B_entry",
+      "origin": "https://chat.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/user",
+      "status": 401
+    }
+  ],
+  "limitations": [
+    "HTTP protocol checks do not prove browser SameSite behavior, visual layout, or UI cache clearing."
+  ]
+}

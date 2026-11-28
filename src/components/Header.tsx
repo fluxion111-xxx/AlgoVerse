@@ -5,6 +5,7 @@ import { Icon } from "@iconify/react";
 import { usePathname } from "next/navigation";
 import { NavigationLink } from "./NavigationLink";
 import { SiteLinks } from "./SiteLinks";
+import { AccountEntry } from "./AccountEntry";
 
 export function Header({ children, action }: { children?: ReactNode; action?: { href: string; label: string } }) {
   const [open, setOpen] = useState(false);
@@ -28,6 +29,7 @@ export function Header({ children, action }: { children?: ReactNode; action?: { 
       </NavigationLink>
       <nav className="editorial-nav" aria-label="主导航"><SiteLinks /></nav>
       <div className="editorial-header-actions">
+        <AccountEntry />
         {children}
         {actionHref.startsWith("#")
           ? <a className="editorial-nav-cta" href={actionHref}>{actionLabel}</a>

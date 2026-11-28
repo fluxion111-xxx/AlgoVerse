@@ -1,0 +1,46 @@
+{
+  "testedAt": "2026-11-28T12:30:04.565Z",
+  "ca": {
+    "subject": "CN=AlgoVerse P2A Synthetic Local CA",
+    "isCA": true,
+    "validFrom": "Nov 27 12:48:44 2026 GMT",
+    "validTo": "Dec 27 12:48:44 2026 GMT",
+    "sha256": "40:6A:44:22:10:5E:C5:03:CA:88:0C:3B:8A:3A:A0:4C:C5:CA:56:48:BA:9D:C1:C9:11:83:6C:10:9D:56:13:87"
+  },
+  "leaf": {
+    "issuer": "CN=AlgoVerse P2A Synthetic Local CA",
+    "isCA": false,
+    "subjectAltName": "DNS:*.p2a.localhost",
+    "keyUsage": [
+      "1.3.6.1.5.5.7.3.1"
+    ],
+    "validFrom": "Nov 27 12:48:44 2026 GMT",
+    "validTo": "Dec  4 12:48:44 2026 GMT",
+    "sha256": "9E:1A:46:64:59:6C:F1:90:AF:33:13:C1:30:94:92:69:E6:B8:18:5B:97:12:71:83:D6:E0:87:46:80:59:5F:CA",
+    "signedByExpectedCA": true,
+    "issuerMatchesCA": true
+  },
+  "results": [
+    {
+      "host": "app.p2a.localhost",
+      "hostnameMatched": true,
+      "tlsAuthorized": true,
+      "servedLeafMatches": true,
+      "httpStatus": 200
+    },
+    {
+      "host": "auth.p2a.localhost",
+      "hostnameMatched": true,
+      "tlsAuthorized": true,
+      "servedLeafMatches": true,
+      "httpStatus": 404
+    },
+    {
+      "host": "chat.p2a.localhost",
+      "hostnameMatched": true,
+      "tlsAuthorized": true,
+      "servedLeafMatches": true,
+      "httpStatus": 200
+    }
+  ]
+}

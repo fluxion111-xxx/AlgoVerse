@@ -2,7 +2,41 @@
 
 日期：2026-11-28，Asia/Shanghai。
 
-**状态：隔离环境已建立，预检查通过；浏览器完整登录验收等待本地证书人工确认。尚不能标为两端账号互通已通过。**
+> 当前认证入口已改为原首页 Modal，Keycloak 真实表单按用户参考图定制。精修版新增 82 个协议断言全部通过；视觉一致性仍待人工确认。当前入口和 UI 证据见 [AUTH-MODAL-ACCEPTANCE.md](AUTH-MODAL-ACCEPTANCE.md)，下文保留原接入阶段记录。
+
+**最新状态（2026-11-28）：真实主站已接入 Better Auth + Keycloak，P2-A app 已由简易验证页替换为完整主站镜像；原生注册、登录和退出已产生实际数据库记录。104 个完整协议断言与 12 个 Cookie/退出专项断言全部通过，包括身份一致、第二端免重复输入密码、普通双账号隔离、双向退出、旧令牌即时失效和重新登录恢复历史。浏览器人工验收尚未完成。本轮没有修改证书信任库，没有使用浏览器自动化，没有切换现用阿洛或 Railway。当前实施与证据见 [MAIN-IDENTITY-LOCAL.md](MAIN-IDENTITY-LOCAL.md)。**
+
+> 下文保留此前的证书排查和原型阶段记录。“未提交凭据”“账号为 0”等描述仅表示对应历史时点，不能当作当前数据库状态。当前数据库和请求证据位于 `.poc/identity/evidence/main-identity-*.json`。
+
+### 授权修复与强制停止后的回滚（2026-11-28）
+
+已将运行配置中的公共 CA 与存档公共 CA 比较，指纹一致。导入脚本再次核验固定 SHA-256 与 Windows 指纹，并收紧本 POC 的 ca.key、server.key 文件权限，仅保留当前用户、管理员和 SYSTEM。未输出私钥、密码、Cookie 或 Token。
+
+当前用户根证书导入成功，证据为 `.poc/identity/evidence/trust-installed.json`，Trusted=true。启动脚本使用 `.poc/identity/private/chrome-p2a` 独立持久资料目录，未添加忽略证书或禁用 TLS 的标记。窗口清单出现新的“AlgoVerse · 身份验证”Chrome 窗口，句柄为 200952。
+
+读取新窗口时，Computer Use 明确因无法充分确定当前 Windows 浏览器 URL 以执行安全策略而停止本轮操作。该结果属于控制工具的安全阻塞，不能记为浏览器证书失败、应用登录失败或统一登录通过。本轮未提交任何合成凭据，身份一致、第二端免重复输入密码、跨端退出与双账号隔离仍待实际验收。
+
+随后停止登录测试并完成回滚。PowerShell 证书提供程序拒绝在非交互模式移除用户根证书，改用 Windows 原生 certutil 按唯一指纹删除，返回成功。Manage-LocalTrust.ps1 的 Remove 实现已相应修正。回滚证据为 `.poc/identity/evidence/trust-rollback.json`。
+
+回滚核对中，目标 CA 在 CurrentUser/Root 中不存在，在 LocalMachine/Root 中也不存在。当前用户根证书总数恢复为 61，排序后指纹集合的 SHA-256 与导入前一致。已仅向本次独立资料目录对应的 Chrome 进程发出正常关闭窗口请求。收紧后的私钥 ACL 保留，未删除浏览器资料或测试数据。未更改现用阿洛、首页、实验引擎或生产配置，没有调用模型。
+
+下文“仅提供方案”描述此前的授权状态，以本节的实际执行与回滚记录为准。
+
+### 最新证书诊断与手动验收方案
+
+本轮检查了 Chrome 进程父子关系、Windows Session、原生窗口句柄及浏览器工具连接。原生 Chrome 主进程 56256 由控制助手 40072 启动，窗口仍为 1249638，Session 为 1。内置浏览器是另一控制通道，验收页在其页签 6 中出现。原生 Chrome 与内置浏览器不共享一次证书确认或登录的证据。尚无法确认用户此前实际操作的是哪份浏览器资料或会话。窗口和进程证据见 `.poc/identity/evidence/browser-connection.json`。
+
+三个本地域名返回的叶证书均与预期指纹一致。CA 签名、SAN、服务器认证 EKU、非 CA 叶证书属性及有效期均通过检查。使用项目公共 CA 显式校验时三个域名握手成功。当前 Windows 用户及本机根证书库均无该测试 CA，因此仍有 `NET::ERR_CERT_AUTHORITY_INVALID`。证据见 `.poc/identity/evidence/tls-chain-diagnostics.json`。没有关闭 TLS、主机名或浏览器安全验证。
+
+已准备固定指纹的 `Manage-LocalTrust.ps1`，默认 Inspect 为只读。经批准后可向 CurrentUser/Root 导入这一张公共 CA，并收紧两个测试私钥文件的 ACL；Remove 只按固定指纹移除该 CA。另有 `Start-P2ABrowser.ps1`，固定独立持久 Chrome 数据目录。当前用户级根信任会覆盖使用其证书库的应用，独立浏览器资料并不隔离根信任。用户选择暂不修改信任库，因此 Install、Remove、ACL 收紧和独立浏览器启动均未执行。没有新增依赖。
+
+同时已准备手动验收工具。仅在 P2-A 代理提供 `/p2a-check/`，复用 LibreChat 原生认证、会话、导入、附件、记忆及 Key 接口，仅允许精确匹配的合成账号写测试样本。旧令牌仅保留在验收页内存中，用于自然到期前的重放，复制结果不含令牌。验收页的 8 位标记与服务器日志对应，后续无需靠窗口标题推断用户操作的会话。工具的 8 项部署检查通过，代理改动后的既有 10 项预检查及 7 项负向认证检查也通过。已登录后的工具动作仍未执行。
+
+只读 `observe.mjs` 已运行成功，按阶段保存两端账号映射、Keycloak 合成用户事件、会话数量及资源计数，仅输出 subject 和用户 ID 哈希，不读取密码、Cookie、Token 或 Key 内容。最新实测中，A/B 的主站账号映射与 LibreChat 用户均为 0，Keycloak 合成登录事件为 0，不能声称身份互通或隔离通过。Keycloak 两个客户端的 front-channel logout 均未启用，back-channel logout URL 均未配置，因此跨端即时撤销仍存在待补齐的缺口。
+
+完整的证书方案、范围说明、逐步手动验收、通过条件与回滚命令见 [P2A-MANUAL-ACCEPTANCE.md](P2A-MANUAL-ACCEPTANCE.md)。本轮只更新隔离验证工具、隔离代理与报告，未修改首页、实验引擎、现用阿洛、真实数据或生产环境。
+
+最新复核：用户报告主站出现“统一登录”、阿洛出现登录页后，本轮找回同一个 Guest 窗口（ID 1249638），未新建窗口。该窗口已最小化，恢复并置于前台后，实时截图与可访问性树仍显示主站为 Privacy error，普通刷新后也保持该状态。三个页签标题均为 Privacy error。当前受控窗口与用户描述存在差异，需要定位用户实际看到的登录页。未点击 Advanced 或继续链接，未提交合成凭据。本轮仅更新阻塞证据，没有修改认证或业务代码。身份一致、免重复登录、跨端退出和双账号隔离仍未取得本次浏览器验收结果。
 
 ### 本轮验收进度（2026-11-28）
 
@@ -12,9 +46,15 @@
 
 当前证据文件为 `.poc/identity/evidence/preflight.json`、`security-checks.json` 和 `browser-acceptance.json`。前两项是本轮实际接口检查，第三项记录浏览器阻塞。证书步骤须在本次已打开的三个受控页签完成。
 
-#### 已确认的退出缺口
+#### 原生退出复核与仍待完成的联动
 
-`.poc/identity/app/app/AuthButtons.tsx` 当前只调用 Better Auth 的 `signOut`，再刷新本应用。该代码没有显式发起 Keycloak 的会话结束，也没有撤销另一应用的会话。LibreChat 原生 `LogoutController.js` 会清除自己的 Cookie 与会话，并可通过 `OPENID_USE_END_SESSION_ENDPOINT` 接入身份源退出。它与 Better Auth 会话之间的全局退出联动仍须适配和测试。
+更正上一轮结论。安装的 Better Auth 1.7.28 的 Generic OAuth 插件已经通过 discovery 读取 `end_session_endpoint`，原生 `signOut` 能返回身份源退出 URL。仅根据调用按钮判断它只做本地退出，依据不足。实际源码见 `app/node_modules/better-auth/dist/plugins/generic-oauth/index.mjs` 的 `createEndSessionURL`，以及 `dist/api/routes/sign-out.mjs`。
+
+本轮调整独立验证端按钮，使用 `signOut({ callbackURL: '/', disableRedirect: true })` 后显式跳转到原生返回的 URL，移除原先立即刷新当前页面的竞争行为。隔离 LibreChat 启用 `OPENID_USE_END_SESSION_ENDPOINT=true`，原生退出后的回调固定到自己的 `/login`。没有改动 LibreChat 上游源码，也没有共享跨域 Cookie。
+
+独立 app 类型检查和 Docker 生产构建通过。已仅更新 P2-A 的 app、librechat 容器并重启 P2-A 代理，数据库容器及数据卷保留。更新后 10 项预检查和 7 项负向认证检查全部通过。现用阿洛的三个容器继续运行，未重建。
+
+这些改动接通两端各自的原生 RP-Initiated Logout，尚未证明 Keycloak 退出会即时撤销另一端的本地会话。当前客户端没有配置已验证的 back-channel logout 接收处理，且 LibreChat 使用原生本地 JWT，会话撤销与已有访问令牌拒绝必须分别验证。不能把身份源会话结束或 Cookie 清理直接记为两端凭证全部失效。跨端本地会话撤销、旧令牌重放拒绝与账号切换缓存检查仍待登录后完成。
 
 因此，本阶段尚不能承诺从任意一端退出后另一端立即失效。后续应使用成熟 OIDC 退出机制，并验证两端各自会话的实际失效。仅清理界面或跳转到登录页不足以通过验收。账号切换后还须验证旧刷新凭证失效、旧页面重新请求受拒绝，以及前一个账号的缓存数据不再显示。
 
@@ -34,6 +74,14 @@
 6. 仅在上述正向与负向检查全部取得证据后关闭 P2-A。主站业务表、游客认领和现用阿洛账号关联另阶段实施。
 
 本轮暂停点为浏览器安全警告的人工确认。主站首页、实验引擎、现用 LibreChat 配置及真实数据未修改，没有安装依赖或创建付费服务。
+
+#### 用户交回控制后的再次检查
+
+用户再次报告已确认三个证书并交回控制后，当前受控浏览器的页签列表为空。新建主站验证页再次实际返回 `NET::ERR_CERT_AUTHORITY_INVALID`，页面仍为 `chrome-error://chromewebdata/`。因此本轮没有提交合成凭据。无法从现有证据确认三个证书例外是否保存在当前受控浏览器会话中。需要在仍保留的当前页签完成人工确认后继续，不能据用户的确认消息直接记为浏览器已通过。
+
+官方机制参考：[Better Auth Generic OAuth 的 RP-Initiated Logout](https://better-auth.com/docs/plugins/generic-oauth)、[Keycloak 的退出端点](https://www.keycloak.org/securing-apps/oidc-layers)、[Keycloak 客户端退出联动](https://www.keycloak.org/docs/latest/server_admin/index.html)。部署版本的实际实现仍以本地源码与运行验收为准。
+
+为保留后续验收会话，本轮另通过原生 UI 打开本机 Chrome 的 Guest 窗口（窗口 ID 1249638），其中三个页签分别载入上述主站、身份源和隔离阿洛地址。三个页签均实际显示 Privacy error。没有选择个人 Chrome 资料，没有输入合成密码，也没有点击 Advanced 或继续链接。用户需在这个窗口手动确认，并保持整个 Guest 窗口打开到下一轮，关闭全部 Guest 窗口会丢弃该浏览器会话。该操作未导入 CA 或更改浏览器安全设置。
 
 ### 本轮浏览器复核（2026-11-27）
 

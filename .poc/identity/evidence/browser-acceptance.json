@@ -1,23 +1,16 @@
 {
   "date": "2026-11-28",
   "timezone": "Asia/Shanghai",
-  "status": "awaiting_manual_certificate_confirmation_in_controlled_browser",
+  "status": "browser_control_url_safety_blocked_CA_rolled_back",
   "userReportedConfirmation": true,
   "observations": [
     {
       "origin": "https://app.p2a.localhost:3443",
       "page": "chrome-error://chromewebdata/",
-      "error": "NET::ERR_CERT_AUTHORITY_INVALID"
-    },
-    {
-      "origin": "https://auth.p2a.localhost:3443",
-      "page": "chrome-error://chromewebdata/",
-      "error": "NET::ERR_CERT_AUTHORITY_INVALID"
-    },
-    {
-      "origin": "https://chat.p2a.localhost:3443",
-      "page": "chrome-error://chromewebdata/",
-      "error": "NET::ERR_CERT_AUTHORITY_INVALID"
+      "title": "Privacy error",
+      "windowId": 1249638,
+      "normalReloadAttempted": true,
+      "liveScreenshotChecked": true
     }
   ],
   "syntheticCredentialSubmissions": 0,
@@ -26,6 +19,21 @@
   "browserCertificateBypassPerformedByAgent": false,
   "modelRequests": 0,
   "productionSwitched": false,
-  "lastRecheckedAt": "2026-11-28T12:02:43.7499377Z",
-  "currentCheck": "Current controlled browser opened all three validation pages. All show NET::ERR_CERT_AUTHORITY_INVALID. No synthetic login submitted. Preflight 10/10 and negative authentication checks 7/7 passed with explicit CA verification. Cross-application logout needs implementation and acceptance."
+  "lastRecheckedAt": "2026-11-28T12:41:59.3050581Z",
+  "currentCheck": "User authorized pinned CA repair. CurrentUser root import succeeded and persistent dedicated Chrome launched. Reading window 200952 was stopped by Computer Use because current Windows browser URL could not be determined confidently enough for policy. No synthetic credentials submitted. CA removed by certutil using exact thumbprint; root set matches baseline (61 certificates).",
+  "nativeChromePreparation": {
+    "windowId": 1249638,
+    "profile": "Guest",
+    "origins": [
+      "https://app.p2a.localhost:3443",
+      "https://auth.p2a.localhost:3443",
+      "https://chat.p2a.localhost:3443"
+    ],
+    "result": "All three native Chrome tabs visibly show Privacy error. Window retained for manual confirmation. Keep this Guest window open across the next turn.",
+    "agentBypassedWarning": false
+  },
+  "trustInstallationExecuted": true,
+  "privateKeyAclTighteningExecuted": true,
+  "repeatCertificateBypassWorkflowStopped": true,
+  "trustRollbackVerified": true
 }

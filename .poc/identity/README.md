@@ -1,7 +1,10 @@
 # P2-A：统一登录隔离验证
 
-独立 Next.js 认证验证端、Keycloak、PostgreSQL、LibreChat 与认证 MongoDB。
-这不是已经接入统一登录的 AlgoVerse 主站。本轮后续导航改造见根目录 `AI-PORTAL-INTEGRATION.md`；主站与现用阿洛没有切换到本隔离身份源。
+> 2026-11-28 更新：`compose.main.yaml` 已使 P2-A 的 app 运行真实主站代码。当前接入、入口、证据与回滚以根目录 `MAIN-IDENTITY-LOCAL.md` 为准。下文保留最初验证端的建立记录，不能再据其中“未接入”“账号为 0”等历史描述判断当前状态。本轮不重复进行证书例外或信任库操作。
+
+> 当前界面入口已改为原首页 Modal；真实账号密码仍交给同风格 Keycloak 原生表单。最新 UI 与主题说明见根目录 `AUTH-MODAL-ACCEPTANCE.md`。
+
+以下为最初独立 Next.js 验证端的建立记录：Keycloak、PostgreSQL、LibreChat 与认证 MongoDB。如今 P2-A app 已运行完整主站；原端口 3000 和现用阿洛仍没有切换到测试身份源。
 
 ## 地址
 
@@ -23,6 +26,8 @@
 数据库账号具有各自专库权限。该原型尚未实现生产迁移凭据与日常 DDL 权限分离。
 
 ## TLS 与浏览器确认
+
+最新处理以根目录 `P2A-MANUAL-ACCEPTANCE.md` 为准。已经停止重复点击证书继续的流程。用户暂不授权修改信任库，以下描述保留为最初 POC 的状态背景。
 
 七天有效的服务器证书由独立本地 CA 签发，未导入系统或浏览器信任库。
 应用和 LibreChat 通过 `NODE_EXTRA_CA_CERTS` 验证 CA；测试客户端也验证 CA 与主机名。
@@ -77,3 +82,11 @@ docker compose -f .poc/identity/compose.yaml stop
 Keycloak 保留原生表单逻辑，只加载本地主题。
 
 验证进度与证据见根目录 `P2A-IDENTITY-POC.md`。
+
+## 只读观察与手动验收
+
+`node .poc/identity/observe.mjs <阶段名>` 采集合成账号身份哈希、会话与资源计数和脱敏事件，结果保存至 `evidence/manual/`。它不执行登录或修改数据库。
+
+P2-A 的 `https://chat.p2a.localhost:3443/p2a-check/` 是独立手动验收工具。标记请求用于关联真实浏览器。样本操作复用原生 LibreChat 接口，仅允许合成 A 账号写入。旧令牌只在该页内存中保留用于退出后重放，关闭或刷新页面即丢失。工具不调用模型。生产模板不可携带该静态工具或其诊断日志配置。
+
+`Manage-LocalTrust.ps1` 默认只读。Install 或 Remove 是明确的证书信任变更，当前未获授权，不应自动执行。`Start-P2ABrowser.ps1` 也尚未执行。

@@ -1,0 +1,31 @@
+{
+  "recordedAt": "2026-11-28T12:26:47.7687081Z",
+  "helpers": [
+    {
+      "ProcessId": 40072,
+      "SessionId": 1
+    }
+  ],
+  "windows": [
+    {
+      "browser": "chrome",
+      "pid": 56256,
+      "session": 1,
+      "windowId": 1249638,
+      "windowTitle": "Privacy error - Google Chrome",
+      "parentIsAutomationHelper": true,
+      "tlsBypassFlagPresent": false
+    },
+    {
+      "browser": "msedge",
+      "pid": 57968,
+      "session": 1,
+      "windowId": 4395146,
+      "windowTitle": "unrelated_window_omitted",
+      "parentIsAutomationHelper": false,
+      "tlsBypassFlagPresent": false
+    }
+  ],
+  "scope": "Process/window metadata only; command lines and personal browser contents excluded",
+  "limitations": "Does not establish which window the user operated or that certificate warnings were bypassed"
+}

@@ -1,0 +1,9 @@
+{
+  "Action": "Install",
+  "Store": "CurrentUser/Root",
+  "Subject": "CN=AlgoVerse P2A Synthetic Local CA",
+  "Sha256": "406A4422105EC503CA880C3B8A3AA04CC5CA5648BA9DC1C911836C109D561387",
+  "Thumbprint": "8706E08DE1FF9467EDE621D7C994BC9BAE9530F1",
+  "Trusted": true,
+  "ValidUntil": "2026-12-27T12:48:44.0000000Z"
+}

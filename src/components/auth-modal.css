@@ -1,0 +1,40 @@
+.auth-modal {
+  width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; overflow: auto;
+  border: 1px solid #f1f0ea; border-radius: 24px; color: #203c2e;
+  background: linear-gradient(145deg, #fffffb, #fffefa 72%, #fffefb);
+  box-shadow: 0 9px 35px #273c2e12;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif; text-align: center;
+}
+.auth-modal::backdrop { background: #7f887878; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.auth-modal[open][data-phase=enter] { animation: auth-arrive .24s cubic-bezier(.2,.7,.25,1) both; }
+.auth-modal[open][data-phase=enter]::backdrop { animation: auth-shade-in .24s ease both; }
+.auth-modal[open][data-phase=leave] { animation: auth-depart .18s ease both; pointer-events: none; }
+.auth-modal[open][data-phase=leave]::backdrop { animation: auth-shade-out .18s ease both; }
+.auth-card { position: relative; padding: 62px 28px 30px; }
+.auth-card p, .auth-card h2 { margin: 0; }
+.auth-card button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.auth-card :focus-visible { outline: 2px solid #8b7949; outline-offset: 4px; }
+.auth-brand { margin: 0 0 22px; color: #596e61; font-family: Arial, sans-serif; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: .22em; }
+.auth-close { position: absolute; top: 22px; right: 20px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; color: #92958e; background: transparent; transition: background .15s, color .15s; }
+.auth-close:hover { color: #294d3d; background: linear-gradient(125deg, #e5e9dc99, #d7ddcc66); }
+.auth-card h2 { font-size: 38px; line-height: 1.35; letter-spacing: 0; font-weight: 700; }
+.auth-card h2:focus { outline: none; }
+.auth-card #auth-description { margin-top: 14px; color: #888783; font-size: 19px; line-height: 30px; }
+.auth-primary { display: block; width: 100%; min-height: 64px; margin-top: 38px; padding: 12px 18px; border: 0; border-radius: 12px; color: #fffffb; background: linear-gradient(115deg, #214c38, #224d39); font-size: 24px; font-weight: 400; transition: box-shadow .15s, transform .15s; }
+.auth-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 16px #294d3d22; }
+.auth-primary:active:not(:disabled) { transform: translateY(0); }
+.auth-card button:disabled { opacity: .55; cursor: default; }
+.auth-card .auth-handoff { margin-top: 8px; color: #8a8e80; font-size: 11px; line-height: 1.6; }
+.auth-card .auth-error { margin-top: 9px; color: #914b36; font-size: 12px; line-height: 1.5; }
+.auth-card .auth-switch { margin-top: 16px; color: #191f19; font-size: 20px; line-height: 32px; }
+.auth-switch button { min-height: 32px; margin-left: 5px; padding: 0; border: 0; color: #406452; background: transparent; font-weight: 400; }
+.auth-switch button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.auth-guest-row { margin-top: 28px; padding-top: 20px; border-top: 1px solid #e7e6e2; }
+.auth-guest { display: inline-flex; align-items: center; justify-content: center; gap: 13px; min-height: 32px; padding: 0; border: 0; color: #5d7366; background: transparent; font-size: 18px; transition: color .15s; }
+.auth-guest:hover { color: #294d3d; }
+@keyframes auth-arrive { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes auth-depart { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(5px); } }
+@keyframes auth-shade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes auth-shade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (max-width: 480px) { .auth-card { padding: 48px 24px 24px; } .auth-brand { margin-bottom: 20px; font-size: 14px; } .auth-card h2 { font-size: clamp(25px, 7.9vw, 34px); } .auth-card #auth-description { font-size: 14px; line-height: 24px; } .auth-primary { min-height: 58px; font-size: 21px; } .auth-card .auth-switch { font-size: 16px; } .auth-guest { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .auth-modal[open], .auth-modal[open]::backdrop { animation-duration: 1ms; } .auth-card button { transition: none; } }

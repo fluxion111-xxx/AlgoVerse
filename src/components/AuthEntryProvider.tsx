@@ -1,0 +1,218 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createAuthClient } from "better-auth/react";
+import { Icon } from "@iconify/react";
+import { safeReturnPath } from "@/lib/auth/return-path";
+import "./auth-modal.css";
+
+type Intent = "login" | "register";
+type User = { id: string; name: string };
+type AccountContext = { user: User | null; open: (intent?: Intent) => void; logout: () => Promise<void>; busy: boolean; error: string };
+const Account = createContext<AccountContext | null>(null);
+const client = createAuthClient();
+const preferenceKey = "algoverse.auth.entry-dismissed.v1";
+const positionKey = "algoverse.auth.return-position.v1";
+
+function localPreference() {
+  try { return localStorage.getItem(preferenceKey) === "yes"; } catch { return false; }
+}
+function pagePath() {
+  return safeReturnPath(location.pathname + location.search + location.hash);
+}
+function storePosition(path: string) {
+  try { sessionStorage.setItem(positionKey, JSON.stringify({ path, y: window.scrollY, at: Date.now() })); } catch { /* Storage is optional. */ }
+}
+function restorePosition() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(positionKey) ?? "null");
+    sessionStorage.removeItem(positionKey);
+    if (saved && saved.path === pagePath() && Date.now() - saved.at < 30 * 60_000 &&
+        Number.isFinite(saved.y) && saved.y >= 0) {
+      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: saved.y, behavior: "instant" })));
+    }
+  } catch { /* Neither position nor preference grants an identity. */ }
+}
+
+export function useAccountEntry() {
+  const context = useContext(Account);
+  if (!context) throw new Error("Account entry requires its provider");
+  return context;
+}
+
+export function AuthEntryProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [user, setUser] = useState<User | null>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [isOpen, setOpen] = useState(false);
+  const [intent, setIntent] = useState<Intent>("login");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const dismissed = useRef(false);
+  const returnTo = useRef<string | null>(null);
+  const previousUser = useRef<string | null | undefined>(undefined);
+  const attempt = useRef(0);
+
+  const rememberPreference = useCallback(async () => {
+    dismissed.current = true;
+    try { localStorage.setItem(preferenceKey, "yes"); } catch { /* The server also remembers this preference. */ }
+    try {
+      await fetch("/api/identity/guest", { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" }, body: "returnTo=%2F" });
+    } catch { /* Dismissing the entry must never trap the visitor. */ }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let request: AbortController | undefined;
+    const refresh = async () => {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      try {
+        const response = await fetch("/api/identity", { cache: "no-store", signal: controller.signal });
+        if (![200, 401].includes(response.status)) throw new Error("Identity unavailable");
+        const data = await response.json();
+        if (!active || controller.signal.aborted) return;
+        const nextUser: User | null = data.user ?? null;
+        const changed = previousUser.current !== undefined && previousUser.current !== (nextUser?.id ?? null);
+        previousUser.current = nextUser?.id ?? null;
+        setUser(nextUser); setEnabled(data.enabled === true);
+        if (changed) router.refresh();
+        const url = new URL(location.href);
+        const requestedIntent = url.searchParams.get("auth");
+        const requested = requestedIntent === "login" || requestedIntent === "register";
+        const guestReturn = requestedIntent === "guest";
+        if (guestReturn) {
+          setOpen(false); void rememberPreference();
+          url.searchParams.delete("auth");
+          history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+        }
+        if (requested) {
+          returnTo.current = safeReturnPath(url.searchParams.get("returnTo"), "/");
+          setIntent(requestedIntent);
+          setError(url.searchParams.has("authError") ? "登录未完成，请重试。" : "");
+          for (const key of ["auth", "authError", "returnTo"]) url.searchParams.delete(key);
+          history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+        }
+        if (nextUser) {
+          setOpen(false); setBusy(false); dismissed.current = true;
+          restorePosition();
+        } else if (requested || (!guestReturn && pathname === "/" && data.enabled && !data.entryDismissed && !dismissed.current && !localPreference())) {
+          setOpen(true);
+        }
+      } catch {
+        if (!active || controller.signal.aborted) return;
+        setUser(null);
+        // A transient outage must not display a stale account or force a popup.
+      }
+    };
+    const visible = () => { if (document.visibilityState === "visible") void refresh(); };
+    const restored = () => { setBusy(false); void refresh(); };
+    void refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", restored);
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      active = false; request?.abort();
+      window.removeEventListener("focus", refresh); window.removeEventListener("pageshow", restored);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, [pathname, router, rememberPreference]);
+
+  const open = (mode: Intent = "login") => {
+    returnTo.current = null;
+    setIntent(mode); setError(""); setOpen(true);
+  };
+  const dismiss = () => {
+    attempt.current++; setBusy(false);
+    setOpen(false); returnTo.current = null; setError("");
+    void rememberPreference();
+  };
+  async function start() {
+    const currentAttempt = ++attempt.current;
+    setBusy(true); setError("");
+    const callbackURL = returnTo.current ?? pagePath();
+    storePosition(pagePath());
+    // This is only an entry preference. Native OIDC still establishes identity.
+    void rememberPreference();
+    try {
+      const failure = new URL(pagePath(), location.origin);
+      failure.searchParams.set("auth", intent); failure.searchParams.set("authError", "1");
+      failure.searchParams.set("returnTo", callbackURL);
+      const result = await client.signIn.social({
+        provider: "keycloak-p2a", callbackURL, errorCallbackURL: failure.pathname + failure.search + failure.hash, disableRedirect: true,
+        ...(intent === "register" ? { additionalParams: { prompt: "create" }, requestSignUp: true } : {}),
+      });
+      if (attempt.current !== currentAttempt) return;
+      if (result.error || !result.data?.url) throw new Error("Sign in failed");
+      window.location.assign(result.data.url);
+    } catch { if (attempt.current === currentAttempt) { setError("登录服务暂未连上。"); setBusy(false); } }
+  }
+  async function logout() {
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/identity/sign-out", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const result = await response.json();
+      if (!response.ok || !result.url) throw new Error("Sign out failed");
+      setUser(null); setOpen(false); void rememberPreference();
+      window.location.assign(result.url);
+    } catch { setError("退出未完成，请重试。"); setBusy(false); }
+  }
+  return <Account.Provider value={{ user, open, logout, busy, error }}>
+    {children}
+    <AuthModal open={isOpen} intent={intent} setIntent={mode => { setIntent(mode); setError(""); }}
+      enabled={enabled} busy={busy} error={error} dismiss={dismiss} start={start} />
+  </Account.Provider>;
+}
+
+function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, start }: {
+  open: boolean; intent: Intent; setIntent: (mode: Intent) => void; enabled: boolean;
+  busy: boolean; error: string; dismiss: () => void; start: () => Promise<void>;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (open) {
+      element.dataset.phase = "enter";
+      if (!element.open) element.showModal();
+      element.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+      const overflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = "hidden";
+      return () => { document.documentElement.style.overflow = overflow; };
+    }
+    if (element.open) {
+      element.dataset.phase = "leave";
+      const delay = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+      const timer = window.setTimeout(() => element.close(), delay);
+      return () => clearTimeout(timer);
+    }
+  }, [open]);
+  return <dialog ref={dialog} className="auth-modal" aria-labelledby="auth-title" aria-describedby="auth-description"
+    onCancel={event => { event.preventDefault(); dismiss(); }}
+    onClick={event => {
+      if (event.target !== event.currentTarget) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
+    }}>
+    <div className="auth-card">
+      <button className="auth-close" type="button" aria-label="关闭登录窗口" onClick={dismiss}><Icon icon="lucide:x" width={20} aria-hidden="true" /></button>
+      <div className="auth-brand" lang="en">ALGOVERSE</div>
+      <div id="auth-panel">
+        <h2 id="auth-title" tabIndex={-1}>欢迎来到智算万象</h2>
+        <p id="auth-description">开启你的计算机科学探索之旅</p>
+        <button className="auth-primary" type="button" disabled={busy || !enabled} onClick={start}>
+          {busy ? "正在跳转…" : intent === "login" ? "登录" : "注册账号"}
+        </button>
+        {!enabled && <p className="auth-handoff">请先启动本地认证。</p>}
+        {error && <p className="auth-error" role="alert">{error}</p>}
+      </div>
+      <p className="auth-switch">{intent === "login" ? "还没有账号？" : "已有账号？"}<button type="button" disabled={busy} onClick={() => setIntent(intent === "login" ? "register" : "login")}>{intent === "login" ? "立即注册" : "返回登录"}</button></p>
+      <div className="auth-guest-row">
+        <button className="auth-guest" type="button" onClick={dismiss}>暂不登录，游客体验 <Icon icon="lucide:arrow-right" width={16} aria-hidden="true" /></button>
+      </div>
+    </div>
+  </dialog>;
+}

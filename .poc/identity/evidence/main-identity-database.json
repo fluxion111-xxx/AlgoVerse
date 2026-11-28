@@ -1,0 +1,160 @@
+{
+  "recordedAt": "2026-11-28T14:48:12.631Z",
+  "readOnly": true,
+  "modelRequests": 0,
+  "app": {
+    "totals": {
+      "users": 11,
+      "accounts": 11,
+      "sessions": 15
+    },
+    "actors": [
+      {
+        "actor": "A",
+        "mappings": [
+          {
+            "userHash": "04c325c869f8f8120d15cfad89bcf336f1449dbf8d84cb4928d6f176b82271aa",
+            "subjectHash": "12d463fa4d3087342d2f83678e19a5f495bcd8f43307bf76c6a1008cae995e20",
+            "provider": "keycloak-p2a",
+            "activeSessions": 8,
+            "encryptedLogoutRecords": 8,
+            "plaintextLogoutRecords": 0
+          }
+        ]
+      },
+      {
+        "actor": "B",
+        "mappings": [
+          {
+            "userHash": "5dca5ae787d7629ff301910b3605019f526ca57d0ac54be51d12394350205889",
+            "subjectHash": "e9f4fb10b5edcfe532034ffc048c523b374f4c84bf6274886b2a07cf580d0fa3",
+            "provider": "keycloak-p2a",
+            "activeSessions": 0,
+            "encryptedLogoutRecords": 0,
+            "plaintextLogoutRecords": 0
+          }
+        ]
+      }
+    ]
+  },
+  "librechat": {
+    "actors": [
+      {
+        "actor": "A",
+        "userHash": "3c4c53cbe8f4e8b4ad6f34b80e9012108eb7e530907638480c687f9b2af05b4b",
+        "subjectHash": "12d463fa4d3087342d2f83678e19a5f495bcd8f43307bf76c6a1008cae995e20",
+        "issuer": "https://auth.p2a.localhost:3443/realms/algoverse-p2a",
+        "role": "USER",
+        "conversations": 8,
+        "messages": 16,
+        "files": 5,
+        "memories": 8,
+        "keyRecords": 1
+      },
+      {
+        "actor": "B",
+        "userHash": "fbc9bf0f6ef754b9ac7a190b094822d3730f00366eaaf290dc709b3b6c840157",
+        "subjectHash": "e9f4fb10b5edcfe532034ffc048c523b374f4c84bf6274886b2a07cf580d0fa3",
+        "issuer": "https://auth.p2a.localhost:3443/realms/algoverse-p2a",
+        "role": "USER",
+        "conversations": 0,
+        "messages": 0,
+        "files": 0,
+        "memories": 0,
+        "keyRecords": 0
+      }
+    ],
+    "revokedSessions": 11
+  },
+  "keycloak": {
+    "syntheticUsers": 11,
+    "loginEvents": 61,
+    "codeExchangeEvents": 59,
+    "logoutEvents": 21,
+    "clients": [
+      {
+        "client": "algoverse-p2a",
+        "backchannelConfigured": true
+      },
+      {
+        "client": "librechat-p2a",
+        "backchannelConfigured": true
+      }
+    ]
+  },
+  "serverEvents": {
+    "main": [
+      {
+        "time": "2026-11-28T14:42:29.386719814Z",
+        "event": "oidc_backchannel_logout",
+        "revokedSessions": 0
+      },
+      {
+        "time": "2026-11-28T14:42:51.462210345Z",
+        "event": "oidc_backchannel_logout",
+        "revokedSessions": 0
+      },
+      {
+        "time": "2026-11-28T14:43:02.519455796Z",
+        "event": "oidc_backchannel_logout",
+        "revokedSessions": 1
+      },
+      {
+        "time": "2026-11-28T14:43:02.570333049Z",
+        "event": "oidc_backchannel_logout",
+        "revokedSessions": 0
+      },
+      {
+        "time": "2026-11-28T14:47:46.553167384Z",
+        "event": "oidc_backchannel_logout",
+        "revokedSessions": 0
+      }
+    ],
+    "librechat": [
+      {
+        "time": "2026-11-28T14:42:51.474691341Z",
+        "event": "oidc_backchannel_logout",
+        "sessionRevoked": true
+      },
+      {
+        "time": "2026-11-28T14:43:02.523862076Z",
+        "event": "oidc_backchannel_logout",
+        "sessionRevoked": true
+      },
+      {
+        "time": "2026-11-28T14:43:02.574134139Z",
+        "event": "oidc_backchannel_logout",
+        "sessionRevoked": true
+      },
+      {
+        "time": "2026-11-28T14:47:46.558576664Z",
+        "event": "oidc_backchannel_logout",
+        "sessionRevoked": true
+      }
+    ]
+  },
+  "existingArlo": {
+    "counts": {
+      "users": 4,
+      "conversations": 9,
+      "messages": 53,
+      "files": 11
+    },
+    "startedAt": "2026-11-28T11:44:11.685656931Z"
+  },
+  "mainImage": "sha256:79842bae0d087563d39cfe5416a94892a45c651e0272a37041681f3ba637ad0c",
+  "sameIdentity": [
+    {
+      "actor": "A",
+      "passed": true
+    },
+    {
+      "actor": "B",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Aggregate counts include retained synthetic records from failed test attempts.",
+    "Existing Arlo was queried only for aggregate counts; no real message, file, key or credential was read."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "testedAt": "2026-11-28T15:22:22.970Z",
+  "tlsVerification": true,
+  "browserAutomation": false,
+  "results": [
+    {
+      "asset": "eye.svg",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "asset": "eye-off.svg",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "asset": "close.svg",
+      "status": 200,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "testedAt": "2026-11-28T12:27:11.069Z",
+  "modelRequests": 0,
+  "syntheticLoginPerformed": false,
+  "checks": [
+    {
+      "name": "manual_page_served",
+      "passed": true
+    },
+    {
+      "name": "peer_matches_local_certificate",
+      "passed": true
+    },
+    {
+      "name": "manual_page_no_store",
+      "passed": true
+    },
+    {
+      "name": "probe_csp_self_only",
+      "passed": true
+    },
+    {
+      "name": "script_served_as_javascript",
+      "passed": true
+    },
+    {
+      "name": "probe_has_no_persistent_credential_storage",
+      "passed": true
+    },
+    {
+      "name": "page_correlation_marker",
+      "passed": true
+    },
+    {
+      "name": "native_auth_still_required",
+      "passed": true
+    }
+  ]
+}

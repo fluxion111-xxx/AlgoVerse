@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./collage.css";
+import { AuthEntryProvider } from "@/components/AuthEntryProvider";
 
 export const metadata: Metadata = {
   title: "智算万象 AlgoVerse｜动手学算法",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN" data-scroll-behavior="smooth">
-      <body>{children}</body>
+      <body><AuthEntryProvider>{children}</AuthEntryProvider></body>
     </html>
   );
 }

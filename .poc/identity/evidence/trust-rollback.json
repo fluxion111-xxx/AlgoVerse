@@ -1,0 +1,12 @@
+{
+  "recordedAt": "2026-11-28T12:40:57.7608716Z",
+  "testCAAbsent": true,
+  "machineStoreHasCA": false,
+  "userRootCount": 61,
+  "userRootSetRestored": true,
+  "dedicatedBrowserCloseRequested": true,
+  "removalMethod": "Windows certutil -f -user -delstore Root exact-thumbprint",
+  "browserBlock": "Computer Use could not confidently identify the current Windows browser URL and stopped for this turn",
+  "syntheticLoginsPerformed": 0,
+  "modelRequests": 0
+}

@@ -1,0 +1,106 @@
+{
+  "recordedAt": "2026-11-28T12:27:11.512Z",
+  "stage": "manual-ready",
+  "readOnly": true,
+  "modelRequests": 0,
+  "issuer": "https://auth.p2a.localhost:3443/realms/algoverse-p2a",
+  "actors": [
+    {
+      "actor": "A",
+      "keycloakPresent": true,
+      "keycloakSubjectHash": "5e5a497fd8be9f194c459d44ec3dcdc7709cf0e198eaf4192d337680e4601795",
+      "keycloakOnlineSessionRows": 0,
+      "app": [],
+      "librechat": [],
+      "sameIdentity": null
+    },
+    {
+      "actor": "B",
+      "keycloakPresent": true,
+      "keycloakSubjectHash": "12d463fa4d3087342d2f83678e19a5f495bcd8f43307bf76c6a1008cae995e20",
+      "keycloakOnlineSessionRows": 0,
+      "app": [],
+      "librechat": [],
+      "sameIdentity": null
+    }
+  ],
+  "clients": [
+    {
+      "client_id": "algoverse-p2a",
+      "frontchannel_logout": false,
+      "backchannel_configured": false
+    },
+    {
+      "client_id": "librechat-p2a",
+      "frontchannel_logout": false,
+      "backchannel_configured": false
+    }
+  ],
+  "keycloakEvents": [],
+  "gatewayEvents": [
+    {
+      "time": "2026-11-28T12:27:11+00:00",
+      "host": "chat",
+      "method": "GET",
+      "path": "/p2a-check/index.html",
+      "status": 200,
+      "upstream": "-",
+      "probe": "none"
+    },
+    {
+      "time": "2026-11-28T12:27:11+00:00",
+      "host": "chat",
+      "method": "GET",
+      "path": "/p2a-check/check.js",
+      "status": 200,
+      "upstream": "-",
+      "probe": "none"
+    },
+    {
+      "time": "2026-11-28T12:27:11+00:00",
+      "host": "chat",
+      "method": "GET",
+      "path": "/p2a-check/control/00000000",
+      "status": 204,
+      "upstream": "-",
+      "probe": "none"
+    },
+    {
+      "time": "2026-11-28T12:27:11+00:00",
+      "host": "chat",
+      "method": "GET",
+      "path": "/api/user",
+      "status": 401,
+      "upstream": "401",
+      "probe": "none"
+    }
+  ],
+  "tls": {
+    "caSubject": "CN=AlgoVerse P2A Synthetic Local CA",
+    "caSha256": "40:6A:44:22:10:5E:C5:03:CA:88:0C:3B:8A:3A:A0:4C:C5:CA:56:48:BA:9D:C1:C9:11:83:6C:10:9D:56:13:87",
+    "caThumbprint": "87:06:E0:8D:E1:FF:94:67:ED:E6:21:D7:C9:94:BC:9B:AE:95:30:F1",
+    "leafSha256": "9E:1A:46:64:59:6C:F1:90:AF:33:13:C1:30:94:92:69:E6:B8:18:5B:97:12:71:83:D6:E0:87:46:80:59:5F:CA",
+    "leafValidFrom": "Nov 27 12:48:44 2026 GMT",
+    "leafValidTo": "Dec  4 12:48:44 2026 GMT",
+    "leafCurrentlyValid": true,
+    "coveredHosts": [
+      {
+        "host": "app.p2a.localhost",
+        "covered": true
+      },
+      {
+        "host": "auth.p2a.localhost",
+        "covered": true
+      },
+      {
+        "host": "chat.p2a.localhost",
+        "covered": true
+      }
+    ]
+  },
+  "limits": [
+    "Database ownership and event counts do not prove UI cache clearing or old bearer rejection.",
+    "sameIdentity remains null until both applications have a mapped synthetic user.",
+    "Keycloak online session rows are storage observations, not token-validity verdicts."
+  ]
+}

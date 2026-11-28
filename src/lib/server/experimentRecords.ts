@@ -13,6 +13,8 @@ import { quickStartQuestion, type Diagnosis, type QuickStartPlan } from "@/lib/q
 import { agentWorkbenchLink } from "@/lib/navigation";
 import { isWorkbenchFocus, type WorkbenchHistoryItem, type WorkbenchView } from "@/lib/workbenchHistory";
 import { parseEvidencePosition } from "@/lib/experiments/evidencePosition";
+import { identityEnabled } from "@/lib/auth/config";
+import { currentIdentity } from "@/lib/auth/server";
 import { adaptEvidenceRun, referenceFor, resolveEvidence } from "@/lib/experiments/runEvidence";
 
 const visitorCookie = "algoverse_visitor";
@@ -97,7 +99,17 @@ async function writeOnce<T>(path: string, record: T): Promise<T> {
   }
 }
 
+async function authenticatedOwner() {
+  if (!identityEnabled()) return null;
+  const identity = await currentIdentity();
+  return identity ? "oidc.v1." + createHash("sha256").update(JSON.stringify([
+    identity.principal.issuer, identity.principal.subject,
+  ])).digest("hex") : null;
+}
+
 async function visitor() {
+  const account = await authenticatedOwner();
+  if (account) return account;
   const jar = await cookies();
   const secure = process.env.NODE_ENV === "production" ? jar.get(secureVisitorCookie)?.value : undefined;
   // Keep existing browser histories accessible under their original directory hashes.
@@ -114,6 +126,11 @@ async function visitor() {
 }
 
 async function ensureVisitor() {
+  const account = await authenticatedOwner();
+  if (account) {
+    await mkdir(ownerDirectory(account), { recursive: true, mode: 0o700 });
+    return account;
+  }
   const jar = await cookies();
   const secure = process.env.NODE_ENV === "production";
   const name = secure ? secureVisitorCookie : visitorCookie;

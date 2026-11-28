@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2-A 手动验收</title>
+<link rel="stylesheet" href="check.css">
+<main>
+  <h1>P2-A 手动验收</h1>
+  <p>这里只用合成账号。</p>
+  <p>旧令牌只留在内存。</p>
+  <p>请保留本页到验收结束。</p>
+  <nav><a href="https://app.p2a.localhost:3443" target="_blank" rel="noopener">主站验证端</a>
+    <a href="/login" target="_blank" rel="noopener">隔离阿洛</a></nav>
+  <p id="origin"></p>
+  <p id="control"></p>
+  <div class="actions">
+    <button id="identity">读取当前身份</button>
+    <button id="freeze">保留甲的旧会话</button>
+    <button id="seed">保存甲的样本</button>
+    <button id="replay">重放甲的旧会话</button>
+    <button id="isolation">检查甲的数据隔离</button>
+    <button id="copy">复制脱敏结果</button>
+  </div>
+  <p role="status" id="status">等待开始。</p>
+  <pre id="output" aria-label="验收结果"></pre>
+</main>
+<script src="check.js"></script>
+</html>

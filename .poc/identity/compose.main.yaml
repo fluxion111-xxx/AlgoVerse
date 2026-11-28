@@ -1,0 +1,25 @@
+# Overrides only the existing P2-A project. Existing Arlo and its volumes are untouched.
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: .poc/identity/main/Dockerfile
+    image: algoverse-identity-p2a-main:local
+    mem_limit: 2g
+    env_file: [./private/main.env]
+    volumes:
+      - ./private/main-data:/app/data
+  librechat:
+    environment:
+      OPENID_REUSE_TOKENS: "true"
+      OPENID_AUTO_REDIRECT: "true"
+      OPENID_REUSE_MAX_SESSION_AGE_MS: "1"
+      P2A_SESSION_GUARD: "true"
+    command: [sh, /app/start-p2a-librechat.sh]
+    volumes:
+      - ./main/librechat-session-guard.cjs:/app/algoverse-session-guard.cjs:ro
+      - ./main/start-librechat.sh:/app/start-p2a-librechat.sh:ro
+  gateway:
+    volumes:
+      - ./main/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./private/main-shell:/usr/share/nginx/algoverse:ro

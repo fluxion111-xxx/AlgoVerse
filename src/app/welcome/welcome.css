@@ -6,7 +6,9 @@
 .welcome-entry h1 { font-size:clamp(34px,5vw,66px); font-weight:550; letter-spacing:-.045em; line-height:1.3; margin:24px 0 30px; }
 .welcome-entry p { margin:12px 0; line-height:1.8; }
 .welcome-account-actions { display:flex; gap:16px; margin-top:30px; }
-.welcome-account-actions button { padding:12px 28px; color:#677868; border:1px solid #7e907b; background:linear-gradient(120deg,#e1e7d9,#edf0e3); border-radius:3px; cursor:not-allowed; }
+.welcome-account-actions button { padding:12px 28px; color:#354d39; border:1px solid #7e907b; background:linear-gradient(120deg,#e1e7d9,#edf0e3); border-radius:3px; cursor:pointer; }
+.welcome-account-actions button:disabled { opacity:.65; cursor:wait; }
+.welcome-guest { border:0; cursor:pointer; }
 .welcome-guest { display:inline-block; margin:25px 0 8px; padding:13px 26px; color:#f8f0e4!important; background:linear-gradient(125deg,#2b5747,#436b54); border-radius:3px; text-decoration:none; }
 .welcome-note,#welcome-auth-status { color:#627361; font-size:13px; }
 .welcome-entry aside { display:flex; flex-direction:column; gap:34px; border-left:1px solid #3d5a4030; padding:15vh 0 0 26px; }

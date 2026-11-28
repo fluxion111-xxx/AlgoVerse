@@ -1,0 +1,150 @@
+{
+  "recordedAt": "2026-11-28T15:22:24.318Z",
+  "readOnly": true,
+  "modelRequests": 0,
+  "app": {
+    "totals": {
+      "users": 14,
+      "accounts": 14,
+      "sessions": 15
+    },
+    "actors": [
+      {
+        "actor": "A",
+        "mappings": [
+          {
+            "userHash": "04c325c869f8f8120d15cfad89bcf336f1449dbf8d84cb4928d6f176b82271aa",
+            "subjectHash": "12d463fa4d3087342d2f83678e19a5f495bcd8f43307bf76c6a1008cae995e20",
+            "provider": "keycloak-p2a",
+            "activeSessions": 1,
+            "encryptedLogoutRecords": 8,
+            "plaintextLogoutRecords": 0
+          }
+        ]
+      },
+      {
+        "actor": "B",
+        "mappings": [
+          {
+            "userHash": "54d32cb18b450229c72fa0a5aa5d01e7e4a7c8cfbb3003b089194d6fb93a2852",
+            "subjectHash": "c2daddb85a7dd7ced141748b1a04435dde6c4c7d016ced9e46b961fa6e729b4a",
+            "provider": "keycloak-p2a",
+            "activeSessions": 0,
+            "encryptedLogoutRecords": 0,
+            "plaintextLogoutRecords": 0
+          }
+        ]
+      }
+    ]
+  },
+  "librechat": {
+    "actors": [
+      {
+        "actor": "A",
+        "userHash": "3c4c53cbe8f4e8b4ad6f34b80e9012108eb7e530907638480c687f9b2af05b4b",
+        "subjectHash": "12d463fa4d3087342d2f83678e19a5f495bcd8f43307bf76c6a1008cae995e20",
+        "issuer": "https://auth.p2a.localhost:3443/realms/algoverse-p2a",
+        "role": "USER",
+        "conversations": 9,
+        "messages": 18,
+        "files": 6,
+        "memories": 9,
+        "keyRecords": 1
+      },
+      {
+        "actor": "B",
+        "userHash": "875e8cf3ffcdc9475c81998b5ba9fe6de13b625df89ef6a0a5a6a8476995ee40",
+        "subjectHash": "c2daddb85a7dd7ced141748b1a04435dde6c4c7d016ced9e46b961fa6e729b4a",
+        "issuer": "https://auth.p2a.localhost:3443/realms/algoverse-p2a",
+        "role": "USER",
+        "conversations": 0,
+        "messages": 0,
+        "files": 0,
+        "memories": 0,
+        "keyRecords": 0
+      }
+    ],
+    "revokedSessions": 19
+  },
+  "keycloak": {
+    "syntheticUsers": 14,
+    "loginEvents": 80,
+    "codeExchangeEvents": 78,
+    "logoutEvents": 32,
+    "clients": [
+      {
+        "client": "algoverse-p2a",
+        "backchannelConfigured": true
+      },
+      {
+        "client": "librechat-p2a",
+        "backchannelConfigured": true
+      }
+    ]
+  },
+  "serverEvents": {
+    "main": [
+      {
+        "time": "2026-11-28T15:20:55.240207712Z",
+        "event": "oidc_backchannel_logout",
+        "revokedSessions": 0
+      },
+      {
+        "time": "2026-11-28T15:21:06.322528828Z",
+        "event": "oidc_backchannel_logout",
+        "revokedSessions": 0
+      },
+      {
+        "time": "2026-11-28T15:21:17.237632613Z",
+        "event": "oidc_backchannel_logout",
+        "revokedSessions": 1
+      }
+    ],
+    "librechat": [
+      {
+        "time": "2026-11-28T15:11:09.957653004Z",
+        "event": "oidc_backchannel_logout",
+        "sessionRevoked": true
+      },
+      {
+        "time": "2026-11-28T15:11:20.891144782Z",
+        "event": "oidc_backchannel_logout",
+        "sessionRevoked": true
+      },
+      {
+        "time": "2026-11-28T15:21:06.328756732Z",
+        "event": "oidc_backchannel_logout",
+        "sessionRevoked": true
+      },
+      {
+        "time": "2026-11-28T15:21:17.249669574Z",
+        "event": "oidc_backchannel_logout",
+        "sessionRevoked": true
+      }
+    ]
+  },
+  "existingArlo": {
+    "counts": {
+      "users": 4,
+      "conversations": 9,
+      "messages": 53,
+      "files": 11
+    },
+    "startedAt": "2026-11-28T11:44:11.685656931Z"
+  },
+  "mainImage": "sha256:93ce1444873980a6b55711c83b69314e6ca59c05d71dab6a02464cb1c6f9d0a3",
+  "sameIdentity": [
+    {
+      "actor": "A",
+      "passed": true
+    },
+    {
+      "actor": "B",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Aggregate counts include retained synthetic records from failed test attempts.",
+    "Existing Arlo was queried only for aggregate counts; no real message, file, key or credential was read."
+  ]
+}

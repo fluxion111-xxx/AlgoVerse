@@ -1,0 +1,170 @@
+{
+  "testedAt": "2026-11-28T14:15:19.102Z",
+  "modelRequests": 0,
+  "browserAutomation": false,
+  "tlsVerification": true,
+  "syntheticOnly": true,
+  "results": [
+    {
+      "name": "cookie_cleanup_native_signin_start",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "cookie_cleanup_code_pkce_state_nonce",
+      "passed": true
+    },
+    {
+      "name": "cookie_cleanup_native_keycloak_form",
+      "passed": true
+    },
+    {
+      "name": "cookie_cleanup_main_session_created",
+      "passed": true,
+      "status": 200,
+      "callbackStatus": 200
+    },
+    {
+      "name": "cookie_cleanup_logout_credential_not_exposed",
+      "passed": true
+    },
+    {
+      "name": "main_cookie_secure_httponly_host_only",
+      "passed": true
+    },
+    {
+      "name": "native_signout_endpoint_clears_cookie",
+      "passed": true
+    },
+    {
+      "name": "stale_session_rejected_and_cookie_expired",
+      "passed": true
+    },
+    {
+      "name": "unsafe_return_path_stays_on_main_8",
+      "passed": true
+    },
+    {
+      "name": "unsafe_return_path_stays_on_main_9",
+      "passed": true
+    },
+    {
+      "name": "unsafe_return_path_stays_on_main_10",
+      "passed": true
+    },
+    {
+      "name": "unsafe_return_path_stays_on_main_11",
+      "passed": true
+    }
+  ],
+  "trace": [
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/auth/sign-in/social",
+      "status": 200
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/auth",
+      "status": 200
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/realms/algoverse-p2a/login-actions/authenticate",
+      "status": 302
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/auth/callback/keycloak-p2a",
+      "status": 302
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/identity",
+      "status": 200
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/auth/get-session",
+      "status": 200
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/auth/sign-out",
+      "status": 200
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://auth.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/realms/algoverse-p2a/protocol/openid-connect/logout",
+      "status": 302
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/welcome",
+      "status": 200
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "GET",
+      "path": "/api/identity",
+      "status": 401
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/identity/guest",
+      "status": 303
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/identity/guest",
+      "status": 303
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/identity/guest",
+      "status": 303
+    },
+    {
+      "stage": "cookie_cleanup",
+      "origin": "https://app.p2a.localhost:3443",
+      "method": "POST",
+      "path": "/api/identity/guest",
+      "status": 303
+    }
+  ],
+  "limitations": [
+    "HTTP protocol checks do not prove browser SameSite behavior, visual layout, or UI cache clearing."
+  ]
+}

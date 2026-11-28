@@ -1,0 +1,6 @@
+.account-entry { display:inline-flex; align-items:center; gap:10px; font-size:13px; color:#3d4f40; }
+.account-entry a,.account-entry button { color:inherit; text-decoration:none; border:0; border-bottom:1px solid #75826766; padding:5px 0; background:linear-gradient(110deg,#edf0df22,#d6dfc42b); white-space:nowrap; }
+.account-entry-name { max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.editorial-header .account-entry { color:var(--muted, #c4c6b9); }
+.account-entry [role=alert] { color:#8c3c27; max-width:130px; }
+@media(max-width:760px) { .account-entry-name { display:none; } .account-entry { font-size:12px; } }

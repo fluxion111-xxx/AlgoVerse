@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-11-28T15:25:28.863Z",
+  "origin": "https://auth.p2a.localhost:3443",
+  "status": 400,
+  "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none';",
+  "xFrameOptions": "SAMEORIGIN",
+  "tlsVerification": true,
+  "readOnly": true
+}

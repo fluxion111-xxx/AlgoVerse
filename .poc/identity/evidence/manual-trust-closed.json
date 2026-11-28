@@ -1,0 +1,9 @@
+{
+  "recordedAt": "2026-11-28T12:57:43.5734567Z",
+  "pendingInstallerCancelled": true,
+  "testCAAbsent": true,
+  "machineStoreHasCA": false,
+  "userRootSetRestored": true,
+  "userRootCount": 61,
+  "authenticationArchitectureChanged": false
+}
