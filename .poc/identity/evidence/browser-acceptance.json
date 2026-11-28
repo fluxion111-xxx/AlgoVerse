@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-11-28",
   "timezone": "Asia/Shanghai",
   "status": "awaiting_manual_certificate_confirmation_in_controlled_browser",
   "userReportedConfirmation": true,
@@ -7,8 +7,7 @@
     {
       "origin": "https://app.p2a.localhost:3443",
       "page": "chrome-error://chromewebdata/",
-      "error": "NET::ERR_CERT_AUTHORITY_INVALID",
-      "normalReloadAttempted": true
+      "error": "NET::ERR_CERT_AUTHORITY_INVALID"
     },
     {
       "origin": "https://auth.p2a.localhost:3443",
@@ -27,6 +26,6 @@
   "browserCertificateBypassPerformedByAgent": false,
   "modelRequests": 0,
   "productionSwitched": false,
-  "lastRecheckedAt": "2026-11-27T13:35:54.2252557Z",
-  "currentCheck": "Reopened all three validation pages after the login-logo visual change; all remain on NET::ERR_CERT_AUTHORITY_INVALID. No credential submission or OIDC callback was attempted."
+  "lastRecheckedAt": "2026-11-28T12:02:43.7499377Z",
+  "currentCheck": "Current controlled browser opened all three validation pages. All show NET::ERR_CERT_AUTHORITY_INVALID. No synthetic login submitted. Preflight 10/10 and negative authentication checks 7/7 passed with explicit CA verification. Cross-application logout needs implementation and acceptance."
 }
