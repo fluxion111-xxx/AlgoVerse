@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-11-29T05:51:12.000Z",
+  "source": "In-app browser UI, explicit check button click",
+  "url": "http://127.0.0.1:3000/ownership-check",
+  "beforeClick": "Page did not start a credential check automatically",
+  "guestControlProof": { "groupId": "G11", "files": 18 },
+  "accountCheck": "Identity disabled on original 3000 site",
+  "credentialsReadOrExportedByAutomation": false,
+  "realPersonVerified": false,
+  "ownershipState": "unresolved",
+  "bindingCreated": false,
+  "pagePersistsResult": false,
+  "note": "This historical UI observation proves credential control in that browser at that time. It does not determine the real person or authorize migration."
+}

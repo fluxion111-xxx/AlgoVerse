@@ -1,0 +1,979 @@
+{
+  "checkedAt": "2026-11-29T03:38:47.075Z",
+  "actors": [
+    {
+      "actor": "A",
+      "mainUserExists": true,
+      "mainActiveSessions": 0,
+      "mainCorrectlyBoundSessions": 0,
+      "chatUserExists": true,
+      "sameSubject": true,
+      "expectedChatIssuer": true,
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "chatRole": "USER",
+      "conversations": 3,
+      "files": 2,
+      "memories": 3,
+      "keyRecords": 3
+    },
+    {
+      "actor": "B",
+      "mainUserExists": true,
+      "mainActiveSessions": 0,
+      "mainCorrectlyBoundSessions": 0,
+      "chatUserExists": true,
+      "sameSubject": true,
+      "expectedChatIssuer": true,
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "chatRole": "USER",
+      "conversations": 0,
+      "files": 0,
+      "memories": 0,
+      "keyRecords": 0
+    }
+  ],
+  "allIdentities": [
+    {
+      "actor": "probe",
+      "userHash": "2c00486e0e3b8e76e1f60da4a7b348997e0dee331342122abf3bde079571f4f0",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "activeSessions": 0,
+      "activeSessionIdHashes": [],
+      "correctlyBoundSessions": 0,
+      "chat": {
+        "actor": "probe",
+        "userHash": "92936402779b6ea71a872bf9e3e9086075b215ea59b3a27000e233fb36b008d9",
+        "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+        "issuerMatches": true,
+        "role": "USER"
+      }
+    },
+    {
+      "actor": "B",
+      "userHash": "553b93dbfb81f0d067c7abab39eac29254d231c3017f00b4b042b9319c1f1da7",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "activeSessions": 0,
+      "activeSessionIdHashes": [],
+      "correctlyBoundSessions": 0,
+      "chat": {
+        "actor": "B",
+        "userHash": "472a04f9063b6d716a990496c8a4ecb70dede6a84fc902024dfa015b90401fe2",
+        "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+        "issuerMatches": true,
+        "role": "USER"
+      }
+    },
+    {
+      "actor": "A",
+      "userHash": "e5e949be6f9b059bb2a618dc46dca415b7246df0d6f87c10551bb4c39f0a60a3",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "activeSessions": 0,
+      "activeSessionIdHashes": [],
+      "correctlyBoundSessions": 0,
+      "chat": {
+        "actor": "A",
+        "userHash": "554a40204ceba8437fe61e51ec91246c102a0d7d4998b96cdb9f3dc979cf06b0",
+        "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+        "issuerMatches": true,
+        "role": "USER"
+      }
+    },
+    {
+      "actor": "manual-unclassified",
+      "userHash": "4bfe4a834c2540c049dc3b216b34e0bbe50a3ba25e5d3f3b9dd6c7ca8d14e673",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "activeSessions": 1,
+      "activeSessionIdHashes": [
+        "ab243ae14e02c29d83ca320bee464a02e5448be86aee0907a92b6c421d3501bc"
+      ],
+      "correctlyBoundSessions": 1,
+      "chat": {
+        "actor": "manual-unclassified",
+        "userHash": "b38d70ace8cf58f82a8d9fae6bc71a18d001602ba016efff649f4b14d1187118",
+        "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+        "issuerMatches": true,
+        "role": "USER"
+      }
+    }
+  ],
+  "allKeycloakEvents": [
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:36:56.575+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "ab243ae14e02c29d83ca320bee464a02e5448be86aee0907a92b6c421d3501bc"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:36:56.549+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "ab243ae14e02c29d83ca320bee464a02e5448be86aee0907a92b6c421d3501bc"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:35:51.557+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "633b02d78e044cccadd4d1b9c92a7658994834941866988d2ded29949bf4d2bc"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:35:51.282+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "633b02d78e044cccadd4d1b9c92a7658994834941866988d2ded29949bf4d2bc"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:35:51.262+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "633b02d78e044cccadd4d1b9c92a7658994834941866988d2ded29949bf4d2bc"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:35:49.825+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "675434951ebc16a668a1c7142b80c4a3e5c4705f8d85d3327839a43d11ce0f72"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:35:44.513+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "675434951ebc16a668a1c7142b80c4a3e5c4705f8d85d3327839a43d11ce0f72"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:35:44.228+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "675434951ebc16a668a1c7142b80c4a3e5c4705f8d85d3327839a43d11ce0f72"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:35:44.202+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "675434951ebc16a668a1c7142b80c4a3e5c4705f8d85d3327839a43d11ce0f72"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:35:42.186+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "675434951ebc16a668a1c7142b80c4a3e5c4705f8d85d3327839a43d11ce0f72"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:35:42.159+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "675434951ebc16a668a1c7142b80c4a3e5c4705f8d85d3327839a43d11ce0f72"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:35:40.378+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "a07f38d2dde52823d349321c8bf3eef79b6153935891a5df15af254bd3ca0a95"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:29:53.98+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "a07f38d2dde52823d349321c8bf3eef79b6153935891a5df15af254bd3ca0a95"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:29:48.337+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "a07f38d2dde52823d349321c8bf3eef79b6153935891a5df15af254bd3ca0a95"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:29:48.307+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "a07f38d2dde52823d349321c8bf3eef79b6153935891a5df15af254bd3ca0a95"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:25.732+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "21b303b8bb0a3cf0cecc153ccb5436d88e3d7926d97a3876a692dd59e490146b"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:25.637+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "21b303b8bb0a3cf0cecc153ccb5436d88e3d7926d97a3876a692dd59e490146b"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:25.592+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "21b303b8bb0a3cf0cecc153ccb5436d88e3d7926d97a3876a692dd59e490146b"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:25.573+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "21b303b8bb0a3cf0cecc153ccb5436d88e3d7926d97a3876a692dd59e490146b"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:25.498+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "21b303b8bb0a3cf0cecc153ccb5436d88e3d7926d97a3876a692dd59e490146b"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:25.468+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "21b303b8bb0a3cf0cecc153ccb5436d88e3d7926d97a3876a692dd59e490146b"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:14.837+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "da9bc6b65b3979fcb926331efe2aa6ddc0c44c56850206c0b5620526f0653d26"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:14.778+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "b8cb1ec7a4889549456e15bef8b6d1df7167ef97c41159bed61d491b95a9c437"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:14.629+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "b8cb1ec7a4889549456e15bef8b6d1df7167ef97c41159bed61d491b95a9c437"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:14.587+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "b8cb1ec7a4889549456e15bef8b6d1df7167ef97c41159bed61d491b95a9c437"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:14.568+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "b8cb1ec7a4889549456e15bef8b6d1df7167ef97c41159bed61d491b95a9c437"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:14.492+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "b8cb1ec7a4889549456e15bef8b6d1df7167ef97c41159bed61d491b95a9c437"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:14.465+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "b8cb1ec7a4889549456e15bef8b6d1df7167ef97c41159bed61d491b95a9c437"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:03.545+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "a6c54719d76d0449049e5a0601a92b4d49bf3a61e07139102195f84690948692"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:03.475+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "da9bc6b65b3979fcb926331efe2aa6ddc0c44c56850206c0b5620526f0653d26"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:03.446+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "da9bc6b65b3979fcb926331efe2aa6ddc0c44c56850206c0b5620526f0653d26"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:26:52.937+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "a6c54719d76d0449049e5a0601a92b4d49bf3a61e07139102195f84690948692"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:26:52.887+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "a6c54719d76d0449049e5a0601a92b4d49bf3a61e07139102195f84690948692"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:26:52.863+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "a6c54719d76d0449049e5a0601a92b4d49bf3a61e07139102195f84690948692"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:26:52.506+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "a6c54719d76d0449049e5a0601a92b4d49bf3a61e07139102195f84690948692"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:26:52.459+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "a6c54719d76d0449049e5a0601a92b4d49bf3a61e07139102195f84690948692"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:38.372+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "62ccaf39315f435d972590e80c6cddfc6358a6c59e52b4bc2318ac88923a1c51"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:38.275+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "62ccaf39315f435d972590e80c6cddfc6358a6c59e52b4bc2318ac88923a1c51"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:38.231+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "62ccaf39315f435d972590e80c6cddfc6358a6c59e52b4bc2318ac88923a1c51"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:38.208+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "62ccaf39315f435d972590e80c6cddfc6358a6c59e52b4bc2318ac88923a1c51"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:38.136+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "62ccaf39315f435d972590e80c6cddfc6358a6c59e52b4bc2318ac88923a1c51"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:38.108+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "62ccaf39315f435d972590e80c6cddfc6358a6c59e52b4bc2318ac88923a1c51"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:27.464+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "021a3130cc514f5e0e88e0af97e4e8b5142ad82bb9153bbdfc2086fce0538705"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:27.415+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "8e32f2ad37ef71fe51ab241ae68eaaa4e275a409f7d6b671d601613b4f93c342"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:27.27+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "8e32f2ad37ef71fe51ab241ae68eaaa4e275a409f7d6b671d601613b4f93c342"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:27.221+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "8e32f2ad37ef71fe51ab241ae68eaaa4e275a409f7d6b671d601613b4f93c342"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:27.203+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "8e32f2ad37ef71fe51ab241ae68eaaa4e275a409f7d6b671d601613b4f93c342"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:27.14+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "8e32f2ad37ef71fe51ab241ae68eaaa4e275a409f7d6b671d601613b4f93c342"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:27.108+00:00",
+      "subjectHash": "9556be7df41ed9b07154544c1d368c14c7cf91a19f5f19625b100de598a688e0",
+      "sessionIdHash": "8e32f2ad37ef71fe51ab241ae68eaaa4e275a409f7d6b671d601613b4f93c342"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:16.201+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "fccac6f0e2249341f448d03ba6600686a3967deb096da7e2aafa68c595b86a69"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:16.127+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "021a3130cc514f5e0e88e0af97e4e8b5142ad82bb9153bbdfc2086fce0538705"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:16.102+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "021a3130cc514f5e0e88e0af97e4e8b5142ad82bb9153bbdfc2086fce0538705"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:05.246+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "fccac6f0e2249341f448d03ba6600686a3967deb096da7e2aafa68c595b86a69"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:05.204+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "fccac6f0e2249341f448d03ba6600686a3967deb096da7e2aafa68c595b86a69"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:05.185+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "fccac6f0e2249341f448d03ba6600686a3967deb096da7e2aafa68c595b86a69"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:05.115+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "fccac6f0e2249341f448d03ba6600686a3967deb096da7e2aafa68c595b86a69"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:05.086+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "fccac6f0e2249341f448d03ba6600686a3967deb096da7e2aafa68c595b86a69"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:13:57.059+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "af6ddd72246ffa6753c132075869d610b4c3f109db08c711f28c7cd40675ab82"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:13:56.999+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "af6ddd72246ffa6753c132075869d610b4c3f109db08c711f28c7cd40675ab82"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:13:56.932+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "af6ddd72246ffa6753c132075869d610b4c3f109db08c711f28c7cd40675ab82"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:13:56.905+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "af6ddd72246ffa6753c132075869d610b4c3f109db08c711f28c7cd40675ab82"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:13:46.102+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "a0c80b6890c786332f42c9e758cde4aa0ccf14b9f50953e54fa69f48c23e8ade"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:13:33.904+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "a0c80b6890c786332f42c9e758cde4aa0ccf14b9f50953e54fa69f48c23e8ade"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:13:33.625+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "a0c80b6890c786332f42c9e758cde4aa0ccf14b9f50953e54fa69f48c23e8ade"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:13:33.601+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "a0c80b6890c786332f42c9e758cde4aa0ccf14b9f50953e54fa69f48c23e8ade"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:13:19.813+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "f2a0357daf568694f0c7e33e3ec43dfdb5929398486e0b58e26e6f681dce56cf"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:11:14.04+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "f2a0357daf568694f0c7e33e3ec43dfdb5929398486e0b58e26e6f681dce56cf"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:10:02.924+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "5adc372bd21fa5bbe309ddda70a2d73d83eae86c40904ab4f8a0a678dec16ff0"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:10:01.933+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "5adc372bd21fa5bbe309ddda70a2d73d83eae86c40904ab4f8a0a678dec16ff0"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:10:01.886+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "5adc372bd21fa5bbe309ddda70a2d73d83eae86c40904ab4f8a0a678dec16ff0"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:10:01.866+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "5adc372bd21fa5bbe309ddda70a2d73d83eae86c40904ab4f8a0a678dec16ff0"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:10:01.789+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "5adc372bd21fa5bbe309ddda70a2d73d83eae86c40904ab4f8a0a678dec16ff0"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:10:01.754+00:00",
+      "subjectHash": "58927011d6e7bd42769cd944f42e3f96510972a559cd0854baf8a1e6f85c3e61",
+      "sessionIdHash": "5adc372bd21fa5bbe309ddda70a2d73d83eae86c40904ab4f8a0a678dec16ff0"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:54:23.839+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "4abb26dba661e7e761f0f836ab2bfe40ea9d61814b53e96dc1abe74fa539ad0c"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:54:23.81+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "4abb26dba661e7e761f0f836ab2bfe40ea9d61814b53e96dc1abe74fa539ad0c"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:53:39.44+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "f2a0357daf568694f0c7e33e3ec43dfdb5929398486e0b58e26e6f681dce56cf"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:53:39.15+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "f2a0357daf568694f0c7e33e3ec43dfdb5929398486e0b58e26e6f681dce56cf"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:53:39.126+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "f2a0357daf568694f0c7e33e3ec43dfdb5929398486e0b58e26e6f681dce56cf"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:53:36.559+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "738c28c7c718317cfd382f18fdf50c2bbdb0ea44f0ebbd9634478e9b03df0c6b"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:53:31.45+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "738c28c7c718317cfd382f18fdf50c2bbdb0ea44f0ebbd9634478e9b03df0c6b"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:53:31.242+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "738c28c7c718317cfd382f18fdf50c2bbdb0ea44f0ebbd9634478e9b03df0c6b"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:53:31.203+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "738c28c7c718317cfd382f18fdf50c2bbdb0ea44f0ebbd9634478e9b03df0c6b"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:53:28.015+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "738c28c7c718317cfd382f18fdf50c2bbdb0ea44f0ebbd9634478e9b03df0c6b"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:53:27.98+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "738c28c7c718317cfd382f18fdf50c2bbdb0ea44f0ebbd9634478e9b03df0c6b"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:53:24.766+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "5eee980baeb489af7dc931f8964a3ef44a1bf6ccd6374c3cd11ead9fb8c30bd8"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:53:22.106+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "5eee980baeb489af7dc931f8964a3ef44a1bf6ccd6374c3cd11ead9fb8c30bd8"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:53:22.041+00:00",
+      "subjectHash": "46412d4bc93cacf6de89dae43c28e9ef06a8a9e8ca4271c220940d6aecbbe320",
+      "sessionIdHash": "5eee980baeb489af7dc931f8964a3ef44a1bf6ccd6374c3cd11ead9fb8c30bd8"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:45:50.105+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "9675de13d2b7293cc0a761aea0a9669c2fa43180421063738fcbb55ff59b4fb6"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:45:49.886+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "9675de13d2b7293cc0a761aea0a9669c2fa43180421063738fcbb55ff59b4fb6"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:45:49.83+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "9675de13d2b7293cc0a761aea0a9669c2fa43180421063738fcbb55ff59b4fb6"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:45:49.804+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "9675de13d2b7293cc0a761aea0a9669c2fa43180421063738fcbb55ff59b4fb6"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:45:49.7+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "9675de13d2b7293cc0a761aea0a9669c2fa43180421063738fcbb55ff59b4fb6"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:45:49.665+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "9675de13d2b7293cc0a761aea0a9669c2fa43180421063738fcbb55ff59b4fb6"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:44:59.96+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "f66d8c5b8ee357ece732235fc669ea60544f106a81ff56865cac7eb3762f8aa2"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:44:59.852+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "f66d8c5b8ee357ece732235fc669ea60544f106a81ff56865cac7eb3762f8aa2"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:44:59.802+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "f66d8c5b8ee357ece732235fc669ea60544f106a81ff56865cac7eb3762f8aa2"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:44:59.579+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "f66d8c5b8ee357ece732235fc669ea60544f106a81ff56865cac7eb3762f8aa2"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:44:59.473+00:00",
+      "subjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+      "sessionIdHash": "f66d8c5b8ee357ece732235fc669ea60544f106a81ff56865cac7eb3762f8aa2"
+    }
+  ],
+  "bootstrapMainSessions": 0,
+  "keycloakEvents": [
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:25.732Z",
+      "actor": "A"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:25.637Z",
+      "actor": "A"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:25.592Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:25.573Z",
+      "actor": "A"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:25.498Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:25.468Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:14.837Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:14.778Z",
+      "actor": "B"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:14.629Z",
+      "actor": "B"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:14.587Z",
+      "actor": "B"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:27:14.568Z",
+      "actor": "B"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:14.492Z",
+      "actor": "B"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:14.465Z",
+      "actor": "B"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:03.545Z",
+      "actor": "A"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:03.475Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:27:03.446Z",
+      "actor": "A"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:26:52.937Z",
+      "actor": "A"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:26:52.887Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:26:52.863Z",
+      "actor": "A"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:26:52.506Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:26:52.459Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:38.372Z",
+      "actor": "A"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:38.275Z",
+      "actor": "A"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:38.231Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:38.208Z",
+      "actor": "A"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:38.136Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:38.108Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T03:20:27.464Z",
+      "actor": "A"
+    },
+    {
+      "type": "LOGOUT",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:27.415Z",
+      "actor": "B"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T03:20:27.270Z",
+      "actor": "B"
+    }
+  ],
+  "oldMainCounts": {
+    "users": 14,
+    "accounts": 14,
+    "sessions": 15
+  },
+  "readOnly": true,
+  "credentialsSelected": false,
+  "realArloDatabaseAccessed": false,
+  "collectionNamesVerifiedAgainstNativeSchemas": true
+}

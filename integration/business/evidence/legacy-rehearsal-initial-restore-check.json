@@ -1,0 +1,12 @@
+{
+  "batch": "rehearsal-20261129T051446Z-77fe2907",
+  "initialArchiveMode": "full-table custom archive restored data-only",
+  "initialRestoreSucceeded": false,
+  "sanitizedError": "learning_progress_owner_id_fkey dependency order",
+  "failureTransactionRolledBack": true,
+  "emptyBaselineVerifiedBeforeRetry": true,
+  "originalFilesChanged": false,
+  "correctedArchiveMode": "native data-only custom archive",
+  "correctedRestoreSucceeded": true,
+  "constraintsDisabled": false
+}

@@ -92,8 +92,10 @@ for (const file of await readdir(new URL('main-shell/', privateDir))) {
   if (!/\.(html|js|conf)$/.test(file)) continue;
   const url = new URL(`main-shell/${file}`, privateDir);
   const text = await readFile(url, 'utf8');
-  await writeFile(url, text.replaceAll('http://127.0.0.1:3000', app).replaceAll('http://localhost:3000', app));
+  await writeFile(url, text.replaceAll('http://127.0.0.1:3000', app).replaceAll('http://localhost:3000', app)
+    .replaceAll('href="/c/new?spec=arlo-deepseek-flash"', `href="${app}/ai-tutor"`));
 }
+for (const file of ['identity-entry.html','identity-entry.js']) await cp(new URL(file, import.meta.url),new URL(`main-shell/${file}`,privateDir));
 await cp(new URL('keycloak-theme/p2a/', base), new URL('theme/p2a/', privateDir), { recursive: true });
 const properties = new URL('theme/p2a/login/theme.properties', privateDir);
 await writeFile(properties, (await readFile(properties, 'utf8'))

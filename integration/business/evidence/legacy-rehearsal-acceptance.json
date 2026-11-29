@@ -1,0 +1,93 @@
+{
+  "checkedAt": "2026-11-29T05:33:09.411Z",
+  "batch": "rehearsal-20261129T051446Z-77fe2907",
+  "batchId": "a91fc3d3-af69-4ae7-83b6-c94450f53213",
+  "sourceFiles": 835,
+  "excludedFiles": 138,
+  "unresolvedGroups": 11,
+  "backup": {
+    "verified": true,
+    "relativePath": "integration/business/.private/legacy-rehearsal/rehearsal-20261129T051446Z-77fe2907",
+    "bytes": 1478887,
+    "manifestSha256": "d5c2efe05f0dcc1ddbf62857b1910413b8fcaf31676538fc8190bd1c20dc5e03",
+    "perFileSha256Verified": 835,
+    "privateDirectoryAclRestricted": true,
+    "sourceBytesAndMetadataUnchanged": true,
+    "excludedMetadataUnchanged": true
+  },
+  "import": {
+    "database": "algoverse_business_rehearsal",
+    "rawRecords": 835,
+    "typedRecords": 835,
+    "typedCounts": {
+      "business.owners": 11,
+      "business.records": 790,
+      "business.learning_progress": 11,
+      "business.practice_records": 34,
+      "business.practice_attempts": 0,
+      "business.guest_claims": 0,
+      "rehearsal.batches": 1,
+      "rehearsal.source_owners": 11,
+      "rehearsal.source_records": 835
+    },
+    "rawAndJsonbEqualityVerified": true,
+    "recordIdsNamespacesVersionsPreserved": true,
+    "validationErrors": 0,
+    "referenceErrors": 0,
+    "warnings": {}
+  },
+  "ownership": {
+    "groups": 11,
+    "allUnresolved": true,
+    "currentAccountBindingsCreated": 0,
+    "guestCookiesIssued": 0,
+    "legacyGroupingPreserved": true,
+    "crossGroupPairs": 110,
+    "tablesPerPair": 4,
+    "webApplicationConnectDenied": true,
+    "readerWritePrivileges": false,
+    "readerLoginDisabledAfterTests": true,
+    "realPersonIdentityVerified": false
+  },
+  "rollback": {
+    "forcedFullImportRollbackPassed": true,
+    "committedBatchUndoPassed": true,
+    "emptyBaselineRestored": true,
+    "nativePgDumpAndRestorePassed": true,
+    "dumpSha256": "aaa23f913973f7c2f5a1ee70ea337b7825fc9aa7054734dd1c5cc4db9a614a44",
+    "dumpBytes": 528370,
+    "filesVerifiedAfterRestore": 835,
+    "restoredRehearsalRetained": true
+  },
+  "preservation": {
+    "originalFilesModified": false,
+    "excludedContentsReadOrCopied": false,
+    "originalArloChanged": false,
+    "mainBusinessMetadataUnchanged": true,
+    "mainSiteCutover": false,
+    "accountBinding": false,
+    "dependenciesAdded": false,
+    "certificatesChanged": false,
+    "paidServicesCreated": false,
+    "modelRequests": 0
+  },
+  "finalServiceChecks": [
+    {
+      "label": "main",
+      "status": 200
+    },
+    {
+      "label": "default_storage",
+      "status": 409
+    },
+    {
+      "label": "arlo_entry",
+      "status": 307
+    },
+    {
+      "label": "arlo_health",
+      "status": 200
+    }
+  ],
+  "finalSourceRecheckAt": "2026-11-29T05:34:17.039Z"
+}

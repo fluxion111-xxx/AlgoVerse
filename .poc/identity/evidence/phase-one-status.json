@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2026-11-29T03:53:05.947Z",
+  "timeZone": "Asia/Shanghai",
+  "phase": 1,
+  "phaseOneComplete": false,
+  "nextPhaseStarted": false,
+  "protocol": {
+    "passed": true,
+    "checks": 94,
+    "finishedAt": "2026-11-29T03:50:41.674Z",
+    "evidence": "same-origin-dual-account-protocol.json",
+    "syntheticOnly": true,
+    "modelRequests": 0
+  },
+  "entryUnitTests": {
+    "passed": 9,
+    "failed": 0,
+    "command": "node --test tests/arlo-integration.test.mjs tests/identity-entry.test.mjs"
+  },
+  "typecheck": {
+    "passed": true,
+    "command": "npm run typecheck"
+  },
+  "browser": {
+    "currentRunAuthenticationSubmitted": false,
+    "observedBrowser": "Microsoft Edge",
+    "observedUrl": "http://127.0.0.1:3000/experiments",
+    "observedPageIsAcceptanceOrigin": false,
+    "chromeAcceptanceWindowFound": false,
+    "nativeEntryExecution": "pending",
+    "singleSignOn": "pending",
+    "identityConsistency": "pending",
+    "mainToChatLogout": "pending",
+    "chatToMainLogout": "pending",
+    "accountSwitchAndCacheIsolation": "pending",
+    "historyRecovery": "pending",
+    "requiredUserAction": "Sign in as pre-provisioned synthetic A in a dedicated guest browser window; never send passwords in chat."
+  },
+  "actorsAfterRegression": [
+    {
+      "actor": "A",
+      "mainActiveSessions": 0,
+      "sameSubject": true,
+      "expectedChatIssuer": true
+    },
+    {
+      "actor": "B",
+      "mainActiveSessions": 0,
+      "sameSubject": true,
+      "expectedChatIssuer": true
+    }
+  ],
+  "originalArlo": {
+    "comparison": {
+      "baselineAt": "2026-11-29T03:12:21.449Z",
+      "containersUnchanged": true,
+      "publicSourceUnchanged": true,
+      "privateEnvironmentMetadataUnchanged": true
+    },
+    "originalContainersStopped": true,
+    "databaseContentsRead": false,
+    "fullDataIntegrityVerified": false
+  },
+  "trust": {
+    "currentUserTrusted": true,
+    "localMachineTrusted": false,
+    "expectedAdditionOnly": true,
+    "modifiedThisRun": false,
+    "rollbackPending": true,
+    "evidence": "phase-one-trust-inspection.json"
+  },
+  "changes": {
+    "newDependencies": false,
+    "realDataMigration": false,
+    "paidServices": false,
+    "homeOrExperimentEngineChanged": false,
+    "runtimeAuthenticationCodeChanged": false,
+    "originalArloReplaced": false
+  },
+  "report": "P2A-CURRENT-STATUS.md"
+}

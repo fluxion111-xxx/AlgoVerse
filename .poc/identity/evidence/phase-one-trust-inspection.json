@@ -1,0 +1,15 @@
+{
+  "CheckedAt": "2026-11-29T03:52:09.6385853Z",
+  "Action": "Inspect",
+  "SameWindowsUserAsBaseline": true,
+  "Thumbprint": "3F511EBD4F3F40AA6D45DE72134D55BFE34EBB20",
+  "UserTrusted": true,
+  "MachineTrusted": false,
+  "UserRootsAdded": [
+    "3F511EBD4F3F40AA6D45DE72134D55BFE34EBB20"
+  ],
+  "UserRootsRemoved": [],
+  "MachineRootsUnchanged": true,
+  "ReadOnly": true,
+  "TrustStoreModified": false
+}

@@ -15,13 +15,24 @@ import { isWorkbenchFocus, type WorkbenchHistoryItem, type WorkbenchView } from 
 import { parseEvidencePosition } from "@/lib/experiments/evidencePosition";
 import { identityEnabled } from "@/lib/auth/config";
 import { currentIdentity } from "@/lib/auth/server";
+import { localIdentityEnabled } from "@/lib/auth/local";
 import { adaptEvidenceRun, referenceFor, resolveEvidence } from "@/lib/experiments/runEvidence";
+import { businessPostgresEnabled, businessDatabase, businessRecordPath, businessRecordAddress } from "./businessDatabase";
+import { businessOwner } from "./businessIdentity";
+import { localRecordAddress, localRecordOwner, localRecordPath, localRecords } from "./localRecords";
 
 const visitorCookie = "algoverse_visitor";
 const secureVisitorCookie = "__Host-algoverse_visitor";
-const taskCookie = "algoverse_task";
-const workflowCookie = "algoverse_workflow";
-const agentCookie = "algoverse_agent";
+// Cookies are shared across ports. The preview must not replace the legacy
+// site's active workbench pointers even when both run on 127.0.0.1.
+const recordCookiePrefix = localIdentityEnabled() ? "algoverse_mongo" : businessPostgresEnabled() ? "algoverse_business" : "algoverse";
+const taskCookie = recordCookiePrefix + "_task";
+const workflowCookie = recordCookiePrefix + "_workflow";
+const agentCookie = recordCookiePrefix + "_agent";
+
+const usesRecordDatabase = () => localIdentityEnabled() || businessPostgresEnabled();
+const recordDatabase = async () => localIdentityEnabled() ? localRecords : businessDatabase();
+const recordAddress = (path: string) => localIdentityEnabled() ? localRecordAddress(path) : businessRecordAddress(path);
 
 export type ExperimentSession = {
   id: string;
@@ -67,10 +78,16 @@ function ownerDirectory(owner: string) {
 }
 
 function recordPath(owner: string, collection: string, id: string) {
+  if (localIdentityEnabled()) return localRecordPath(owner, collection, id);
+  if (businessPostgresEnabled()) return businessRecordPath(owner, collection, id);
   return resolve(ownerDirectory(owner), collection, id + ".json");
 }
 
 async function readRecord<T>(path: string): Promise<T | null> {
+  if (usesRecordDatabase()) {
+    const { owner, namespace, key } = recordAddress(path);
+    return (await recordDatabase()).read<T>(owner, namespace, key);
+  }
   try {
     return JSON.parse(await readFile(path, "utf8")) as T;
   } catch (error) {
@@ -79,7 +96,17 @@ async function readRecord<T>(path: string): Promise<T | null> {
   }
 }
 
+async function recordStat(path: string) {
+  if (!usesRecordDatabase()) return stat(path);
+  const { owner, namespace, key } = recordAddress(path);
+  return { mtime: await (await recordDatabase()).mtime(owner, namespace, key) };
+}
+
 async function writeOnce<T>(path: string, record: T): Promise<T> {
+  if (usesRecordDatabase()) {
+    const { owner, namespace, key } = recordAddress(path);
+    return (await (await recordDatabase()).once(owner, namespace, key, record)).value;
+  }
   await mkdir(dirname(path), { recursive: true });
   const temp = path + "." + randomUUID() + ".tmp";
   try {
@@ -108,6 +135,8 @@ async function authenticatedOwner() {
 }
 
 async function visitor() {
+  if (localIdentityEnabled()) return localRecordOwner();
+  if (businessPostgresEnabled()) return businessOwner();
   const account = await authenticatedOwner();
   if (account) return account;
   const jar = await cookies();
@@ -126,6 +155,11 @@ async function visitor() {
 }
 
 async function ensureVisitor() {
+  if (usesRecordDatabase()) {
+    const owner = await (localIdentityEnabled() ? localRecordOwner(true) : businessOwner(true));
+    if (!owner) throw new Error("Business owner required");
+    return owner;
+  }
   const account = await authenticatedOwner();
   if (account) {
     await mkdir(ownerDirectory(account), { recursive: true, mode: 0o700 });
@@ -208,7 +242,7 @@ export async function getExperimentWorkflow(id: unknown, requestedRevision?: num
   let revision = requestedRevision;
   if (revision === undefined) {
     try {
-      const files = await readdir(dirname(revisionPath(owner, id, 0)));
+      const files = await collectionFiles(owner, `revisions/${id}`);
       revision = files.reduce((latest, file) => /^[1-9]\d*\.json$/.test(file) ? Math.max(latest, Number(file.slice(0, -5))) : latest, 0);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
@@ -256,6 +290,7 @@ export type LearningProgress = {
 };
 
 async function collectionFiles(owner: string, collection: string) {
+  if (usesRecordDatabase()) return (await recordDatabase()).list(owner, collection);
   try { return await readdir(dirname(recordPath(owner, collection, "index"))); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
@@ -277,7 +312,10 @@ export async function setReadTopic(id: string, read: boolean) {
   if (!owner) return;
   const file = recordPath(owner, "read-topics", id);
   if (read) await writeOnce(file, { readAt: new Date().toISOString() });
-  else await rm(file, { force: true });
+  else if (usesRecordDatabase()) {
+    const { owner, namespace, key } = recordAddress(file);
+    await (await recordDatabase()).remove(owner, namespace, key);
+  } else await rm(file, { force: true });
 }
 
 export async function submitKnowledgeExercise(topicId: string, exerciseId: string, selection: unknown) {
@@ -285,18 +323,10 @@ export async function submitKnowledgeExercise(topicId: string, exerciseId: strin
   const result = gradeKnowledgeExercise(topicId, exerciseId, selection);
   if (!result) return null;
   const owner = await ensureVisitor();
-  const file = recordPath(owner, "practice", `${topicId}.${exerciseId}`);
-  const temporary = `${file}.${randomUUID()}.tmp`;
-  await mkdir(dirname(file), { recursive: true });
-  try {
-    await writeFile(temporary, JSON.stringify({
-      correct: result.correct, attemptedAt: new Date().toISOString(),
-      ...(!result.correct && { selectedOptions: practiceSelection(topicId, exerciseId, selection) }),
-    }), { flag: "wx", mode: 0o600 });
-    await rename(temporary, file);
-  } finally {
-    await rm(temporary, { force: true });
-  }
+  await replaceRecord(recordPath(owner, "practice", `${topicId}.${exerciseId}`), {
+    correct: result.correct, attemptedAt: new Date().toISOString(),
+    ...(!result.correct && { selectedOptions: practiceSelection(topicId, exerciseId, selection) }),
+  });
   return result;
 }
 
@@ -518,11 +548,12 @@ function agentRevisionPath(owner: string, id: string, revision: number) {
 
 async function latestAgentRevision(owner: string, id: string) {
   let files: string[];
-  try { files = await readdir(dirname(agentRevisionPath(owner, id, 0))); }
+  try { files = await collectionFiles(owner, `agent-tasks/${id}`); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
   }
+  if (!files.some(name => /^\d+\.json$/.test(name))) return null;
   const revision = files.reduce((latest, name) => /^\d+\.json$/.test(name) ? Math.max(latest, Number(name.slice(0, -5))) : latest, 0);
   return agentRevisionPath(owner, id, revision);
 }
@@ -558,7 +589,7 @@ export async function getTutorHistory(): Promise<TutorConversationSummary[]> {
       if (!path) return null;
       const task = await readRecord<AgentTask>(path);
       if (!task?.tutorContext || !task.dialogue) return null;
-      return { id, title: task.goal, updatedAt: (await stat(path)).mtime.toISOString() };
+      return { id, title: task.goal, updatedAt: (await recordStat(path)).mtime.toISOString() };
     }));
     history.push(...batch.filter((entry) => entry !== null));
   }
@@ -634,7 +665,12 @@ export async function saveDiagnosis(diagnosis: Diagnosis) {
   return writeOnce(recordPath(owner, "diagnoses", diagnosis.runId), diagnosis);
 }
 
-async function replaceWorkbenchRecord(path: string, value: object) {
+async function replaceRecord(path: string, value: object) {
+  if (usesRecordDatabase()) {
+    const { owner, namespace, key } = recordAddress(path);
+    await (await recordDatabase()).replace(owner, namespace, key, value);
+    return;
+  }
   await mkdir(dirname(path), { recursive: true });
   const temporary = `${path}.${randomUUID()}.tmp`;
   try {
@@ -682,10 +718,10 @@ export async function saveWorkbenchView(id: unknown, view: WorkbenchView) {
     const adapted = adaptEvidenceRun(id, selected ?? { ...data, metrics: {}, completedAt: savedRun.completedAt }, data);
     if (!adapted || !resolveEvidence(adapted, referenceFor(adapted, position))) return "missing";
   }
-  await replaceWorkbenchRecord(recordPath(owner, "workbench-views", id), {
+  await replaceRecord(recordPath(owner, "workbench-views", id), {
     ...view, draftQuestion: task ? undefined : view.draftQuestion,
   });
-  await replaceWorkbenchRecord(recordPath(owner, "workbench-active", "current"), { id });
+  await replaceRecord(recordPath(owner, "workbench-active", "current"), { id });
   return "saved";
 }
 
@@ -738,7 +774,7 @@ export async function getWorkbenchHistory() {
         if (!task && !workflow?.isAI && !view) return null;
         if (!task && typeof workflow?.question !== "string") throw new Error("Invalid workflow record");
         const storedPath = draftRecordPath(owner, id, drafts);
-        const times = await Promise.all([agentPath ?? storedPath, ...(view ? [viewPath] : [])].map(async (path) => (await stat(path)).mtime.toISOString()));
+        const times = await Promise.all([agentPath ?? storedPath, ...(view ? [viewPath] : [])].map(async (path) => (await recordStat(path)).mtime.toISOString()));
         const runs = (legacyRuns.get(id) ?? []).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
         return workbenchHistoryEntry(id, task, view, [runs[0]?.completedAt ?? "", ...times].sort().at(-1)!, workflow, runs);
       } catch { partial = true; return null; }

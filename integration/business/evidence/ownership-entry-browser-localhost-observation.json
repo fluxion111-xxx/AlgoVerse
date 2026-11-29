@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-11-29T06:03:26.000Z",
+  "source": "Current in-app browser UI, explicit check button click",
+  "url": "http://localhost:3000/ownership-check",
+  "beforeClick": "Page did not start a credential check automatically",
+  "guestControlProof": { "groupId": "G08", "files": 22 },
+  "accountCheck": "Identity disabled on original 3000 site",
+  "credentialsReadOrExportedByAutomation": false,
+  "credentialEditsPerformed": false,
+  "realPersonVerified": false,
+  "ownershipState": "unresolved",
+  "bindingCreated": false,
+  "migrationPerformed": false,
+  "mainSiteCutover": false,
+  "pagePersistsResult": false,
+  "note": "Historical UI observation only. G08 and the earlier G11 remain unresolved and isolated; neither observation confirms a real person or authorizes binding or migration."
+}

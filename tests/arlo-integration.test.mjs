@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arloChatLink, getArloIntegration, isArloAvailable } from '../src/lib/arloIntegration.ts';
+import { arloChatLink, arloIdentityLink, getArloIntegration, isArloAvailable } from '../src/lib/arloIntegration.ts';
 
 test('development uses native Arlo; production requires explicit cutover', () => {
   assert.equal(getArloIntegration({ NODE_ENV: 'development' }).chatUrl, 'http://localhost:3088/c/new?spec=arlo-deepseek-flash');
@@ -44,4 +44,13 @@ test('health failures do not launch the old inference implementation', async () 
     assert.equal(await isArloAvailable('https://arlo.example.test'), true);
     assert.equal(await isArloAvailable(null), false);
   } finally { globalThis.fetch = original; }
+});
+
+test('OIDC entry keeps the native destination and validated learning references', () => {
+  const target=arloChatLink('https://chat-so.p2a.localhost:3444/c/new?spec=arlo-deepseek-flash',{topic:'binary-search',runId:'11111111-1111-4111-8111-111111111111'});
+  const entry=new URL(arloIdentityLink(target));
+  assert.equal(entry.origin,'https://chat-so.p2a.localhost:3444');
+  assert.equal(entry.pathname,'/algoverse-shell/identity-entry.html');
+  assert.equal(entry.searchParams.get('return_to'),new URL(target).pathname+new URL(target).search);
+  assert.equal(entry.searchParams.size,1);
 });

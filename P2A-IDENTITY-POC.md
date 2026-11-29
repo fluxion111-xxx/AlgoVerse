@@ -1,5 +1,7 @@
 # P2-A 统一登录隔离验证报告
 
+> 当前复核见 [P2A-CURRENT-STATUS.md](P2A-CURRENT-STATUS.md)。2026-11-29 本轮 94 项协议回归通过，浏览器双向退出、账号切换及界面隔离尚未完成，第一阶段不能结案。下文历史检查数量及入口不代表当前全流程已通过。
+
 日期：2026-11-28，Asia/Shanghai。
 
 > 当前认证入口已改为原首页 Modal，Keycloak 真实表单按用户参考图定制。精修版新增 82 个协议断言全部通过；视觉一致性仍待人工确认。当前入口和 UI 证据见 [AUTH-MODAL-ACCEPTANCE.md](AUTH-MODAL-ACCEPTANCE.md)，下文保留原接入阶段记录。

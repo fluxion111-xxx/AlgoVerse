@@ -1,0 +1,77 @@
+{
+  "checkedAt": "2026-11-29T05:03:46.647Z",
+  "phase": 4,
+  "status": "PostgreSQL data layer accepted on synthetic data; real migration pending approval",
+  "legacyStorage": {
+    "ownerDirectoryCount": 11,
+    "files": 973,
+    "classifiedCandidateFiles": 835,
+    "unclassifiedFiles": 138,
+    "contentsCopied": false,
+    "contentIntegrityCompared": false
+  },
+  "preservation": {
+    "originalArloContainerIdsUnchanged": true,
+    "originalArloImagesUnchanged": true,
+    "originalArloMountsUnchanged": true,
+    "originalArloRunning": true,
+    "legacyFileCountUnchanged": true
+  },
+  "protectedFiles": {
+    "src/app/page.tsx": true,
+    "src/app/home-editorial.css": true,
+    "src/lib/experimentEngines.ts": true,
+    "package-lock.json": true,
+    "integration/arlo/librechat.yaml": true
+  },
+  "database": {
+    "engine": "PostgreSQL 17.12",
+    "database": "algoverse_business",
+    "container": "algoverse-business-postgres-1",
+    "volume": "algoverse-business_postgres-data",
+    "schemaVersion": 1,
+    "runtimeRole": "algoverse_business_app",
+    "superuser": false,
+    "bypassRls": false,
+    "ddlPrivileges": false,
+    "credentialsPrinted": false
+  },
+  "acceptance": {
+    "databaseIntegrationTestsPassed": 11,
+    "httpChecksPassed": 26,
+    "priorArloAndStartupTestsPassed": 16,
+    "typecheckPassed": true,
+    "restartPersistence": {
+      "checkedAt": "2026-11-29T04:58:16.560Z",
+      "syntheticOnly": true,
+      "outageReturned503": true,
+      "ownerIdPreserved": true,
+      "recordPreserved": true,
+      "legacyFileFallbackUsed": false,
+      "originalArloRestarted": false
+    },
+    "realEngineExecuted": "sorting",
+    "modelRequests": 0
+  },
+  "rollout": {
+    "legacyMainSite": "http://127.0.0.1:3000",
+    "legacyStorageMode": "file",
+    "postgresPreview": "http://127.0.0.1:3500",
+    "postgresPreviewMode": "postgres",
+    "realUserRecordsImported": false,
+    "realUserOwnershipClaimEnabled": false,
+    "realAuthenticatedBrowserClaimTested": false,
+    "defaultSiteCutover": false,
+    "firstPhaseBrowserAcceptanceStillRequired": true
+  },
+  "changes": {
+    "newNpmDependencies": false,
+    "newImageDownloads": false,
+    "realDataMigration": false,
+    "certificateChanges": false,
+    "paidServicesCreated": false,
+    "originalArloReplaced": false,
+    "homeOrExperimentEngineChanged": false
+  },
+  "report": "BUSINESS-DATABASE.md"
+}

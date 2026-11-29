@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { resolve } from 'node:path';
+import { root, project, services, images, volumes, containerName, validateOriginal,
+  validateCompose, startArgs, verifySite, site, arlo, startupSummary, siteAdapter, siteCommand } from '../scripts/dev-stack.mjs';
+
+function original() {
+  return services.map(service => ({ id: service, name: '/' + containerName(service), image: images[service], project, service,
+    state: 'exited', networkNames: { [`${project}_poc`]: {} },
+    ports: service === 'mongodb' ? {} : { [service === 'api' ? '3080/tcp' : '80/tcp']: [{ HostIp: '127.0.0.1', HostPort: service === 'api' ? '3087' : '3088' }] },
+    mounts: [ ...Object.entries(volumes[service] ?? {}).map(([Destination, Name]) => ({ Type: 'volume', Destination, Name })),
+      ...(service === 'mongodb' ? [{ Type: 'volume', Destination: '/data/configdb', Name: 'existing-config-volume' }] :
+        Object.entries(service === 'api' ? { '/app/arlo.yaml': 'integration/arlo/librechat.yaml', '/app/librechat.yaml': '.poc/librechat/runtime/librechat.yaml' } :
+          { '/etc/nginx/nginx.conf': 'integration/arlo/nginx.conf', '/etc/nginx/arlo-navigation-filter.conf': 'integration/arlo/shell/filter.conf', '/usr/share/nginx/algoverse': 'integration/arlo/shell', '/usr/share/nginx/html/arlo.css': 'integration/arlo/arlo.css' })
+          .map(([Destination, path]) => ({ Type: 'bind', Destination, Source: resolve(root, path), RW: false }))) ],
+    publicEnv: service === 'api' ? ['CONFIG_PATH=/app/arlo.yaml', 'MONGO_URI=mongodb://mongodb:27017/LibreChatPOC', 'DOMAIN_CLIENT=http://localhost:3088', 'ALLOW_SOCIAL_LOGIN=false'] : [],
+  }));
+}
+test('only the existing full instance and exact data ownership are accepted', () => {
+  assert.equal(validateOriginal(original()), 'existing-config-volume');
+  for (const mutate of [
+    c => c.pop(), c => { c[1].project = 'algoverse-identity-so'; },
+    c => { c[1].image = 'sha256:new-image'; },
+    c => { c[1].mounts[0].Name = 'new-empty-app-data'; },
+    c => { c[1].publicEnv = ['CONFIG_PATH=/app/p2a.yaml']; },
+    c => { c[1].mounts.find(m => m.Destination === '/app/arlo.yaml').Source = 'C:/another-project/librechat.yaml'; },
+    c => { c[0].mounts = c[0].mounts.filter(m => m.Destination !== '/data/configdb'); },
+  ]) { const c = original(); mutate(c); assert.throws(() => validateOriginal(c)); }
+});
+test('published database ports and public application bindings stop startup', () => {
+  const db = original(); db[0].ports = { '27017/tcp': [{ HostIp: '127.0.0.1', HostPort: '27017' }] };
+  assert.throws(() => validateOriginal(db));
+  const app = original(); app[1].ports['3080/tcp'][0].HostIp = '0.0.0.0';
+  assert.throws(() => validateOriginal(app));
+});
+test('Docker Desktop paths resolve to the same workspace without accepting writable config mounts', () => {
+  const c = original();
+  if (/^[a-z]:/i.test(root)) for (const container of c) for (const m of container.mounts) if (m.Type === 'bind') m.Source = m.Source.replaceAll('\\', '/').replace(/^([a-z]):\//i, '/run/desktop/mnt/host/$1/');
+  assert.equal(validateOriginal(c), 'existing-config-volume');
+  c[1].mounts.find(m => m.Type === 'bind').RW = true;
+  assert.throws(() => validateOriginal(c));
+});
+function config() {
+  const servicesByName = Object.fromEntries(services.map(service => [service, { image: 'registry/example@' + images[service] }]));
+  servicesByName.api.command = siteCommand;
+  servicesByName.api.volumes = [{ type: 'bind', source: resolve(root, 'integration/arlo/site.cjs'), target: siteAdapter, read_only: true }];
+  return { name: project, services: servicesByName,
+    networks: { poc: { external: true, name: `${project}_poc` } },
+    volumes: Object.fromEntries(Object.entries({ 'mongo-data': `${project}_mongo-data`, 'mongo-config': 'existing-config-volume',
+      'app-data': `${project}_app-data`, uploads: `${project}_uploads`, images: `${project}_images`, logs: `${project}_logs` }).map(([key, name]) => [key, { external: true, name }])) };
+}
+test('Compose cannot provision a replacement database or introduce another app', () => {
+  validateCompose(config(), 'existing-config-volume');
+  for (const mutate of [c => { c.volumes['mongo-data'].external = false; },
+    c => { c.volumes.uploads.name = 'new-uploads'; }, c => { c.services.test = {}; },
+    c => { c.services.api.volumes[0].read_only = false; },
+    c => { c.services.api.build = '.'; }, c => { c.networks.poc.external = false; }]) {
+    const c = config(); mutate(c); assert.throws(() => validateCompose(c, 'existing-config-volume'));
+  }
+});
+test('service start never recreates, builds or pulls images', () => {
+  for (const service of services) {
+    const args = startArgs(service);
+    for (const flag of ['--no-deps', '--no-recreate', '--no-build']) assert.ok(args.includes(flag));
+    assert.equal(args[args.indexOf('--pull') + 1], 'never');
+    assert.equal(args.at(-1), service);
+  }
+  assert.throws(() => startArgs('so-librechat'));
+});
+function responses({ tutor = '登录后聊天', identity = { enabled: true, nativeOrigin: 'http://localhost:3088' }, home = 'AlgoVerse /experiments /learning-path' } = {}) {
+  return async url => url.endsWith('/api/identity') ? Response.json(identity) : new Response(url.endsWith('/ai-tutor') ? tutor : home);
+}
+test('the guest tutor and original LibreChat account source must be ready', async () => {
+  await verifySite(true, responses());
+  await assert.rejects(verifySite(true, responses({ tutor: '连接暂时中断。' })));
+  await assert.rejects(verifySite(true, responses({ identity: { enabled: true, nativeOrigin: 'http://localhost:3087' } })));
+});
+test('an unrelated or legacy site occupying the port is never silently overridden', async () => {
+  await assert.rejects(verifySite(false, responses({ home: 'Another website' })));
+  await assert.rejects(verifySite(false, responses({ identity: { enabled: false } })));
+});
+test('the summary lists both site entry points and distinguishes each observed state', () => {
+  const summary = startupSummary({
+    site: '运行中（本次启动）',
+    'arlo-gateway': '运行中（已复用）',
+    api: '未就绪',
+    mongodb: '已停止',
+  });
+  for (const line of [site, site + '/ai-tutor', arlo, '智算万象主站 · 运行中（本次启动）',
+    '阿洛网关 · 运行中（已复用）', 'LibreChat API · 未就绪', 'MongoDB · 已停止']) {
+    assert.ok(summary.includes(line), line);
+  }
+});

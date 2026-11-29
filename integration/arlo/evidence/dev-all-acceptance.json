@@ -1,0 +1,225 @@
+{
+  "checkedAt": "2026-11-29T04:42:25.250Z",
+  "timeZone": "Asia/Shanghai",
+  "phase": 3,
+  "comparison": {
+    "containerIdsPreserved": true,
+    "imagesPreserved": true,
+    "allMountsPreserved": true,
+    "allOriginalServicesRunning": true,
+    "privateEnvMetadataPreserved": true
+  },
+  "protectedFiles": {
+    "src/app/page.tsx": true,
+    "src/app/home-editorial.css": true,
+    "src/lib/experimentEngines.ts": true,
+    "src/lib/server/experimentRecords.ts": true,
+    "integration/arlo/librechat.yaml": true,
+    "integration/arlo/nginx.conf": true,
+    "integration/arlo/compose.yaml": true,
+    "package-lock.json": true
+  },
+  "containers": [
+    {
+      "id": "733c138358b9a4a14da824932259dfbfb162d72006b46535a269405fbd0c3b36",
+      "name": "/algoverse-librechat-poc-mongodb-1",
+      "image": "sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef",
+      "state": "running",
+      "mounts": [
+        {
+          "Destination": "/data/configdb",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "b08023d74d6b2985dbbd8a53dfaa5f8aa9ea8453c10c270a6108fbaa171c824f",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/b08023d74d6b2985dbbd8a53dfaa5f8aa9ea8453c10c270a6108fbaa171c824f/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/data/db",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_mongo-data",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_mongo-data/_data",
+          "Type": "volume"
+        }
+      ]
+    },
+    {
+      "id": "cd533496df8a09adf7b92061985a3f45e202fd406e4f3aab8bba4ec638f56071",
+      "name": "/algoverse-librechat-poc-api-1",
+      "image": "sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b",
+      "state": "running",
+      "mounts": [
+        {
+          "Destination": "/app/arlo.yaml",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/run/desktop/mnt/host/d/智算万象/integration/arlo/librechat.yaml",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/app/data",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_app-data",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_app-data/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/app/librechat.yaml",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/run/desktop/mnt/host/d/智算万象/.poc/librechat/runtime/librechat.yaml",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/app/logs",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_logs",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_logs/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/app/uploads",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_uploads",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_uploads/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/app/client/public/images",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_images",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_images/_data",
+          "Type": "volume"
+        }
+      ]
+    },
+    {
+      "id": "05adf987dff598d66a2c15256697482205ceb2764a3843a5ea83251ab3920360",
+      "name": "/algoverse-librechat-poc-arlo-gateway-1",
+      "image": "sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3",
+      "state": "running",
+      "mounts": [
+        {
+          "Destination": "/etc/nginx/arlo-navigation-filter.conf",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "D:/智算万象/integration/arlo/shell/filter.conf",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/etc/nginx/nginx.conf",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "D:/智算万象/integration/arlo/nginx.conf",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/usr/share/nginx/algoverse",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "D:/智算万象/integration/arlo/shell",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/usr/share/nginx/html/arlo.css",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "D:/智算万象/integration/arlo/arlo.css",
+          "Type": "bind"
+        }
+      ]
+    }
+  ],
+  "startup": {
+    "npm": true,
+    "powershell": true,
+    "cmdReadOnlyCheck": true,
+    "stopAndRestartOriginalContainers": true,
+    "existingMainSiteReused": true,
+    "freshMainProcessBranchTested": false,
+    "dockerDesktopColdStartTested": false
+  },
+  "checks": {
+    "unitTestsPassed": 16,
+    "typecheckPassed": true,
+    "pages": [
+      {
+        "path": "/",
+        "status": 200
+      },
+      {
+        "path": "/experiments",
+        "status": 200
+      },
+      {
+        "path": "/learning-path",
+        "status": 200
+      },
+      {
+        "path": "/experiments/algorithms/sorting",
+        "status": 200
+      },
+      {
+        "path": "/ai-tutor",
+        "status": 307,
+        "location": "http://localhost:3088/c/new?spec=arlo-deepseek-flash"
+      }
+    ],
+    "arloPages": [
+      {
+        "path": "/health",
+        "status": 200
+      },
+      {
+        "path": "/login",
+        "status": 200
+      },
+      {
+        "path": "/arlo.css",
+        "status": 200
+      },
+      {
+        "path": "/algoverse-shell/navigation.js",
+        "status": 200
+      }
+    ]
+  },
+  "limits": {
+    "unifiedIdentityCutover": false,
+    "realModelInferenceTested": false,
+    "originalDatabaseContentIntegrityVerified": false
+  },
+  "changes": {
+    "newDependencies": false,
+    "imagePulls": false,
+    "containerRecreation": false,
+    "realDataMigration": false,
+    "trustStoreModification": false,
+    "paidServicesCreated": false,
+    "modelRequestsIssuedByChecks": 0
+  },
+  "report": "DEV-ALL.md"
+}

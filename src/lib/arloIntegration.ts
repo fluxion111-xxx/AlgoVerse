@@ -25,6 +25,14 @@ export function arloChatLink(chatUrl: string, context: ArloEntryContext = {}) {
   return url.href;
 }
 
+// Navigation only. LibreChat still owns the OIDC flow and all session creation.
+export function arloIdentityLink(chatUrl: string) {
+  const target = new URL(chatUrl);
+  const entry = new URL("/algoverse-shell/identity-entry.html", target.origin);
+  entry.searchParams.set("return_to", target.pathname + target.search);
+  return entry.href;
+}
+
 export async function isArloAvailable(origin: string | null) {
   if (!origin) return false;
   try {

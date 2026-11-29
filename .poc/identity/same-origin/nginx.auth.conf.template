@@ -82,6 +82,16 @@ http {
       return 401 '{"error":"请重新登录"}';
     }
     include /usr/share/nginx/algoverse/locale.conf;
+    location = /algoverse-shell/identity-entry.html {
+      alias /usr/share/nginx/algoverse/identity-entry.html;
+      add_header Cache-Control no-store always;
+      add_header X-Frame-Options DENY always;
+      add_header Content-Security-Policy "default-src 'none'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'" always;
+    }
+    location = /algoverse-shell/identity-entry.js {
+      alias /usr/share/nginx/algoverse/identity-entry.js;
+      add_header Cache-Control no-store always;
+    }
     location ^~ /algoverse-shell/ { alias /usr/share/nginx/algoverse/; }
     # The only configured model endpoint is also an unreachable discard port.
     location ~ ^/api/(agents/chat|ask|messages/.*regenerate) {

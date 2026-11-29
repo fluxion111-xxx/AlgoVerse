@@ -2,6 +2,9 @@
 // No auth tokens, native chat state, storage or model requests.
 (() => {
   const entry = new URL(window.location.href);
+  if (window.parent !== window) {
+    document.documentElement.classList.add('algoverse-modal');
+  }
   const topic = entry.searchParams.get('av_topic');
   const run = entry.searchParams.get('av_run');
   function mount() {

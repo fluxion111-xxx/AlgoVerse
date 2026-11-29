@@ -23,6 +23,7 @@ when 'so-bootstrap@algoverse.invalid' then 'probe' else 'manual-unclassified' en
 encode(sha256(convert_to(u.id,'UTF8')),'hex') as "userHash",
 encode(sha256(convert_to(a."accountId",'UTF8')),'hex') as "subjectHash",
 (select count(*) from session s where s."userId"=u.id and s."expiresAt">now()) as "activeSessions",
+(select coalesce(json_agg(encode(sha256(convert_to(s."identitySession",'UTF8')),'hex')),'[]') from session s where s."userId"=u.id and s."expiresAt">now()) as "activeSessionIdHashes",
 (select count(*) from session s where s."userId"=u.id and s."expiresAt">now() and
 s."identityIssuer"='https://portal-so.p2a.localhost:3444/sso/realms/algoverse-so' and s."identitySubject"=a."accountId") as "correctlyBoundSessions"
 from "user" u join account a on a."userId"=u.id where a."providerId"='keycloak-p2a') t`);
@@ -56,6 +57,12 @@ select e.type,e.client_id,e.event_time,u.username from event_entity e left join 
 where e.realm_id=(select id from realm where name='algoverse-so') and
 (u.username in ('so-student-a','so-student-b','so-bootstrap') or u.username is null)
 order by e.event_time desc limit 30) t`);
+const allEvents = postgres('keycloak_so', `select coalesce(json_agg(t),'[]') from (
+select e.type,e.client_id as client,to_timestamp(e.event_time/1000.0) as at,
+encode(sha256(convert_to(e.user_id,'UTF8')),'hex') as "subjectHash",
+encode(sha256(convert_to(e.session_id,'UTF8')),'hex') as "sessionIdHash"
+from event_entity e where e.realm_id=(select id from realm where name='algoverse-so')
+order by e.event_time desc limit 100) t`);
 const actors = ['a','b'].map(letter => {
   const email = `so-student-${letter}@algoverse.invalid`, pg = main.find(row => row.email === email), lc = mongo.find(row => row.email === email);
   return { actor: letter.toUpperCase(), mainUserExists: !!pg, mainActiveSessions: Number(pg?.active_sessions ?? 0),
@@ -68,6 +75,7 @@ const actors = ['a','b'].map(letter => {
 });
 const evidence = { checkedAt: new Date().toISOString(), actors,
   allIdentities: allMain.map(pg => ({...pg, chat: allChat.find(lc => lc.subjectHash === pg.subjectHash) ?? null})),
+  allKeycloakEvents: allEvents,
   bootstrapMainSessions: Number(main.find(row => row.email === 'so-bootstrap@algoverse.invalid')?.active_sessions ?? 0),
   keycloakEvents: events.map(e => ({ type: e.type, client: e.client_id,
     at: new Date(Number(e.event_time)).toISOString(), actor: e.username === 'so-student-a' ? 'A' : e.username === 'so-student-b' ? 'B' : 'probe' })),

@@ -1,7 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export function proxy() {
-  // Entry selection is now a modal over the real page. API authorization is unchanged.
+export function proxy(request: NextRequest) {
+  if (process.env.ALGOVERSE_UNIFIED_LOCAL === "true" && request.headers.get("host") === "127.0.0.1:3000") {
+    return NextResponse.redirect(new URL(request.nextUrl.pathname + request.nextUrl.search, "http://localhost:3000"));
+  }
   return NextResponse.next();
 }
-export const config = { matcher: ["/", "/learning-path/:path*", "/experiments/:path*"] };
+export const config = { matcher: ["/", "/ai-tutor", "/login", "/register", "/learning-path/:path*", "/experiments/:path*"] };

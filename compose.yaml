@@ -1,0 +1,9 @@
+# Existing full Arlo only. The launcher provides the workspace and original
+# Mongo config-volume name after inspecting the existing containers.
+name: algoverse-librechat-poc
+include:
+  - path:
+      - ./.poc/librechat/runtime/compose.yaml
+      - ./integration/arlo/compose.yaml
+      - ./integration/arlo/compose.dev.yaml
+    project_directory: ./.poc/librechat/runtime

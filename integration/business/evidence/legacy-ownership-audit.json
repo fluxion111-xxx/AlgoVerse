@@ -1,0 +1,299 @@
+{
+  "checkedAt": "2026-11-29T05:55:47.966Z",
+  "batch": "rehearsal-20261129T051446Z-77fe2907",
+  "manifestSha256": "d5c2efe05f0dcc1ddbf62857b1910413b8fcaf31676538fc8190bd1c20dc5e03",
+  "readOnly": true,
+  "sourceFiles": 835,
+  "groups": [
+    {
+      "groupId": "G01",
+      "files": 757,
+      "collections": {
+        "agent-tasks": 494,
+        "confirmations": 40,
+        "diagnoses": 17,
+        "practice": 30,
+        "read-topics": 11,
+        "revisions": 2,
+        "runs": 50,
+        "sessions": 44,
+        "workbench-active": 1,
+        "workbench-views": 24,
+        "workflow-drafts": 44
+      },
+      "firstFileMtime": "2026-11-13T05:10:05.178Z",
+      "lastFileMtime": "2026-11-28T15:32:07.929Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G02",
+      "files": 6,
+      "collections": {
+        "agent-tasks": 6
+      },
+      "firstFileMtime": "2026-11-16T14:58:29.785Z",
+      "lastFileMtime": "2026-11-16T14:59:01.137Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G03",
+      "files": 3,
+      "collections": {
+        "confirmations": 1,
+        "runs": 1,
+        "sessions": 1
+      },
+      "firstFileMtime": "2026-11-14T13:42:10.766Z",
+      "lastFileMtime": "2026-11-14T13:42:10.769Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G04",
+      "files": 3,
+      "collections": {
+        "confirmations": 1,
+        "runs": 1,
+        "sessions": 1
+      },
+      "firstFileMtime": "2026-11-14T13:41:54.123Z",
+      "lastFileMtime": "2026-11-14T13:41:54.128Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G05",
+      "files": 1,
+      "collections": {
+        "sessions": 1
+      },
+      "firstFileMtime": "2026-11-13T14:02:18.517Z",
+      "lastFileMtime": "2026-11-13T14:02:18.517Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G06",
+      "files": 7,
+      "collections": {
+        "agent-tasks": 7
+      },
+      "firstFileMtime": "2026-11-16T14:57:32.805Z",
+      "lastFileMtime": "2026-11-16T14:57:51.168Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G07",
+      "files": 12,
+      "collections": {
+        "confirmations": 1,
+        "quick-starts": 1,
+        "runs": 5,
+        "sessions": 5
+      },
+      "firstFileMtime": "2026-11-12T16:19:19.480Z",
+      "lastFileMtime": "2026-11-13T04:25:04.185Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G08",
+      "files": 22,
+      "collections": {
+        "confirmations": 4,
+        "diagnoses": 1,
+        "practice": 4,
+        "quick-starts": 3,
+        "runs": 4,
+        "sessions": 6
+      },
+      "firstFileMtime": "2026-11-12T15:13:05.635Z",
+      "lastFileMtime": "2026-11-13T16:17:50.150Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G09",
+      "files": 3,
+      "collections": {
+        "confirmations": 1,
+        "runs": 1,
+        "sessions": 1
+      },
+      "firstFileMtime": "2026-11-14T13:42:10.828Z",
+      "lastFileMtime": "2026-11-14T13:42:10.833Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G10",
+      "files": 3,
+      "collections": {
+        "confirmations": 1,
+        "runs": 1,
+        "sessions": 1
+      },
+      "firstFileMtime": "2026-11-14T13:41:09.242Z",
+      "lastFileMtime": "2026-11-14T13:41:09.246Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    },
+    {
+      "groupId": "G11",
+      "files": 18,
+      "collections": {
+        "confirmations": 2,
+        "diagnoses": 3,
+        "revisions": 1,
+        "runs": 5,
+        "sessions": 1,
+        "workbench-active": 1,
+        "workbench-views": 1,
+        "workflow-drafts": 4
+      },
+      "firstFileMtime": "2026-11-13T10:35:30.144Z",
+      "lastFileMtime": "2026-11-16T15:43:55.139Z",
+      "topLevelIdentityFields": {},
+      "knownPrincipalMatches": 0,
+      "uniqueStaticCandidate": false,
+      "controlledBrowserProof": false,
+      "explicitOwnershipConfirmation": false,
+      "state": "unresolved",
+      "accountBinding": false
+    }
+  ],
+  "summary": {
+    "groups": 11,
+    "verifiedGroups": 0,
+    "unresolvedGroups": 11,
+    "knownPrincipalCandidateGroups": 0,
+    "classifiedAsGuestWithoutProof": 0,
+    "accountBindingsCreated": 0,
+    "identityFieldsPresentInFiles": 0
+  },
+  "identitySources": [
+    {
+      "database": "algoverse_p2a",
+      "issuer": "https://auth.p2a.localhost:3443/realms/algoverse-p2a",
+      "appAccountMappings": 14,
+      "providerSubjects": 14,
+      "source": "isolated-identity-environment",
+      "usesSeparateDataDirectory": true
+    },
+    {
+      "database": "algoverse_so",
+      "issuer": "https://portal-so.p2a.localhost:3444/sso/realms/algoverse-so",
+      "appAccountMappings": 4,
+      "providerSubjects": 4,
+      "source": "isolated-identity-environment",
+      "usesSeparateDataDirectory": true
+    }
+  ],
+  "isolation": {
+    "unresolvedRows": 11,
+    "boundOwners": 0,
+    "webCanConnect": false,
+    "readerCanLogin": false
+  },
+  "preservation": {
+    "source835Unchanged": true,
+    "excluded138MetadataUnchanged": true,
+    "excludedContentsRead": false,
+    "aiCredentialsAccessed": false,
+    "originalArloDatabaseAccessed": false,
+    "protectedFilesAndOriginalArloUnchanged": true,
+    "currentBusinessMetadataUnchanged": true,
+    "rehearsalUnchanged": true,
+    "databaseWrites": 0,
+    "productionMigration": false,
+    "mainSiteCutover": false,
+    "dependenciesAdded": false,
+    "certificateChanges": false,
+    "paidServices": false,
+    "modelRequests": 0
+  },
+  "services": [
+    {
+      "label": "main",
+      "status": 200
+    },
+    {
+      "label": "identity",
+      "status": 200,
+      "enabled": false,
+      "authenticated": false
+    },
+    {
+      "label": "storage",
+      "status": 409
+    },
+    {
+      "label": "arlo-entry",
+      "status": 307,
+      "location": "http://localhost:3088/c/new?spec=arlo-deepseek-flash"
+    },
+    {
+      "label": "arlo-health",
+      "status": 200
+    }
+  ],
+  "limitations": [
+    "Known-principal matching covers only the two running isolated identity environments; no production identity provider is configured on the current 3000 site.",
+    "No legacy guest Cookie was acquired or tested; a missing account match does not prove guest ownership.",
+    "File timestamps and content familiarity are not ownership evidence.",
+    "No real-person identity or consent is inferred from an existing mapping."
+  ]
+}

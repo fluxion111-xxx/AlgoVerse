@@ -4,7 +4,7 @@ services:
     volumes:
       - ./proxy-headers.conf:/etc/nginx/p2a-proxy-headers.conf:ro
       - ../private/same-origin/main-shell:/usr/share/nginx/algoverse:ro
-      - ../../../integration/arlo/shell/filter.conf:/etc/nginx/arlo-navigation-filter.conf:ro
+      - ../private/same-origin/main-shell/filter.conf:/etc/nginx/arlo-navigation-filter.conf:ro
     networks:
       p2a:
         aliases: [portal-so.p2a.localhost, chat-so.p2a.localhost]
@@ -34,6 +34,7 @@ services:
     environment:
       NODE_EXTRA_CA_CERTS: /certs/ca.crt
       NEXT_TELEMETRY_DISABLED: "1"
+      ALGOVERSE_ARLO_OIDC_HANDOFF: "true"
     volumes:
       - ../private/same-origin/ca.crt:/certs/ca.crt:ro
       - ../private/same-origin/main-data:/app/data

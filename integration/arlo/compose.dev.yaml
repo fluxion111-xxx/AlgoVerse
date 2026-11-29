@@ -1,0 +1,56 @@
+# Startup overlay; never applies identity migrations or replaces credentials.
+services:
+  mongodb:
+    volumes:
+      - mongo-config:/data/configdb
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "if (!db.adminCommand({ping:1}).ok) quit(1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+  api:
+    command: [node, --require, /app/algoverse-site.cjs, api/server/index.js]
+    volumes:
+      - ${ALGOVERSE_PROJECT_ROOT}/integration/arlo/site.cjs:/app/algoverse-site.cjs:ro
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s
+    depends_on:
+      mongodb:
+        condition: service_healthy
+  arlo-gateway:
+    healthcheck:
+      test: [CMD, nginx, -t]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      api:
+        condition: service_healthy
+networks:
+  poc:
+    name: algoverse-librechat-poc_poc
+    external: true
+volumes:
+  mongo-data:
+    name: algoverse-librechat-poc_mongo-data
+    external: true
+  mongo-config:
+    name: ${ALGOVERSE_MONGO_CONFIG_VOLUME:?Use npm run dev:all to inspect the original volume}
+    external: true
+  app-data:
+    name: algoverse-librechat-poc_app-data
+    external: true
+  uploads:
+    name: algoverse-librechat-poc_uploads
+    external: true
+  images:
+    name: algoverse-librechat-poc_images
+    external: true
+  logs:
+    name: algoverse-librechat-poc_logs
+    external: true

@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-11-29T05:00:03.814Z",
+  "readOnly": true,
+  "contentsRead": false,
+  "ownerDirectoryHashesReversed": false,
+  "ownerDirs": 11,
+  "allFiles": 973,
+  "byCollection": {
+    "agent-tasks": 507,
+    "confirmations": 51,
+    "diagnoses": 21,
+    "practice": 34,
+    "read-topics": 11,
+    "revisions": 3,
+    "runs": 68,
+    "sessions": 61,
+    "workbench-active": 2,
+    "workbench-views": 25,
+    "workflow-drafts": 48,
+    "quick-starts": 4
+  },
+  "candidateFiles": 835,
+  "unclassifiedFiles": 138,
+  "realMigrationApproved": false,
+  "realDataCopied": false,
+  "defaultSiteStorage": "file",
+  "previewSiteStorage": "postgres",
+  "ownershipResolution": "Server-verified legacy guest Cookie or authenticated issuer/subject required; directory names alone cannot prove ownership."
+}

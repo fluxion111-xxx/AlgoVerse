@@ -2,7 +2,7 @@
   "generatedAt": "2026-11-27T13:13:38.099Z",
   "source": "src/components/Header.tsx via anonymous homepage SSR",
   "navigation": "src/lib/navigation.ts",
-  "siteOrigin": "http://127.0.0.1:3000",
+  "siteOrigin": "http://localhost:3000",
   "headerSha256": "a3ef061b3e33d710e30e475dc5cd6bc5f7523d4c2234c8483374d028d597a4d4",
   "cssSource": "src/app/home-editorial.css",
   "icons": [

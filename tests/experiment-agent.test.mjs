@@ -11,7 +11,7 @@ registerHooks({
   resolve(specifier, context, next) {
     if (specifier === "server-only") return { shortCircuit: true, url: "data:text/javascript,export {}" };
     if (specifier === "next/headers") return { shortCircuit: true,
-      url: "data:text/javascript,export const cookies = () => globalThis[Symbol.for('algoverse.test.agentCookies')]" };
+      url: "data:text/javascript,export const cookies = () => globalThis[Symbol.for('algoverse.test.agentCookies')]; export const headers = () => new Headers()" };
     if (specifier.startsWith("@/")) return next(new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url).href, context);
     if (specifier.startsWith("./") && !/\.[cm]?[jt]s$/.test(specifier) && context.parentURL?.includes("/src/")) {
       return next(new URL(`${specifier}.ts`, context.parentURL).href, context);

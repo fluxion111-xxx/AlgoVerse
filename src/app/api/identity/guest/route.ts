@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { identityConfig, safeReturnPath } from "@/lib/auth/config";
+import { localIdentityEnabled, localSiteOrigin } from "@/lib/auth/local";
 
 export async function POST(request: NextRequest) {
-  const origin = identityConfig()?.baseURL ?? request.nextUrl.origin;
+  const origin = localIdentityEnabled() ? localSiteOrigin : identityConfig()?.baseURL ?? request.nextUrl.origin;
   if (request.headers.get("origin") !== origin) return new Response(null, { status: 403 });
   const data = await request.formData();
   const response = request.headers.get("accept")?.includes("application/json")

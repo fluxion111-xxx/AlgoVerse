@@ -1,0 +1,91 @@
+{
+  "startedAt": "2026-11-29T04:55:41.792Z",
+  "syntheticOnly": true,
+  "legacyDataCopied": false,
+  "modelRequests": 0,
+  "results": [
+    {
+      "name": "new_guest_has_no_other_progress",
+      "passed": true
+    },
+    {
+      "name": "reading_saved",
+      "passed": true
+    },
+    {
+      "name": "separate_httponly_business_cookie",
+      "passed": true
+    },
+    {
+      "name": "reading_loaded",
+      "passed": true
+    },
+    {
+      "name": "another_guest_cannot_read_progress",
+      "passed": true
+    },
+    {
+      "name": "server_grades_instead_of_trusting_client_correctness",
+      "passed": true
+    },
+    {
+      "name": "wrong_answer_details_retained",
+      "passed": true
+    },
+    {
+      "name": "correct_retry_saved",
+      "passed": true
+    },
+    {
+      "name": "latest_practice_is_correct",
+      "passed": true
+    },
+    {
+      "name": "existing_engine_creates_session",
+      "passed": true
+    },
+    {
+      "name": "run_requires_confirmation",
+      "passed": true
+    },
+    {
+      "name": "other_guest_cannot_confirm_session",
+      "passed": true
+    },
+    {
+      "name": "owner_confirms_session",
+      "passed": true
+    },
+    {
+      "name": "real_engine_result_saved",
+      "passed": true
+    },
+    {
+      "name": "owner_reads_saved_run",
+      "passed": true
+    },
+    {
+      "name": "other_guest_cannot_read_run_by_id",
+      "passed": true
+    },
+    {
+      "name": "experiment_progress_aggregates_from_database",
+      "passed": true
+    },
+    {
+      "name": "original_history_api_writes_postgres",
+      "passed": true
+    },
+    {
+      "name": "original_workbench_view_saved",
+      "passed": true
+    },
+    {
+      "name": "original_history_api_lists_owned_draft",
+      "passed": false
+    }
+  ],
+  "passed": false,
+  "failureStage": "workflow",
+  "finishedAt": "2026-11-29T04:55:43.614Z"
+}

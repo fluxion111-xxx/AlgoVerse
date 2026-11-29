@@ -50,7 +50,9 @@ export function createClient(trace, getStage) {
       req.on('timeout',()=>req.destroy(new Error('Request timeout')));req.end(body);
     });
     if(jar)jar.receive(url,response.headers['set-cookie']);
-    trace.push({stage:getStage(),origin:url.origin,path:url.pathname,method:options.method??'GET',status:response.status});
+    let redirectError;
+    if(response.headers.location){const e=new URL(response.headers.location,url).searchParams.get('error');if(e&&/^[a-zA-Z0-9_ -]{1,80}$/.test(e))redirectError=e;}
+    trace.push({stage:getStage(),origin:url.origin,path:url.pathname,method:options.method??'GET',status:response.status,...(redirectError?{redirectError}:{})});
     return response;
   }
   async function navigate(jar,value,options){

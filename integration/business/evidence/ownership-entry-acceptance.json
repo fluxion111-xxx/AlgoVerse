@@ -1,0 +1,109 @@
+{
+  "checkedAt": "2026-11-29T05:55:47.967Z",
+  "passed": true,
+  "checks": [
+    {
+      "label": "page-ip",
+      "status": 200,
+      "noSetCookie": true
+    },
+    {
+      "label": "page-localhost",
+      "status": 200,
+      "noSetCookie": true
+    },
+    {
+      "label": "client-script",
+      "status": 200,
+      "noSetCookie": true
+    },
+    {
+      "label": "page-style",
+      "status": 200,
+      "noSetCookie": true
+    },
+    {
+      "label": "missing",
+      "status": 200,
+      "noSetCookie": true
+    },
+    {
+      "label": "unknown",
+      "status": 200,
+      "noSetCookie": true
+    },
+    {
+      "label": "malformed",
+      "status": 200,
+      "noSetCookie": true
+    },
+    {
+      "label": "expired-auth",
+      "status": 200,
+      "noSetCookie": true
+    },
+    {
+      "label": "ambiguous-cookie",
+      "status": 400,
+      "noSetCookie": true
+    },
+    {
+      "label": "caller-owner-selector",
+      "status": 400,
+      "noSetCookie": true
+    },
+    {
+      "label": "cross-origin",
+      "status": 403,
+      "noSetCookie": true
+    },
+    {
+      "label": "cross-site",
+      "status": 403,
+      "noSetCookie": true
+    },
+    {
+      "label": "missing-check-header",
+      "status": 403,
+      "noSetCookie": true
+    },
+    {
+      "label": "post-disabled",
+      "status": 405,
+      "noSetCookie": true
+    }
+  ],
+  "browserObservationEvidence": "ownership-entry-browser-observation.json (separate historical UI observation; this HTTP script does not read browser credentials)",
+  "isolation": {
+    "unresolvedRows": 11,
+    "boundOwners": 0,
+    "webCanConnect": false,
+    "readerCanLogin": false
+  },
+  "preservation": {
+    "source835Unchanged": true,
+    "excluded138MetadataUnchanged": true,
+    "excludedContentsRead": false,
+    "aiCredentialsAccessed": false,
+    "originalArloDatabaseAccessed": false,
+    "protectedFilesAndOriginalArloUnchanged": true,
+    "currentBusinessMetadataUnchanged": true,
+    "rehearsalUnchanged": true,
+    "databaseWrites": 0,
+    "productionMigration": false,
+    "mainSiteCutover": false,
+    "dependenciesAdded": false,
+    "certificateChanges": false,
+    "paidServices": false,
+    "modelRequests": 0
+  },
+  "pageOrigins": [
+    "http://127.0.0.1:3000/ownership-check",
+    "http://localhost:3000/ownership-check"
+  ],
+  "source835HashesRechecked": true,
+  "protectedBaselineMatchesOriginalBackup": true,
+  "newDependencies": 0,
+  "certificateChanges": 0,
+  "modelRequests": 0
+}

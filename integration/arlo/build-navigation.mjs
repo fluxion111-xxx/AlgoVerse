@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 const project = new URL('../../', import.meta.url);
 const output = new URL('./shell/', import.meta.url);
-const origin = new URL(process.env.ALGOVERSE_NAV_ORIGIN ?? 'http://127.0.0.1:3000');
+const origin = new URL(process.env.ALGOVERSE_NAV_ORIGIN ?? 'http://localhost:3000');
 if (origin.username || origin.password || origin.search || origin.hash || origin.pathname !== '/' ||
   (origin.protocol !== 'https:' && !(origin.protocol === 'http:' && ['localhost','127.0.0.1'].includes(origin.hostname)))) throw new Error('Invalid site navigation origin');
 const response = await fetch(origin, { redirect:'error', signal:AbortSignal.timeout(15000) });

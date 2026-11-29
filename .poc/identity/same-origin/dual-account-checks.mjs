@@ -34,6 +34,10 @@ async function signIn(jar,actor){
 }
 async function chatLogin(jar,identity){
   let r=await request(jar,app+'/ai-tutor');check(stage+'_main_routes_to_isolated_chat',r.status===307&&new URL(r.headers.location,r.url).origin===chat);
+  const entry=new URL(r.headers.location,r.url);
+  check(stage+'_main_requires_native_oidc_handoff',entry.pathname==='/algoverse-shell/identity-entry.html'&&entry.searchParams.get('return_to')?.startsWith('/c/new?spec=arlo-'));
+  r=await request(jar,entry);check(stage+'_handoff_page_is_scoped_and_uncached',r.status===200&&r.text.includes('/algoverse-shell/identity-entry.js')&&r.headers['cache-control']==='no-store'&&r.headers['content-security-policy']?.includes("frame-ancestors 'none'"));
+  r=await request(jar,chat+'/algoverse-shell/identity-entry.js');check(stage+'_handoff_only_uses_native_redirect_contract',r.status===200&&r.text.includes('post_login_redirect_to')&&r.text.includes("location.replace('/oauth/openid')"));
   const start=trace.length;r=await navigate(jar,chat+'/oauth/openid');
   check(stage+'_no_second_password',!loginForm(r.text)&&trace.slice(start).some(t=>t.origin===chat&&t.path==='/oauth/openid/callback')&&new URL(r.url).pathname!=='/login');
   r=await request(jar,chat+'/api/auth/refresh',{method:'POST',headers:{Origin:chat},body:{}});const data=json(r);

@@ -48,6 +48,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [embeddedLogin, setEmbeddedLogin] = useState(false);
+  const [nativeOrigin, setNativeOrigin] = useState<string | null>(null);
   const [isOpen, setOpen] = useState(false);
   const [intent, setIntent] = useState<Intent>("login");
   const [busy, setBusy] = useState(false);
@@ -81,6 +82,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
         const changed = previousUser.current !== undefined && previousUser.current !== (nextUser?.id ?? null);
         previousUser.current = nextUser?.id ?? null;
         setUser(nextUser); setEnabled(data.enabled === true); setEmbeddedLogin(data.embeddedLogin === true);
+        setNativeOrigin(data.nativeOrigin === "http://localhost:3088" ? data.nativeOrigin : null);
         if (changed) router.refresh();
         const url = new URL(location.href);
         const requestedIntent = url.searchParams.get("auth");
@@ -100,7 +102,9 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
         }
         if (nextUser) {
           setOpen(false); setBusy(false); dismissed.current = true;
-          restorePosition();
+          const target = returnTo.current; returnTo.current = null;
+          if (data.nativeOrigin && target && target !== pagePath()) router.replace(target);
+          else restorePosition();
         } else if (requested || (!guestReturn && pathname === "/" && data.enabled && !data.entryDismissed && !dismissed.current && !localPreference())) {
           setOpen(true);
         }
@@ -162,7 +166,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
       window.location.assign(result.url);
     } catch { setError("退出未完成，请重试。"); setBusy(false); }
   }
-  async function embeddedComplete() {
+  const embeddedComplete = useCallback(async () => {
     // A frame message only notifies; the native server session grants identity.
     const response = await fetch("/api/identity", { cache: "no-store" });
     const data = await response.json();
@@ -172,19 +176,33 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
     const target = returnTo.current; returnTo.current = null;
     if (target && target !== pagePath()) router.replace(target);
     else { restorePosition(); router.refresh(); }
-  }
+  }, [router]);
+  useEffect(() => {
+    if (!isOpen || !nativeOrigin) return;
+    let pending = false;
+    const check = async () => {
+      // The native hint only prompts a check. The server verifies the session.
+      if (pending || !document.cookie.split("; ").some(cookie => cookie.startsWith("session_hint="))) return;
+      pending = true;
+      try { await embeddedComplete(); } catch { /* Native sign-in may still be in progress. */ }
+      finally { pending = false; }
+    };
+    const timer = window.setInterval(check, 800);
+    return () => window.clearInterval(timer);
+  }, [isOpen, nativeOrigin, embeddedComplete]);
   return <Account.Provider value={{ user, open, logout, busy, error }}>
     {children}
     <AuthModal open={isOpen} intent={intent} setIntent={mode => { setIntent(mode); setError(""); }}
       enabled={enabled} busy={busy} error={error} dismiss={dismiss} start={start}
-      embeddedLogin={embeddedLogin} embeddedComplete={embeddedComplete} />
+      embeddedLogin={embeddedLogin} embeddedComplete={embeddedComplete} nativeOrigin={nativeOrigin} />
   </Account.Provider>;
 }
 
-function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, start, embeddedLogin, embeddedComplete }: {
+function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, start, embeddedLogin, embeddedComplete, nativeOrigin }: {
   open: boolean; intent: Intent; setIntent: (mode: Intent) => void; enabled: boolean;
   busy: boolean; error: string; dismiss: () => void; start: () => Promise<void>;
   embeddedLogin: boolean; embeddedComplete: () => Promise<void>;
+  nativeOrigin: string | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -205,15 +223,22 @@ function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, sta
       return () => clearTimeout(timer);
     }
   }, [open, embeddedLogin]);
-  return <dialog ref={dialog} className="auth-modal" aria-labelledby={embeddedLogin ? undefined : "auth-title"} aria-describedby={embeddedLogin ? undefined : "auth-description"}
-    aria-label={embeddedLogin ? "智算万象登录与注册" : undefined}
+  return <dialog ref={dialog} className={nativeOrigin ? "auth-modal auth-modal-native" : "auth-modal"}
+    aria-labelledby={embeddedLogin || nativeOrigin ? undefined : "auth-title"} aria-describedby={embeddedLogin || nativeOrigin ? undefined : "auth-description"}
+    aria-label={embeddedLogin || nativeOrigin ? "智算万象登录与注册" : undefined}
     onCancel={event => { event.preventDefault(); dismiss(); }}
     onClick={event => {
       if (event.target !== event.currentTarget) return;
       const rect = event.currentTarget.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
     }}>
-    {embeddedLogin && open ? <SameOriginAuthFrame intent={intent} dismiss={dismiss} complete={embeddedComplete} /> : <div className="auth-card">
+    {nativeOrigin ? open && <div className="auth-native-content">
+      <button className="auth-close" type="button" aria-label="关闭登录窗口" onClick={dismiss}><Icon icon="lucide:x" width={20} aria-hidden="true" /></button>
+      <iframe className="auth-native-frame" title="阿洛账号"
+        src={`${nativeOrigin}/${intent}`}
+        allow="publickey-credentials-get; publickey-credentials-create" />
+      <button className="auth-guest" type="button" onClick={dismiss}>先逛逛 <Icon icon="lucide:arrow-right" width={16} aria-hidden="true" /></button>
+    </div> : embeddedLogin && open ? <SameOriginAuthFrame intent={intent} dismiss={dismiss} complete={embeddedComplete} /> : <div className="auth-card">
       <button className="auth-close" type="button" aria-label="关闭登录窗口" onClick={dismiss}><Icon icon="lucide:x" width={20} aria-hidden="true" /></button>
       <div className="auth-brand" lang="en">ALGOVERSE</div>
       <div id="auth-panel">

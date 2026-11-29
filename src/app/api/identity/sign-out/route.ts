@@ -2,8 +2,29 @@ import { NextRequest } from "next/server";
 import { symmetricDecrypt } from "better-auth/crypto";
 import { identityEnabled } from "@/lib/auth/config";
 import { getIdentityService } from "@/lib/auth/server";
+import { localArloRequest, localIdentityEnabled, localSiteOrigin } from "@/lib/auth/local";
 
 export async function POST(request: NextRequest) {
+  if (localIdentityEnabled()) {
+    if (request.headers.get("origin") !== localSiteOrigin ||
+        (request.headers.has("sec-fetch-site") && request.headers.get("sec-fetch-site") !== "same-origin")) {
+      return new Response(null, { status: 403 });
+    }
+    try {
+      const native = await localArloRequest({ action: "logout" });
+      if (!native.ok) return new Response(null, { status: 503 });
+      const headers = new Headers({ "Cache-Control": "no-store" });
+      for (const cookie of native.headers.getSetCookie()) headers.append("Set-Cookie", cookie);
+      if (native.status === 204) {
+        for (const name of ["refreshToken", "token_provider", "session_hint"]) {
+          headers.append("Set-Cookie", `${name}=; Path=/; Max-Age=0; SameSite=Strict; HttpOnly`);
+        }
+      }
+      return Response.json({ success: true, url: "/" }, { headers });
+    } catch {
+      return new Response(null, { status: 503 });
+    }
+  }
   if (!identityEnabled()) return new Response(null, { status: 503 });
   const { auth, pool, config } = getIdentityService();
   if (request.headers.get("origin") !== config.baseURL) return new Response(null, { status: 403 });

@@ -1,0 +1,277 @@
+{
+  "checkedAt": "2026-11-29T04:03:15.391Z",
+  "timeZone": "Asia/Shanghai",
+  "stage": "P2-B planning",
+  "report": "P2B-ORIGINAL-ARLO-PLAN.md",
+  "phaseOne": {
+    "complete": false,
+    "previousProtocolChecks": 94,
+    "browserAcceptance": "pending",
+    "evidence": ".poc/identity/evidence/phase-one-status.json"
+  },
+  "phaseTwo": {
+    "planPrepared": true,
+    "userReviewedPlan": false,
+    "originalIntegrationExecuted": false,
+    "phaseThreeStarted": false,
+    "phaseFourStarted": false
+  },
+  "originalProject": "algoverse-librechat-poc",
+  "originalContainers": [
+    {
+      "id": "cd533496df8a09adf7b92061985a3f45e202fd406e4f3aab8bba4ec638f56071",
+      "image": "sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b",
+      "name": "/algoverse-librechat-poc-api-1",
+      "state": "exited",
+      "startedAt": "2026-11-28T11:44:11.685656931Z",
+      "finishedAt": "2026-11-29T02:29:38.155891013Z",
+      "restartCount": 0,
+      "mounts": [
+        {
+          "Destination": "/app/arlo.yaml",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/run/desktop/mnt/host/d/智算万象/integration/arlo/librechat.yaml",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/app/data",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_app-data",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_app-data/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/app/librechat.yaml",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/run/desktop/mnt/host/d/智算万象/.poc/librechat/runtime/librechat.yaml",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/app/logs",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_logs",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_logs/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/app/uploads",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_uploads",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_uploads/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/app/client/public/images",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_images",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_images/_data",
+          "Type": "volume"
+        }
+      ]
+    },
+    {
+      "id": "733c138358b9a4a14da824932259dfbfb162d72006b46535a269405fbd0c3b36",
+      "image": "sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef",
+      "name": "/algoverse-librechat-poc-mongodb-1",
+      "state": "exited",
+      "startedAt": "2026-11-28T11:44:11.313276128Z",
+      "finishedAt": "2026-11-29T02:29:38.156010745Z",
+      "restartCount": 0,
+      "mounts": [
+        {
+          "Destination": "/data/configdb",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "b08023d74d6b2985dbbd8a53dfaa5f8aa9ea8453c10c270a6108fbaa171c824f",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/b08023d74d6b2985dbbd8a53dfaa5f8aa9ea8453c10c270a6108fbaa171c824f/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/data/db",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "algoverse-librechat-poc_mongo-data",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/algoverse-librechat-poc_mongo-data/_data",
+          "Type": "volume"
+        }
+      ]
+    },
+    {
+      "id": "05adf987dff598d66a2c15256697482205ceb2764a3843a5ea83251ab3920360",
+      "image": "sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3",
+      "name": "/algoverse-librechat-poc-arlo-gateway-1",
+      "state": "exited",
+      "startedAt": "2026-11-28T11:44:17.75872118Z",
+      "finishedAt": "2026-11-29T02:29:38.15591552Z",
+      "restartCount": 0,
+      "mounts": [
+        {
+          "Destination": "/etc/nginx/arlo-navigation-filter.conf",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "D:/智算万象/integration/arlo/shell/filter.conf",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/etc/nginx/nginx.conf",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "D:/智算万象/integration/arlo/nginx.conf",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/usr/share/nginx/algoverse",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "D:/智算万象/integration/arlo/shell",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/usr/share/nginx/html/arlo.css",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "D:/智算万象/integration/arlo/arlo.css",
+          "Type": "bind"
+        }
+      ]
+    }
+  ],
+  "preservationComparison": {
+    "baselineAt": "2026-11-29T03:12:21.449Z",
+    "containersUnchanged": true,
+    "publicSourceUnchanged": true,
+    "privateEnvironmentMetadataUnchanged": true
+  },
+  "publicSourceChecksums": {
+    "integration/arlo/librechat.yaml": "5178d8b04b40ffe7a6eccc23b4a72a71d3a979dcf51525f8c8125995ba0a39b7",
+    "integration/arlo/compose.yaml": "e6d35ce85b56651834059d222f1fcfa3140b609124cbcff727e278ad340e3678",
+    ".poc/librechat/runtime/librechat.yaml": "31e8ea17dd6869fdb5d35eaaae23e8ea9230a8ec8ad1ad461344a53ba66e3347",
+    "integration/arlo/nginx.conf": "20de19d4c61af8e1239b6c2a7e7d9e945e92431de3d8a5135c66c322fb42de67",
+    "integration/arlo/shell/navigation.js": "7283060d18ee90c4a06ef5f8bf1da1ee3be05997d5dddd15bbadc12aedc89d04",
+    "integration/arlo/shell/filter.conf": "faa722ca005977d2ca686835f37471c8c0f9670e4eb103ff853f9252db95adbf",
+    "src/app/page.tsx": "b9bfa66082fbd82d661d0c975cd0ab7b5962bd7ca6f7d58959bc9903b14b7c75",
+    "src/app/home-editorial.css": "08fa99b5f89850d6f7ab1cf1d2f2da047c2692be8dd9e450208d3d4267ce8334",
+    "src/lib/experimentEngines.ts": "4f3a5d38cf551c068ecaeb15b81e2e162fab5c59256ce9352b0fb4cea7fb5ac8",
+    "package.json": "f49a3cd44149b9926b3b8e4a233d67b745e1282daf3ee908edeeb29f8c960f73",
+    "package-lock.json": "63e57d5ae11448e62bc3b3464099f5c4407a11192ec580230643026189201638"
+  },
+  "privateEnvironmentMetadata": {
+    "bytes": 345,
+    "modifiedAt": "2026-11-27T11:07:23.029Z",
+    "contentRead": false
+  },
+  "inspectedPublicRuntimeSettings": {
+    "CONFIG_PATH": "/app/arlo.yaml",
+    "DOMAIN_CLIENT": "http://localhost:3088",
+    "DOMAIN_SERVER": "http://localhost:3088",
+    "ALLOW_EMAIL_LOGIN": "true",
+    "ALLOW_REGISTRATION": "true",
+    "ALLOW_SOCIAL_LOGIN": "false",
+    "ALLOW_SOCIAL_REGISTRATION": "false"
+  },
+  "originalDatabaseNameFromPublicCompose": "LibreChatPOC",
+  "preservedProviderConfig": [
+    {
+      "name": "DeepSeek",
+      "credentialMode": "user_provided",
+      "baseURL": "https://api.deepseek.com/v1",
+      "models": [
+        "deepseek-flash",
+        "deepseek-v4-pro"
+      ]
+    },
+    {
+      "name": "DashScope-Beijing",
+      "credentialMode": "user_provided",
+      "baseURL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "models": [
+        "qwen3.8-flash",
+        "qwen3.7-plus"
+      ]
+    }
+  ],
+  "contextDefaults": {
+    "maxContextTokens": 32768,
+    "maxOutputTokens": 1024
+  },
+  "memoryDefaults": {
+    "disabled": false,
+    "personalize": true,
+    "presetMemoryToolEnabled": false,
+    "automaticExtractionConfigured": false
+  },
+  "sourceReview": {
+    "checksums": {
+      ".poc/librechat/runtime/compose.yaml": "4f3cf5c4b064ac2fa89bad5da34b95c7270ecefe7e3546cd3b80b81c5f74f48a",
+      "integration/arlo/compose.yaml": "e6d35ce85b56651834059d222f1fcfa3140b609124cbcff727e278ad340e3678",
+      "integration/arlo/librechat.yaml": "5178d8b04b40ffe7a6eccc23b4a72a71d3a979dcf51525f8c8125995ba0a39b7",
+      "integration/arlo/nginx.conf": "20de19d4c61af8e1239b6c2a7e7d9e945e92431de3d8a5135c66c322fb42de67",
+      ".poc/librechat/source/LibreChat-0.8.9/packages/api/src/auth/openid.ts": "edf544dc1321f8ccae4f0d5b09ba24ea33e02381b82df474eda706c22e6ac142",
+      ".poc/librechat/source/LibreChat-0.8.9/api/server/middleware/requireJwtAuth.js": "3dfa554ef680e342b7c6df6467aa50a95fea5abf7e9f3786baf1c910ffc56481",
+      ".poc/librechat/source/LibreChat-0.8.9/packages/data-schemas/src/schema/user.ts": "9023abec72682d8820d821043b0baa8c2df94e46fc6ca367e74441e8659b7fdd",
+      ".poc/librechat/source/LibreChat-0.8.9/packages/data-schemas/src/methods/key.ts": "2e0b23abf255ca90b0c814bb49a106a55ed1cd5e09c34f1edc4357087da2b3e2"
+    },
+    "archiveVersion": "v0.8.9",
+    "runtimeCodeComparedThisRun": false,
+    "nativeLocalEmailFallbackRejected": true,
+    "nativeIncompleteOpenIdEmailFallbackRequiresPreflight": true,
+    "originalMongoIndexesInspected": false,
+    "legacyJwtFallbackExists": true,
+    "observedEncryptionVariableNames": [
+      "CREDS_KEY",
+      "CREDS_IV"
+    ],
+    "encryptionValuesRead": false
+  },
+  "externalReferences": [
+    "https://www.librechat.ai/docs/configuration/authentication/OAuth2-OIDC/keycloak",
+    "https://www.librechat.ai/docs/configuration/authentication/OAuth2-OIDC/token-reuse",
+    "https://www.librechat.ai/docs/quick_start/custom_endpoints",
+    "https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/memory",
+    "https://openid.net/specs/openid-connect-backchannel-1_0.html"
+  ],
+  "operations": {
+    "originalServicesStartedOrStopped": false,
+    "originalDatabaseContentsRead": false,
+    "originalSecretsRead": false,
+    "realDataCopiedOrMigrated": false,
+    "trustStoreModified": false,
+    "newDependencies": false,
+    "modelRequests": 0,
+    "paidServicesCreated": false,
+    "runtimeConfigChanged": false,
+    "homeOrExperimentEngineChanged": false
+  },
+  "requiredBeforeCutover": [
+    "P2-A browser acceptance",
+    "approved backup and restore rehearsal",
+    "double-ownership account mapping approval",
+    "full LibreChat regression",
+    "legacy-token retirement",
+    "approved cutover and rollback window"
+  ]
+}

@@ -4,6 +4,10 @@
 body { background-image: repeating-linear-gradient(101deg, #897a5410 0 1px, transparent 1px 5px); }
 .bg-surface-primary { background-image: radial-gradient(ellipse at 87% 5%, #7f9e7c17, transparent 65%), repeating-linear-gradient(101deg, #897a5408 0 1px, transparent 1px 5px); }
 textarea { letter-spacing: .01em; }
+.algoverse-modal #algoverse-navigation { display: none; }
+.algoverse-modal #root .min-h-screen > main { align-items: flex-start; justify-content: flex-start; }
+.algoverse-modal #root .min-h-screen > main > div { width: 100%; max-width: none; }
+.algoverse-modal #root main h1 { text-align: left; }
 button, input, textarea { border-radius: 4px; }
 button:focus-visible, a:focus-visible { outline-offset: 4px; }
 /* Native AuthLayout shares its logo with other auth screens. Hide the whole

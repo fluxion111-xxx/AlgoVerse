@@ -1,12 +1,16 @@
 # 阿洛原生接入：本地阶段
 
+> 当前本地统一账号入口见 [DEV-ALL.md](../../DEV-ALL.md)。主站直接使用 LibreChat 的账号、会话和 MongoDB。
+
 > 最新简体中文资源、默认语言及实测范围见根目录 [ARLO-LOCALIZATION.md](../../ARLO-LOCALIZATION.md)。当前英文目录的 4,070 个键均有中文资源；文件日期和外部服务原文等剩余项在报告中单列。
 
 本目录只适配入口、教学预设、配色与代理。
 聊天界面、认证、SSE、历史、记忆、附件、公式均使用 LibreChat。
-不是 iframe，也没有新的自研聊天后端。
+主站弹窗嵌入原生账号表单。聊天照常在原生阿洛打开。
 
 ## 启动
+
+在根目录运行 `npm run dev`。启动器复用原 MongoDB 和文件卷。首次启用时会更新原 API 容器的启动配置。预检和停止命令见 [DEV-ALL.md](../../DEV-ALL.md)。
 
 前提：现有 `.poc/librechat/runtime/compose.yaml`、被忽略的安全环境文件及 Docker Desktop 可用。
 沿用原项目名、数据库和卷，不创建新账号，不提取已有 Key。
@@ -35,7 +39,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File integration/arlo/Start-Arlo.
 
 重载会短暂中断正在生成的会话。卷和历史不会删除。
 
-- 主站入口：`http://127.0.0.1:3000/ai-tutor`，直接打开原生聊天。
+- 主站入口是 `http://localhost:3000/ai-tutor`。登录后直接打开原生聊天。
 - 阿洛原生入口：`http://localhost:3088`。
 - 原 POC 直连端口：`http://localhost:3087`。测试期间保留；不是生产旁路设计。
 - 两个端口指向同一原生应用和数据库，不是两套账号。
@@ -43,7 +47,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File integration/arlo/Start-Arlo.
 - 自定义 Key 在原生界面的 Provider API keys 中配置。
 - DeepSeek 与百炼北京的 Key 分开保存，端点名保持不变。
 - 课程与实验入口直接打开聊天。顶部“学习资料”下载上下文，再在原生附件菜单上传。
-- 实验结果下载仍需要主站原有游客身份的读取权限。
+- 实验结果下载按当前账号或游客身份校验归属。
 - 不会自动共享整段旧聊天、答题记录或主站凭据。
 
 ## 开关与回滚

@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-11-29T04:54:57.772Z",
+  "syntheticOnly": true,
+  "legacyDataCopied": false,
+  "modelRequests": 0,
+  "results": [
+    {
+      "name": "new_guest_has_no_other_progress",
+      "passed": true
+    },
+    {
+      "name": "reading_saved",
+      "passed": false
+    }
+  ],
+  "passed": false,
+  "failureStage": "reading",
+  "finishedAt": "2026-11-29T04:54:58.424Z"
+}
