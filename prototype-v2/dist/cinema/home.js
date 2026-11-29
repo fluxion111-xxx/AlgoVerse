@@ -4,6 +4,7 @@ import { resources } from "../resources.js";
 import { esc, read, write, labs } from "../common.js";
 import { runExperiment } from "../engine.js";
 import { mountScrollMotion } from "./scroll-motion.js";
+import { mountFoldGrid } from "./fold-grid.js";
 
 const $ = (s) => document.querySelector(s),
   reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -110,24 +111,16 @@ function openSearch() {
   search.showModal();
   query.focus();
 }
-$("#open-search").onclick = $("#search-invite").onclick = openSearch;
+$("#open-search").onclick = openSearch;
 query.oninput = searchResults;
 $("#open-menu").onclick = () => $("#menu-dialog").showModal();
 document
   .querySelectorAll("[data-close]")
   .forEach((b) => (b.onclick = () => b.closest("dialog").close()));
-$("#explore-down").onclick = () =>
-  $("#knowledge").scrollIntoView({
-    behavior: reduced.matches ? "instant" : "smooth",
-  });
 $(".skip").onclick = (e) => {
   e.preventDefault();
   $("#content").focus();
 };
-const last = labs.find((l) => l.id === read("last-lab", ""));
-$(".resume").innerHTML = last
-  ? `<div><small>继续探究</small><a href="../index.html#/workbench/${last.id}">${esc(last.title)}</a></div>`
-  : `<div><small>从哪儿开始？</small><a href="../index.html#/experiments">找一个想验证的问题</a></div>`;
 const idea = $("#idea");
 idea.value = read("idea", "");
 idea.oninput = () => write("idea", idea.value);
@@ -157,12 +150,12 @@ async function merge(t) {
   });
   if (epoch !== version) return;
   const labels = ["A", "B", "C", "D"],
-    x = (i) => 175 + i * 190;
+    x = (i) => 116 + i * 150;
   const node = (id, i, y) =>
     `<g><rect x="${x(i) - 39}" y="${y - 24}" width="78" height="48" rx="2"/><text x="${x(i)}" y="${y + 7}">${[2, 1, 2, 1][id - 1]}<tspan font-size="11" dy="7"> ${labels[id - 1]}</tspan></text></g>`;
   const output = r.rows.map(([id]) => id);
   $("#merge-viz").innerHTML =
-    `<svg viewBox="0 0 940 250" role="img" aria-label="输入 2A、1B、2C、1D，输出 ${output.map((id) => [2, 1, 2, 1][id - 1] + labels[id - 1]).join("、")}"><text class="label" x="50" y="50">输入</text><text class="label" x="50" y="204">输出</text>${output.map((id, i) => `<path class="${id > 2 ? "accent-path" : ""}" d="M${x(id - 1)} 72 C${x(id - 1)} 141 ${x(i)} 121 ${x(i)} 174"/>`).join("")}${[1, 2, 3, 4].map((id, i) => node(id, i, 48)).join("")}${output.map((id, i) => node(id, i, 198)).join("")}</svg>`;
+    `<svg viewBox="0 0 710 225" role="img" aria-label="输入 2A、1B、2C、1D，输出 ${output.map((id) => [2, 1, 2, 1][id - 1] + labels[id - 1]).join("、")}"><text class="label" x="39" y="50">输入</text><text class="label" x="39" y="181">输出</text>${output.map((id, i) => `<path class="${id > 2 ? "accent-path" : ""}" d="M${x(id - 1)} 72 C${x(id - 1)} 141 ${x(i)} 121 ${x(i)} 151"/>`).join("")}${[1, 2, 3, 4].map((id, i) => node(id, i, 48)).join("")}${output.map((id, i) => node(id, i, 175)).join("")}</svg>`;
   $("#merge-metric").textContent = r.metrics.inversions + " 对";
   $(".observation").textContent =
     t === "left" ? "同键记录保留原有次序。" : "同键记录改变了原有次序。";
@@ -193,12 +186,14 @@ $("#open-workbench").onclick = () => {
 };
 const stopScroll = await mountScrollMotion();
 const stopSurface = silverSurface($("#silver-surface"));
+const stopGrid = mountFoldGrid($("#fold-grid"));
 window.addEventListener(
   "pagehide",
   (event) => {
     if(event.persisted)return;
     stopScroll();
     stopSurface();
+    stopGrid();
     cancelAnimationFrame(frame);
     visibility.disconnect();
     modalObserver.disconnect();

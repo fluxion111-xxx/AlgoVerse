@@ -2,8 +2,8 @@ const books = {
   "cs3-course": {file: "cs3-tree-traversal.svg", alt: "二叉搜索树的九个节点，虚线箭头和三色标记说明前序、中序和后序遍历", caption: "二叉树遍历 · Moberg"},
   "merge-concepts": {file: "merge-runs.svg", alt: "归并两个有序区间，柱高是排序键，两种颜色标出各自来源", caption: "两段记录的归并结果"},
   "merge-implementation": {file: "ods-sllist.png", alt: "原书图 3.1，单链表在尾部追加 x，头尾指针随操作移动", caption: "补充教材原图 · Pat Morin"},
-  "outer-join": {file: "left-null.svg", alt: "学生 03 没有匹配的成绩，左连接保留这一行，成绩为 NULL", caption: "左连接的缺失值"},
-  "sqljs-api": {file: "sqljs-console.svg", alt: "SQL.js 运行 SELECT 6 * 7，返回列名 value 和值 42", caption: "SQL.js 查询回显"},
+  "outer-join": {file: "join-row-flow.svg", alt: "左连接保留编号 03，找不到成绩时补为 NULL", caption: "左连接的记录流向"},
+  "sqljs-api": {file: "sqljs-exec-flow.svg", alt: "JavaScript 经 SQL.js 调用 SQLite，返回成绩条数 2、平均分 66.5", caption: "从 db.exec 到结构化结果"},
 };
 const instruments = {
   join: ["join-matrix.svg", "同一组学生在 ON 与 WHERE 条件下的查询结果"],

@@ -131,18 +131,22 @@ try {
       return {
         ratio: hero.height / innerHeight,
         fullWidth: Math.abs(hero.width - document.documentElement.clientWidth) < 1,
-        visibleBelow: rect(".discovery .eyebrow").bottom <= innerHeight,
+        nextContentBelow: [".stage-heading .eyebrow", ".stage-heading h2", ".course-feature"]
+          .every(selector => rect(selector).top >= innerHeight),
+        joined: Math.abs(rect("#knowledge").top - hero.bottom) < 1 &&
+          document.querySelector(".hero").nextElementSibling.id === "knowledge",
         navAligned: nav.left >= brand.left - 1 &&
           (nav.top >= brand.bottom ? nav.left - brand.left <= 2 :
             nav.left - brand.right < 38 && nav.right <= tools.left),
-        titleFits: title.top >= header.bottom && rect(".hero-type .actions").bottom < rect(".hero-base").top,
-        dockFits: dock.top >= header.bottom && dock.bottom < rect(".hero-base").top,
+        titleFits: title.top >= header.bottom && rect(".hero-type .actions").bottom < hero.bottom - 8,
+        dockFits: dock.top >= header.bottom && dock.bottom < hero.bottom - 8,
         titleClear: title.right <= dock.left || title.top >= dock.bottom,
+        stripped: !document.querySelector(".hero-base,#explore-down,.scroll-mark,.hero .sample-link"),
       };
     })()`);
     const message = width + "×" + height + " " + JSON.stringify(layout);
-    assert(layout.ratio >= 0.70 && layout.ratio <= 0.75, message);
-    assert(layout.fullWidth && layout.visibleBelow && layout.navAligned && layout.titleFits && layout.dockFits && layout.titleClear, message);
+    assert(layout.ratio >= 0.899 && layout.ratio <= 0.96, message);
+    assert(layout.fullWidth && layout.nextContentBelow && layout.joined && layout.navAligned && layout.titleFits && layout.dockFits && layout.titleClear && layout.stripped, message);
   }
 
   await mkdir(outDir, { recursive: true });
@@ -194,6 +198,7 @@ try {
     assert(await val(`Promise.all([...document.querySelectorAll(${JSON.stringify(selector)})].map(i=>{const copy=new Image();copy.src=i.src;return copy.decode()})).then(()=>true)`));
   };
   await checkImages("home",".scene-dock img,.lab-image img");
+  await checkImages("courseFeature",".knowledge-grid img");
   let firstBrand = await val(brand);
   assert.equal(await val("document.querySelectorAll('[data-scene]').length"),4);
   // Watch an entire real timer cycle, including the wrap. No timer overrides.
@@ -220,8 +225,15 @@ try {
   assert.equal(await val("document.querySelectorAll('#search-results a').length"),3);
   await pointer("#search-dialog [data-close]");
   await pointer('[data-scene="0"]'); await screenshot("home.png");
+  await until("document.querySelector('#merge-metric').textContent==='0 对'");
+  await click('[data-tie="right"]');
+  await until("document.querySelector('#merge-metric').textContent==='2 对'");
+  await scrollToPart("#experiment"); await screenshot("home-experiment.png");
+  await scrollToPart("#knowledge"); await screenshot("home-knowledge.png");
+  await scrollToPart(".idea-section"); await screenshot("home-idea.png");
   await go(""); await val("window.cinemaReady");
-  if (process.argv.includes("--film")) {
+  const motionFilm = process.argv.includes("--motion-film");
+  if (motionFilm || process.argv.includes("--film")) {
     const dir = await mkdtemp(join(tmpdir(), "algoverse-cinema-film-")),
       shots = [],
       writes = [];
@@ -254,67 +266,143 @@ try {
       await task();
       await wait(pause);
     };
-    await cue("品牌入场，四图按实时时钟播放", async()=>{await send("Page.reload");await until("window.cinemaReady");},500);
-    await cue("自动换到开发现场", ()=>until(`${current}==="1"`),1450);
-    await cue("自动换到芯片与电路",()=>until(`${current}==="2"`),1150);
-    await cue("自动换到机器人控制",()=>until(`${current}==="3"`),1150);
-    await cue("第四张自动回到第一张",()=>until(`${current}==="0"`),1150);
-    await cue("点击机械臂缩略图",()=>pointer('[data-scene="3"]'),1500);
+    if (motionFilm) {
+      async function rollTo(selector, fraction, steps = 7) {
+        const delta = await val(`document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().top - innerHeight * ${fraction}`);
+        for (let i = 0; i < steps; i++) {
+          await wheel(delta / steps);
+          await wait(115);
+        }
+        await wait(260);
+      }
+      const style = (selector, name) =>
+        val(`getComputedStyle(document.querySelector(${JSON.stringify(selector)}))[${JSON.stringify(name)}]`);
+      const pixels = () => val(`(() => {
+        const canvas = document.getElementById("fold-grid");
+        const rgba = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+        let sum = 0;
+        for (let i = 3; i < rgba.length; i += 4) sum = (Math.imul(sum, 31) + rgba[i]) >>> 0;
+        return sum;
+      })()`);
+      await val("window.scrollTo({top:0,behavior:'instant'})");
+      await wait(1000);
+      await cue("全宽摄影与原有轮播", () => pointer('[data-scene="1"]'), 1500);
+      await cue("滚动带入底边光线", async () => {
+        const initial = await style(".opening-light i", "transform");
+        await rollTo("#knowledge", 0.53);
+        assert.notEqual(await style(".opening-light i", "transform"), initial);
+      }, 700);
+      await cue("课程摄影揭幕和内层视差", async () => {
+        const initialMask = await style(".course-frame", "clipPath");
+        const initialDepth = await style(".course-depth", "transform");
+        await rollTo(".knowledge-scroll", 0.28);
+        assert.notEqual(await style(".course-frame", "clipPath"), initialMask);
+        assert.notEqual(await style(".course-depth", "transform"), initialDepth);
+      }, 1000);
+      await cue("数学曲面随滚动变形", async () => {
+        await rollTo(".fold-interlude", 0.65);
+        const initial = await pixels();
+        await rollTo(".fold-interlude", 0.38, 5);
+        assert(initial !== 0 && await pixels() !== initial);
+      }, 850);
+      await cue("鼠标使网格同一区域弯曲", async () => {
+        const y = await val("document.querySelector('.fold-interlude').getBoundingClientRect().top + 65");
+        const initial = await pixels();
+        for (const x of [430, 630, 830, 1030, 1190]) {
+          await send("Input.dispatchMouseEvent", {type:"mouseMoved", x, y, pointerType:"mouse"});
+          await wait(190);
+        }
+        assert.notEqual(await pixels(), initial);
+        await send("Input.dispatchMouseEvent", {type:"mouseMoved", x:1190, y:y-95});
+      }, 850);
+      await cue("实验标题分行升起", async () => {
+        await rollTo(".experiment-heading h2", 0.89);
+        const line = ".experiment-heading .reveal-line:nth-of-type(2) > span";
+        const partial = await style(line, "transform");
+        await rollTo(".experiment-heading h2", 0.46, 6);
+        assert.notEqual(await style(line, "transform"), partial);
+        await pointer('[data-tie="right"]');
+        await until("document.querySelector('#merge-metric').textContent==='2 对'");
+      }, 1050);
+      await cue("明暗叠层交错移动", async () => {
+        await rollTo(".edge-interlude", 0.77);
+        const first = await style(".edge-interlude i", "transform");
+        const second = await style(".edge-interlude b", "transform");
+        await rollTo(".edge-interlude", 0.32, 6);
+        assert.notEqual(await style(".edge-interlude i", "transform"), first);
+        assert.notEqual(await style(".edge-interlude b", "transform"), second);
+      }, 950);
+      await cue("自由探索的斜向遮罩和照片视差", async () => {
+        const mask = await style(".lab-image", "clipPath");
+        const image = await style(".lab-image img", "transform");
+        await rollTo(".idea-section", 0.10);
+        assert.notEqual(await style(".lab-image", "clipPath"), mask);
+        assert.notEqual(await style(".lab-image img", "transform"), image);
+      }, 1150);
+      await cue("回落至 Arlo 的流体曲线", () => rollTo(".arlo-band", 0.50), 2300);
+    } else {
+      await cue("品牌入场，四图按实时时钟播放", async()=>{await send("Page.reload");await until("window.cinemaReady");},500);
+      await cue("自动换到开发现场", ()=>until(`${current}==="1"`),1450);
+      await cue("自动换到芯片与电路",()=>until(`${current}==="2"`),1150);
+      await cue("自动换到机器人控制",()=>until(`${current}==="3"`),1150);
+      await cue("第四张自动回到第一张",()=>until(`${current}==="0"`),1150);
+      await cue("点击机械臂缩略图",()=>pointer('[data-scene="3"]'),1500);
 
-    await cue("滚轮带动课程图和标题",async()=>{await wheel(500);await wait(380);await wheel(450);},550);
-    await cue("试跑归并，观察同键逆序",async()=>{await scrollToPart("#merge-viz");await wait(1100);await pointer('[data-tie="right"]');},700);
-    assert.equal(await val("document.querySelector('#merge-metric').textContent"),"2 对");
-    await cue("滚动遮罩，照片沿窗口移动",async()=>{
-      await scrollToPart(".idea-section");await wait(850);
-      const getStyles = "(()=>{const fig=document.querySelector('.lab-image');return [getComputedStyle(fig).clipPath,getComputedStyle(fig.querySelector('img')).transform]})()";
-      await wheel(-430); await wait(400); const before=await val(getStyles);
-      await wheel(315); await wait(450);const after=await val(getStyles);
-      obs.scrollSamples={before,after};assert.notDeepEqual(before,after);
-    },550);
-    await cue("导航遮罩进入知识中心",()=>routeTo('.masthead nav [href*="knowledge"]',"!!document.querySelector('.book-shelves')"),500);
-    await checkImages("knowledge","#library-list img");
-    await screenshot("knowledge.png");
-    await cue("课程封面悬停", async()=>{
-      const book='[data-resource="merge-concepts"]';
-      const before=await val(`getComputedStyle(document.querySelector('${book} img')).transform`);
-      await pointer(book,false); await wait(260);
-      const after=await val(`getComputedStyle(document.querySelector('${book} img')).transform`);
-      obs.bookHover={before,after}; assert.notEqual(before,after);
-    },450);
-    await cue("打开教材及来源档案",async()=>{await pointer('[data-resource="merge-concepts"]');await until("!!document.querySelector('.reader-plate')");},950);
-    await cue("从知识点回到原课程",async()=>{
-      await click("[data-read-context]");await until("document.querySelector('[data-select=chapter]')?.value==='sorting'");
-    },900);
-    await cue("沿选读路线查阅知识点",async()=>{
-      await pointer('[data-mode="routes"]');await pointer('[data-step-index="0"]');
-      assert.equal(await val("document.querySelector('[data-select=course]').value"),"composing");
-    },900);
-    await cue("进入实验中心",()=>routeTo('.mast [data-nav="experiments"]',"!!document.querySelector('.lab-desk')"),600);
-    await until("!!document.querySelector('[data-placement=where]')");
-    await screenshot("experiments.png");
-    await cue("选一个问题，生成实验建议",async()=>{await pointer('[data-prompt="join"]');await pointer('.desk-submit');},650);
-    await cue("查看样本回放",async()=>{await scrollToPart("#lab-list");},1200);
-    const historyBefore=await val("Object.keys(localStorage).filter(k=>k.includes('runs:')).map(k=>localStorage[k])");
-    await cue("切换条件，查看样本行",async()=>{
-      await pointer('[data-placement="where"]');
-      assert.equal(await val("document.querySelectorAll('[data-sample=join] tbody tr').length"),1);
-      await pointer('[data-placement="on"]');
-      assert.equal(await val("document.querySelectorAll('[data-sample=join] tbody tr').length"),3);
-    },800);
-    await cue("拖动归并步骤",async()=>{
-      await pointer('[data-rule="right"]');await pointer('[data-step]');
-      const label=await val("document.querySelector('[data-step]').getAttribute('aria-valuetext')");
-      assert(label.includes("记录顺序"));
-      await send("Input.dispatchKeyEvent",{type:"keyDown",key:"End",code:"End",windowsVirtualKeyCode:35});
-      await send("Input.dispatchKeyEvent",{type:"keyUp",key:"End",code:"End",windowsVirtualKeyCode:35});
-      assert((await val("document.querySelector('[data-sample=merge] output').textContent")).includes("2 对"));
-      assert.deepEqual(await val("Object.keys(localStorage).filter(k=>k.includes('runs:')).map(k=>localStorage[k])"),historyBefore);
-    },850);
-    await cue("进入 SQL 工作台",async()=>{await pointer('#lab-list [href*="workbench/join"]');await until("!!document.querySelector('.bench-panel')");},800);
-    await cue("真实运行双组对照",async()=>{await scrollToPart('[data-run="pair"]');await wait(750);await pointer('[data-run="pair"]');await until("!!document.querySelector('.diagnosis')");},900);
-    obs.sqlRowCounts=await val("[...document.querySelectorAll('.comparison tbody')].map(t=>t.rows.length)");
-    assert.deepEqual(obs.sqlRowCounts,[3,1]);
-    await cue("返回探索首页",()=>routeTo('.mast [data-nav="home"]',"!!document.querySelector('.scene-player')"),850);
+      await cue("滚轮带动课程图和标题",async()=>{await wheel(500);await wait(380);await wheel(450);},550);
+      await cue("试跑归并，观察同键逆序",async()=>{await scrollToPart("#merge-viz");await wait(1100);await pointer('[data-tie="right"]');},700);
+      assert.equal(await val("document.querySelector('#merge-metric').textContent"),"2 对");
+      await cue("滚动遮罩，照片沿窗口移动",async()=>{
+        await scrollToPart(".idea-section");await wait(850);
+        const getStyles = "(()=>{const fig=document.querySelector('.lab-image');return [getComputedStyle(fig).clipPath,getComputedStyle(fig.querySelector('img')).transform]})()";
+        await wheel(-430); await wait(400); const before=await val(getStyles);
+        await wheel(315); await wait(450);const after=await val(getStyles);
+        obs.scrollSamples={before,after};assert.notDeepEqual(before,after);
+      },550);
+      await cue("导航遮罩进入知识中心",()=>routeTo('.masthead nav [href*="knowledge"]',"!!document.querySelector('.book-shelves')"),500);
+      await checkImages("knowledge","#library-list img");
+      await screenshot("knowledge.png");
+      await cue("课程封面悬停", async()=>{
+        const book='[data-resource="merge-concepts"]';
+        const before=await val(`getComputedStyle(document.querySelector('${book} img')).transform`);
+        await pointer(book,false); await wait(260);
+        const after=await val(`getComputedStyle(document.querySelector('${book} img')).transform`);
+        obs.bookHover={before,after}; assert.notEqual(before,after);
+      },450);
+      await cue("打开教材及来源档案",async()=>{await pointer('[data-resource="merge-concepts"]');await until("!!document.querySelector('.reader-plate')");},950);
+      await cue("从知识点回到原课程",async()=>{
+        await click("[data-read-context]");await until("document.querySelector('[data-select=chapter]')?.value==='sorting'");
+      },900);
+      await cue("沿选读路线查阅知识点",async()=>{
+        await pointer('[data-mode="routes"]');await pointer('[data-step-index="0"]');
+        assert.equal(await val("document.querySelector('[data-select=course]').value"),"composing");
+      },900);
+      await cue("进入实验中心",()=>routeTo('.mast [data-nav="experiments"]',"!!document.querySelector('.lab-desk')"),600);
+      await until("!!document.querySelector('[data-placement=where]')");
+      await screenshot("experiments.png");
+      await cue("选一个问题，生成实验建议",async()=>{await pointer('[data-prompt="join"]');await pointer('.desk-submit');},650);
+      await cue("查看样本回放",async()=>{await scrollToPart("#lab-list");},1200);
+      const historyBefore=await val("Object.keys(localStorage).filter(k=>k.includes('runs:')).map(k=>localStorage[k])");
+      await cue("切换条件，查看样本行",async()=>{
+        await pointer('[data-placement="where"]');
+        assert.equal(await val("document.querySelectorAll('[data-sample=join] tbody tr').length"),1);
+        await pointer('[data-placement="on"]');
+        assert.equal(await val("document.querySelectorAll('[data-sample=join] tbody tr').length"),3);
+      },800);
+      await cue("拖动归并步骤",async()=>{
+        await pointer('[data-rule="right"]');await pointer('[data-step]');
+        const label=await val("document.querySelector('[data-step]').getAttribute('aria-valuetext')");
+        assert(label.includes("记录顺序"));
+        await send("Input.dispatchKeyEvent",{type:"keyDown",key:"End",code:"End",windowsVirtualKeyCode:35});
+        await send("Input.dispatchKeyEvent",{type:"keyUp",key:"End",code:"End",windowsVirtualKeyCode:35});
+        assert((await val("document.querySelector('[data-sample=merge] output').textContent")).includes("2 对"));
+        assert.deepEqual(await val("Object.keys(localStorage).filter(k=>k.includes('runs:')).map(k=>localStorage[k])"),historyBefore);
+      },850);
+      await cue("进入 SQL 工作台",async()=>{await pointer('#lab-list [href*="workbench/join"]');await until("!!document.querySelector('.bench-panel')");},800);
+      await cue("真实运行双组对照",async()=>{await scrollToPart('[data-run="pair"]');await wait(750);await pointer('[data-run="pair"]');await until("!!document.querySelector('.diagnosis')");},900);
+      obs.sqlRowCounts=await val("[...document.querySelectorAll('.comparison tbody')].map(t=>t.rows.length)");
+      assert.deepEqual(obs.sqlRowCounts,[3,1]);
+      await cue("返回探索首页",()=>routeTo('.mast [data-nav="home"]',"!!document.querySelector('.scene-player')"),850);
+    }
     await send("Page.stopScreencast");
     sock.removeEventListener("message", listener);
     await Promise.all(writes);
@@ -341,7 +429,7 @@ try {
       ),
     );
     const dst = fileURLToPath(
-      new URL("./dist/cinema/media/platform-demo.mp4", import.meta.url),
+      new URL(`./dist/cinema/media/${motionFilm ? "home-motion.mp4" : "platform-demo.mp4"}`, import.meta.url),
     );
     const credits = JSON.parse(await readFile(new URL("./dist/cinema/media/photos.json",import.meta.url),"utf8")).assets.filter(x=>["frontier.webp","developer.webp","processor.webp","collaboration.webp"].includes(x.file));
     const extra = JSON.parse(await readFile(new URL("./dist/visual-assets/sources.json",import.meta.url),"utf8")).assets;
@@ -394,6 +482,17 @@ try {
       Math.abs(actual.top - frame.top) < 2 && Math.abs(actual.bottom - frame.bottom) < 2;
   })()`));
   await screenshot("knowledge.png");
+  await go("../index.html#/experiments");
+  await until("!!document.querySelector('[data-placement=where]')");
+  assert.equal(await val("document.querySelectorAll('#lab-directory li a').length"), 2);
+  await click('[data-placement="where"]');
+  assert.equal(await val("document.querySelectorAll('[data-sample=join] tbody tr').length"), 1);
+  await val("document.querySelector('#lab-search').value='归并';document.querySelector('#lab-search').dispatchEvent(new Event('input'))");
+  assert.equal(await val("document.querySelectorAll('#lab-directory li a').length"), 1);
+  assert.equal(await val("document.querySelectorAll('#lab-list .sample-station').length"), 2);
+  assert.equal(await val("document.querySelector('[data-placement=where]').getAttribute('aria-pressed')"), "true");
+  await click('#lab-directory li a');
+  await until("location.hash==='#/workbench/merge' && !!document.querySelector('.bench-panel')");
   for(const width of [390,320]){
     await size(width,844,true);
     for(const [page,selector] of [["",".hero"],["../index.html#/knowledge",".stacks"],["../index.html#/experiments",".lab-floor"]]){
@@ -403,11 +502,14 @@ try {
     }
   }
   await checkHeroLayout(1366, 768);
+  await checkHeroLayout(1920, 1080);
   await checkHeroLayout(390, 844, true);
   await checkHeroLayout(320, 568, true);
   await checkHeroLayout(844, 390, true);
   await size(320, 844, true);
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+  await until(`getComputedStyle(document.querySelector('.course-frame')).clipPath === 'none' &&
+    getComputedStyle(document.querySelector('.reveal-line > span')).transform === 'none'`);
   await go(""); await val("window.cinemaReady");
   const still=await val(track);await wait(650);
   assert.equal(await val(track),still);

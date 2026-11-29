@@ -61,25 +61,9 @@
           <div class="scene-dock" role="group" aria-label="选择计算现场"></div>
           <div class="playback"><span id="scene-counter"></span><progress id="scene-progress" max="1" value="0" aria-label="当前画面播放进度"></progress></div>
         </section>
-        <div class="hero-base">
-          <button id="explore-down">
-            <span class="scroll-mark" aria-hidden="true"></span>向下探索
-          </button>
-          <a class="sample-link" href="review.html">观看首页演示</a>
-        </div>
-      </section>
-      <section class="discovery wrap" aria-label="发现资源">
-        <div>
-          <p class="eyebrow">发现你的下一个问题</p>
-          <button class="search-invitation" id="search-invite">
-            搜课程、概念或实验<svg aria-hidden="true">
-              <use href="../assets/icons.svg#search" />
-            </svg>
-          </button>
-        </div>
-        <div class="resume"></div>
       </section>
       <section class="knowledge-stage" id="knowledge">
+        <div class="opening-light" aria-hidden="true"><i></i><b></b></div>
         <div class="wrap stage-heading">
           <div>
             <p class="eyebrow">知识中心 / 开源资源</p>
@@ -89,90 +73,63 @@
         </div>
         <div class="knowledge-scroll">
           <div class="knowledge-grid wrap">
-            <a
-              class="course-panel transform-panel"
-              href="../index.html#/read/cs3-course"
-              data-asset="cs3-diagram"
-              ><div class="panel-head">
-                <span>OpenDSA</span
-                ><small>CS3 / Data Structures & Algorithms</small>
+            <a class="course-feature transform-panel" href="../index.html#/read/cs3-course">
+              <span class="course-frame">
+                <span class="course-depth">
+                  <img src="../visual-assets/cs-study.webp" alt="技术工作坊里，小组围绕设备和电脑动手实践" loading="lazy" decoding="async" />
+                </span>
+              </span>
+              <div class="feature-copy">
+                <small>OpenDSA · CS3</small>
+                <h3>数据结构与算法</h3>
+                <span>打开课程选读</span>
               </div>
-              <div
-                class="course-map"
-                role="img"
-                aria-label="CS3 课程中排序、归并概念、实现与实验的关系"
-              >
-                <span>数据结构与算法</span>
-                <div><b>排序</b><i></i><b>归并概念</b><i></i><b>实现</b></div>
-                <small>从课程读到一段实现</small>
+            </a>
+            <a class="course-reading transform-panel" href="../index.html#/read/merge-concepts">
+              <div>
+                <small>OpenDSA · 排序</small>
+                <h3>归并排序的两半</h3>
+                <p>看两段有序记录怎样合并。</p>
               </div>
-              <div class="panel-bottom">
-                <h3>打开 CS3 原课</h3>
-                <span>课程与原始出处</span>
-              </div></a
-            >
-            <a
-              class="concept-panel transform-panel"
-              href="../index.html#/read/merge-concepts"
-              data-asset="merge-diagram"
-              ><small>OpenDSA / Mergesort Concepts</small>
-              <div
-                class="merge-illustration"
-                role="img"
-                aria-label="把 2、1、2、1 拆分成两半，再归并成 1、1、2、2"
-              >
-                <span>2　1　2　1</span>
-                <div><b>1　2</b><b>1　2</b></div>
-                <span>1　1　2　2</span>
+              <img src="../visual-assets/merge-runs.svg" alt="" loading="lazy" decoding="async" />
+            </a>
+            <a class="course-reading transform-panel" href="../index.html#/read/sqljs-api">
+              <div>
+                <small>SQL.js · v1.17.0</small>
+                <h3>浏览器怎样运行查询</h3>
+                <p>跟着源码，找到返回的行。</p>
               </div>
-              <h3>归并排序的两半</h3>
-              <p>看两段有序记录怎样相遇。</p></a
-            >
-            <a
-              class="code-panel transform-panel"
-              href="../index.html#/read/sqljs-api"
-              data-asset="sql-diagram"
-              ><small>SQL.js / v1.17.0</small>
-              <div class="code-view" aria-hidden="true">
-                <span>const</span> db = new SQL.Database();<br />db.exec(<em>query</em>);
-                <div class="code-table">
-                  <b>columns</b><b>values</b><span>学生 / 分数</span
-                  ><span>每一行的结果</span>
-                </div>
-              </div>
-              <h3>浏览器怎样运行查询</h3>
-              <p>从接口源码，追到返回的行。</p></a
-            >
+            </a>
           </div>
         </div>
-        <div class="knowledge-caption wrap">
-          <span>真实课程 · 固定版本 · 可追溯来源</span
-          ><span>封面示意由资源内容整理</span>
-        </div>
       </section>
+      <div class="fold-interlude" aria-hidden="true"><canvas id="fold-grid"></canvas></div>
       <section class="experiment-section" id="experiment">
-        <div class="experiment-heading wrap">
-          <p class="eyebrow">实验中心 / 轻量体验</p>
-          <h2>相同的键，<br /><span>会记得来路吗？</span></h2>
-          <p>每个数字带着原序号。<br />只换同键规则，观察输出。</p>
-        </div>
-        <div class="merge-console wrap">
-          <div class="console-toolbar">
-            <span>稳定归并</span>
-            <div aria-label="同键规则" class="tie-switch">
-              <button data-tie="left" aria-pressed="true">先取左侧</button
-              ><button data-tie="right" aria-pressed="false">先取右侧</button>
-            </div>
-            <small>浏览器内真实执行</small>
+        <div class="experiment-layout wrap">
+          <div class="experiment-heading">
+            <p class="eyebrow">实验中心 / 轻量体验</p>
+            <h2><span class="reveal-line"><span>相同的键，</span></span><br /><span class="reveal-line"><span>会记得来路吗？</span></span></h2>
+            <p>每个数字带着原序号。<br />只换同键规则，观察输出。</p>
           </div>
-          <div class="merge-viz" id="merge-viz"></div>
-          <div class="console-bottom">
-            <p><span>同键逆序</span><strong id="merge-metric"></strong></p>
-            <p class="observation" role="status"></p>
-            <button class="button" id="open-workbench">带入完整工作台</button>
+          <div class="merge-console">
+            <div class="console-toolbar">
+              <span>稳定归并</span>
+              <div role="group" aria-label="同键规则" class="tie-switch">
+                <button data-tie="left" aria-pressed="true">先取左侧</button
+                ><button data-tie="right" aria-pressed="false">先取右侧</button>
+              </div>
+              <small>浏览器内真实执行</small>
+            </div>
+            <div class="merge-viz" id="merge-viz"></div>
+            <div class="console-bottom">
+              <p><span>同键逆序</span><strong id="merge-metric"></strong></p>
+              <p class="observation" role="status"></p>
+              <button class="button" id="open-workbench">带入完整工作台</button>
+            </div>
           </div>
         </div>
       </section>
+      <div class="edge-interlude" aria-hidden="true"><i></i><b></b></div>
       <section class="idea-section">
         <figure class="lab-image">
           <img
@@ -180,11 +137,10 @@
             alt="计算设备旁的工作场景"
             loading="lazy"
           />
-          <figcaption>人与计算 / 真实工作现场</figcaption>
         </figure>
         <div class="idea-copy">
           <p class="eyebrow">自由探索</p>
-          <h2>你的问题，<br />从这里开始。</h2>
+          <h2><span class="reveal-line"><span>你的问题，</span></span><br /><span class="reveal-line"><span>从这里开始。</span></span></h2>
           <form id="idea-form">
             <label class="sr" for="idea">写下你的想法</label
             ><textarea

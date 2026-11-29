@@ -20,7 +20,7 @@
 <li><b>RevealSlideshow</b>　取自 Slide.toggleRevealer 的方向、覆盖、交换与揭开逻辑。本地用原生动画 API 让遮罩在哈希导航和跨文档链接间衔接。悬停时课程图在图框内轻推，章节正文保持静止。<a href="https://github.com/codrops/RevealSlideshow/blob/36178f4efa6c172c2c48bb1cf4d0db30e3b2e22c/js/demo.js">上游源码</a> · <a href="vendor/Reveal-MIT.txt">代码许可</a> · <a href="../scene-navigation.js">本地适配</a></li>
 <li><b>ScrollBasedLayoutAnimations</b>　参考上游 gallery 随滚动聚合的运动结构；首页沿用已有 Motion 实例以原生滚动位置驱动 transform、clip-path 和图片视差。没有给项目安装新的动画运行库。<a href="https://github.com/codrops/ScrollBasedLayoutAnimations/tree/729029a0f2c31e7c39e15d5c6433a0f4f2bac498">上游示例</a> · <a href="scroll-motion.js">本地实现</a></li></ul>
 <p>以上三个上游案例均在本机运行并操作。Reveal 遮罩测得从 +800 px 越过 0 到 −800 px，悬停缩放从 1.10 到约 1.15。滚动案例测得图库内层横移约 42 px。<a href="media/upstream-run.json">本轮运行原始记录</a></p></section>
-<section id="photos"><h2>图源、授权与重复检查</h2><p id="summary" class="finding"></p><p>知识条目注明课程项目。CS3 封面使用二叉树遍历原图。链表选读使用 Pat Morin 教材原图。实验目录注明样本回放，实际工作台继续运行原引擎。</p><div class="grid" id="credits"></div><p><a href="media/visual-audit.json">在用图片完整台账</a> · <a href="../visual-assets/duplicate-check.json">上一轮素材库存比对</a> · <a href="../lab-visuals/provenance.json">实验样本、参数与输出</a></p></section>
+<section id="photos"><h2>图源、授权与重复检查</h2><p id="summary" class="finding"></p><p>知识条目注明课程项目。首页课程入口采用技术工作坊实拍。CS3 封面使用二叉树遍历原图。链表选读使用 Pat Morin 教材原图。精选实验标明样本回放。</p><div class="grid" id="credits"></div><p><a href="media/visual-audit.json">在用图片完整台账</a> · <a href="../visual-assets/duplicate-check.json">上一轮素材库存比对</a> · <a href="../lab-visuals/provenance.json">实验样本、参数与输出</a></p></section>
 <section><h2>架构对照</h2><p id="bounds"></p><p>保留原有主导航、Arlo 助教入口、站内选读、课程索引、学习路线及两个实验工作台，以及同一套搜索、收藏、笔记、猜想、参数、运行记录与对照功能。练习与个人空间仍用原菜单入口。</p></section></main>
 <script type="module">
 const $=s=>document.querySelector(s);

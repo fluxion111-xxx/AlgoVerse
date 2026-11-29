@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="title description">
+  <title id="title">SQL.js 从内存数据库到查询结果</title>
+  <desc id="description">JavaScript 调用 db.exec，WebAssembly 版本的 SQLite 在内存中计算。对现有实验里的两条成绩 88 和 45 执行 COUNT 与 AVG，返回列 n 与 mean_score，结果为 2 和 66.5。</desc>
+  <defs>
+    <linearGradient id="slate" x2="1" y2="1">
+      <stop stop-color="#333833"/>
+      <stop offset="1" stop-color="#151915"/>
+    </linearGradient>
+    <linearGradient id="face" x2=".7" y2="1">
+      <stop stop-color="#a9b2a1"/>
+      <stop offset="1" stop-color="#687568"/>
+    </linearGradient>
+    <linearGradient id="output" x2=".6" y2="1">
+      <stop stop-color="#e0ddd1"/>
+      <stop offset="1" stop-color="#b9baac"/>
+    </linearGradient>
+    <pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16 0H0V16" fill="none" stroke="#a5ab9e" stroke-width=".55" opacity=".30"/>
+    </pattern>
+    <marker id="arrow" refX="7" refY="4" markerWidth="7" markerHeight="7" viewBox="0 0 8 8" orient="auto-start-reverse">
+      <path d="M1 1l5 3-5 3" fill="none" stroke="#d9bea0" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect width="720" height="400" fill="url(#slate)"/>
+  <path d="M0 258L251 94h469v306H0z" fill="url(#mesh)"/>
+  <path d="M0 311l255-109h465" stroke="#8d9e8d" opacity=".35" fill="none"/>
+  <path d="M0 333l288-100h432" stroke="#8d9e8d" opacity=".28" fill="none"/>
+  <g font-family="Consolas, 'Courier New', monospace">
+    <text x="42" y="91" fill="#f1eee5" font-size="40" font-weight="bold">db.exec(sql)</text>
+    <path d="M44 113h192" stroke="#c0a889" stroke-width="2"/>
+    <text x="43" y="148" fill="#d1d8cb" font-size="20">COUNT · AVG</text>
+    <path d="M163 182v25h82" stroke="#d9bea0" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+    <path d="M245 242l111-75 125 42-112 76z" fill="#3b493e" opacity=".75" transform="translate(0 29)"/>
+    <path d="M248 221l108-72 122 41-108 75z" fill="#4e6354" stroke="#819583"/>
+    <path d="M248 206l108-72 122 41-108 75z" fill="url(#face)" stroke="#b5bfaf"/>
+    <path d="M248 206v15l122 44v-15z" fill="#596e60" stroke="#8ca190"/>
+    <path d="M370 250v15l108-75v-15z" fill="#3f5247" stroke="#849b89"/>
+    <text x="303" y="208" fill="#202c24" font-size="23" font-weight="bold" transform="rotate(-20 303 208)">SQLite</text>
+    <text x="256" y="306" fill="#d8ddd3" font-size="19">WebAssembly</text>
+    <path d="M455 220h43" stroke="#d9bea0" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+    <path d="M509 119h158l13 15v188H509z" fill="url(#output)" stroke="#e8ecdd"/>
+    <path d="M510 192h169M510 258h169" stroke="#7f8575" stroke-width="1"/>
+    <g fill="#293229">
+      <text x="525" y="158" font-size="20">columns</text>
+      <text x="525" y="183" font-size="16">n · mean_score</text>
+      <text x="525" y="238" font-size="20">values</text>
+      <text x="525" y="302" font-size="31" font-weight="bold">2 · 66.5</text>
+    </g>
+    <text x="43" y="362" fill="#b9c4b5" font-size="17">SQL.js / v1.17.0</text>
+  </g>
+</svg>

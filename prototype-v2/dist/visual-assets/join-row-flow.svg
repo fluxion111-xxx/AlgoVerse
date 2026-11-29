@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="title description">
+  <title id="title">左连接的记录流向</title>
+  <desc id="description">实际运行原型样本。左表的编号 1、2 找到对应的成绩 88、45。编号 3 没有匹配项，左连接仍保留这条记录，成绩补为 NULL。</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1">
+      <stop stop-color="#f0ece1"/>
+      <stop offset="1" stop-color="#d5d1c7"/>
+    </linearGradient>
+    <linearGradient id="result" x2="1" y2="1">
+      <stop stop-color="#e9e7de"/>
+      <stop offset="1" stop-color="#cfccc1"/>
+    </linearGradient>
+    <pattern id="paper-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".65" fill="#3e3d36" opacity=".29"/>
+    </pattern>
+    <marker id="path-end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1l5 3-5 3" fill="none" stroke="#555f58" stroke-width="1.25"/>
+    </marker>
+    <marker id="null-end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1l5 3-5 3" fill="none" stroke="#884529" stroke-width="1.25"/>
+    </marker>
+  </defs>
+  <rect width="720" height="400" fill="url(#paper)"/>
+  <rect width="720" height="400" fill="url(#paper-grid)" opacity=".44"/>
+  <path d="M44 84H674" stroke="#333935" stroke-width="1.5"/>
+  <text x="43" y="64" font-family="Georgia, serif" font-size="46" fill="#222925">LEFT JOIN</text>
+  <rect x="497" y="105" width="177" height="238" fill="url(#result)" stroke="#76776d"/>
+  <g font-family="Consolas, 'Courier New', monospace">
+    <g fill="#40463e" font-size="19" font-weight="bold">
+      <text x="44" y="128">learners.id</text>
+      <text x="284" y="128">scores</text>
+      <text x="518" y="134">id</text>
+      <text x="586" y="134">score</text>
+    </g>
+    <g stroke="#7c8174" fill="none" opacity=".65">
+      <path d="M44 143H156M44 201H156M44 261H156M44 321H156M284 143H417M284 201H417M284 261H417"/>
+      <path d="M497 143H674M497 201H674M497 261H674M497 321H674M564 143V343"/>
+    </g>
+    <g fill="#202925" font-size="28">
+      <text x="49" y="182">01</text>
+      <text x="49" y="242">02</text>
+      <text x="49" y="302">03</text>
+      <text x="291" y="182">01</text>
+      <text x="291" y="242">02</text>
+      <text x="372" y="182">88</text>
+      <text x="372" y="242">45</text>
+      <text x="518" y="182">01</text>
+      <text x="518" y="242">02</text>
+      <text x="518" y="302">03</text>
+      <text x="584" y="182">88</text>
+      <text x="584" y="242">45</text>
+    </g>
+    <g fill="none" stroke="#555f58" stroke-width="2" marker-end="url(#path-end)">
+      <path d="M123 175H272"/>
+      <path d="M123 235H272"/>
+      <path d="M415 175H482"/>
+      <path d="M415 235H482"/>
+    </g>
+    <path d="M122 295H482" fill="none" stroke="#884529" stroke-width="2" stroke-dasharray="4 6" marker-end="url(#null-end)"/>
+    <rect x="233" y="281" width="128" height="26" rx="2" fill="#e5ded1"/>
+    <text x="297" y="300" font-size="15" fill="#793e26" text-anchor="middle">NO MATCH</text>
+    <text x="583" y="302" font-size="26" fill="#843f24" font-weight="bold">NULL</text>
+    <text x="44" y="371" font-size="17" fill="#37413a">ON learners.id = scores.learner_id</text>
+  </g>
+</svg>

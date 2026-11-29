@@ -46,6 +46,6 @@ for(const [path,previous] of Object.entries(snapshots)){
 }
 const audit={inventory,subjects:inventory.length,pairs:pairs.length,identical:pairs.filter(x=>x.identical),near:pairs.filter(x=>x.distance<=8),
   nearest:pairs.sort((a,b)=>a.distance-b.distance)[0],threshold:8,protectedFiles:Object.keys(snapshots).length,changed,
-  reuse:"同图只用于同一主题的缩略索引、检索结果、详情或工作台。历史原型、署名页和录屏不纳入页面用图计数。首页的三个课程导引和互动归并由 HTML/SVG 根据内容绘制，不引用知识或实验目录图。"};
+  reuse:"同图只用于同一主题的缩略索引、检索结果、详情或工作台。历史原型、署名页和录屏不纳入页面用图计数。首页在同一篇归并教材入口使用其专属算法图。首页互动归并和实验目录由数据生成。"};
 await writeFile(new URL("cinema/media/visual-audit.json",dist),JSON.stringify(audit,null,2));
 console.log(JSON.stringify({subjects:audit.subjects,pairs:audit.pairs,identical:audit.identical,near:audit.near,nearest:audit.nearest,protectedFiles:audit.protectedFiles,changed}));

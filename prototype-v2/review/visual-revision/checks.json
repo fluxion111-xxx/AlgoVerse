@@ -1,6 +1,43 @@
 {
   "heroRenderer": "webgl",
-  "checked": [],
+  "checked": [
+    {
+      "seconds": 1.01,
+      "action": "全宽摄影与原有轮播"
+    },
+    {
+      "seconds": 2.54,
+      "action": "滚动带入底边光线"
+    },
+    {
+      "seconds": 6.02,
+      "action": "课程摄影揭幕和内层视差"
+    },
+    {
+      "seconds": 9.93,
+      "action": "数学曲面随滚动变形"
+    },
+    {
+      "seconds": 13.46,
+      "action": "鼠标使网格同一区域弯曲"
+    },
+    {
+      "seconds": 15.33,
+      "action": "实验标题分行升起"
+    },
+    {
+      "seconds": 18.81,
+      "action": "明暗叠层交错移动"
+    },
+    {
+      "seconds": 22.21,
+      "action": "自由探索的斜向遮罩和照片视差"
+    },
+    {
+      "seconds": 25.12,
+      "action": "回落至 Arlo 的流体曲线"
+    }
+  ],
   "observations": {
     "automaticSequence": [
       0,
@@ -9,7 +46,7 @@
       3,
       0
     ],
-    "liquidMidpoint": "0.075",
+    "liquidMidpoint": "0.102",
     "disciplinesChecked": [
       "structures",
       "algorithms",
@@ -34,13 +71,18 @@
       "/visual-assets/robotics.webp",
       "/cinema/media/collaboration.webp"
     ],
+    "courseFeature": [
+      "/visual-assets/cs-study.webp",
+      "/visual-assets/merge-runs.svg"
+    ],
     "knowledge": [
       "/visual-assets/cs3-tree-traversal.svg",
       "/visual-assets/merge-runs.svg",
-      "/visual-assets/left-null.svg",
+      "/visual-assets/join-row-flow.svg",
       "/visual-assets/ods-sllist.png",
-      "/visual-assets/sqljs-console.svg"
+      "/visual-assets/sqljs-exec-flow.svg"
     ]
   },
+  "recordedFrames": 320,
   "exceptions": []
 }

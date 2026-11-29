@@ -1,6 +1,20 @@
 {
   "assets": [
     {
+      "file": "cs-study.webp",
+      "resource": "home-knowledge-feature",
+      "title": "Student in Hi-Tech Classroom · 技术工作坊",
+      "medium": "实景摄影",
+      "author": "Asia Culture Center",
+      "source": "https://www.pexels.com/photo/student-in-hi-tech-classroom-14382529/",
+      "download": "https://images.pexels.com/photos/14382529/pexels-photo-14382529.jpeg",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "changes": "保留原画幅，缩至 1560 × 1040 并转为 WebP。",
+      "placement": "探索首页知识区 · 技术学习情境摄影",
+      "sha256": "969f76949a8a73792a1215022d5316af5240bbf8ac4e142339070835ada035aa"
+    },
+    {
       "file": "robotics.webp",
       "resource": "home-scene-4",
       "title": "Robotic Arm in Modern Industrial Setting",
@@ -39,7 +53,7 @@
       "license": "本原型原创图形",
       "licenseUrl": "",
       "changes": "用已有 stable-merge 引擎归并两个有序区间；柱高为键，色调标明来源区间。",
-      "placement": "知识中心书目、同一资料的阅读页与检索结果",
+      "placement": "探索首页的同篇教材入口、知识中心书目、同一资料的阅读页与检索结果",
       "sha256": "6b85d148117aa3cd49a4d49e393b52d4d6c676733d44bf6434d096515204db1e",
       "sample": {
         "left": [
@@ -94,16 +108,16 @@
     },
     {
       "resource": "outer-join",
-      "file": "left-null.svg",
-      "title": "左连接中的缺失值",
+      "file": "join-row-flow.svg",
+      "title": "左连接的记录流向",
       "medium": "技术原理图",
       "author": "智算万象原型",
       "source": "https://sqlite.org/lang_select.html#where_clause_filtering_",
       "license": "本原型原创图形",
       "licenseUrl": "",
-      "changes": "依据 SQLite 的连接规则及已有学生样本绘图。突出第三人缺少匹配项时仍有输出。",
+      "changes": "依据 SQLite 连接规则，将原型已有三名学生和两条成绩的真实输出绘成行流向。",
       "placement": "知识中心书目、同一资料的阅读页与检索结果",
-      "sha256": "a28ea54224cbf34d4f144d26ae71843f6946594a888cfaca182916a494787815",
+      "sha256": "cde796f9ad5d6be4383864d3db55e3de5f57e561c6e37b452ff67ed85fa2df29",
       "sample": {
         "columns": [
           "id",
@@ -122,30 +136,33 @@
             3,
             null
           ]
-        ]
+        ],
+        "query": "SELECT l.id, s.score FROM learners AS l LEFT JOIN scores AS s ON l.id=s.learner_id ORDER BY l.id;"
       }
     },
     {
       "resource": "sqljs-api",
-      "file": "sqljs-console.svg",
-      "title": "Database.exec 调用与实际输出",
+      "file": "sqljs-exec-flow.svg",
+      "title": "从 db.exec 到结构化结果",
       "medium": "代码演示",
       "author": "智算万象原型",
       "source": "https://github.com/sql-js/sql.js/blob/v1.17.0/src/api.js",
       "license": "本原型原创图形",
       "licenseUrl": "",
-      "changes": "在原型已安装的 sql.js 1.17.0 WASM 中执行查询，显示代码与其结构化输出。",
+      "changes": "在原型现有 SQL.js 1.17.0 WASM 中运行查询，绘制执行层与结构化结果。",
       "placement": "知识中心书目、同一资料的阅读页与检索结果",
-      "sha256": "1c38a78ab5bb29a7eb38321e996658eac1c229cbac2237f62907be8972cf9136",
-      "query": "SELECT 6 * 7 AS value",
+      "sha256": "1f7b8cfb27c06b0b0e38456abe0941d978464b297795ac9a4151054cafb8e674",
+      "query": "SELECT COUNT(*) AS n, AVG(score) AS mean_score FROM scores;",
       "output": [
         {
           "columns": [
-            "value"
+            "n",
+            "mean_score"
           ],
           "values": [
             [
-              42
+              2,
+              66.5
             ]
           ]
         }

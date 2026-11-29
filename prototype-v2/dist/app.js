@@ -132,21 +132,29 @@ function reader(id) {
   };
 }
 function experiments() {
+  const featured = labs.filter(lab => ["join", "merge"].includes(lab.id));
   const history = labs
     .flatMap((x) => read("runs:" + x.id, []).map((r) => ({ lab: x, run: r })))
     .sort((a, b) =>
       String(b.run.completedAt).localeCompare(String(a.run.completedAt)),
     );
   main.innerHTML = `<section class="lab-floor"><div class="wrap">
-    <header class="lab-heading"><div><span class="kicker">SQL.js <i>/</i> Stable merge</span><h1>实验中心</h1></div><button class="floor-jump" data-scroll-to="runnable">浏览可运行实验 ↓</button></header>
+    <header class="lab-heading"><h1>实验中心</h1><button class="floor-jump" data-scroll-to="runnable">浏览实验目录</button></header>
     <div class="lab-desk"><form id="idea-form"><label for="idea">想验证什么？</label>
       <textarea id="idea" maxlength="400" placeholder="同键先取右边，会怎样？">${esc(read("idea", ""))}</textarea>
       <button class="desk-submit" type="submit">${icon("sliders-horizontal")}生成实验建议</button></form>
       <aside class="suggestions"><h2>换个角度</h2>${labs.map(x => `<button data-prompt="${x.id}">${esc(x.question)}${icon("plus")}</button>`).join("")}<p>选一个，接着改。</p></aside>
       <div id="matches" aria-live="polite"></div>
-    </div></div></section><section class="sample-bench" id="runnable"><div class="wrap"><div class="sample-head"><h2>可运行实验</h2>${searchBox("lab-search", "查找实验", labQuery)}</div>
+    </div></div></section>
+    <section class="sample-bench" aria-labelledby="featured-heading"><div class="wrap">
+      <div class="sample-head"><h2 id="featured-heading">精选交互实验</h2><button class="floor-jump" data-scroll-to="runnable">查看全部实验</button></div>
+      <div id="lab-list" class="instrument-bank"></div>
+    </div></section>
+    <section class="sample-bench lab-directory" id="runnable" aria-labelledby="directory-heading"><div class="wrap">
+    <div class="sample-head"><h2 id="directory-heading">实验资源目录</h2>${searchBox("lab-search", "查找实验", labQuery)}</div>
     <div id="lab-tags" class="chipbar">${["", ...new Set(labs.flatMap(x => x.tags))].map(x => `<button data-tag="${esc(x)}" aria-pressed="${pickedTag === x}">${esc(x || "全部")}</button>`).join("")}</div>
-    <div id="lab-list" class="instrument-bank"></div><div class="list-heading"><h2>最近运行</h2><small>本机记录</small></div>${
+    <p id="lab-count" class="directory-count" role="status"></p><ul id="lab-directory" class="directory-list"></ul>
+    <div class="list-heading"><h2>最近运行</h2><small>本机记录</small></div>${
     history
       .slice(0, 4)
       .map(
@@ -195,7 +203,13 @@ function experiments() {
       "kind",
       "tags",
     ]).filter((x) => !pickedTag || x.tags.includes(pickedTag));
-    mountSamples(document.querySelector("#lab-list"), found);
+    main.querySelector("#lab-count").textContent = `${found.length} 项实验`;
+    main.querySelector("#lab-directory").innerHTML = found.map(lab => `
+      <li><a href="#/workbench/${encodeURIComponent(lab.id)}">
+        <span><strong>${esc(lab.title)}</strong><small>${esc(lab.question)}</small></span>
+        <span class="directory-kind">${esc(lab.kind)}</span>
+        <span class="directory-cta">打开工作台</span>
+      </a></li>`).join("") || '<li class="empty">没有匹配的实验。</li>';
   }
   main.querySelector("#lab-search").oninput = (e) => {
     labQuery = e.target.value;
@@ -211,6 +225,7 @@ function experiments() {
         list();
       }),
   );
+  mountSamples(main.querySelector("#lab-list"), featured);
   list();
 }
 function missing() {
