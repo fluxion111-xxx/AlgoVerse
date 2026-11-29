@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>智算万象 · 手机预览</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(125deg, #303438, #151719);
+      color: #eee;
+      font: 14px system-ui;
+    }
+    header,
+    iframe {
+      display: block;
+      width: min(390px, 100%);
+      margin: auto;
+    }
+    header {
+      height: 37px;
+      padding: 7px 5px;
+    }
+    a {
+      float: right;
+      color: inherit;
+    }
+    iframe {
+      border: 1px solid #747a7c;
+      height: min(844px, calc(100dvh - 37px));
+      background: #16191b;
+    }
+  </style>
+  <header>390 px · 手机预览<a href="index.html">自适应页面</a></header>
+  <iframe src="index.html" title="手机宽度的交互原型"></iframe>
+</html>

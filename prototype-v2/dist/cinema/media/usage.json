@@ -1,0 +1,64 @@
+{
+  "edition": "探索首页·Dark Cinematic",
+  "actualPhotos": [
+    {
+      "id": "commons-frontier-3",
+      "file": "frontier.webp",
+      "usage": "首页主背景·计算设施与对应选择器",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(3).jpg",
+      "sha256": "8e03136154db1196cfc213c15021e4cab3e5807481315278c33cb449fa58cd92"
+    },
+    {
+      "id": "pexels-6963944",
+      "file": "developer.webp",
+      "usage": "首页主背景·编程现场与对应选择器",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/a-man-looking-at-a-computer-screen-with-data-6963944/",
+      "sha256": "458feacba81480c4111116d5aa06b29ba6f154a7cbb6934d5c2a2c0feed00995"
+    },
+    {
+      "id": "pexels-1432674",
+      "file": "processor.webp",
+      "usage": "首页主背景·硬件基础与对应选择器",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/close-up-photography-of-dell-motherboard-1432674/",
+      "sha256": "f311fc5bac95f2c0c38b0393712de985ca7796143782db04c563db696da58400"
+    },
+    {
+      "id": "pexels-1181472",
+      "file": "collaboration.webp",
+      "usage": "自由想法区域·协作工作现场",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/woman-wearing-red-and-black-checkered-blouse-using-macbook-1181472/",
+      "sha256": "6f2d3746c627c7c2903e107002b24e7a6ad28c3b217f0669500fce4dbf0acb51"
+    }
+  ],
+  "illustrations": [
+    {
+      "id": "cs3-diagram",
+      "location": "知识选读·CS3",
+      "source": "resources.js → cs3-course",
+      "role": "平台整理的课程、排序概念与实现关系"
+    },
+    {
+      "id": "merge-diagram",
+      "location": "知识选读·归并概念",
+      "source": "resources.js → merge-concepts",
+      "role": "平台整理的拆分与合并示意"
+    },
+    {
+      "id": "sql-diagram",
+      "location": "知识选读·SQL.js API",
+      "source": "resources.js → sqljs-api",
+      "role": "源码接口及返回结构导读"
+    },
+    {
+      "id": "merge-viz",
+      "location": "首页轻实验",
+      "source": "原型 engine.js → stable-merge",
+      "role": "输入、原序号、真实输出及逆序数"
+    }
+  ],
+  "reuse": "同一首屏场景的主图、选择器及原页面录屏共用同一asset ID；不同课程用不同内容示意。"
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本轮交互验收 · 智算万象</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}body{margin:0;color:#e4ecef;background:radial-gradient(ellipse at 72% 0%,#29373f,transparent 44%),#141a1e;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1120px;padding:30px clamp(18px,4vw,56px) 80px;margin:auto}h1{font-size:clamp(30px,4vw,58px);margin:30px 0 0;letter-spacing:-.05em}h2{margin:42px 0 12px}h3{font-size:18px}a{color:#d3e6eb;text-underline-offset:4px}nav,.cues{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}nav{border-bottom:1px solid #576269;padding-bottom:14px}video{display:block;width:100%;background:#11171a}.cues{margin:13px 0}.cues button{font:inherit;font-size:14px;background:linear-gradient(145deg,#2d383f,#192228);border:1px solid #5d707b;color:inherit;padding:4px 10px;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px}.grid article{border-top:1px solid #54616b;padding:12px 0}.grid img{width:100%;height:132px;object-fit:contain;background:linear-gradient(110deg,#12191d,#1f292e)}.grid img[src$="cs3-tree-traversal.svg"]{padding:10px;background:radial-gradient(ellipse at 42% 36%,#f6f5ef,#d9dcd8)}p{margin:6px 0 12px}small{color:#b9c7cd}li{margin-bottom:8px}.finding{border-left:3px solid #c4d2d9;padding:4px 12px}#samples{overflow-wrap:anywhere}button:focus-visible,a:focus-visible{outline:2px solid #b7d2df;outline-offset:3px}section{scroll-margin-top:20px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<main>
+<nav><a href="./">探索首页</a><a href="../index.html#/knowledge">知识中心</a><a href="../index.html#/experiments">实验中心</a><a href="mobile.html">手机视口</a></nav>
+<h1>交互动效验收</h1>
+<section id="demo"><h2>上一版浏览器操作实录</h2><video controls preload="metadata" playsinline src="media/platform-demo.mp4"></video><div class="cues" id="cues"></div><p><a href="media/platform-demo.mp4">直接打开 MP4</a> · <a href="media/browser-checks.json">查看操作时刻与测量值</a></p><p id="samples"></p></section>
+<section id="motion"><h2>原片与本次实现</h2><ul>
+<li><b>0–3 秒</b>　原片让右侧照片与左边的字同时进入视野。首页把摄影与平台介绍分层，入场逐行显字，自动换图只更新媒体、编号和进度。</li>
+<li><b>8.70–14.40 秒</b>　画幅与构图随滚动改变。首页课程面板随原生滚动归位。下方提问区的照片外框展开，内层照片以不同速度移动。</li>
+<li><b>14.40–18 秒</b>　原片在停读时仍有局部细线运动。Arlo 入口保留银色曲线，离开视口时休眠。</li>
+<li><b>18–22.67 秒</b>　原片快速换景，随后停在带缩略栏的构图。首页采用位移场换图、镜头轻推、四项缩略索引。每张的进度周期为 5.6 秒。点选缩略图重新计时。系统开启减少动态效果时，可手动切图。</li>
+<li><b>22.67–24.83 秒</b>　原片先换构图，标题分行露出。站内跨中心入口采用有方向的遮罩贯穿，阅读详情保留共享封面转场。浏览器后退仍沿用自身历史。</li>
+</ul><p>原片共 932 帧。FFmpeg 解码全片；Chrome 以 1× 复播完整转码，报告丢 8 帧。拍屏能确定画面变化，无法确定原站使用的渲染器、自动播放逻辑或指针轨迹。</p></section>
+<section id="code"><h2>复用的实现</h2>
+<ul><li><b>LiquidDistortion</b>　沿用 Pixi 的精灵容器、居中定位、位移过滤器，以及形变达到峰值再交替图像的顺序。本轮给四图轨道加入可中断插值、缩放和平移，时间进度由本地浏览器时钟驱动。组件按原资源集成条款使用，PixiJS 4.5.1 使用 MIT。<a href="https://github.com/codrops/LiquidDistortion/blob/d8f91ae96e4a0777385f4bb557b4484a0a22f550/js/main.js">上游源码</a> · <a href="vendor/NOTICE.txt">集成条款</a> · <a href="liquid.js">本地实现</a></li>
+<li><b>RevealSlideshow</b>　取自 Slide.toggleRevealer 的方向、覆盖、交换与揭开逻辑。本地用原生动画 API 让遮罩在哈希导航和跨文档链接间衔接。悬停时课程图在图框内轻推，章节正文保持静止。<a href="https://github.com/codrops/RevealSlideshow/blob/36178f4efa6c172c2c48bb1cf4d0db30e3b2e22c/js/demo.js">上游源码</a> · <a href="vendor/Reveal-MIT.txt">代码许可</a> · <a href="../scene-navigation.js">本地适配</a></li>
+<li><b>ScrollBasedLayoutAnimations</b>　参考上游 gallery 随滚动聚合的运动结构；首页沿用已有 Motion 实例以原生滚动位置驱动 transform、clip-path 和图片视差。没有给项目安装新的动画运行库。<a href="https://github.com/codrops/ScrollBasedLayoutAnimations/tree/729029a0f2c31e7c39e15d5c6433a0f4f2bac498">上游示例</a> · <a href="scroll-motion.js">本地实现</a></li></ul>
+<p>以上三个上游案例均在本机运行并操作。Reveal 遮罩测得从 +800 px 越过 0 到 −800 px，悬停缩放从 1.10 到约 1.15。滚动案例测得图库内层横移约 42 px。<a href="media/upstream-run.json">本轮运行原始记录</a></p></section>
+<section id="photos"><h2>图源、授权与重复检查</h2><p id="summary" class="finding"></p><p>知识条目注明课程项目。CS3 封面使用二叉树遍历原图。链表选读使用 Pat Morin 教材原图。实验目录注明样本回放，实际工作台继续运行原引擎。</p><div class="grid" id="credits"></div><p><a href="media/visual-audit.json">在用图片完整台账</a> · <a href="../visual-assets/duplicate-check.json">上一轮素材库存比对</a> · <a href="../lab-visuals/provenance.json">实验样本、参数与输出</a></p></section>
+<section><h2>架构对照</h2><p id="bounds"></p><p>保留原有主导航、Arlo 助教入口、站内选读、课程索引、学习路线及两个实验工作台，以及同一套搜索、收藏、笔记、猜想、参数、运行记录与对照功能。练习与个人空间仍用原菜单入口。</p></section></main>
+<script type="module">
+const $=s=>document.querySelector(s);
+const audit=await (await fetch("media/visual-audit.json")).json();
+$("#summary").textContent=`原型在用 ${audit.subjects} 份主题图像（含检索与工作台），共 ${audit.pairs} 对。相同文件 ${audit.identical.length} 对，近似图 ${audit.near.length} 对。pHash 阈值为 8，最近的一对距离 ${audit.nearest.distance}。`;
+$("#bounds").textContent=`本轮前后核对 ${audit.protectedFiles} 份受保护文件，发现 ${audit.changed.length} 处差异。范围包含主站源码、集成、公开资源、架构文档、依赖清单、资源数据与实验引擎。`;
+function link(url,label){const a=document.createElement("a");a.href=url;a.textContent=label;return a;}
+for(const x of audit.inventory){
+  const el=document.createElement("article"),img=new Image(),title=document.createElement("h3"),details=document.createElement("p"),source=document.createElement("p"),small=document.createElement("small");
+  img.src="../"+x.path;img.alt=x.title;img.loading="lazy";title.textContent=x.title;
+  details.textContent=x.placement;small.textContent=x.changes;
+  source.append(link(x.source,x.author)," · ",x.licenseUrl?link(x.licenseUrl,x.license):x.license);
+  el.append(img,title,details,source,small);$("#credits").append(el);
+}
+const checks=await (await fetch("media/browser-checks.json")).json(),video=$("video");
+for(const item of checks.checked.filter(x=>x.action)){
+ const b=document.createElement("button");b.textContent=item.seconds.toFixed(1)+"s　"+item.action;
+ b.onclick=()=>{video.currentTime=item.seconds;video.play().catch(()=>{});};$("#cues").append(b);
+}
+$("#samples").textContent="实测播放顺序 "+checks.observations.automaticSequence.map(x=>x+1).join(" → ")+"。SQL 对照的行数为 "+checks.observations.sqlRowCounts.join(" / ")+"。";
+</script></html>

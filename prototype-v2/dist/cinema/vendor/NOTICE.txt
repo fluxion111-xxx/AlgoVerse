@@ -1,0 +1,21 @@
+AlgoVerse cinema homepage component attribution
+
+LiquidDistortion by Yannis Yannakopoulos / Codrops (2017)
+https://github.com/codrops/LiquidDistortion/tree/d8f91ae96e4a0777385f4bb557b4484a0a22f550
+Actual adaptation: liquid.js retains PIXI stage + slidesContainer, centered sprites,
+DisplacementFilter and the peak-distortion / opacity-exchange / settle ordering
+of js/main.js. The original TweenMax 1.20.2 is not shipped. A local scalar
+requestAnimationFrame drives the equivalent phases. Local generated displacement
+replaces the original demo's cloud photograph. CSS canvas fitting is scoped to
+the hero container. Teardown, abort-safe loading, image cover fitting, hidden-
+page pause, pointer displacement, and reduced-motion fallback are added.
+
+Original resource integration terms
+This resource can be used freely if integrated or build upon in personal or commercial projects such as websites, web apps and web templates intended for sale. It is not allowed to take the resource "as-is" and sell it, redistribute, re-publish it, or sell "pluginized" versions of it. Free plugins built using this resource should have a visible mention and link to the original work. Always consider the licenses of all included libraries, scripts and images used.
+
+PixiJS 4.5.1 is the original LiquidDistortion runtime, bundled at
+vendor/pixi-4.5.1.min.js. Its MIT license is in PIXI-LICENSE.txt.
+Copyright (c) 2013-2016 Mathew Groves, Chad Engler.
+
+Source photos of the Codrops demos are confined to the local research directory.
+All product photos have a separate project asset register.

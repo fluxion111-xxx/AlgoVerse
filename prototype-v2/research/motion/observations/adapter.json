@@ -1,0 +1,31 @@
+{
+  "initial": {
+    "transform": "matrix(1.15, 0, 0, 1.15, -14.22, 16)",
+    "mask": "polygon(10% 6%, 98% 0%, 100% 92%, 0% 100%)",
+    "position": "sticky",
+    "overflow": -15,
+    "scroll": 0
+  },
+  "moved": {
+    "transform": "matrix(1.07394, 0, 0, 1.07394, -4.81541, 2.77273)",
+    "mask": "polygon(3.38636% 2.03182%, 99.3227% 0%, 100% 97.2909%, 0% 100%)",
+    "position": "sticky",
+    "overflow": -15,
+    "scroll": 475
+  },
+  "reduced": {
+    "transform": "none",
+    "mask": "none",
+    "position": "static",
+    "overflow": -15,
+    "scroll": 475
+  },
+  "mobile": {
+    "transform": "matrix(1.01362, 0, 0, 1.01362, 0, 0)",
+    "mask": "polygon(1.72425% 1.03455%, 99.6552% 0%, 100% 98.6206%, 0% 100%)",
+    "position": "static",
+    "overflow": -15,
+    "scroll": 475
+  },
+  "detailName": "resource-photograph"
+}

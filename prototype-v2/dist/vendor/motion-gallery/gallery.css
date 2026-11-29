@@ -1,0 +1,25 @@
+[data-gallery-motion] [data-gallery-image] { transform-origin: 63% 52%; }
+@media (min-width: 780px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  [data-gallery-sticky] { position: relative; min-height: 125svh; }
+  [data-gallery-sticky] > [data-gallery-motion] { position: sticky; top: max(5rem, 10svh); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(resource-photograph) {
+    animation-duration: 680ms;
+    animation-timing-function: cubic-bezier(.21,.75,.2,1);
+    z-index: 2;
+  }
+  ::view-transition-image-pair(resource-photograph) { overflow: hidden; isolation: isolate; }
+  ::view-transition-old(resource-photograph), ::view-transition-new(resource-photograph) {
+    object-fit: cover; height: 100%; width: 100%; }
+  ::view-transition-group(resource-heading) {
+    animation-duration: 520ms;
+    animation-timing-function: cubic-bezier(.21,.75,.2,1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-gallery-motion] [data-gallery-image], [data-gallery-motion] [data-gallery-caption] {
+    transform: none !important; clip-path: none !important; opacity: 1 !important;
+  }
+  ::view-transition-group(resource-photograph), ::view-transition-group(resource-heading) { animation-duration: 0s; }
+}

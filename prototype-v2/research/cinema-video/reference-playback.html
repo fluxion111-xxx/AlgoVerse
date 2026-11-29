@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Reference real-time playback</title><style>body{margin:0;background:#000}video{width:960px;height:540px;display:block}output{color:white;font:13px monospace}</style><video muted playsinline controls preload="auto" src="reference-playback.mp4"></video><output></output><script>
+const v=document.querySelector('video');window.framesPlayed=[];window.playEvents=[];
+for(const name of ['play','playing','pause','waiting','seeking','seeked','ended','error'])v.addEventListener(name,()=>playEvents.push({type:name,t:v.currentTime,wall:performance.now()}));
+function frame(now,m){framesPlayed.push({time:m.mediaTime,presentedFrames:m.presentedFrames,wall:now});document.querySelector('output').textContent=m.mediaTime.toFixed(3)+' s / '+m.presentedFrames+' frames';if(!v.ended)v.requestVideoFrameCallback(frame);}
+v.requestVideoFrameCallback(frame);</script>

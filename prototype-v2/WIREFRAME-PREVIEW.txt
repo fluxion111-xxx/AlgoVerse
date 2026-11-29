@@ -1,0 +1,19 @@
+智算万象　第二阶段 · 布局与节奏验收
+
+打开本机浏览器
+桌面       http://127.0.0.1:4377/wire/
+手机视口   http://127.0.0.1:4377/wire/mobile.html
+连续样片   http://127.0.0.1:4377/wire/sample.html
+影像来源   http://127.0.0.1:4377/wire/credits.html
+
+若预览服务已关闭，可在 D:\智算万象 运行
+python -m http.server 4377 --bind 127.0.0.1 --directory prototype-v2/dist
+
+探索：滚动、点选镜头或连续播放。三张摄影来自同一处甚大阵列。
+知识馆：打开第 8 章，再翻到 8.9。阅读导引和示意图由平台整理；来源栏可打开真实原章。
+实验室：从 8.9 带入四条记录，比对两种同键规则；再切到 SQL 左连接，改最低分观察 NULL 与返回行数。
+运行历史、猜想、笔记与收藏存于本浏览器。建议使用本地模板匹配。摄影仅出现在现场叙事与同一首页的录屏。
+
+浏览器检查：node prototype-v2/check-wire.mjs
+重新录制并检查：node prototype-v2/check-wire.mjs --film
+独立页面在 prototype-v2/dist/wire。归并与 SQL.js 复用上版原型的浏览器引擎。正式服务接线与完整教材导入属于后续范围。

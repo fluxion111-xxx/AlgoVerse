@@ -1,0 +1,30 @@
+[
+  {
+    "repo": "adapter",
+    "initial": {
+      "ready": "webgl",
+      "mode": "webgl",
+      "index": "0"
+    },
+    "middle": {
+      "liquid": "webgl",
+      "liquidIndex": "0",
+      "liquidProgress": "0.375"
+    },
+    "end": {
+      "liquid": "webgl",
+      "liquidIndex": "1",
+      "liquidProgress": "1"
+    },
+    "reduced": {
+      "liquid": "webgl",
+      "liquidIndex": "2",
+      "liquidProgress": "1"
+    },
+    "fallback": {
+      "ready": "static",
+      "mode": "static",
+      "images": 1
+    }
+  }
+]

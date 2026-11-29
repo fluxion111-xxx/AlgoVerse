@@ -1,0 +1,28 @@
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'C:/Users/duany/Documents/xwechat_files/wxid_m7ehqbnw3ny022_81b2/temp/RWTemp/2026-11/d139cae9afa93cfe61bbc8ddbf6d25f7/56550ef16301633a1e4ae631a0ca41cc.mp4':
+  Metadata:
+    minor_version   : 512;512
+    major_brand     : isom;isom
+    compatible_brands: isomiso2mp41;isomiso2mp41
+    encoder         : Lavf58.20.100
+  Duration: 00:00:31.14, start: 0.000000, bitrate: 918 kb/s
+  Stream #0:0[0x1](und): Video: hevc (Main) (hvc1 / 0x31637668), yuv420p(tv, bt470bg/bt470bg/bt709), 1280x720, 863 kb/s, 30 fps, 30 tbr, 90k tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp, 47 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (hevc (native) -> wrapped_avframe (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    minor_version   : 512;512
+    major_brand     : isom;isom
+    compatible_brands: isomiso2mp41;isomiso2mp41
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(tv, bt470bg/bt470bg/bt709, progressive), 1280x720, q=2-31, 200 kb/s, 30 fps, 30 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 wrapped_avframe
+      handler_name    : VideoHandler
+[out#0/null @ 000002a2c22f5b40] video:386KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  932 fps=0.0 q=-0.0 Lsize=N/A time=00:00:31.06 bitrate=N/A speed=61.6x elapsed=0:00:00.50    

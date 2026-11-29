@@ -1,0 +1,3034 @@
+[
+  {
+    "path": "AlgoVerse-2.0-Architecture.md",
+    "sha256": "489F4857DAEA87AEC30ED2D4E24E9E1EBCDBC59B3E8B0BA1077BA845D2D08FF3"
+  },
+  {
+    "path": "compose.yaml",
+    "sha256": "9D1ACBA2417BEADAE94835FCE538841AFB2CFD922F66388620EA0E0EBFD35AFD"
+  },
+  {
+    "path": "integration\\arlo\\arlo.css",
+    "sha256": "50708DBB44B33A857D2B65D52274CE3AFDC883F53EB427E01EC3DA46767A0AE7"
+  },
+  {
+    "path": "integration\\arlo\\audit-localization.mjs",
+    "sha256": "239F4AA22B0F601408D80F82C63FD52388BC8BD3FF564A16695DFF607EA8E121"
+  },
+  {
+    "path": "integration\\arlo\\build-navigation.mjs",
+    "sha256": "315B90E3F9FC573221F877676BB87D396287F942CFCFA89706A7403D9A5E3308"
+  },
+  {
+    "path": "integration\\arlo\\compose.dev.yaml",
+    "sha256": "D057145096D99A4C2A4BFE1B50D4FE96FAE2428E19B7C98CC26334110CD2F57D"
+  },
+  {
+    "path": "integration\\arlo\\compose.yaml",
+    "sha256": "E6D35CE85B56651834059D222F1FCFA3140B609124CBCFF727E278AD340E3678"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\browser-observations.json",
+    "sha256": "37B445D14D5FE2D875F1C8D1CEB84750ABC29D3E9B2E62EF0F1918C0954176E5"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\dev-all-acceptance.json",
+    "sha256": "0F6E96FFE28A75EAC2A5D47C558554496B55015ED0E18FB68A72A57DCE923006"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\free-checks.json",
+    "sha256": "B405691191FCC0FC55CDFDD86907E86E8C11B19F33E072CE2EB7D116A5EB2627"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\localization-audit.json",
+    "sha256": "497839D62E94BA9217104FC698A0856A4D5AAEE16C9A3198665CDD06B3F64AB0"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\localization-checks.json",
+    "sha256": "54F78B124DD3F2D9CCBE97A961B9B8A5CE6C7159256F958423A4F0188A09CD48"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\localization-remaining.json",
+    "sha256": "37517E5F3DC66819F61F5A7BB8ACE1921282415F10551D2DEFA5C3EB0985B570"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\localization-ui.json",
+    "sha256": "587EFC4D7F93B622914C092D685469D12F9290EA1678299565D644E19FC6235B"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\logout-checks.json",
+    "sha256": "2FF2DD81DC831FE5FCF55985CB066A9A7B0CAAFACC756D9247256247E0D0E0B7"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\logout-ui.json",
+    "sha256": "199CF27F323F4BE39A930612A4302EDEA1B022F7127237CB749774FC991D35CE"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\native-persistence.json",
+    "sha256": "7DD6195E9AA0A8C4C82AD2BCBB740455078A14E53DBBD08FB959090F1A0FB1A1"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\native-requests.log",
+    "sha256": "3A535D444C46AF53E06B8408541CCF18488A02AC8F81F99781A97A9C117791E6"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\offline-check.json",
+    "sha256": "12DCAF1B2EC55916A3AD0B62885BD20F2DE7C9FE56C84D948967A5CAE9DB906A"
+  },
+  {
+    "path": "integration\\arlo\\evidence\\p2b-planning-baseline.json",
+    "sha256": "740DFD1957CD8C26F008E63272BBE918C4B05045EED017FA502BB0EE3C0E6DB5"
+  },
+  {
+    "path": "integration\\arlo\\fixtures\\arlo-code.py",
+    "sha256": "2A966B0446A651AEA4B59E7B504410AF78EEAF9ADC8FF0232A7D4FB1AFDC97AA"
+  },
+  {
+    "path": "integration\\arlo\\fixtures\\localization-check.txt",
+    "sha256": "1B9E936F07EC832A755E421590B841D44DBCB1DCFB7FD95BEBD459CA7144C515"
+  },
+  {
+    "path": "integration\\arlo\\free-checks.mjs",
+    "sha256": "47840326F2F943C774A2AD9CCF17CF0516424A04F7764C257C16C7124E221005"
+  },
+  {
+    "path": "integration\\arlo\\librechat.yaml",
+    "sha256": "5178D8B04B40FFE7A6ECCC23B4A72A71D3A979DCF51525F8C8125995BA0A39B7"
+  },
+  {
+    "path": "integration\\arlo\\locales\\account.zh-Hans.json",
+    "sha256": "8D73C39E473411B8C68CA50E8EF4BA308293A7B59932ACA9F36D146D3C2C65D1"
+  },
+  {
+    "path": "integration\\arlo\\locales\\agents-skills.zh-Hans.json",
+    "sha256": "CFBCF5E7BD0CBCAB85A72185944F25E38C5D3DA75DCFDC7497BC79E5AB03B070"
+  },
+  {
+    "path": "integration\\arlo\\locales\\auth-errors.zh-Hans.json",
+    "sha256": "37E8FF890E637F53040362390839B7AC2234CCD2E4F2B36BD6AD58C5991370CA"
+  },
+  {
+    "path": "integration\\arlo\\locales\\channels.zh-Hans.json",
+    "sha256": "17AFA0D177C5EA24C52A2F75F7D220D9DEFB72DC7CFAE23108D3AC986CA81FA9"
+  },
+  {
+    "path": "integration\\arlo\\locales\\chat.zh-Hans.json",
+    "sha256": "F13CDAC2C76C1F7127D6A8DEB9DAFCB8BE59718F2ABE50CAA1E1583893B9455D"
+  },
+  {
+    "path": "integration\\arlo\\locales\\code.zh-Hans.json",
+    "sha256": "1F7528516EDD451FB4B303A4BC7B265EA54FED67643B08AB3D0D789EBC5BDDF8"
+  },
+  {
+    "path": "integration\\arlo\\locales\\common.zh-Hans.json",
+    "sha256": "B64DCF0250583BCE5042A47A47B37B12EC0A32D2C4DA411069F20AD27FA3AC66"
+  },
+  {
+    "path": "integration\\arlo\\locales\\details.zh-Hans.json",
+    "sha256": "BA554D6A6CC948DEA8A822982528011966A6EA46693813B01E8189F3E1C3838A"
+  },
+  {
+    "path": "integration\\arlo\\locales\\greetings.zh-Hans.json",
+    "sha256": "ED1CACC6F2E3174434FD24D5FD352BC57B269225AF17A3CECDFA0B7F672D9689"
+  },
+  {
+    "path": "integration\\arlo\\locales\\insights.zh-Hans.json",
+    "sha256": "9B20D25EA1C3CC4C24C7DFAAC4FB5B72EF0F31AF25A0DC197340BCD4F7CFADF8"
+  },
+  {
+    "path": "integration\\arlo\\locales\\interaction.zh-Hans.json",
+    "sha256": "A6456FA7962675A195A6CFE494B82DD78D718332060051C11725E116196DB7A3"
+  },
+  {
+    "path": "integration\\arlo\\locales\\langfuse.zh-Hans.json",
+    "sha256": "ED58BABD637DEE3672385B064F2706BC63FB1A3416F915ADAF0F6C64ECE7D39C"
+  },
+  {
+    "path": "integration\\arlo\\locales\\language-names.zh-Hans.json",
+    "sha256": "7F1C3866B7700131A898666F15B33DF24874AADAB7047E442171A8444F33F8A2"
+  },
+  {
+    "path": "integration\\arlo\\locales\\lia.zh-Hans.json",
+    "sha256": "6420CAFCB9BCB7E398171BEC4EE09F645649E42CAAB73691D9F0E470D8D89F79"
+  },
+  {
+    "path": "integration\\arlo\\locales\\schedules.zh-Hans.json",
+    "sha256": "EF9380AE91D04603665D1AC9F4461C4DFEFC01EC3E4CF8A278C771F0E3EAAACE"
+  },
+  {
+    "path": "integration\\arlo\\locales\\settings.zh-Hans.json",
+    "sha256": "A0997784C1FEDE0595DC98326DD4C582E03AAEE8E427D9593C98D30700075CAB"
+  },
+  {
+    "path": "integration\\arlo\\locales\\tasks.zh-Hans.json",
+    "sha256": "11E4CE13666D5DDE8CF39A9BE0EF81FF21627DD3FDCCDFF23F22533644350C0F"
+  },
+  {
+    "path": "integration\\arlo\\locales\\tools.zh-Hans.json",
+    "sha256": "69C5963085C46642730D646ED048D1BDB9EBBA921699A562380521AECE32F3B3"
+  },
+  {
+    "path": "integration\\arlo\\locales\\trace.zh-Hans.json",
+    "sha256": "FAAA848E21B2D97F72533AEF9955A3877DB99382EE9662F6EB66316D70C2280E"
+  },
+  {
+    "path": "integration\\arlo\\locales\\zh-Hans.json",
+    "sha256": "13CC205964FC7CAEE732891A2059B84DCF30205E9A57BDF09286FD973D35350A"
+  },
+  {
+    "path": "integration\\arlo\\localization-checks.mjs",
+    "sha256": "B966B29B1092EF6BA60159C8DE3DB7AB17259A852AF391345AB0B0600C09DE15"
+  },
+  {
+    "path": "integration\\arlo\\logout-checks.mjs",
+    "sha256": "23A1F74DCDE8A6E39B3622FDF95E5FE0FC9C1DE439318B8D672EBBF0102281E8"
+  },
+  {
+    "path": "integration\\arlo\\nginx.conf",
+    "sha256": "FD10028A8E4354BECD99F202EE9288FF131F59B3636D838128A946DD742585AF"
+  },
+  {
+    "path": "integration\\arlo\\prepare-locales.mjs",
+    "sha256": "C414E90DD4B90FF0DBBC2491D83DDA6BF2E8052842BE2307850D16B4C128D8BC"
+  },
+  {
+    "path": "integration\\arlo\\README.md",
+    "sha256": "AA853EE0500653AD5BB3674F4B6C54761F55A88DED1B6FBC4B8663C1C12CCB6A"
+  },
+  {
+    "path": "integration\\arlo\\shell\\default-language.conf",
+    "sha256": "90106B6DD620A34E99084D3C4F7151E7C816D8D36C330C10408D8271756FE941"
+  },
+  {
+    "path": "integration\\arlo\\shell\\filter.conf",
+    "sha256": "621330933A88A72693172E6C7754DA2C0D6EB7BDE04C42D8A48FA31ED8E0EBDD"
+  },
+  {
+    "path": "integration\\arlo\\shell\\header.css",
+    "sha256": "FCEAB9553A76C4A37D3A574FDB958E7527B20C072BAC0B1865AF027445031A24"
+  },
+  {
+    "path": "integration\\arlo\\shell\\home-sc.woff",
+    "sha256": "E3B6B1481829A8F4A7DABD67D929A2B3F9A80557DC307525795BBB12039A7707"
+  },
+  {
+    "path": "integration\\arlo\\shell\\icon-arrow-up-right.svg",
+    "sha256": "0925859E7AE3C7D84377832C3E5C4D2BF5CF8892CC63EAE1697691FE0B062CE3"
+  },
+  {
+    "path": "integration\\arlo\\shell\\icon-menu.svg",
+    "sha256": "0EA96120167E172BF461C419B71B5B9DF71AF8C5504F5D964C8940F0D126D82D"
+  },
+  {
+    "path": "integration\\arlo\\shell\\icon-triangle.svg",
+    "sha256": "18BEC3538F0ACD276B03F4BF07A4AEBF89EEE9981F869C359EC083B43FF10D53"
+  },
+  {
+    "path": "integration\\arlo\\shell\\index.algoverse-28050416e6c52d30.js",
+    "sha256": "28050416E6C52D30E0CA342C6A427FFEEA4629CFD176B46D7C20FBEC7768BBA6"
+  },
+  {
+    "path": "integration\\arlo\\shell\\index.algoverse-3224bdd5f23696d6.js",
+    "sha256": "3224BDD5F23696D612008DF18619A82B7B4121E626743B38C5C0B20241CAEB7C"
+  },
+  {
+    "path": "integration\\arlo\\shell\\index.algoverse-360d26eac2f5d6db.js",
+    "sha256": "360D26EAC2F5D6DB363EF45247C51042F88F57979419BAF8759871E3646F1F47"
+  },
+  {
+    "path": "integration\\arlo\\shell\\index.algoverse-676338c0efeb1898.js",
+    "sha256": "676338C0EFEB18981BBC56A7DCFB7C02B6A9752018AEADB36C01CD262015E3A8"
+  },
+  {
+    "path": "integration\\arlo\\shell\\layout.css",
+    "sha256": "2861105134B394C99501F4DD246893EAE50BA3FF5F3804DCD3829CD92A6F500C"
+  },
+  {
+    "path": "integration\\arlo\\shell\\locale-filter.conf",
+    "sha256": "F5626791A30A1099735F15BFC09B742C440BEF7F704B932FC7BF8627A963E14A"
+  },
+  {
+    "path": "integration\\arlo\\shell\\locale-provenance.json",
+    "sha256": "C7F55E6EC6D0FAF05842A800E9EA60AEF3D7F83C9B43AE04FFE3BEC8515407AB"
+  },
+  {
+    "path": "integration\\arlo\\shell\\locale-zh-Hans.algoverse-0b98055568363a0b.js",
+    "sha256": "0B98055568363A0B35D16F46EDF72FA4D3247C53FC0572349921AFD3F0C22982"
+  },
+  {
+    "path": "integration\\arlo\\shell\\locale-zh-Hans.algoverse-7bef5deeed02059b.js",
+    "sha256": "7BEF5DEEED02059B0811EBA97948455279CBCB05B01BCFE7F57A60EAE9BA4929"
+  },
+  {
+    "path": "integration\\arlo\\shell\\locale-zh-Hans.algoverse-991eac23e1de19d5.js",
+    "sha256": "991EAC23E1DE19D5568111986C6D4CF4E69CFBC8FE31BF61126E863244926430"
+  },
+  {
+    "path": "integration\\arlo\\shell\\locale-zh-Hans.algoverse-c792c4a67de10510.js",
+    "sha256": "C792C4A67DE105102DFCC5DD475EDF2F2FDEAA98950CFB349E5D001ACB47A57A"
+  },
+  {
+    "path": "integration\\arlo\\shell\\locale.conf",
+    "sha256": "104360413BD6B9792A64D45FFC7080663B98B213C819779140B5513E9350990A"
+  },
+  {
+    "path": "integration\\arlo\\shell\\navigation.html",
+    "sha256": "8E57013626B1897FB60124EAF3363DCBB41A1708A7F4A37F7EEC5B19CE1D1BD3"
+  },
+  {
+    "path": "integration\\arlo\\shell\\navigation.js",
+    "sha256": "DB5EE7D6E02AAD950E0CBB1602474EA75948F8545C2A23C05BE550570502E5CF"
+  },
+  {
+    "path": "integration\\arlo\\shell\\provenance.json",
+    "sha256": "33663E119426D364EF17510939B3E32668262025252D7D1BAD5D8EE8B1D1525C"
+  },
+  {
+    "path": "integration\\arlo\\shell\\return-filter.conf",
+    "sha256": "5A58A34BB225EE2E3FBCB2D59A81E73897112A75B335112E97FBE0CD6DDEA344"
+  },
+  {
+    "path": "integration\\arlo\\shell\\return.css",
+    "sha256": "F92401D5379ED4257EA0309612C56839F062743448F5E7E8768F0746D943EF97"
+  },
+  {
+    "path": "integration\\arlo\\site.cjs",
+    "sha256": "5361E940455FE791933F0DBF22D853F0C06B8AA3FB79CFC4FE86EA611F7A14B0"
+  },
+  {
+    "path": "integration\\arlo\\Start-Arlo.ps1",
+    "sha256": "B6E05D2C945A7FA56BBA26A27F8181073A76E213079CD1168877867B05B05E8D"
+  },
+  {
+    "path": "integration\\business\\checks.mjs",
+    "sha256": "7209730BE0C931E80D44EC5B6F29AEDD4EAED68B78873E469FA7ED689AE19DB4"
+  },
+  {
+    "path": "integration\\business\\compose.yaml",
+    "sha256": "70E12D2EEDA4CF38813902BCC8C040ED39799DC3684D5901A2AC5A8A80C6F4F0"
+  },
+  {
+    "path": "integration\\business\\evidence\\legacy-ownership-audit.json",
+    "sha256": "0BB4BD3195EAD5E9581203A9D2F40D03F0A1C2352F70A89FC202C199A6FBD6E5"
+  },
+  {
+    "path": "integration\\business\\evidence\\legacy-rehearsal-acceptance.json",
+    "sha256": "9E5D99FD8709FFDDBEC2C3A5FE6BBF5B919F61CD0409BB5B5EA690DECAD3D173"
+  },
+  {
+    "path": "integration\\business\\evidence\\legacy-rehearsal-initial-restore-check.json",
+    "sha256": "245C194FD583A18A42A6AE91485046E562DD0E698C391F5D5ACC0E9214EC1DCB"
+  },
+  {
+    "path": "integration\\business\\evidence\\ownership-entry-acceptance.json",
+    "sha256": "71CB2B65C6B7D44DE27D702F3F32062FF68200CC00D233204CA307EA62E852D8"
+  },
+  {
+    "path": "integration\\business\\evidence\\ownership-entry-browser-localhost-observation.json",
+    "sha256": "F983FCC4F4B9D72E14EF31529CF59863B9C77858FFCB5D7923755FAF899A6BEC"
+  },
+  {
+    "path": "integration\\business\\evidence\\ownership-entry-browser-observation.json",
+    "sha256": "99B54D78B1E4D5558EE24B5BD136927D60D058EF0F241E2771E12BAFB18E7885"
+  },
+  {
+    "path": "integration\\business\\evidence\\phase-four-acceptance.json",
+    "sha256": "27241FB6B5B8529B304BF17FF28672A56D65E218D95416905800416A676A54AE"
+  },
+  {
+    "path": "integration\\business\\evidence\\storage-audit.json",
+    "sha256": "1B01CB1227A81FFEC17E79BA4C5265388732128A44D3D9572362FC98A05C8762"
+  },
+  {
+    "path": "integration\\business\\http-acceptance.json",
+    "sha256": "338C246327978BD4F410D8339C07F3E8EF4954BEDB5D86C394366FBB8527084F"
+  },
+  {
+    "path": "integration\\business\\http-failure-1795928098424.json",
+    "sha256": "4632220B73E272F0F38BA12D58F519C52CD0ECFA71348F94115BCE6002A13199"
+  },
+  {
+    "path": "integration\\business\\http-failure-1795928143614.json",
+    "sha256": "FC37F74F9AF6E742BE5203BEFE0CE1ECF388E09ED0C7A4F421D1C2AA9EF421A0"
+  },
+  {
+    "path": "integration\\business\\migrations\\001-business.sql",
+    "sha256": "60CE07234DACF921A16B33F0B2F2A09431F593AA7B50D775B0B391907D0B2AEF"
+  },
+  {
+    "path": "integration\\business\\ownership-entry-checks.mjs",
+    "sha256": "DA97AB2558D991452D1C7E5FF8B9F2BB9E9C20A097724074A830C1BD50706701"
+  },
+  {
+    "path": "integration\\business\\rehearsal-schema.sql",
+    "sha256": "CA721C9DD58F744845AB42F014F502B51E07EE05C01DA45CB94CDEEFE3974E07"
+  },
+  {
+    "path": "integration\\business\\restart-acceptance.json",
+    "sha256": "C59BF1CE5EB21171C0051D32194478F2C8C171FA15736D383C0F73D2689D2E11"
+  },
+  {
+    "path": "next.config.ts",
+    "sha256": "4EBFDFF5780989E7782C1EC294DDDE3EDBC211C61434BF086AD856D32B5D3CBB"
+  },
+  {
+    "path": "package-lock.json",
+    "sha256": "63E57D5AE11448E62BC3B3464099F5C4407A11192EC580230643026189201638"
+  },
+  {
+    "path": "package.json",
+    "sha256": "9E052EF2C522A105014546E322A4588D86EF0BB7E9AEE5DF4FF088EA3A1B33F8"
+  },
+  {
+    "path": "prototype-v2/dist\\app.js",
+    "sha256": "0C66441F89FEB062244F43F394B58999E38EF0956FAA0FA0D2819FDB805F689B"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\archive.webp",
+    "sha256": "55A2BD75B22EB79955D13D320418A6E45EF37890BE8EA427A8B67F4EA716E963"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\chip.webp",
+    "sha256": "16865D698F992006C4A84474D82845405DF758E19D6FD5F3358C36CF9BF2FDED"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\cover.webp",
+    "sha256": "157245BAF17598E34C4D01A51F756DEBA5DBD74A413C6EE60D3B6F82620C4CCB"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\hero.webp",
+    "sha256": "2A6A8430DAB1A39322765578673E50C4670533F822F98DC5CF9BEF6BD3F5002D"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\human.webp",
+    "sha256": "028F91C9229288A32F192D9AA0AD15CBE07B1A39F06D01BBB96902A1B3D5AA66"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\icons.svg",
+    "sha256": "9F3FCD3E9523A46017584FD20E0BBE782F128286B116C5361546F1F0966EF37F"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\lab.webp",
+    "sha256": "A20568A20A1762A3BEEEE7B336B99CC0A91ADAAB3BFA5A38853139E9BAB665EA"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\LICENSE-Lucide.txt",
+    "sha256": "6FC5B7332939DD5C61AF3A5F97450F7BC05D4A396DD0BC21AC341716B3B05096"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\network.webp",
+    "sha256": "320DF8600BC78094788F5E5AFF494712C54483D9C3DF8979E3B22A278E45DC0D"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\observatory.webp",
+    "sha256": "A16A28F9B91C2D983F4E0B052214433A2CB301AE3F355576A546A36BFCA3556B"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\optics.webp",
+    "sha256": "1B8078181FF157C5E7802913674BB2ABC1A434888046ED79899BEB3BF81FCBBF"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\programming.webp",
+    "sha256": "E3F8727FC0D28950A1576ADD66CC3DC4B14F1C311D560490E03AA70D9253059F"
+  },
+  {
+    "path": "prototype-v2/dist\\assets\\scope.webp",
+    "sha256": "47B3C6BB18BD1091E3417DDC3E6FD0083DA9A05B73DB71C134DD49B9C939E44E"
+  },
+  {
+    "path": "prototype-v2/dist\\common.js",
+    "sha256": "2E00A106F71B0F2281D690722B3566B207EF302EE65D1DC3416D9F2E9532116F"
+  },
+  {
+    "path": "prototype-v2/dist\\editorial-motion.js",
+    "sha256": "6664FDE9425B6ACF486DF4D87636492F1EFD91AC8568DE42269DE551A51B8CC2"
+  },
+  {
+    "path": "prototype-v2/dist\\engine.js",
+    "sha256": "B0809B45596705ECFF4D420B0E76A76B58D60CE078841F2E8EF74C0CAAB90DCB"
+  },
+  {
+    "path": "prototype-v2/dist\\field-journal.js",
+    "sha256": "F89F5F67E62AB0E6BF52750754D979A531E1053D84F0D0151995B29ED610B2C5"
+  },
+  {
+    "path": "prototype-v2/dist\\gallery-motion.js",
+    "sha256": "9BC1FF43B28A87CB8C54C3A681278CEC44D1E3FC95A22F840A91FC5FDDE76F11"
+  },
+  {
+    "path": "prototype-v2/dist\\index.html",
+    "sha256": "67F7B44A6ADBA6BC618DD41ADFDB5776B45513325D859C41AB7920692F0F78CF"
+  },
+  {
+    "path": "prototype-v2/dist\\journal.css",
+    "sha256": "D9DE4757D6283128E0C8945A31E74E91AA46DB2A692659205C60AF7559C57E42"
+  },
+  {
+    "path": "prototype-v2/dist\\mobile.html",
+    "sha256": "00D51E4D56594A075664A706C35CF960FBA52E2F3D367BBCEEDB9504FA26DC25"
+  },
+  {
+    "path": "prototype-v2/dist\\presentations.js",
+    "sha256": "45E70E452E42F7D0616EE199A1BADD68EF9EABBB95F1D849863556664A612A41"
+  },
+  {
+    "path": "prototype-v2/dist\\resources.js",
+    "sha256": "4DD17D559A6D727EC6BC3D0D72410E9B2CE839F34116929A9EEA31A9A811E839"
+  },
+  {
+    "path": "prototype-v2/dist\\silk.js",
+    "sha256": "2D584ADAAD15F2B3F8F3BA25DABA6C43FF8BF5AD66622313EEA96BC2BAE71696"
+  },
+  {
+    "path": "prototype-v2/dist\\sql-worker.js",
+    "sha256": "DAD76F911235C8B4A1A63B546861E83E717560E7801D02DDE3BA7F2001A0DEE8"
+  },
+  {
+    "path": "prototype-v2/dist\\style.css",
+    "sha256": "6583AC66CFBADF894F38AC0FC641BC0E1129498B284002727329C63A84EAAE89"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\motion-gallery\\decode-gallery.js",
+    "sha256": "8A06E1507FCC1D5752910BF76FA19DD7F22AB1D3C710D8C0C1759248D6C50840"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\motion-gallery\\gallery.css",
+    "sha256": "3BF02CF5289CCF925EA075EA2CB20628483BA8B336276D058627CE1C3FA8FE39"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\motion-gallery\\ImageToContent-LICENSE.txt",
+    "sha256": "6A05FA608897A003AE1E34324C549A0BC490EDE979683557A44BF29CD887673B"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\motion-gallery\\LICENSE.md",
+    "sha256": "1BF0DC3F7727723E5A032ED12164A47CF92C05204CB1A3485F123C24E2833ED1"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\motion-gallery\\motion.js",
+    "sha256": "D8B344A48578CB8616DAD0110658017A1434CDB99873ADC96D0EFE64ABC07E8C"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\motion-gallery\\ScrollAnimationsGrid-LICENSE.txt",
+    "sha256": "ECA30B415B1C4786D298D629E5F54B467DA15D66E8408BEC94BFB516CB8424DC"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\motion-gallery\\ScrollBasedLayoutAnimations-LICENSE.txt",
+    "sha256": "B567E1094CDBDBC1218152A80F484E39D4A59497A80DDA6B68C21CC5D8C1F5D5"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\sqljs-1.17.0\\AUTHORS",
+    "sha256": "2BB11C65286BD0F2919022E119671036FF8D85C6CD1522B6EBCC1362E67F2CE5"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\sqljs-1.17.0\\LICENSE",
+    "sha256": "60A3F6E4D7B29B4321359E683B36CF198D24F58E24582070F56E6FA89D5EE2BE"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\sqljs-1.17.0\\sql-wasm.js",
+    "sha256": "D6A9CC234EF1104C49D5C3756BC5C85E312213E9D072FDCDB4523089A51D0FCD"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\sqljs-1.17.0\\sql-wasm.wasm",
+    "sha256": "6918FD54C1192011B85AF0365A819411285BB5579B9AE6A7308778A1750A2765"
+  },
+  {
+    "path": "prototype-v2/dist\\vendor\\stable-merge.js",
+    "sha256": "D84A333B9BF49FAC2274159146F6F60AB4E53E36C420F35C185672D55CEF6B0C"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\app.js",
+    "sha256": "83E374B02DB9D7D97DF27CECA908E3692856ADBBDC7FE42C83738E0EB4B44F74"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\credits.html",
+    "sha256": "E1C97BF15A8EE1ACD847A04CE90453ED00EF0DBF880A77FF6E8EB385EB4FE0FB"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\index.html",
+    "sha256": "A572AA84CB12C079C43D6D5B7F5F5580DA1E904AA7D14B807ED942096964A789"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\lab.js",
+    "sha256": "4B4F74925DC72606A1C838F7EB8A356C448E2C0726653AD3BA8407052E5985B5"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\library.js",
+    "sha256": "89ED6E7749F5D0F08D52163F84D44D7CB88898694D3BBE0AAA9F4BB5F69D5938"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\media\\credits.json",
+    "sha256": "FADB9792EC342C69CB8CC46923B9FDFEC8318420C4CB585B867AE6F13454F8F8"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\media\\dish.webp",
+    "sha256": "D2FE5CF1D5F4E89E1F79EB977EE8FB99CBCA86CE4348298E914DCD7123E6A0FA"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\media\\home-reel.mp4",
+    "sha256": "0291E302E888E3BB2A088BB51EDFF373168AA6CD0840E640C19C7F755DC89E0B"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\media\\transporter.webp",
+    "sha256": "FD07B981F7E6951F00662E16879C744BC792B17000948DCD21D6C27E77692FC9"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\media\\usage.json",
+    "sha256": "556ED4F49D2D8A5F34CF558647E09D63BB84AF5709E3EC8F27B9FABA118F115F"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\mobile.html",
+    "sha256": "C5364E3EAF51800BF3EAED966AE47361CEFA678C189AA1FB17007100AAF1590F"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\sample.html",
+    "sha256": "0D720853219761F35F9DD2E3D916165F2C26782B8207D5CB856B270F63F3B0A3"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\state.js",
+    "sha256": "54700EFDDF10466949249BAE7ACAB16AABCA2231101D0962CD94F2282620F23A"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\story.js",
+    "sha256": "EF49C97B60F3C4C27BD6ADC4AED282D8D833300E841AD9F9D4141D4436F7282F"
+  },
+  {
+    "path": "prototype-v2/dist\\wire\\wire.css",
+    "sha256": "5F8C56DC4C2C2AB8A3991E305D701EED0A560BF6EDA3B2A80124FC98020F9296"
+  },
+  {
+    "path": "prototype-v2/dist\\workbench.js",
+    "sha256": "729303E74CEA4CE17542D8FEE18E8A9B6E07E935A4858DC0B89FD02C6A28215B"
+  },
+  {
+    "path": "public\\ASSET_SOURCES.md",
+    "sha256": "1396110D4329ADA2EB0FDB63634549233701799ED3A49AA37CA2D8C416B815D4"
+  },
+  {
+    "path": "public\\brush-mark.svg",
+    "sha256": "6E59F99A1E071871BEE432A77D139EBA9C3AAA102C1F0593E8E669ED8BCEF917"
+  },
+  {
+    "path": "public\\charcoal-photo.jpg",
+    "sha256": "AA2B11A0A4DC0812C3F9816B479A4269DE6F71DC8593E84AF31E00F32A23830F"
+  },
+  {
+    "path": "public\\ginkgo.svg",
+    "sha256": "670071625A9A2FCAFA9661DFDE0AFA310C07E4C5F51AF9257C59CF519C65AE1B"
+  },
+  {
+    "path": "public\\home-base-edge.svg",
+    "sha256": "7A99F143DA1A9A142916754161F954873CB9213715BF51AB4D759B4B74E4F98A"
+  },
+  {
+    "path": "public\\home-base-paper.webp",
+    "sha256": "337DBE9636C4A3F4F1740D81CBD1B69A480E80908663A4717E4E7A318C686C0E"
+  },
+  {
+    "path": "public\\home-device-edge.svg",
+    "sha256": "2E0BB99A134B80CF1137EA55AC15ECD6ECAFCD1AF398ACB0C3952F1A58B89F30"
+  },
+  {
+    "path": "public\\home-device-paper.webp",
+    "sha256": "1B211D00E8765A1DCAF9788D5207355A2512314540A467E272B29BB0DB3A533D"
+  },
+  {
+    "path": "public\\home-hero-edge.svg",
+    "sha256": "8152428060878ECE1954370603488482331BCAFD0D9C04207DF7866F054AF271"
+  },
+  {
+    "path": "public\\home-hero-paper.webp",
+    "sha256": "F6BD6C3D765EE5B9EC80D487B53BB050D18259C9CD7ED46CD14ADD403B47FC0D"
+  },
+  {
+    "path": "public\\home-ink-mask.svg",
+    "sha256": "7AB5800841329F37BB92085A01DF6F8D086BECA12B8B9844ADCE61314D56FDB3"
+  },
+  {
+    "path": "public\\home-masthead-edge.svg",
+    "sha256": "92F15A8D68959789D17D383F23E03049CAF6882F7442E5B54F8AD88EF2DFC201"
+  },
+  {
+    "path": "public\\home-rust-edge.svg",
+    "sha256": "BDCAA80D42A503C28D38C947D89AF562D5682A5D1965E8487F5FB4D7D6410BFD"
+  },
+  {
+    "path": "public\\home-rust-paper.webp",
+    "sha256": "519B9DAA3BDC46A485BA1B861647F3DE0E12059DFC3EBE81D364B0FC1C986B58"
+  },
+  {
+    "path": "public\\lab.jpg",
+    "sha256": "BD5BE8DED45EEC2D184AA3CA6AB9E8CA29FB629DE94B5A5E8C624F420CD9A8D0"
+  },
+  {
+    "path": "public\\lab\\books.jpg",
+    "sha256": "720E112634B4A11983972221D12FD07B0CC21906CB4A53BECB61B6478854A14E"
+  },
+  {
+    "path": "public\\lab\\brush.woff",
+    "sha256": "16DDE105D0931B5A6A7A955E43D3FAFBAF7480BEB2C7B0DD83D5CAEAC950F670"
+  },
+  {
+    "path": "public\\lab\\catalog-italic.woff",
+    "sha256": "FCA8C1E57C9820EDBFF68CFA1F6EDC71F7E40F324DBFB644CBC24EFD5E269C7B"
+  },
+  {
+    "path": "public\\lab\\course-button.woff",
+    "sha256": "0AE5E0B3DAC3745208357AFAFF6A1A40F02BBAC1578EB93A1082AFCE5D3F7C68"
+  },
+  {
+    "path": "public\\lab\\course-display.woff",
+    "sha256": "7E700CCDAF13389EE0D2231834F9C5CE09C98A700670B0257EA0DC9DC37D21C8"
+  },
+  {
+    "path": "public\\lab\\course-text.woff",
+    "sha256": "DF2384F257259FFD0D8FC0FCB58113BE81ABE94F2D784CF834D4977B1CCE8192"
+  },
+  {
+    "path": "public\\lab\\creator-heading.woff",
+    "sha256": "B5479DC5E5F7069324506292FB2486767CE8837A1E654561D62AAD22E91754C1"
+  },
+  {
+    "path": "public\\lab\\laptop.jpg",
+    "sha256": "DA6C6486E5339019149D880A048E1976E2461A0A8A6DFE2FB3BB8069ADEDC091"
+  },
+  {
+    "path": "public\\lab\\mug.jpg",
+    "sha256": "7D31763AE25AB8714AC547BAF9FD0BB2878FBA858CAD36B7D18A2BFF3E6B6C68"
+  },
+  {
+    "path": "public\\lab\\OFL-brush.txt",
+    "sha256": "D7BDB1CEE215B689E23C2F95672A6084C790542170648267A55114103D756A08"
+  },
+  {
+    "path": "public\\lab\\OFL-cormorant-garamond.txt",
+    "sha256": "60700D351CAC4650C51F3F9DB318D2A420F8B45052DBA2715EB5FEC41F0F6956"
+  },
+  {
+    "path": "public\\lab\\OFL-smiley-sans.txt",
+    "sha256": "9401F4050F1B66C26B6CCDC8B0E14A3C1CC37AAC122EDA84386F25854A9BEC72"
+  },
+  {
+    "path": "public\\lab\\OFL-source-han-sans.txt",
+    "sha256": "FCAC737E761EC63DBFBDCE11030A1780161920D80315EDBA9C8BEFF1C2BAC5A2"
+  },
+  {
+    "path": "public\\lab\\OFL-source-han-serif.txt",
+    "sha256": "9FF5BB567E1B92C801FC1069E5FBF992FF8EFCCACB9DB94E5959A5B3BA9BB903"
+  },
+  {
+    "path": "public\\lab\\paper-pulp.jpg",
+    "sha256": "074E18E9A4B8D851BAD0CC8303C2E0F2E4D1DE8AB87ACB91AF9221B7FAD1675A"
+  },
+  {
+    "path": "public\\mountain-pexels.jpg",
+    "sha256": "338E8C91D7CDC3A27C8F2DC350451CBCF64BB632C3AD0B232F1DE48B9DE9FA10"
+  },
+  {
+    "path": "public\\ownership-check-client.js",
+    "sha256": "FFB375CE67D83D1BD457C1AEAE6240F8C082C00A82AFD2CBD6851BD10371D194"
+  },
+  {
+    "path": "public\\ownership-check.css",
+    "sha256": "0021751FD238BC61DA7669A00756D56CD95BA0FAED291AF48277CDF9D3908945"
+  },
+  {
+    "path": "public\\paper-diagnosis.svg",
+    "sha256": "EB64AF1753DE2439EAE7557D809A1DE6D51465E0C4DD8B779402FBAF6F98F17C"
+  },
+  {
+    "path": "public\\paper-fiber-photo.jpg",
+    "sha256": "169DC7EED236C9907FA42B16A4938430EE9FB0878D7965C22E2744D19FAE8673"
+  },
+  {
+    "path": "public\\paper-grain.svg",
+    "sha256": "B1F379AD8E38B23A790CA0985F8352F515E6F6EB2AD2F2440B6A82C0CBA3CF35"
+  },
+  {
+    "path": "public\\paper-idea.svg",
+    "sha256": "1F225D6EF8CB2E3F017E77559267084A33FD3221570FA147218A998559196FFA"
+  },
+  {
+    "path": "public\\paper-orange.svg",
+    "sha256": "A06E92D99DAB01AD3E78E27265CB698A4EB5A74649B0FAFD3FC9E8DF0B4FC055"
+  },
+  {
+    "path": "public\\paper-photo.jpg",
+    "sha256": "12D87DDCDC737B9724D509D4355F6E161BB91A7C199B5EA2489A867F2BF9798C"
+  },
+  {
+    "path": "public\\paper-run.svg",
+    "sha256": "2F7CDE9D40143972857012067C378138856B1225EF3CB63F4F29F9AF490EEE6B"
+  },
+  {
+    "path": "public\\phase-one\\editorial-sc.woff",
+    "sha256": "5C58F9434941BA8BEBEDC3D30827713A9636FF7A1EA19913F56022B0817DCEB1"
+  },
+  {
+    "path": "public\\phase-one\\home-sc.woff",
+    "sha256": "E3B6B1481829A8F4A7DABD67D929A2B3F9A80557DC307525795BBB12039A7707"
+  },
+  {
+    "path": "public\\phase-one\\OFL-NotoSansSC.txt",
+    "sha256": "1C05C68C34F9708415AADA51F17E1B0092D2CEA709BF4A94CD38114F9E73D7D9"
+  },
+  {
+    "path": "public\\phase-one\\server-workbench.webp",
+    "sha256": "A20568A20A1762A3BEEEE7B336B99CC0A91ADAAB3BFA5A38853139E9BAB665EA"
+  },
+  {
+    "path": "public\\phase-three\\OFL-NotoSansSC.txt",
+    "sha256": "1C05C68C34F9708415AADA51F17E1B0092D2CEA709BF4A94CD38114F9E73D7D9"
+  },
+  {
+    "path": "public\\phase-three\\study-sc.woff",
+    "sha256": "1D61E460919027D956A578790D016D1E44BEB85F63BBCF8177A55101E262FB78"
+  },
+  {
+    "path": "public\\phase-two\\board.webp",
+    "sha256": "5FCBB19BD035D70F8CB0E34B1FAED949C20EDCAEDEEF5E784E71C79625DD4176"
+  },
+  {
+    "path": "public\\phase-two\\catalog-sc.woff",
+    "sha256": "1F0CF2E3322F5F8FC7860B6DF73EC5B4228C71D7AC8F326430BEECAF19D0DFD4"
+  },
+  {
+    "path": "public\\phase-two\\gpu.webp",
+    "sha256": "87C5CF6EDE556A6C4F4D93404DF8373A6FB40604D6E43EA4200B7678ECB4E87B"
+  },
+  {
+    "path": "public\\phase-two\\OFL-NotoSansSC.txt",
+    "sha256": "1C05C68C34F9708415AADA51F17E1B0092D2CEA709BF4A94CD38114F9E73D7D9"
+  },
+  {
+    "path": "public\\phase-two\\processor.webp",
+    "sha256": "16865D698F992006C4A84474D82845405DF758E19D6FD5F3358C36CF9BF2FDED"
+  },
+  {
+    "path": "public\\phase-two\\storage.webp",
+    "sha256": "2A6A8430DAB1A39322765578673E50C4670533F822F98DC5CF9BEF6BD3F5002D"
+  },
+  {
+    "path": "public\\phase-two\\switch.webp",
+    "sha256": "320DF8600BC78094788F5E5AFF494712C54483D9C3DF8979E3B22A278E45DC0D"
+  },
+  {
+    "path": "public\\reference-ui.jpg",
+    "sha256": "BE548F9583B6F6F2463865990982F8234C39E614A0B5B9EA440F467586255BDE"
+  },
+  {
+    "path": "src\\app\\ai-settings\\AISettingsForm.tsx",
+    "sha256": "77FA9B84B850A74CBB887AF8E87F67E6D5FF6BAD57C3FCA3FC19E6D688426C1C"
+  },
+  {
+    "path": "src\\app\\ai-settings\\ConnectionFeedback.tsx",
+    "sha256": "EE60CE964AFEAB291933BB6703C49359D628D611EBD102C8390471DFCA19FDED"
+  },
+  {
+    "path": "src\\app\\ai-settings\\page.tsx",
+    "sha256": "FB6102DF7C390DA921A700D5B8C395BC05DAA85B8256EFD56E7807D9978DE0E5"
+  },
+  {
+    "path": "src\\app\\ai-settings\\settings.css",
+    "sha256": "D2B4169D5886CD840A913D2306F29C00D63A5EC57670EBF0656EB9E7A36868DB"
+  },
+  {
+    "path": "src\\app\\ai-tutor\\legacy\\route.ts",
+    "sha256": "46809258EBA417D757A42050AB2A9E43CDFD832A6E69F9652379C01E6C5F42D2"
+  },
+  {
+    "path": "src\\app\\ai-tutor\\LegacyTutorPage.tsx",
+    "sha256": "E957BE49EED2666E16B5DDF45A5F862E6D2DF3B914863A8EC1231B8DDE0D0237"
+  },
+  {
+    "path": "src\\app\\ai-tutor\\native-entry.css",
+    "sha256": "3C1D5C6C4E2A106727501A51ABEB2A4C8E7BBC5D036A75A6E807B72ADDECC5CA"
+  },
+  {
+    "path": "src\\app\\ai-tutor\\native\\route.ts",
+    "sha256": "42DF1FABB10721AB6E69CBCE7AE2CEB7526B27AE22F158B25BF05A48A9C746EC"
+  },
+  {
+    "path": "src\\app\\ai-tutor\\NativeTutorPage.tsx",
+    "sha256": "DF343604C53357293AC0DCE9DF06AC2CCF2EB4E45F509FE787A2F627BCD29B28"
+  },
+  {
+    "path": "src\\app\\ai-tutor\\page.tsx",
+    "sha256": "EEA4B4CF2730A06FF43F853AAEBFFAA6C9D1384A6B2274AF47C44612D1E080DA"
+  },
+  {
+    "path": "src\\app\\ai-tutor\\tutor-editorial.css",
+    "sha256": "777C56B3CC7D6FE871AE4AAE50D0FC07CDD55583E8355354E58DA10A895784AC"
+  },
+  {
+    "path": "src\\app\\api\\ai\\arlo\\context\\route.ts",
+    "sha256": "391F5123B2C6A4349104390EE0E65F5EB1A5D7C50C1783BE8D24B2221DA8AF87"
+  },
+  {
+    "path": "src\\app\\api\\ai\\connection\\route.ts",
+    "sha256": "1ADED3BFB1D3A3A671B1660BCC9A42C1BBA7E5190A380B4240E3C9B79BEB0472"
+  },
+  {
+    "path": "src\\app\\api\\ai\\learning\\route.ts",
+    "sha256": "C081240E8BA5EC889C5105A0AD029EB3F4C9D3E85119E449245AC24A22DE10D6"
+  },
+  {
+    "path": "src\\app\\api\\ai\\tutor\\route.ts",
+    "sha256": "B9F9B13BE45D301DB7E92D5C891B64AB1C95BD28C455F4062FAD1529D1F2C9E3"
+  },
+  {
+    "path": "src\\app\\api\\auth\\[...all]\\route.ts",
+    "sha256": "AF258AFD3CC8657FDD9883B4A0B85B5C8E728A66C5034544B81268099FDFC237"
+  },
+  {
+    "path": "src\\app\\api\\auth\\backchannel-logout\\route.ts",
+    "sha256": "44748103DCA6710CFD3144F423A0715F11FC9D1CFA6107F5EAE075EAC34BCCAF"
+  },
+  {
+    "path": "src\\app\\api\\auth\\sign-out\\route.ts",
+    "sha256": "715C02EF6C875A4D1B626C92A6A4B30C6CCEEA97E35282CF67B55A2DCD34AACD"
+  },
+  {
+    "path": "src\\app\\api\\business\\claim\\route.ts",
+    "sha256": "B2EE34A53A25647906262ACBD79859A9E76F6C4777A270608F27B3B195375251"
+  },
+  {
+    "path": "src\\app\\api\\business\\experiments\\route.ts",
+    "sha256": "A601D571252763D63EFEF6A304CB16013B4B729DF7C940AFD10F271E15F31383"
+  },
+  {
+    "path": "src\\app\\api\\business\\learning\\route.ts",
+    "sha256": "EF81AD91FAFDEC7CFDD6E5607446043462125BFF925ABBBD5EB176B532CFD37B"
+  },
+  {
+    "path": "src\\app\\api\\business\\ownership\\check\\route.ts",
+    "sha256": "96421BF127EDE631EA8D3B7763F02B1A852B3D288357122BA5E608367C3C764D"
+  },
+  {
+    "path": "src\\app\\api\\business\\practice\\route.ts",
+    "sha256": "B5A22F10A91277F88697E028D7D3CFF6DBEE5663AEE993836C2DFC82163D5771"
+  },
+  {
+    "path": "src\\app\\api\\business\\progress\\route.ts",
+    "sha256": "0C75A8D5EF216805D36B27BD2248B98AD955DEE91F9B2C271C60673745EFC3AD"
+  },
+  {
+    "path": "src\\app\\api\\experiments\\agent\\route.ts",
+    "sha256": "88374D27192D1576753688DEE989A44639B9FBBF5C9E94E0567D25081E31521F"
+  },
+  {
+    "path": "src\\app\\api\\experiments\\creator\\route.ts",
+    "sha256": "64EA23505D3E4FC99DB9C138CA7705A7149190AB44C7D9E65F33D0764AB032F4"
+  },
+  {
+    "path": "src\\app\\api\\experiments\\history\\route.ts",
+    "sha256": "19678F3DC3BB21C7B4D2252A79E71BBBFD51948E050E62CFAD43A6C05FD4B994"
+  },
+  {
+    "path": "src\\app\\api\\experiments\\runs\\[runId]\\diagnosis\\route.ts",
+    "sha256": "79D33C35988B1755B50C1A4E85AEAEAC0FC4881DEBB9D87EFC3A7E133A182FFB"
+  },
+  {
+    "path": "src\\app\\api\\experiments\\runs\\[runId]\\explanation\\route.ts",
+    "sha256": "833101D8948A049E49386D41D41771254EA5FD63236F1B0DDFB8B469C1A0427A"
+  },
+  {
+    "path": "src\\app\\api\\experiments\\runs\\[runId]\\replay\\route.ts",
+    "sha256": "B274D6687CBBDE4098D133EE2E9AAFEFCD1CC303471B0A686115357A89319347"
+  },
+  {
+    "path": "src\\app\\api\\identity\\guest\\route.ts",
+    "sha256": "98753BC5178F0557BF6543BBFA862E1C02CBBD449E200ADED22E36AFDF2C3306"
+  },
+  {
+    "path": "src\\app\\api\\identity\\route.ts",
+    "sha256": "11D0DB270B4BD4F3503454CF5ABFDE303001D0DCBDB2CB43522753A5FB6EA43A"
+  },
+  {
+    "path": "src\\app\\api\\identity\\sign-out\\route.ts",
+    "sha256": "6606D58D0D5E65EC094352FBFE2AE312318A7D4874404752B3D7B230D65901F1"
+  },
+  {
+    "path": "src\\app\\auth\\embedded-complete\\page.tsx",
+    "sha256": "F1BC5C4C6FF0F7B62E4C18FD7353E3B315DCF71CE206004865EFB16CC29C06CA"
+  },
+  {
+    "path": "src\\app\\collage.css",
+    "sha256": "2561D5D19A6863D63B792B09406011CD3AB7E7097D900FEAEF9AABFAE4DE0D45"
+  },
+  {
+    "path": "src\\app\\experiments\\[course]\\[experiment]\\page.tsx",
+    "sha256": "0CAA6DF08B59011438C26910742FE4E14336E1FC656CE98BDD58CCC427A690B5"
+  },
+  {
+    "path": "src\\app\\experiments\\[course]\\knowledgeActions.ts",
+    "sha256": "EF662706D787EB2EDF013D277400E2C2B4EF532438E257269DA7843D171C0127"
+  },
+  {
+    "path": "src\\app\\experiments\\[course]\\page.tsx",
+    "sha256": "43C4E0162E0FE0F09B689C925EA373963BD420BB30D52DA0E6AB980EF0F24F6D"
+  },
+  {
+    "path": "src\\app\\experiments\\actions.ts",
+    "sha256": "03BC8616108170D7476651FB35CC1DFE4975AF80F94C5451F8DB7899C5D7AD3C"
+  },
+  {
+    "path": "src\\app\\experiments\\algorithms\\pathfinding\\page.tsx",
+    "sha256": "04198950AE6D1654D43D6B97C811CC098D7A87F58A7E699FE7546073FFAC4D03"
+  },
+  {
+    "path": "src\\app\\experiments\\catalog-collage.css",
+    "sha256": "E92320C60D25FA3C6DB3F15D082C06666D6AF44698538B6E9BC258AA65888DED"
+  },
+  {
+    "path": "src\\app\\experiments\\catalog-editorial.css",
+    "sha256": "518BE49E62C9B4429DDB9E28CD290486E688A8A6046E943D42202345902E6768"
+  },
+  {
+    "path": "src\\app\\experiments\\catalog.css",
+    "sha256": "1F35495A25B9BDADDF0A84E4609548600CC128B8FE727A6D76E0C6B032E559A4"
+  },
+  {
+    "path": "src\\app\\experiments\\compare\\page.tsx",
+    "sha256": "7F259DB8242CED753E9F86D3D767E423431FF6A115A6E41D3A814BB3F19488C7"
+  },
+  {
+    "path": "src\\app\\experiments\\create\\agent-workbench.css",
+    "sha256": "EFAA2F631D195B56A524C7BDBF289B2785663BEB259B9C68A1D9C3A5C40412C9"
+  },
+  {
+    "path": "src\\app\\experiments\\create\\build\\page.tsx",
+    "sha256": "CDECAFA627CFB6BF13CD17A21CA498A6402325CD878AB72B9EFA32767C0B5890"
+  },
+  {
+    "path": "src\\app\\experiments\\create\\creator-flow.css",
+    "sha256": "4DC6039D220889F530FACDB7F9EDBE87AC3761857DA2B5825B18F57C2F2A792B"
+  },
+  {
+    "path": "src\\app\\experiments\\create\\error.tsx",
+    "sha256": "23D5298AA800CBD3F622D32D3B5CF2C52467C73B41F592F3D2E70187D549C541"
+  },
+  {
+    "path": "src\\app\\experiments\\create\\page.tsx",
+    "sha256": "7FFD011BBCEA5594A34EE9BFDF6351F7F9D4AB0428428ECB2D50FB6C6D5BF3DF"
+  },
+  {
+    "path": "src\\app\\experiments\\create\\studio.css",
+    "sha256": "6E92FABD8B1AC5F075D8AA67CE2BAAA0C4466D16FE363DDA8611538D2E7CA407"
+  },
+  {
+    "path": "src\\app\\experiments\\diagnosis\\page.tsx",
+    "sha256": "631DD014EAD135FD3ACBC19078676AA7DF2837D71E76BA4591B9DF3E5DD7570F"
+  },
+  {
+    "path": "src\\app\\experiments\\experiments.css",
+    "sha256": "BF4D345DF2D024B4C2EF262E57384624B7F3EAF956110408CC8C9CFF1846701A"
+  },
+  {
+    "path": "src\\app\\experiments\\page.tsx",
+    "sha256": "466AD53CC88D272E22A17A09BD5CD091622BDEE665EC2E36EDE6D5BDD1E00092"
+  },
+  {
+    "path": "src\\app\\experiments\\preset.css",
+    "sha256": "30257D9954CA871BFBE5EA03F4D6773BFEEA78053CE606D20470C917F98FE9D9"
+  },
+  {
+    "path": "src\\app\\experiments\\runs\\[runId]\\page.tsx",
+    "sha256": "20C6D41EAC20FCB03C44D4544FB4EB90F4312EDEEFB7FFE73CC86D2B1BBE1B6B"
+  },
+  {
+    "path": "src\\app\\experiments\\workspace.css",
+    "sha256": "3A4BD4D92FAB838A3C9848D8C84EE5C337362B312ACFCABA3210C247DF3C143A"
+  },
+  {
+    "path": "src\\app\\globals.css",
+    "sha256": "499E2014A3FF1EA50288D1445980070913E26FD8D2CC61BF039CAD5F846BB3BE"
+  },
+  {
+    "path": "src\\app\\health\\route.ts",
+    "sha256": "EDC55BF28A2A5F55B4E6181873BB1D0216C0C359D046F070DD0EE3DF15AC1FF6"
+  },
+  {
+    "path": "src\\app\\home-editorial.css",
+    "sha256": "08FA99B5F89850D6F7AB1CF1D2F2DA047C2692BE8DD9E450208D3D4267CE8334"
+  },
+  {
+    "path": "src\\app\\home-restored.css",
+    "sha256": "D4ABC5188023FBB8F51FC26BCAB1635DF0C7B06CC5B641F5EE039AB815445D0A"
+  },
+  {
+    "path": "src\\app\\knowledge-reading.css",
+    "sha256": "A67908B895DC6C944894DF07468708CBB5D0ED0EF517704AD09925763543ED29"
+  },
+  {
+    "path": "src\\app\\layout.tsx",
+    "sha256": "D29A16BEA9A941795B193D789A879289ACDC7CB76EA5D86B51753A299245EF76"
+  },
+  {
+    "path": "src\\app\\learning-path\\actions.ts",
+    "sha256": "27436B2441F165B755177BBEEDD9BFFEC9FB52918E7FF83721EB8A55FADA2D3F"
+  },
+  {
+    "path": "src\\app\\learning-path\\deep-lesson.css",
+    "sha256": "DD1DFC92231ADA2BA5365B199F21D1B885E155AA4BCED2DD0562899DA636DC98"
+  },
+  {
+    "path": "src\\app\\learning-path\\DeepExercise.tsx",
+    "sha256": "393DFE13BA196A7478C48790398A797265F07A7C7952DA53F6B47CF4A74BD800"
+  },
+  {
+    "path": "src\\app\\learning-path\\DeepStudyLesson.tsx",
+    "sha256": "C1BC7A0BC605DE21814C72DE6AA70DFC1931A6B9BD5F6346880CF7EFBFDA8BF8"
+  },
+  {
+    "path": "src\\app\\learning-path\\GrowthLessonDemo.tsx",
+    "sha256": "FBBAFA5CD6BBDACAB15412EC786533D82D37F7335A01EFC56BE7BF77D570E749"
+  },
+  {
+    "path": "src\\app\\learning-path\\IndexLessonDemo.tsx",
+    "sha256": "0D27035F001D5A5DC45692CE7D311AC28FC9BF0BA1A3BE6F2E814492BB3A7889"
+  },
+  {
+    "path": "src\\app\\learning-path\\LegacyLessonTutor.tsx",
+    "sha256": "7F292A43C74F36017D2AFBB2C359D53AA420171F2B3D676745DF62B7DE195AC0"
+  },
+  {
+    "path": "src\\app\\learning-path\\LessonDemo.tsx",
+    "sha256": "1A431BC4828CA3592A2AE69EAF1FD74CC2DD6C39688CCFD34448E997A0DBD45D"
+  },
+  {
+    "path": "src\\app\\learning-path\\LessonSimulation.tsx",
+    "sha256": "76E4CB69D4D58A4EF28DD10F2EE21A8E2A8487A592DE2A36D28E303B354CA39C"
+  },
+  {
+    "path": "src\\app\\learning-path\\LessonTutor.tsx",
+    "sha256": "2E9294C538177895151BBA15AEB933F600F48D062E3E71ECD21EFFB6C1DC46A8"
+  },
+  {
+    "path": "src\\app\\learning-path\\page.tsx",
+    "sha256": "C355DA4C4B6DCDF32F008718F1D04D9BF47EA5D42928A035CA7C6E2749CAD8BA"
+  },
+  {
+    "path": "src\\app\\learning-path\\SortingLessonDemo.tsx",
+    "sha256": "ABE71F4153E5E01913C182EAF7E2BC4ABDD83694829F132651E6A55272F42EDA"
+  },
+  {
+    "path": "src\\app\\learning-path\\study-editorial.css",
+    "sha256": "0AE52668889D9ED61A226F9E93B555BF1917923A5A32AD044BA4906D20A5DF33"
+  },
+  {
+    "path": "src\\app\\learning-path\\study.css",
+    "sha256": "1F1E774B2B13085F61EB5B9FFA4A7CE925E257FFC6877AF901B3BFD12355F8D3"
+  },
+  {
+    "path": "src\\app\\learning-path\\StudyChapter.tsx",
+    "sha256": "4D9BDDA1F0396FF8A240EC438C4AC434442D992AD34848E6CC091B82947F7258"
+  },
+  {
+    "path": "src\\app\\learning-path\\StudyDirectory.tsx",
+    "sha256": "6432CAB2E7A6E1F5DDA51D6C7721650EA32ADC8E0B6BC9ADEBF7057DA8376B41"
+  },
+  {
+    "path": "src\\app\\learning-path\\StudyTopicReader.tsx",
+    "sha256": "B2D5F0D768F3026886471A3800DA77F151027B328FD4B890A301174D7331EBC7"
+  },
+  {
+    "path": "src\\app\\learning-path\\TeachingModelDemo.tsx",
+    "sha256": "A1DC906628A652F969465E7816732D57E4F8368707153E8B6B42CCF23E51FB08"
+  },
+  {
+    "path": "src\\app\\login\\page.tsx",
+    "sha256": "26A495A36CFF060AE5257E976DE7265F92150CF816715443B4DFE6202EAC977A"
+  },
+  {
+    "path": "src\\app\\ownership-check\\route.ts",
+    "sha256": "C1A6576CFF2584266C96F961C1990DD6D3C4B59DBDC9F24B65A7D1944D10AAF6"
+  },
+  {
+    "path": "src\\app\\page.tsx",
+    "sha256": "B9BFA66082FBD82D661D0C975CD0AB7B5962BD7CA6F7D58959BC9903B14B7C75"
+  },
+  {
+    "path": "src\\app\\register\\page.tsx",
+    "sha256": "BAAC90E2DE3053F0F417AD94BB9E4D4BE5511C2A374E957AD821F489923D3A5D"
+  },
+  {
+    "path": "src\\app\\story-editorial.css",
+    "sha256": "A1EA568ABB5C15BEF26BE9A909FE9ABEE638E1E8A3ACB422232CA50ECABAAA50"
+  },
+  {
+    "path": "src\\app\\welcome\\page.tsx",
+    "sha256": "86F0A174A04A0C9ABF79CD493D79E68C750636C5DF1D07BBB32E2D8A4C5B8A9E"
+  },
+  {
+    "path": "src\\app\\welcome\\welcome.css",
+    "sha256": "F257FDF98A36EA5399C515FF6978A0F736F053F5301E018C74D5F386A3FDEB6B"
+  },
+  {
+    "path": "src\\components\\account-entry.css",
+    "sha256": "BDA8A7CCFCB6F5F0D46A5ED823A5C1759442ED4584F170133C023226DC7F1AD7"
+  },
+  {
+    "path": "src\\components\\AccountEntry.tsx",
+    "sha256": "5200B59F298C89F255D17879C88F600DF544730808F6B6E77DBE231650A8C385"
+  },
+  {
+    "path": "src\\components\\algorithm-sandbox.css",
+    "sha256": "BC0F9E725B5FEB87B2B80E056407700AB2C26F43F472973D6A387C654CE00853"
+  },
+  {
+    "path": "src\\components\\AlgorithmLab.tsx",
+    "sha256": "5D67C5FF72CE1E0A1D0CE363F580BF2EF59984C4795366C5EB1894F4A255401C"
+  },
+  {
+    "path": "src\\components\\auth-modal.css",
+    "sha256": "0BE85AF40A6BB72159AB43D2CA99507DA7034D9189A932C1979B404401379AB4"
+  },
+  {
+    "path": "src\\components\\AuthEntryProvider.tsx",
+    "sha256": "71E24FF90A5EFBF6B9D014F460A80CAEB94F1AE16955685961878F6CEBEE8C89"
+  },
+  {
+    "path": "src\\components\\experiments\\AgentWorkbench.tsx",
+    "sha256": "4E8632C54615A50A0AA11C2B0D239F18D960F355F316E3F10D2707FF1F6FC549"
+  },
+  {
+    "path": "src\\components\\experiments\\AIModelSelect.tsx",
+    "sha256": "B094B02FEA0F18C1B46BD9AA44B1811A3E6CF220D4216BE37C34B182E31CF95D"
+  },
+  {
+    "path": "src\\components\\experiments\\CatalogEffects.tsx",
+    "sha256": "39ED71DA0E8CA6C95E0E3B7AC6CFDF7878FB8651213CCB534C6F857207F936A5"
+  },
+  {
+    "path": "src\\components\\experiments\\CatalogMasthead.tsx",
+    "sha256": "03C9A0DD383BC00EAAB702479D604EFCEC7E1FBD688050AAEDACC05C0B0C92B1"
+  },
+  {
+    "path": "src\\components\\experiments\\CoursePreview.tsx",
+    "sha256": "6245159C60156080A60D6620D88864615B1F60CFD455DAC3087E26170E6DC060"
+  },
+  {
+    "path": "src\\components\\experiments\\CreatorStudio.tsx",
+    "sha256": "A4AB9DF0281017D1399B2A21CC18ADFA7962297C26FF0DFDBC3F6F5CDFCC1C0E"
+  },
+  {
+    "path": "src\\components\\experiments\\CurriculumLab.tsx",
+    "sha256": "D538BAB8D3912A980B533A74848C4388F0BA803C59B180E2C89E0E1C99D1B232"
+  },
+  {
+    "path": "src\\components\\experiments\\DomainReplay.tsx",
+    "sha256": "EA8CE52307BB450847BD0302BA4F222AE9916FDF3BD3F8FB00908340E2BCDD5C"
+  },
+  {
+    "path": "src\\components\\experiments\\EditorialStory.tsx",
+    "sha256": "40AC07F977A0E8263D0632ADE52B0538859DB853DD467772C49F1B5938106E51"
+  },
+  {
+    "path": "src\\components\\experiments\\ExpandedLabFields.tsx",
+    "sha256": "6668F76D26539C863DC2A9136EA47B2B65ED3D95836B7A97046F8B65E6552BC1"
+  },
+  {
+    "path": "src\\components\\experiments\\ExpandedLabReplay.tsx",
+    "sha256": "B05445293D1B690651FCFBE50FF6EBC426FEF4F63AC764D17E30277BEA58A034"
+  },
+  {
+    "path": "src\\components\\experiments\\ExperimentBench.tsx",
+    "sha256": "1164B326922FE9D541A76083D042370D6AE931113B24AC040A9FD29828C1689A"
+  },
+  {
+    "path": "src\\components\\experiments\\ExperimentCreator.tsx",
+    "sha256": "2832F8E885A23EBDF2E3506739BDABB6E3EB48DF62DFE8C9124D25A70065714F"
+  },
+  {
+    "path": "src\\components\\experiments\\ExperimentMasthead.tsx",
+    "sha256": "30D1B7CDEB594042747E3DA6B9B0C9D499E98ECB42444D4385A3CEE99BE12846"
+  },
+  {
+    "path": "src\\components\\experiments\\ExperimentPlan.tsx",
+    "sha256": "A8CCBE4909BA11FF52513E569C1098A826D04542DF001D2BC7E1E914CB69F170"
+  },
+  {
+    "path": "src\\components\\experiments\\ExperimentPrompt.tsx",
+    "sha256": "2E89CEE6A3E26DE7C2F79D46A7D973325D508533AA9A68480E9ED452EA447ECE"
+  },
+  {
+    "path": "src\\components\\experiments\\ExperimentRunReports.tsx",
+    "sha256": "FA21B5E12628EEF1FB58CED185F591A89A5544A11E79C07E4E379D10544B4609"
+  },
+  {
+    "path": "src\\components\\experiments\\ExperimentSteps.tsx",
+    "sha256": "33082A3767F12BC0E23233789303FC6604CD7BD90FA87C59D9BD36CEFF89806D"
+  },
+  {
+    "path": "src\\components\\experiments\\ExplorationNavigation.tsx",
+    "sha256": "258D6E417796CF8773F2CCF807730DD0DE2BDA89646E0EFF5CCCC44BA15F0B6A"
+  },
+  {
+    "path": "src\\components\\experiments\\HomeExperimentCollage.tsx",
+    "sha256": "74DDC94AEC3F4447A25E7348B9EE0A37024ADE52DDBD01625161370C97914AFB"
+  },
+  {
+    "path": "src\\components\\experiments\\KeyframeExplanation.tsx",
+    "sha256": "A0BC3C121C066CBF4FCF36054862421ADD45F3E8C8D4E9EC47C9D3636877FF04"
+  },
+  {
+    "path": "src\\components\\experiments\\KnowledgeExplorer.tsx",
+    "sha256": "2D62C3F347FB3BD73DD763B724896D304F0DB0E49EB0F6C7928575EC73D72F85"
+  },
+  {
+    "path": "src\\components\\experiments\\LabCourseDiagram.tsx",
+    "sha256": "C3F6176EDC87535D1D7F52C426448DF3F64A56195558A2C3CDFB691E007C1DED"
+  },
+  {
+    "path": "src\\components\\experiments\\LabIcon.tsx",
+    "sha256": "82B4C0EF33D773158165ACBF617F81E5697B38E9FE09BF2BB052C82BDBB7F9CF"
+  },
+  {
+    "path": "src\\components\\experiments\\LabMasthead.tsx",
+    "sha256": "F41A8ADDF5C564996284285407E66A9FF20D24E2B184B641AF99CB23E02F1737"
+  },
+  {
+    "path": "src\\components\\experiments\\LabPaper.tsx",
+    "sha256": "2BD72028DF3EACB2048BD59768DD6BB35983ECA7BC126FD8A750E49E42894206"
+  },
+  {
+    "path": "src\\components\\experiments\\LabWorkspace.tsx",
+    "sha256": "289E48F4FE3B0E25C30A07A382306F01C552C2BB6B6D91D71A17AF69DA2B5725"
+  },
+  {
+    "path": "src\\components\\experiments\\LazyTutorReply.tsx",
+    "sha256": "6FB79C6E8D0EF1F21B9508DB477971FBF52E12C248E4BEB366EE98F2E533B540"
+  },
+  {
+    "path": "src\\components\\experiments\\PresetDetails.tsx",
+    "sha256": "C2CA7E7017B2D186F94485831B98195900272BD860F48CC015FDA44535402E4F"
+  },
+  {
+    "path": "src\\components\\experiments\\PresetSubmit.tsx",
+    "sha256": "6AA9CADE41D3D272F70958C729A4C34BE3CCEACB7C652F72663190BC4DD33F97"
+  },
+  {
+    "path": "src\\components\\experiments\\QuickStartDiagnosis.tsx",
+    "sha256": "A8C872EA6B95CBDD8D24881C59344DAF73FBD463ECE9312D9E08EC5219F20D96"
+  },
+  {
+    "path": "src\\components\\experiments\\QuickStartProgress.tsx",
+    "sha256": "4548704EF61FDAB3B5982F342C230E25349FA2A9026FF5E276B7190B1208D777"
+  },
+  {
+    "path": "src\\components\\experiments\\QuickStartRequest.tsx",
+    "sha256": "54BF0AF391F3A5813341910634DA689EB1C5096F9FFE9E9CE07C425D55B63F5C"
+  },
+  {
+    "path": "src\\components\\experiments\\RoutingMemoryTransactionFields.tsx",
+    "sha256": "5D3C0759CDDB0D55A065F497DC1AD849ED77B4947D64375BDDD23D1F75BBAF49"
+  },
+  {
+    "path": "src\\components\\experiments\\RoutingMemoryTransactionReplay.tsx",
+    "sha256": "03B3190C116A2A433B9C5C9A5C1C073CA1F2A6523FA70251D6DBBAEDD150BB51"
+  },
+  {
+    "path": "src\\components\\experiments\\SimulationFields.tsx",
+    "sha256": "FF8DB22137A88A80763B29686B16DF81C9FE4A20603B4587E4A3845EF7E6D80D"
+  },
+  {
+    "path": "src\\components\\experiments\\SimulationParameters.tsx",
+    "sha256": "DB02CFE54A892BE502067C2134101079094F00D255A32130F972488F76376875"
+  },
+  {
+    "path": "src\\components\\experiments\\SimulationReplay.tsx",
+    "sha256": "C54FA3C8A6A0A0203F7E02346DE84DED12BEE719536BFF914C37C1FACE9A490C"
+  },
+  {
+    "path": "src\\components\\experiments\\TraversalLabFields.tsx",
+    "sha256": "A5E47BD93FF8D7B3B52568FB5B7C46D5304CCE73EBB37304C7FB535C102F3E1B"
+  },
+  {
+    "path": "src\\components\\experiments\\TraversalLabReplay.tsx",
+    "sha256": "59DCD1C4DC3581A4AF0F7382BB1C7C2E22037CA2097F31F354ED197628134C0B"
+  },
+  {
+    "path": "src\\components\\experiments\\TutorConversation.tsx",
+    "sha256": "9C44176157D60C86BE2210C31817AA79876FAFD16E314B1BB9EC4F18004D18DD"
+  },
+  {
+    "path": "src\\components\\experiments\\TutorReply.tsx",
+    "sha256": "BB16A8D948D28E37A2D1441269542BD61A8CEB252E7C3BD15D8CC82FA53CF05F"
+  },
+  {
+    "path": "src\\components\\experiments\\WorkbenchActivity.tsx",
+    "sha256": "1CB343E5888A4C314C999394B9F3207833F373A1A2F3A3B9CC2228A4BAC4F2B0"
+  },
+  {
+    "path": "src\\components\\experiments\\WorkbenchEvidence.tsx",
+    "sha256": "7586C8F036EB822F3F576B353C59EDA9D60D282393F80F85F8BDA66A731D8480"
+  },
+  {
+    "path": "src\\components\\experiments\\WorkbenchHistory.tsx",
+    "sha256": "641B7FCE6E69E6188C4E83C8C5B08421457075929260FE305A05B0D68C500AE1"
+  },
+  {
+    "path": "src\\components\\experiments\\WorkbenchIcon.tsx",
+    "sha256": "A01760A1A2F4B9BFA02EA0C869654639D6E3D73409C7D7C8D0240BB9C07239F8"
+  },
+  {
+    "path": "src\\components\\experiments\\WorkbenchReplay.tsx",
+    "sha256": "28B77CE0F7DED0D5644DB6C165C0D51B841DC3510A8529C981273E4854F741E4"
+  },
+  {
+    "path": "src\\components\\experiments\\WorkbenchSortingReplay.tsx",
+    "sha256": "06DE23BE586F6E192AF7C4C5632C7259F19BDCC26B53785BF628621088E77808"
+  },
+  {
+    "path": "src\\components\\experiments\\WorkbenchStages.tsx",
+    "sha256": "C57F99B96407839307CF4236E897A07EAA601CFD451DA7F4AB2C0FF5533AB17A"
+  },
+  {
+    "path": "src\\components\\FlowCards.tsx",
+    "sha256": "63C9DA3F5385553BDC890D6F976E81D520CA3AC16341D1282D6D04AD6088F284"
+  },
+  {
+    "path": "src\\components\\Header.tsx",
+    "sha256": "A013D395CEAB0DB80E36E7A03AB4DCD0CAADFFAE0BE2077F2F1939B5521BEE5C"
+  },
+  {
+    "path": "src\\components\\KnowledgeExercise.tsx",
+    "sha256": "E4B4838A195FB40C463073250BB6C1AAFA3875389777018BA423421D097A40A0"
+  },
+  {
+    "path": "src\\components\\KnowledgeMap.tsx",
+    "sha256": "7766D5697DCD41FBA7B77109FA87A5FE6477D8CC7D311854319DEC5840356358"
+  },
+  {
+    "path": "src\\components\\KnowledgeTeaching.tsx",
+    "sha256": "E899D0FE017B99A082FFD26F5D0F4AE35A09D24C921A987FCE73B3FBEF8DF6BA"
+  },
+  {
+    "path": "src\\components\\NavigationLink.tsx",
+    "sha256": "037ACCC774C36D2F9B2D3B9EEA61A5E758B50CAFFED96D30BE6F5917F85CC348"
+  },
+  {
+    "path": "src\\components\\PaperDetails.tsx",
+    "sha256": "DDC760F6B8F65533C3F6ACD8D7E053FA64D613F83A7591F77D773A5D17D55229"
+  },
+  {
+    "path": "src\\components\\PathfindingWorkbench.tsx",
+    "sha256": "33B62366B10BD51EA22CA7FBC279BA93A886E3734DAFC543DE9E7E84580C4A2A"
+  },
+  {
+    "path": "src\\components\\SameOriginAuthFrame.tsx",
+    "sha256": "7AE8D526893AC0037A64428F3133A84DE364FA1B17063D001629BB11799C9810"
+  },
+  {
+    "path": "src\\components\\SiteLinks.tsx",
+    "sha256": "6F7760A4D79D398C9C57462D85416DFB5A79959CD6D90187948D9711DC184301"
+  },
+  {
+    "path": "src\\components\\StudyAdvice.tsx",
+    "sha256": "319A6229EF6F990EF4F8004AF1AE1899EE2F0D9DEC7116ECE528099EBB05E8B6"
+  },
+  {
+    "path": "src\\components\\StudyGoal.tsx",
+    "sha256": "1D7633650051439B9C1452DB42A60638717FA4AEC4598991CC0DA97C88CA95A2"
+  },
+  {
+    "path": "src\\components\\StudyRecommendation.tsx",
+    "sha256": "D65E5C16D914F9970C6AECC529C2A9D01E26CD7E812989C579A391B39CAF9E73"
+  },
+  {
+    "path": "src\\components\\StudySectionNav.tsx",
+    "sha256": "645BE9623D27FAB77B83859093704A74D4EA6C3537CB42D6789ECA2FA2CA9CBA"
+  },
+  {
+    "path": "src\\content\\curriculum\\ai.ts",
+    "sha256": "EA6771FB7AB72A4042D8B5CCAC7233E67DEEF4189DB5DE13C9E842F4929774C4"
+  },
+  {
+    "path": "src\\content\\curriculum\\algorithms.ts",
+    "sha256": "6C5CB391E5D117ACB7B76169D2FDA6506492803AC4E8FE62566ED164958A04F7"
+  },
+  {
+    "path": "src\\content\\curriculum\\catalog.ts",
+    "sha256": "54C9E95FFA5DB0EE400CC11553BD9FA5654EAE8CB6148A1F1574AD076C26EB0A"
+  },
+  {
+    "path": "src\\content\\curriculum\\core-depth.ts",
+    "sha256": "AF9B89CCD0428ABEDE9334F5C6DE876DB5137242F17BCEB8BC6AC4586D43621E"
+  },
+  {
+    "path": "src\\content\\curriculum\\databases.ts",
+    "sha256": "81F6AD9DFEACB919DABDDE2DE0824013FCABB35193B06E9BD6BE3E0B9E218700"
+  },
+  {
+    "path": "src\\content\\curriculum\\foundations.ts",
+    "sha256": "855EC4A4ED5AF666ABEDF311B24CB9DAD01C8D1C2F23F9298EEF70DA3829DECD"
+  },
+  {
+    "path": "src\\content\\curriculum\\networks.ts",
+    "sha256": "E0DADDBB1170C14ED00DE12F3DF524101BEB6609781858C8DC639D0D26C792B6"
+  },
+  {
+    "path": "src\\content\\curriculum\\operating-systems.ts",
+    "sha256": "55EB88886A93CF2D02101D8491118C389905D5E845AA52176DF6654B2757E611"
+  },
+  {
+    "path": "src\\content\\curriculum\\programming.ts",
+    "sha256": "842A1BDEC3F1FE5323C4D678AFF1CE64F6EC1A4EEAE57A075892CBDBF98894E5"
+  },
+  {
+    "path": "src\\content\\curriculum\\sources.ts",
+    "sha256": "A427B94B7C5ED1A7C755785F7F379067FB3DC80958904CEEA6CFC3224472C69C"
+  },
+  {
+    "path": "src\\content\\curriculum\\types.ts",
+    "sha256": "6D4A2AA94F0B26D20CB443F061351E470B53E87BEC62AC0302ABB16E47F9B583"
+  },
+  {
+    "path": "src\\content\\curriculum\\undergraduate.ts",
+    "sha256": "AA12636AFC40A0D77BABCC12342B6D7DDEAC3801A3AA30A12321CE18CB412DDE"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced-reasoning\\approximation.ts",
+    "sha256": "AEE4C98E63F0FF424C7FADCCB1077689DA9862F0A4C0C0C66E7DF1E1AD7EE4B9"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced-reasoning\\compiler.ts",
+    "sha256": "37D8FF31358EB7CD357AFBBF54B2939241DB3AEA5B7F15F394FA22A4A577F83E"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced-reasoning\\directory.ts",
+    "sha256": "E44F2224E1C92BF417716B26A35D85C4C8D0BFD8BB88BA205298B1C9E29D63F1"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced-reasoning\\exercises.ts",
+    "sha256": "FC8356A70ABD7B9299FAC138A90FB10A4656A8C49602A8C5B17A6C4FEC111A44"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced-reasoning\\index.ts",
+    "sha256": "90D99AC6BFDA3CD0B7097E28F209D374154C6ED272B2EAAC7F1FDA64D1DACC1D"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced-reasoning\\inference.ts",
+    "sha256": "B2B98D4696468093C290DC77F9694ED5CBB173EB394C5A795CA8F23F4459B274"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced-reasoning\\mathematics.ts",
+    "sha256": "1E67429010C1782341ED7ECBBA53AE9848DD86BC5F39C1C7E70BC683E78584F9"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced-reasoning\\optimization-error.ts",
+    "sha256": "664F4E4A4ECBB7E21F8B720A87B870FFBDBFAFB5E91D81F75AD2B5BC6892A9D4"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced\\ai.ts",
+    "sha256": "3D9B52433988E06BD8D10241F94A414188A7061806BE964164B64065879125FD"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced\\algorithms.ts",
+    "sha256": "2808AE291B823C95B0663F056EA27F2D7A4DA48A69F1B6E190B68C4BBB016DBF"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced\\compilers.ts",
+    "sha256": "EC2404492D93A38594F6962007A9F8E6CD02BEC49AB567A8099575B1D7BDA8DE"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced\\databases.ts",
+    "sha256": "22994118D410106B2CE6D8EE826BC80E5AF709568CB7E6F8253CAC86E2E67516"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced\\foundations.ts",
+    "sha256": "848C93FE66D7F28C64BCDDEEEC5EEC1FD0F103088763177AFE5E56D0769CB93B"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced\\index.ts",
+    "sha256": "D855347E02156C01F1E1411897DF08089C50596C99F1CB9BE21389F9C7959BDC"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced\\networks.ts",
+    "sha256": "981771FC8CE35DA87B190969748C4920DA5913634CC5A9A0E3258C4990C2C784"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced\\programming.ts",
+    "sha256": "294DA22FAB3334753503615DDF4EEB010E40E13C3D1ED245BF5F7C1712711F14"
+  },
+  {
+    "path": "src\\content\\knowledge\\advanced\\systems.ts",
+    "sha256": "537E1D962A1F8C432AAB0E320017ACE0390DC8998A17B5F96D847EC2D84C3E75"
+  },
+  {
+    "path": "src\\content\\knowledge\\ai.ts",
+    "sha256": "12611C4972F082E79FB425A6CE5448777C52D5720DA4D271430637B5823198A3"
+  },
+  {
+    "path": "src\\content\\knowledge\\algorithms.ts",
+    "sha256": "EA5180BC8CD14BF9B5D0FA621B1C0CFF5DE42E9AE236B0B2E351E4A2BC45659A"
+  },
+  {
+    "path": "src\\content\\knowledge\\applied-core\\architecture.ts",
+    "sha256": "8D15CC033FFB2988E020CAB085E2A34D62C847354DA8581E4481E2276BF340DD"
+  },
+  {
+    "path": "src\\content\\knowledge\\applied-core\\compiler-workflow.ts",
+    "sha256": "C3A521A731F6A5EB57B9E9010E84D5EA22FC1D50663C6E2A5C7CEE2E11A47C78"
+  },
+  {
+    "path": "src\\content\\knowledge\\applied-core\\database-diagnostics.ts",
+    "sha256": "4F4D0705C0DF7A28934A6480C43AD9FFAE329B0961B82AE3BB402DF589880D5A"
+  },
+  {
+    "path": "src\\content\\knowledge\\applied-core\\index.ts",
+    "sha256": "B84E580BF44291366A01362FB3F12F15BB3C537953FFD82B006C5271B0BAD91D"
+  },
+  {
+    "path": "src\\content\\knowledge\\applied-core\\network-diagnostics.ts",
+    "sha256": "B26DE4A6D54696B5D49A631E494FBF8F5BE1CD9A221458A21E3ED0EAE6975C2A"
+  },
+  {
+    "path": "src\\content\\knowledge\\applied-core\\os-diagnostics.ts",
+    "sha256": "9F9BC16F46CAEF124A268C84E40C0667555F0151704399CB26435899E74AF8B7"
+  },
+  {
+    "path": "src\\content\\knowledge\\benchmark-validation\\board-measurement.ts",
+    "sha256": "E093634EBF7720440F5472AA33F1D2E8FF4B436EFCE56A57337097C82E7F5EBF"
+  },
+  {
+    "path": "src\\content\\knowledge\\benchmark-validation\\edge-security.ts",
+    "sha256": "65F212EEA6FC1C2809D4D2427E484D451FFFCBA3E47ADF24F6953D22DA032627"
+  },
+  {
+    "path": "src\\content\\knowledge\\benchmark-validation\\exercises.ts",
+    "sha256": "125D7DE9B7B7380F37B8AFFEDFD65BFBB2CA00DE7AF74F4201780F21C8BF9DF4"
+  },
+  {
+    "path": "src\\content\\knowledge\\benchmark-validation\\index.ts",
+    "sha256": "E8EAE5BF50D51415D4BFF63D7AA0DA154771C06A7090D526E12D278B2AFF4349"
+  },
+  {
+    "path": "src\\content\\knowledge\\benchmark-validation\\pbr-scene.ts",
+    "sha256": "0073137E9525422BBC6C51023042D6AC7C4458BFB958BDF187330100415D40A6"
+  },
+  {
+    "path": "src\\content\\knowledge\\benchmark-validation\\raw-video.ts",
+    "sha256": "56DD8D9249C47F5E1542A142479200998CE2E6053DC054010B9D898FB2AB0FFE"
+  },
+  {
+    "path": "src\\content\\knowledge\\benchmark-validation\\tail-replay.ts",
+    "sha256": "7B615351396515D45CE23EA842D6E94A1B4A0F352AB1C8584B5100F66448D838"
+  },
+  {
+    "path": "src\\content\\knowledge\\benchmark-validation\\trajectory.ts",
+    "sha256": "96992BB5478442019478E4849E2877EFC8A5FAC3D816E59446395258BD712E2A"
+  },
+  {
+    "path": "src\\content\\knowledge\\comparative-labs\\coverage.ts",
+    "sha256": "68C6E5FAEC482C75652B50D2538E556DDF41E2C906A817A0535DF5EB276B12E2"
+  },
+  {
+    "path": "src\\content\\knowledge\\comparative-labs\\exercises.ts",
+    "sha256": "9C4A308EC224C95A139104F9CE1778FC45D3691F5CBDE89DDD8320E7232B1E32"
+  },
+  {
+    "path": "src\\content\\knowledge\\comparative-labs\\gltf.ts",
+    "sha256": "A5D9929BCDE923ECE7D65B4513EE018D091C4AB060E733297A0BC726950C5740"
+  },
+  {
+    "path": "src\\content\\knowledge\\comparative-labs\\index.ts",
+    "sha256": "04AF2D22DBEDC4B216CD43CBE336AE594BAD5229B5F35BCBE271A788C9D52958"
+  },
+  {
+    "path": "src\\content\\knowledge\\comparative-labs\\lag.ts",
+    "sha256": "9E1E5AFD97EBE2E3043C7A507A4BC81A6C2FEB954DB1A3DD3FDF4B9C4D12018F"
+  },
+  {
+    "path": "src\\content\\knowledge\\comparative-labs\\video.ts",
+    "sha256": "DD1BDD447CB141C306D358BBF34B0B4663F24498454B15E7EBFC197EB2997101"
+  },
+  {
+    "path": "src\\content\\knowledge\\core-depth\\compiler.ts",
+    "sha256": "16632E5FE7BF674D8FA5A1EAF6D4E40FD10FC5961D1A752DBC403215909B190F"
+  },
+  {
+    "path": "src\\content\\knowledge\\core-depth\\distributed-transactions.ts",
+    "sha256": "6746336A774353D3F390AF42E758E9F5D6A17AEA39FE00677D5A71D9582ABEEE"
+  },
+  {
+    "path": "src\\content\\knowledge\\core-depth\\filesystem.ts",
+    "sha256": "39389DDAF6E909A55072A35E190E63A313C9004AF54C0A687977E23476940743"
+  },
+  {
+    "path": "src\\content\\knowledge\\core-depth\\index.ts",
+    "sha256": "658791A8B1F47CD88DAD96C7BAB272D93DB32B5A9616F8DBFAEA8984CAED9FBE"
+  },
+  {
+    "path": "src\\content\\knowledge\\core-depth\\optimization.ts",
+    "sha256": "54F4CF0E6140E693CC8F9451197C826454BB394DFB5A3D037982AA662CF49BF4"
+  },
+  {
+    "path": "src\\content\\knowledge\\core-depth\\stochastic-processes.ts",
+    "sha256": "035954124A9AAB9FDA1769026893B5D8F830BB445C22E46C5C8FE39F14B0544E"
+  },
+  {
+    "path": "src\\content\\knowledge\\core\\ai.ts",
+    "sha256": "DF9ADEFBC30A1F22C85A860324063F3CE1911A6EC7FB8528DAEBF726EE0AB3F9"
+  },
+  {
+    "path": "src\\content\\knowledge\\core\\algorithms.ts",
+    "sha256": "3EE2310D97BC0AE3C6CA530E66B1C78139EF74D63BDC0175D57F1D9370D5327A"
+  },
+  {
+    "path": "src\\content\\knowledge\\core\\databases.ts",
+    "sha256": "91023803A263525C8851CF7C1815E1D40E23F7182740B99FAAE66D383FB3A926"
+  },
+  {
+    "path": "src\\content\\knowledge\\core\\foundations.ts",
+    "sha256": "CA7CCA5678810CC1A86BAF37EA5AD07A8BFB62AA1311D25896808F4ED6B0679E"
+  },
+  {
+    "path": "src\\content\\knowledge\\core\\index.ts",
+    "sha256": "6BC68674732D1B8C4D8F7A166D7449BBF1AF5B20B2CBF54091D032A58841472C"
+  },
+  {
+    "path": "src\\content\\knowledge\\core\\networks.ts",
+    "sha256": "1BD3FCC5B6474F6312E18AF337004DFCB2C29283AEAA156D03252F936D53550D"
+  },
+  {
+    "path": "src\\content\\knowledge\\core\\operating-systems.ts",
+    "sha256": "FF1820481F5DA856243158108FD82CEB3EBB325A363D870A1195DE945F4879A3"
+  },
+  {
+    "path": "src\\content\\knowledge\\core\\programming.ts",
+    "sha256": "814DC0BFB5EC45966D56DC768F33E36AA757CD4153809349675FCE8CFE853F81"
+  },
+  {
+    "path": "src\\content\\knowledge\\core\\types.ts",
+    "sha256": "4F1439CBA1BF21229F80C1B914A840AD0D2529551E492E993EBDBABEEEE20512"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage-700\\ai.ts",
+    "sha256": "DAC3CEBF893F6899B9AA2C63143C73094C4FFAF3114B194C4AD84F28DDFD6BD1"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage-700\\algorithms.ts",
+    "sha256": "2967597E7BFA1C5FFC00A38B52F2E5C86D8A463DE8813367F9665AA9502B3838"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage-700\\databases.ts",
+    "sha256": "73E63D26327822B56066B8B54EB11C72B62E795F0FDE5BAC43F85C02517C88D2"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage-700\\foundations.ts",
+    "sha256": "D86F99B780A2C44463399ECBBBA48B03A18CDAF61A993B2162A99605E13D2252"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage-700\\index.ts",
+    "sha256": "2673F098571C15DACFE4F15C0E2FCB03FE2A3950A7D00258E17D4899784D451B"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage-700\\networks.ts",
+    "sha256": "8BB314D4880D031089DC37F013C12A62C3C3A2388F1117A13A5D674DD0A7C446"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage-700\\programming.ts",
+    "sha256": "EDC1873DA74474C7CAB39E6085C8B9C7D202A8C69A6FD8B8AA5EBFD8A518DDD5"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage-700\\systems.ts",
+    "sha256": "E752334A56E7DFCB21E90CA25799AC6A7FFF593D88277496410BC9AC1587BB49"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage\\ai.ts",
+    "sha256": "D7FEDB2016D4C20E9CB9ACF2C30F1DA1D8F4E19295B2EAB696BAC4F89EE53DB8"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage\\algorithms.ts",
+    "sha256": "50D3359E04BEFC417B2E54721C442764240C43145640988866E00720CB3A57B0"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage\\databases.ts",
+    "sha256": "7CEF371071531DBDC212D27C4E40C174F0F4668E6AA261FCA8F9AA8AE5D4B954"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage\\foundations.ts",
+    "sha256": "B76DCD7F62EAE4C8371460034DF4FFC0EE674E799AEA8534A8781B9AE60C04F4"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage\\index.ts",
+    "sha256": "6D653582FE7539115415B04898F1F8E834B45381C52B55C8EF5B433E26B6292A"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage\\networks.ts",
+    "sha256": "EB8CCEC6596857F84DAD433CD30E083D695C28D985CC1A27FF9C35AA48A64C83"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage\\programming.ts",
+    "sha256": "81DC8A2A87B01F4F796E4C470DA6842E4651F487ACB669F9C9B112331F3E4256"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage\\systems.ts",
+    "sha256": "22E5B585BE7E8180E404AA7889CC328E7C9821E36A526AB8D18EBE540E03B667"
+  },
+  {
+    "path": "src\\content\\knowledge\\coverage\\types.ts",
+    "sha256": "B465F5DA0242E913798AADBD128083F3F4B6BFB5350234DBFFC947F2F4E45033"
+  },
+  {
+    "path": "src\\content\\knowledge\\databases.ts",
+    "sha256": "1AFCBF5A6490C5FD9C7E12D46B816E20BF83EB16E679665707E84C51BCF02608"
+  },
+  {
+    "path": "src\\content\\knowledge\\depth\\ai.ts",
+    "sha256": "78C94168B05A1FB1320FC2E4A7BE2766AC20E37D87CA39978A129145F9625094"
+  },
+  {
+    "path": "src\\content\\knowledge\\depth\\algorithms.ts",
+    "sha256": "F0543511510CCB34BED4BAF56A646C501594F17A73711A295DCD804A90B3B1A5"
+  },
+  {
+    "path": "src\\content\\knowledge\\depth\\databases.ts",
+    "sha256": "86E30408C07A7A7A6BF3A78172BB289C1C38E1C00306F263E7271AD19401283C"
+  },
+  {
+    "path": "src\\content\\knowledge\\depth\\foundations.ts",
+    "sha256": "4043761570EC2DDC83148E4737BC760A16C0044EC60D9EE164A09400A03ED51C"
+  },
+  {
+    "path": "src\\content\\knowledge\\depth\\index.ts",
+    "sha256": "D4988CA41F20162B4674C22CCCACAD869CA2ACFFAFF87B0DF0DF6D2AEA398CCD"
+  },
+  {
+    "path": "src\\content\\knowledge\\depth\\networks.ts",
+    "sha256": "90565EF13669D5405DC6647950F12F004D6D06106764B7A956F3820EB7B97735"
+  },
+  {
+    "path": "src\\content\\knowledge\\depth\\programming.ts",
+    "sha256": "DFDB95348D66FDC2CF091C275534584968AECA0C63C3831E967D0B9D788EB2EC"
+  },
+  {
+    "path": "src\\content\\knowledge\\depth\\systems.ts",
+    "sha256": "CF29D18EA1D62D581DBEBB1E9E52A03E0469C1EA51D12EFB8135BDA712755FD2"
+  },
+  {
+    "path": "src\\content\\knowledge\\diagnostic-labs\\exercises.ts",
+    "sha256": "10507CDBE1E72EF8AC705872AFD3E1C809C9AABF8913F819A0674F4AE38FE0E2"
+  },
+  {
+    "path": "src\\content\\knowledge\\diagnostic-labs\\hydrology.ts",
+    "sha256": "35D870823C567EA41059F8010AE61F1ECF22CEE89F7340EE909E5A07A1CD79E0"
+  },
+  {
+    "path": "src\\content\\knowledge\\diagnostic-labs\\index.ts",
+    "sha256": "89C9E27D8B6FEFA455F7DF1341A810D6B27BDD697333DB7719B8389CBF1A77A7"
+  },
+  {
+    "path": "src\\content\\knowledge\\diagnostic-labs\\pixels.ts",
+    "sha256": "FDC6F9177C08A429CAA3007F49F4EBD1A1B2FF8443436E576818B9696A7DA736"
+  },
+  {
+    "path": "src\\content\\knowledge\\diagnostic-labs\\video.ts",
+    "sha256": "604C1AE1277A0E9CE8C845A0133FFBC432F692A93FD45F47ED288E7CD7659E51"
+  },
+  {
+    "path": "src\\content\\knowledge\\diagnostic-labs\\visual-inertial.ts",
+    "sha256": "26719DBDE9AE20B6523A44A2D5C1DD6B102C9C783B0144EC1D90C11D5985A98E"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-completion\\exercises.ts",
+    "sha256": "7055756DC8CF9C7770C9F50A613528861D12ED795DA315EC60F4B36A204FDEC2"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-completion\\forecasts.ts",
+    "sha256": "78B6C55B02795B4E13CB9D086F19ABDDE11B399D0C4D607136492E2D218C4E05"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-completion\\graphics.ts",
+    "sha256": "0431B230C1E7C70BE85C112F4007CAC30FB46188348B44B89B58DB07EEEF701F"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-completion\\hdr.ts",
+    "sha256": "689F7C03D81B5254DC59E11C4A7BC4BBE861C9FDBBAA6FC7F9E03CD777706B4D"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-completion\\index.ts",
+    "sha256": "CB001D31A8512AAE08FBCDA4283E607FE24E4376EF7BA5093F67A762CDCE707F"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-completion\\trajectory.ts",
+    "sha256": "EAEF5A2911D3826D1A3039585583678FC95FEBBC4ADE078C1CE9B4E9E191C131"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-practice\\authorization.ts",
+    "sha256": "38E6AAC4EC522BE41FD3D66D0D0D5A1C8166B70A1476B3B213BF18E284682990"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-practice\\exercises.ts",
+    "sha256": "8214D238E8F7A209CFA0D4F698C7F9CC15B6D7C50605C4FF788E60748636E6B3"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-practice\\fixed-point.ts",
+    "sha256": "29328AE6CF829DDCD5899E7AC98798F459CF52B3D27E13558FF74A934C3C41E8"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-practice\\index.ts",
+    "sha256": "9C47A77E83745BC9F00DB25AA8E82E386FD5B18522069589F505EFC37062C809"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-practice\\inference.ts",
+    "sha256": "48D175E8DD277EFA3A322C987A04E32C79AE7113DA4F471A6E8A42AAC4E0CE36"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-practice\\mpi.ts",
+    "sha256": "E15560C92E181144D9814E63B0C253A73452B85C4BF19F3746BEF005764DD646"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-practice\\particle.ts",
+    "sha256": "80432F57E30BAFB35EA4040EEC6D7BF5B05B5379BD10B6F7DC72CDAEF79EDD77"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-practice\\raster.ts",
+    "sha256": "BB64600E4F15647639628853E21DF6344EFB6981A82505697045C476F56E73AB"
+  },
+  {
+    "path": "src\\content\\knowledge\\evidence-practice\\video.ts",
+    "sha256": "5520FAE7F8BD4F5381AA6441C554D8BDFDC06A435E6DDEA9E043EB1F43D6244E"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-evaluation\\graphics.ts",
+    "sha256": "BDB15C8CDD1BDA333426677F7CEA950D679EC9C36D21401A7E88C121AE4BA1A7"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-evaluation\\hdr.ts",
+    "sha256": "80243EDD3B5A25AAB15B9A3EBDC5E979701172AF0D05B0EE3D3377621AFB73A0"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-evaluation\\index.ts",
+    "sha256": "8FA356DA917E8194719E20E5E5ABC0D9617A538B4D63EEDAD7DB17B515B18F66"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-evaluation\\trajectory.ts",
+    "sha256": "65F4FF3F0A8AA2CC436BF8EE6FCA2E25AD861740BA4CB2127B0C1E7C6B9B87B2"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-evaluation\\water.ts",
+    "sha256": "55DFA5459FF91D90133F5DBAA790B48AAD0B1743E01438229073FF0A680E6F89"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-validation\\board-iir.ts",
+    "sha256": "BC6541F4D8B09AC21E9D4DA5487F6C49C8E6B4A40577F0841BB9102B8D909596"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-validation\\exercises.ts",
+    "sha256": "3B8651908E1FDA25F94B6770868DC21FBDEFDC639329C28721B46C7B76A26322"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-validation\\gpu-material.ts",
+    "sha256": "0F2A80F92F7206C6312EA71AD836CC81DA7E7553EA8D2A855D799BC02D032EAD"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-validation\\index.ts",
+    "sha256": "D48BEE9303BC6698709084A7764D3A3692AC3A973489386F0702D0797338B1C9"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-validation\\real-video.ts",
+    "sha256": "6B7DE62CB336E6B7BEEBE923D3FEAD2BC3553607BD5FC92C828490D8BB970C6A"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-validation\\revocation.ts",
+    "sha256": "C839C2D4C7ECE70696B6E017619D308CE95B2CFEA4ED14631F09BEF70334281C"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-validation\\robust-series.ts",
+    "sha256": "E3CFDB9825E445A9E16253794488B3717184012930075D2F7A84475836C347C3"
+  },
+  {
+    "path": "src\\content\\knowledge\\field-validation\\sensor-smoothing.ts",
+    "sha256": "639D4D787DD42B6544D96F762A79E0EB60949E50ED365E89493C152E565DD17F"
+  },
+  {
+    "path": "src\\content\\knowledge\\measurement-practice\\exercises.ts",
+    "sha256": "97E4BB789A0D3E873936079E37C467929E4F27F08D6347E5E47BAA8753FC2E24"
+  },
+  {
+    "path": "src\\content\\knowledge\\measurement-practice\\image-video.ts",
+    "sha256": "77D55E12749809B4C8FE717228A8D14ACAB4C61D1852899661B97096CB5515BD"
+  },
+  {
+    "path": "src\\content\\knowledge\\measurement-practice\\index.ts",
+    "sha256": "F0CEAB235253E788DF4FA40275745A7B1C2DE48732BDE60B176C7091DAE88C66"
+  },
+  {
+    "path": "src\\content\\knowledge\\measurement-practice\\intervals.ts",
+    "sha256": "ECB3CD49A2697CCB6D477B34E33524A21CDB86E4A4F47B824BC4862B2FB23AE9"
+  },
+  {
+    "path": "src\\content\\knowledge\\measurement-practice\\mpi.ts",
+    "sha256": "1887C7A86F8009C0C12F4F335CF22FC544EC0438A3902763C3BD4B28328109E7"
+  },
+  {
+    "path": "src\\content\\knowledge\\measurement-practice\\security.ts",
+    "sha256": "B9F4DF766EBEAA7C2E913AE9D54F833BF72B63D6E36B51868090A913221D7B82"
+  },
+  {
+    "path": "src\\content\\knowledge\\measurement-practice\\sequential.ts",
+    "sha256": "727EC272F4AE114C099CB41FC1AFBDC1FBEB63B148AA21646B15A0EAC6DC0747"
+  },
+  {
+    "path": "src\\content\\knowledge\\measurement-practice\\signals.ts",
+    "sha256": "AD8A34FB58BBE52C72FE8B2EF79BE338F30E4C94C3527B6C78377967E989FC1B"
+  },
+  {
+    "path": "src\\content\\knowledge\\networks.ts",
+    "sha256": "2D9C4137755CF4C6F807D7EF1445C61EFC56F8CB78279295B0F361818606F1B9"
+  },
+  {
+    "path": "src\\content\\knowledge\\operating-systems.ts",
+    "sha256": "F6A152944CC3CF15E446BA84794DB51E48A6E8D71595D3FBF13E3B8C3A9B273A"
+  },
+  {
+    "path": "src\\content\\knowledge\\programming.ts",
+    "sha256": "6FDAB0056C9C47D8A2BDBA06951247F0C81C839278DE3894A16CC7825BD11028"
+  },
+  {
+    "path": "src\\content\\knowledge\\prospective-validation\\exercises.ts",
+    "sha256": "6D86E750D606F8FE89EF572F351FD3F587BD6FB7164341C15E8387506DF56A90"
+  },
+  {
+    "path": "src\\content\\knowledge\\prospective-validation\\forecast.ts",
+    "sha256": "2174C5FE1EC4C2779E3C7AFA2EC0BDE5B38BDC05FA2ADEE024D65F8722F6DFF5"
+  },
+  {
+    "path": "src\\content\\knowledge\\prospective-validation\\graphics.ts",
+    "sha256": "640F666F437F144E6ADD0383BB794F3D8C90F401078BCDDB7004E28BE18AA1BC"
+  },
+  {
+    "path": "src\\content\\knowledge\\prospective-validation\\hdr.ts",
+    "sha256": "DA1C60CC6997497B776C6088DC7AA01D4C32EA4D2922E2F97CB521730595A419"
+  },
+  {
+    "path": "src\\content\\knowledge\\prospective-validation\\index.ts",
+    "sha256": "4295654DF2DCCFDF393F9DE2D24F46C30B0E4972A8DD15F5F329BC52D1FFE51B"
+  },
+  {
+    "path": "src\\content\\knowledge\\prospective-validation\\mapping.ts",
+    "sha256": "D234BFE55416497DC4B072162DBDB403BB9D52A70079E603E6307251B7A0E808"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\ai.ts",
+    "sha256": "DEC3F3A6561BDB842D886786B43D93101754D3899811BB0173BBC1B8E4286E51"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\algorithms.ts",
+    "sha256": "DE3AD2B15ED6143B5A06B7721ECED9B03B3DB1A0BC981977AD1DC81410EFB1D4"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\databases.ts",
+    "sha256": "4A6612A544B1474F544D4041F00B1D1D61DB3970221EA9163C3D1B5CC45AF034"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\foundations.ts",
+    "sha256": "16AE7AE688938C171F5A092CD43D854D58101AC7FD71862318408FC4C25CF916"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\index.ts",
+    "sha256": "17042931CC2334F0CD323F80C28F8E9C6513EEB884745644CC57F0C0AD6DE685"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\networks.ts",
+    "sha256": "662A1A4447D1B604391EAEEF76F7A5BF29A0691108FE23BB0F1F89CCE2FE10E5"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\prerequisites.ts",
+    "sha256": "508527A3281FB3C366BC2AAB8C038462C55106494F055A3269EEEFEDAE00EC0C"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\programming.ts",
+    "sha256": "110DC296C21F5936E026A581EC48045C2C06086D59B9206DA89DD3D6DCABD091"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\research-cases.ts",
+    "sha256": "8BA2FBAE4B732BAB3225820CC06828B5A2C001810FA653452BDAF7603DA0010E"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\systems.ts",
+    "sha256": "1AC3E871473E174D6A1CBFEDE990F7F207A81FB885890C647DA49043767C1071"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\types.ts",
+    "sha256": "CA5B7C526F74CB7BB61D31244663BEA07FC3859A6E1D8ABAD2B9C0185E9DA1FB"
+  },
+  {
+    "path": "src\\content\\knowledge\\quality\\worked-exercises.ts",
+    "sha256": "692E29E01E81E0A14CA88DC978470670D13170D500EFFED181A4B635B6CD5713"
+  },
+  {
+    "path": "src\\content\\knowledge\\reproducibility\\graphics.ts",
+    "sha256": "8FD58777F41F83EECBA49F31B82E31C189512DF3C08D94B0CBBFE9C00D843979"
+  },
+  {
+    "path": "src\\content\\knowledge\\reproducibility\\hdr.ts",
+    "sha256": "DB1C5A1658182B81974C3EE52DAAD395F64B1BE6C249C807F173180CDE2514C6"
+  },
+  {
+    "path": "src\\content\\knowledge\\reproducibility\\hydrology.ts",
+    "sha256": "6102A825FB2633F1146329967AD6F188C2391272D5D68CF24E0F803E1141F008"
+  },
+  {
+    "path": "src\\content\\knowledge\\reproducibility\\index.ts",
+    "sha256": "F0D8EFF2CE3668AF445EB8E7C477B60216D88923C749030ECA4377B57CD5AD65"
+  },
+  {
+    "path": "src\\content\\knowledge\\reproducibility\\trajectory.ts",
+    "sha256": "1F7625F5F9837B986895BB94BA3CA333CC425F49033A427B9003D24757FB4255"
+  },
+  {
+    "path": "src\\content\\knowledge\\specialized\\ai.ts",
+    "sha256": "B14128337798AA7F0A311EA7D0892C347D217B936E508D6C242DC499E42971AA"
+  },
+  {
+    "path": "src\\content\\knowledge\\specialized\\databases.ts",
+    "sha256": "5E3138FEDED2BB3F3E41B1B5347EB41F68A5EF4167ECA34F80268443AFB6CC36"
+  },
+  {
+    "path": "src\\content\\knowledge\\specialized\\index.ts",
+    "sha256": "B75B809582ED7CD034D66AF8873DEA69038E12F232F5C98DD4461E6753C27461"
+  },
+  {
+    "path": "src\\content\\knowledge\\specialized\\networks.ts",
+    "sha256": "31B120D6899BF6FE62C1A92C8C26D4A08B85D125F880565E41467B88F12DD643"
+  },
+  {
+    "path": "src\\content\\knowledge\\specialized\\systems.ts",
+    "sha256": "35E05C157C5713A09200B7522522F1E4D082CDA44DCA60CDAF65701E5D45D2B6"
+  },
+  {
+    "path": "src\\content\\knowledge\\systems-practice\\architecture.ts",
+    "sha256": "A340E5163E15279D7657EB6651B5A85237C09EEC6768C7108EF0946990922B4F"
+  },
+  {
+    "path": "src\\content\\knowledge\\systems-practice\\aries-checkpoints.ts",
+    "sha256": "F9E2408D2ED2917B4864E2DE1FE829BAC81B129688FCB14BDA1EC6A7BA27CC23"
+  },
+  {
+    "path": "src\\content\\knowledge\\systems-practice\\capture-exercise.ts",
+    "sha256": "B3DD3B47597DC7CB17C64253FC9B42C9F03A39DA746CDE24F24CCF2078C5BE0A"
+  },
+  {
+    "path": "src\\content\\knowledge\\systems-practice\\compiler-ssa.ts",
+    "sha256": "6074D805383E0977323AE2CD09F529CD63C11A22E869DCD0788FE9155C8AFC78"
+  },
+  {
+    "path": "src\\content\\knowledge\\systems-practice\\index.ts",
+    "sha256": "6D338EEA9C726E9A6D2B046C49F06B113A8E79DCC4E709F1999A83A96D24B03F"
+  },
+  {
+    "path": "src\\content\\knowledge\\systems-practice\\ipv6-capture.ts",
+    "sha256": "F13D6773E1292C2965D6BE51109EA339751F3588DF0453152DE5F2296F4DE50D"
+  },
+  {
+    "path": "src\\content\\knowledge\\systems-practice\\linux-io-reclaim.ts",
+    "sha256": "39D4402FC30DA6EC07758615013228B904C40272F50DE704D2E86F63C9A4DCB4"
+  },
+  {
+    "path": "src\\content\\knowledge\\systems-practice\\native-exercise.ts",
+    "sha256": "4DACE8E1E76FED1F3214B379199E55D7DCF11870B1EBA566DD6958CDFA36227C"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\advanced-review.ts",
+    "sha256": "4A722595BCB3E642EFD7681E7385E0423900C4376E8FFA0B17D010021B0138B0"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\ai.ts",
+    "sha256": "8FECB3E4B3B48E07A68D85A0F9F98AD76C1E916AE382941E5A9370ADC3FFE2D8"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\algorithms.ts",
+    "sha256": "70671B6704E21C8228269AA355BCDACCD647E7033B4B9D0B816F499B08686405"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\core-review.ts",
+    "sha256": "35526E04B62BC6E55AD18585D3B1F6FD28518C5A702C1ED9664DA9827FBEA5B8"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\coverage-700\\ai.ts",
+    "sha256": "D3BE6ED733432F217A9AA6EC9458D74156CB1EE724579A40231B09F3202B0A50"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\coverage-700\\algorithms.ts",
+    "sha256": "53DAF91C712DDF7A2ED26E4EB5289263EC0ED4B9DCD8DCA39CC7910A8154034E"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\coverage-700\\databases.ts",
+    "sha256": "7D3611E4DBA6EDAD29E577AA384FCDAE5BA90826EFBB1E40953BF974585AEBD9"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\coverage-700\\foundations.ts",
+    "sha256": "186987F033BF87EEDF33E983CF06AB0693510977891DC68A575064E1B564BF75"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\coverage-700\\index.ts",
+    "sha256": "AC932327F2BFF93C5DE2CD6B1EE9E9184CF5985CC313B64EED983996A59C956E"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\coverage-700\\networks.ts",
+    "sha256": "D844F39E04004E6E8DCFF28F5266B491283F7D6161D02A8D742C8EB1157285B3"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\coverage-700\\operating-systems.ts",
+    "sha256": "40D42026B9B2EA8E40929B44A17A65905727CD9F6601C0D93CD7A2467C56888A"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\coverage-700\\programming.ts",
+    "sha256": "A5336C0A88DE408135E5BD1E50A839CE5F00164DDF1F788792CCA93455EA311D"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\databases.ts",
+    "sha256": "0C4D9A73D77D40A729749F08C9220B14DB32FD14D066FC05F1467E6B6EBB7859"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\depth-review.ts",
+    "sha256": "4DD74AA616B8756036269B8BBC56425C2E1222A1C13B0F8D2A917C1B99FB66C2"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\foundations.ts",
+    "sha256": "43CB4F630858D53DCF088C6FE3B75170AD83C6D2F6DE75D5490B889AA3776A4D"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\index.ts",
+    "sha256": "F5289D4B1B9B5ED9D32241E18BC6021E10820B74BF0C5B9BB8964EB179E3255B"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\networks.ts",
+    "sha256": "F01FC071E96B05FBA4FD46067CEA44231AAF0D5D9756109EE5391F537621DFF9"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\programming.ts",
+    "sha256": "3DF3F88776272556CECCAECA66A5888C69B826D5E30226505C595B90DFEC7665"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\specialized-review.ts",
+    "sha256": "947301C723736CC6177DE55AA55FCDE162B1A7862F7B024C7393D5D630646F18"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\systems.ts",
+    "sha256": "2D8E0927E365204CDEB548EDB76F9D4758AAEEBEE732880177F2FB7516A90CB4"
+  },
+  {
+    "path": "src\\content\\knowledge\\teaching\\types.ts",
+    "sha256": "653C0CC678903264458A95CDD762C85D8DC7A556E3E98005C89D79EB3EBAF6CE"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\distributed.ts",
+    "sha256": "8AAD30705CF2BBB7C2A9E003F89AB2A04C6624E37C188E594A0B744D996A3672"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\embedded.ts",
+    "sha256": "BD477812C2742A60BC505D0DFE8E1202236AF7E58D1EF79D13AC330372D8D3E0"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\ethics.ts",
+    "sha256": "C9971F8E53C48AD32F95495C31BE8B9AA113FB436529685B55CA9D00EDCE8CAE"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\flow.ts",
+    "sha256": "26DA80CB4C97B495037851720E47E26472824B5E390CDA24A00BB84001965BAE"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\graphics.ts",
+    "sha256": "A7650776F8CE78263052FC495C31F01B9B7214FBA4D150B0BEEF3BE40CB50672"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\index.ts",
+    "sha256": "FD3136A815897777C7F03912DF5AFA2D33128B46E154F5232636F5BDF5D15D1B"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\interaction.ts",
+    "sha256": "97AFBDB7EC383870E91AA238A1E4742D3CB064C9FBA166B17C7E806D1A2B5156"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\languages.ts",
+    "sha256": "EA2C355AB7C2C454A32FD3D4A7C92C98DD9A9FF56FA0D44C573DA5DFF19A9C95"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\machine-learning.ts",
+    "sha256": "622DF446735564421915E595B3625DF12616E6503CDD686FB540FE447D1FE8BF"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\parallel.ts",
+    "sha256": "319E82BB41484794742A03CD9128DFBDBB9561B2A02A4C270574267B7DBBCD5D"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\retrieval.ts",
+    "sha256": "A7A1C20A33C0FA81F47FFE1CBB3D83DD54AC56FC172383EB828C0A5333227794"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\signals.ts",
+    "sha256": "04C5ABC97E1D92E91710425CCE3276FE026286A2C308029723228874CE044057"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\theory.ts",
+    "sha256": "BA8A3FAA6A50713A029EB9777A0B0E36F3C784F88616D79B98C2EF9CAF565228"
+  },
+  {
+    "path": "src\\content\\knowledge\\undergraduate\\wireless.ts",
+    "sha256": "C8EA538F46D109985022D7BC5025F82B548A4BBECA05E534D3DF0B7BAA5A409E"
+  },
+  {
+    "path": "src\\content\\knowledge\\validation-followup\\graphics.ts",
+    "sha256": "997CC108B7043C5C48D271FB95060661A2AD5CD4C733FEE245FCAE8AD70A8DD1"
+  },
+  {
+    "path": "src\\content\\knowledge\\validation-followup\\index.ts",
+    "sha256": "FA4588F681698A314CF6282AAEF6E66CBC5B1CA9D1C33597D3813F5C69308BD5"
+  },
+  {
+    "path": "src\\content\\knowledge\\validation-followup\\inertial.ts",
+    "sha256": "72D4F3BAAB18C337A0D3F22556B7C2DB99FE682B3EC7E69605A9107283AEF4D0"
+  },
+  {
+    "path": "src\\content\\knowledge\\validation-followup\\replays.ts",
+    "sha256": "D9578D252E8CAFECD72146DA08FBCA4AAA1E81AF554410688A42D13782F62961"
+  },
+  {
+    "path": "src\\content\\knowledge\\validation-followup\\stations.ts",
+    "sha256": "DF277F47C058382A14254E9AE7460E0033885D60F6CB82B7092D4921DC6A7A1F"
+  },
+  {
+    "path": "src\\content\\knowledge\\validation-followup\\video.ts",
+    "sha256": "C06A141AF1CBA6DC799F47E94000F546074C9DD28B68C6A2015C0AA0ABB5865C"
+  },
+  {
+    "path": "src\\content\\knowledge\\verification-labs\\coverage.ts",
+    "sha256": "5DB30E3D3C4867C19A2B322588858666D6F726ED7C8984CD37BFAF1DAB247764"
+  },
+  {
+    "path": "src\\content\\knowledge\\verification-labs\\graphics.ts",
+    "sha256": "5E6A6CC3A714F3BB8D1618A3002F727093571EC1D05613431372F3F78EF75231"
+  },
+  {
+    "path": "src\\content\\knowledge\\verification-labs\\index.ts",
+    "sha256": "7B197A9D081CB3BBA0C8362F1E77030B07F29E16FAE3B12B4DD3269E9EA48445"
+  },
+  {
+    "path": "src\\content\\knowledge\\verification-labs\\replays.ts",
+    "sha256": "C4C2933394CCD34A00D25C894D841384FDF81E5276AFE021217ADDAFB0F01F1C"
+  },
+  {
+    "path": "src\\content\\knowledge\\verification-labs\\video.ts",
+    "sha256": "1826D50EA791BBD971C5F790EEC392642F9770103415065369F3100AE687CEAF"
+  },
+  {
+    "path": "src\\content\\knowledge\\verification-labs\\vio.ts",
+    "sha256": "450D5BCC046B69F34A7175A283BB32972D7FDD75A115F5823EDCB032C30D7653"
+  },
+  {
+    "path": "src\\content\\lessons\\adjusted-rand-label-permutation.ts",
+    "sha256": "D7551FC06626E098D7AF6C0C81ADD26372926B3EB5D04ED045922A700F1CC68F"
+  },
+  {
+    "path": "src\\content\\lessons\\aggregate-distinct-fanout.ts",
+    "sha256": "F9C95B550F996AAB41FC17BD58B408C928E82853A72D3389A8C203957F1C31E8"
+  },
+  {
+    "path": "src\\content\\lessons\\array-indexing.ts",
+    "sha256": "FBB3B0A942493BE41AF3BA92A5C36F5A25715BA6C1192F3B32D40CB96D51848E"
+  },
+  {
+    "path": "src\\content\\lessons\\asymptotic.ts",
+    "sha256": "F8CCD9A31257645E52C778CFD4B5782460B45F352B6066F56109204470DF3751"
+  },
+  {
+    "path": "src\\content\\lessons\\b-plus.ts",
+    "sha256": "C4AF1C02BF2A97C606B10F1B6723D02D9C0B231D9EBC2711E77C887BE593663C"
+  },
+  {
+    "path": "src\\content\\lessons\\bayes-rule.ts",
+    "sha256": "4795BA2942006E2F90FBDEE97D7E75C5E6499C3BB8887EEB8DF19B7D0A686D97"
+  },
+  {
+    "path": "src\\content\\lessons\\buffer-pool-pages.ts",
+    "sha256": "8C1A259C625B2D32B61260873AA33AE5A1C1F4E86E0CF2092B2B29837B5D7A34"
+  },
+  {
+    "path": "src\\content\\lessons\\c-allocation-ownership.ts",
+    "sha256": "D90B11B0AE85EA2644E18BD8E9FBFBAC1C5C620D7B781EC3A5641FC0CE45E1F4"
+  },
+  {
+    "path": "src\\content\\lessons\\c-allocation-size-overflow.ts",
+    "sha256": "8D7C18D8D1933650911E400720696EBBB7EED55A4115DBF2CEAC2B541365638F"
+  },
+  {
+    "path": "src\\content\\lessons\\c-pointer-lifetime.ts",
+    "sha256": "471792353B2E609F43A52C23B805DBE7F3E9908627819A04A19ECD724C445664"
+  },
+  {
+    "path": "src\\content\\lessons\\c-realloc-temporary-pointer.ts",
+    "sha256": "4C97C685FC5F5A8E7CAD5C9978970482D514C3132309C0AA5D5D94F7AF9D8289"
+  },
+  {
+    "path": "src\\content\\lessons\\c-unsigned-modular-arithmetic.ts",
+    "sha256": "784DBE157C21E4722C9366382840C48EAAD70AE31EBBDE935093D83489590F79"
+  },
+  {
+    "path": "src\\content\\lessons\\capture-filter-versus-display-filter.ts",
+    "sha256": "E7A5429E8B8B1FF459DCDA5A53849C07372937E63180A14195266E1304B71FEF"
+  },
+  {
+    "path": "src\\content\\lessons\\capture-kernel-drops-visibility.ts",
+    "sha256": "DC99C97CE2D7DA016E83F605C9C837AD38E3D66E6FFE63B13015CA0FA389276F"
+  },
+  {
+    "path": "src\\content\\lessons\\capture-model-hop-event-crosscheck.ts",
+    "sha256": "D4ADBC56B451B72D33626BAA81D411B59864B4B175711133DF025A1CE834AE1C"
+  },
+  {
+    "path": "src\\content\\lessons\\capture-select-loopback-or-egress.ts",
+    "sha256": "22B638E8F790DBA6AA4C8B2DF45AF1D3EA58BACD8FA570AC4C9F3959EDDBDB46"
+  },
+  {
+    "path": "src\\content\\lessons\\capture-snaplen-truncated-bytes.ts",
+    "sha256": "BBC998F8ADB57EAA0D3E4ACB1797E446EAF70A69092105797FFFCDC11671F5EE"
+  },
+  {
+    "path": "src\\content\\lessons\\cgroup-memory-high-reclaim-throttle.ts",
+    "sha256": "B522182718828830EB24F8D1304CA8C3CE8BF1C534E5BD9A3EB62CEF7C1F7295"
+  },
+  {
+    "path": "src\\content\\lessons\\ci-t-unknown-sigma-df.ts",
+    "sha256": "7B1B171510E1CD5E3A35CD9AC639BE4714E9EB915250CA0FAE9DD7D4FA32A5E9"
+  },
+  {
+    "path": "src\\content\\lessons\\ci-z-known-sigma-halfwidth.ts",
+    "sha256": "33F2C89180A891E481EAC44D871CF9FFD7D7FE413383999BE6F7C2EEBAD8081D"
+  },
+  {
+    "path": "src\\content\\lessons\\cidr-prefix-match.ts",
+    "sha256": "EF5BD5CD2D0A3B39B9AA1D0EA9BFF73AE2D9754251EF33203581D5EF7D1E2A3C"
+  },
+  {
+    "path": "src\\content\\lessons\\columnar-analytical-scan.ts",
+    "sha256": "9C8588DFD9D7B16124237018B214B9228A851B819A112C7BC96542F67C0CA963"
+  },
+  {
+    "path": "src\\content\\lessons\\comparison-sort-decision-tree.ts",
+    "sha256": "850A9C2199880CB21556F80957FD956C0956C8E57B981C0ECE062C646E731FC0"
+  },
+  {
+    "path": "src\\content\\lessons\\conditional-expectation-tower.ts",
+    "sha256": "0CCB1C55B0E97569E09F78DB1F6C7552543808A4BB98FE65DA0214BAE43A1056"
+  },
+  {
+    "path": "src\\content\\lessons\\conditional-independence-groups.ts",
+    "sha256": "B4B106BBC65E62B9CE1B6C38239A80B9B363E8D63212FD4ACF989A92585B5C29"
+  },
+  {
+    "path": "src\\content\\lessons\\confusion-matrix-miss-types.ts",
+    "sha256": "B966D7A3AAB0C0884C9D03007FF18D8390A4742D89CA6E05184036A8FC03B1EC"
+  },
+  {
+    "path": "src\\content\\lessons\\constant-folding-language-rules.ts",
+    "sha256": "8B9718B3E33C00098E7C4CF8CA54260F1B26F70775DCDD802EA2A239F16835D3"
+  },
+  {
+    "path": "src\\content\\lessons\\counting-sort.ts",
+    "sha256": "29E42F11020B68F501B5FA05FCD6576C7BDE96B2F54C75662AD2BF239D99A4F5"
+  },
+  {
+    "path": "src\\content\\lessons\\cpu-scheduling.ts",
+    "sha256": "05F6DCF0D7EE5E7C0A1F979C9CDEA09D2822BC28DF5D4FB9929AEC17887CA2A2"
+  },
+  {
+    "path": "src\\content\\lessons\\dataflow-live-variable.ts",
+    "sha256": "BDD58FCFD2C424866CB2F3D198D3DE7B2C8723790A8D87B177B95C313235CBAB"
+  },
+  {
+    "path": "src\\content\\lessons\\dbscan-core-border-noise.ts",
+    "sha256": "AE935D540866A669B5E9A1CEA64A948F80F04A3ABC78CCBBB2703D5643D3B1DF"
+  },
+  {
+    "path": "src\\content\\lessons\\dead-code-side-effects.ts",
+    "sha256": "9623CFF24361DACF55EBC2FDCE285EC5A55874AD1C199A94475F3251498376AF"
+  },
+  {
+    "path": "src\\content\\lessons\\deadlock-avoidance.ts",
+    "sha256": "0C0BCF7D33A78713F8512A008D6E630DC42A36797799B07101A1970C0EF4FFD1"
+  },
+  {
+    "path": "src\\content\\lessons\\distance-metrics.ts",
+    "sha256": "CB88110086322832048854669BA6260EC997ACB022478A2DCC7975C950F5ABD2"
+  },
+  {
+    "path": "src\\content\\lessons\\divide-merge-recurrence.ts",
+    "sha256": "8C19D4FC036399B9A9ED372318EBC2276DD582880B02B6EADA707DB35E864CDC"
+  },
+  {
+    "path": "src\\content\\lessons\\dynamic-array-amortization.ts",
+    "sha256": "DB02F6F3DB29FA2AA32D67D2459CA2F03340EFC538C187FF69533252766F6DDE"
+  },
+  {
+    "path": "src\\content\\lessons\\dynamic-routing.ts",
+    "sha256": "7B90FF324B131816318AC56E13AF98D883F84AB724466DCC758F0201336052FF"
+  },
+  {
+    "path": "src\\content\\lessons\\fifo-belady-anomaly.ts",
+    "sha256": "8997C5F04F64D0A7AA0209C01B021FE80537E83F6104E6DAD77B124080395C67"
+  },
+  {
+    "path": "src\\content\\lessons\\gradient-descent.ts",
+    "sha256": "AC4E4E5420217079642957175D87574EB9270F2F80AB68B4F795EF99BE3A8B97"
+  },
+  {
+    "path": "src\\content\\lessons\\graph-traversal.ts",
+    "sha256": "D317F34120E7CF68521B792A5508F7557AF6CFB1334A1D8BDFC2B1134E0C3030"
+  },
+  {
+    "path": "src\\content\\lessons\\hash-collisions.ts",
+    "sha256": "51C1665F72CA8238F022CA3CFFCB43028A7E284FD7AD9B6E18634746B627664A"
+  },
+  {
+    "path": "src\\content\\lessons\\hierarchical-linkage-distance.ts",
+    "sha256": "85621790D4A547C4923C9B9BB8235C2C3BC59AE2C13E79AD3FDF9E4BDC9BFE83"
+  },
+  {
+    "path": "src\\content\\lessons\\index.ts",
+    "sha256": "927C3CA37A16B2BF9A04DD386C69B6515D93DAEAFC4CFE1277F3329A651E0EEE"
+  },
+  {
+    "path": "src\\content\\lessons\\joint-table-marginalize.ts",
+    "sha256": "64EB4BB6759C2E005F8D931BEDE1F0CCCB57E0CBC7D56E34BA7AF5B4CB829600"
+  },
+  {
+    "path": "src\\content\\lessons\\k-means.ts",
+    "sha256": "20FF9879E5A24FF7A58413137E7972F4FD95A41D8F16D1F6C7E0423684EF7593"
+  },
+  {
+    "path": "src\\content\\lessons\\kmeans-plus-plus-distance.ts",
+    "sha256": "C541CFD88E4A641AA3E03CB9A36A078F31BDB92443BD5157C127FF1E0E6F2D86"
+  },
+  {
+    "path": "src\\content\\lessons\\knn-classification.ts",
+    "sha256": "29D120FACE2727EBDB1DDCF2E0978BDBD317432DE8BE50DF407B4BB238F9E672"
+  },
+  {
+    "path": "src\\content\\lessons\\knn-feature-scaling.ts",
+    "sha256": "61A7202E016C32F1C7BB791DA83322AFCCE04D02715416ABAF45C004E2AEB199"
+  },
+  {
+    "path": "src\\content\\lessons\\linux-mglru-generation-aging.ts",
+    "sha256": "A00DCC1B7363CEB0F2652ACC5E4C8160088AF454FA6B141DDF17E7C8BE4D037B"
+  },
+  {
+    "path": "src\\content\\lessons\\linux-reclaim-case-across-three-metrics.ts",
+    "sha256": "1DB0DA38F637E7786B6C3098DEA283C115FDF2DA86FFBD4D99779D81A9EB8256"
+  },
+  {
+    "path": "src\\content\\lessons\\linux-reclaim-refault-working-set.ts",
+    "sha256": "CDD6148671EB2EE937A39C40B36F556ECEFC5BF841A29B1C715273F06480963A"
+  },
+  {
+    "path": "src\\content\\lessons\\lru-stack-distance.ts",
+    "sha256": "87AF2C5DD3ABBF5345D6C1AE72BD3D5ABA4C0A5C07FB28384373DE9001C66407"
+  },
+  {
+    "path": "src\\content\\lessons\\master-theorem-balanced-case.ts",
+    "sha256": "9BD83D54EB41C6D3B72A127F64F79E8BA26260F13BB4CF3C97F697D943BFF2E8"
+  },
+  {
+    "path": "src\\content\\lessons\\memory-allocation.ts",
+    "sha256": "DAF14329AFDA988700A920313CA2938E0C518CD61561E00829DB3E6C70327EA7"
+  },
+  {
+    "path": "src\\content\\lessons\\network-transmission.ts",
+    "sha256": "B4A156B117B32524706E34FE56A50EBF0E1A09BB382954B0AE53930151A6D85F"
+  },
+  {
+    "path": "src\\content\\lessons\\olap-ratio-of-sums.ts",
+    "sha256": "08A6B62E322F17FCC391A1428A675BC9ED683DA23414667ED0E0C4283B4CA1C6"
+  },
+  {
+    "path": "src\\content\\lessons\\outer-join-on-where-predicate.ts",
+    "sha256": "67863ED6C0F330E528B9BB0FED35CEE98EB183099F0A7E27B5C590C8300B9770"
+  },
+  {
+    "path": "src\\content\\lessons\\page-replacement.ts",
+    "sha256": "FD7A9FA34067E922D24DDE161B7332B0E7C7B5298E705602AB82BEF00700A692"
+  },
+  {
+    "path": "src\\content\\lessons\\pathfinding.ts",
+    "sha256": "A56BC762C18041E9574BEAADDF82E0FBE5531254DA884CCB82A6A673750F36E9"
+  },
+  {
+    "path": "src\\content\\lessons\\per-hop-delivery-probability.ts",
+    "sha256": "0C7BB620D3B768BC0B6B4AE1ED36F11F7FAA046911176D85F40A451A79B9AEEA"
+  },
+  {
+    "path": "src\\content\\lessons\\precision-recall.ts",
+    "sha256": "21D782EE51C39DB8C22279E75BB11C34A1908FC9A47A78D4E193979075E064BA"
+  },
+  {
+    "path": "src\\content\\lessons\\radix-lsd-stable-pass.ts",
+    "sha256": "259B8027C46DC46C0A4E5C5A0CB43BA6525A2EAFF86D7C17DED43B271ED349FD"
+  },
+  {
+    "path": "src\\content\\lessons\\recursion-stack.ts",
+    "sha256": "AAE79EF024A240E05EF59BF4690BE0AA3D978E91DE60505B89A8B25C337FA662"
+  },
+  {
+    "path": "src\\content\\lessons\\relational-selection-projection.ts",
+    "sha256": "99E722C2FE7467650F369C28A61FDF1224041B42B0155F013797CD40A46A83DB"
+  },
+  {
+    "path": "src\\content\\lessons\\silhouette-cluster-score.ts",
+    "sha256": "C7646096B52A5474B95F8FE75C52F1832807FBCA1F8DB8FE3629270688C801EB"
+  },
+  {
+    "path": "src\\content\\lessons\\sorting-stability-records.ts",
+    "sha256": "4081BF8081DFB930319856366D8D6DFA4DA69554E38E4EEA57980C3D9D07F083"
+  },
+  {
+    "path": "src\\content\\lessons\\sorting.ts",
+    "sha256": "BD4A18AAB61D262C2A7CC867A29896664C4FEEBD1CED4FA5C2E16F03EAFED18D"
+  },
+  {
+    "path": "src\\content\\lessons\\sql-having-group-filter.ts",
+    "sha256": "8E9EDC0ABE7641657CFC6C553CFD321E509B868AEA439CD16BA56A1375A7CB23"
+  },
+  {
+    "path": "src\\content\\lessons\\sql-inner-left-join.ts",
+    "sha256": "2E5DEEED63E6A20B40EE3107A2D944D9C0CD41AEAE75DCED23304C5EB37BF5F6"
+  },
+  {
+    "path": "src\\content\\lessons\\sql-rollup-subtotals.ts",
+    "sha256": "42C15C91A4852BBBDBF122A8508BD2B62F80E97015E56C543E0D99456DB1D0B6"
+  },
+  {
+    "path": "src\\content\\lessons\\stable-merge-sort.ts",
+    "sha256": "B9383AF744CE25FED6BAE52F641FC7B32C0444C8F00CCAA444EC4B496DEAE610"
+  },
+  {
+    "path": "src\\content\\lessons\\standard-error-mean-sqrt.ts",
+    "sha256": "4116D22AFEAD778C4134090D9AACFF01F0F5AE8CCB352DA08A38B658515803E3"
+  },
+  {
+    "path": "src\\content\\lessons\\stratified-sampling-weighted-mean.ts",
+    "sha256": "38762F4527B82728809E699206E41BADCBA9A07D17D967B035E214D1B4F93AA6"
+  },
+  {
+    "path": "src\\content\\lessons\\tcp-congestion.ts",
+    "sha256": "480DC5D1B1AD04025A19685A2EEC12FAE306146AF01BB11FD89C296F87432C8C"
+  },
+  {
+    "path": "src\\content\\lessons\\tcp-rto-backoff.ts",
+    "sha256": "992D4516B47357F5652677E25E713C3519B1CDC6F46473D226D0AB8A3E7C5E08"
+  },
+  {
+    "path": "src\\content\\lessons\\tcpdump-one-sided-capture.ts",
+    "sha256": "6D591B5590A81ED28EA2F5CAB4E92304E754333BA4F78D4ABCB9FAB71841BA38"
+  },
+  {
+    "path": "src\\content\\lessons\\total-probability-partition.ts",
+    "sha256": "872B2AE52443D95E27F415431D2C959219990F00FC7D08E681B59F3392356D42"
+  },
+  {
+    "path": "src\\content\\lessons\\transaction-concurrency.ts",
+    "sha256": "820B97EBE87972E7D27A0538C21CF803CB5980756B1C454C28C8398A875C1896"
+  },
+  {
+    "path": "src\\content\\lessons\\translation-cache.ts",
+    "sha256": "7229308418873D3E77B35A10432496F831501715C9A54B972914F5281E38179C"
+  },
+  {
+    "path": "src\\content\\lessons\\tree-traversal.ts",
+    "sha256": "5C30C88A29AEC2A8F658D08E24BF550FA30D47A52427C78985A4C90C694A29CE"
+  },
+  {
+    "path": "src\\content\\lessons\\type-check-implicit-conversion.ts",
+    "sha256": "71506F39BC0DDEABC5942784FF49C8838C0CDA574DA1BBD7B184DB045EEBBE5C"
+  },
+  {
+    "path": "src\\content\\lessons\\types.ts",
+    "sha256": "032F3E44A17B3CAA1393427B71BD2DA0856E51F7BC70F1B77F0F2DC81F823662"
+  },
+  {
+    "path": "src\\content\\lessons\\virtual-pages.ts",
+    "sha256": "1B809456E77441FBA16D75EEB8F00259B0ECE9D723E0F02D4AFC6226481DF4DF"
+  },
+  {
+    "path": "src\\content\\lessons\\working-set-thrashing.ts",
+    "sha256": "9A3377A902F588C2AA5204D488C639688846B99E20613F6E0F8ECCF3AA96BF1E"
+  },
+  {
+    "path": "src\\lib\\aiEventStream.ts",
+    "sha256": "81759E8E884FC1A5F215901295B439B541D8AB887304792B7181AC5231C92F13"
+  },
+  {
+    "path": "src\\lib\\aiHttp.ts",
+    "sha256": "DA879F362BEF1766BCB93B7774B9A2F66C30B2C350BD777652300C8C5B3EE164"
+  },
+  {
+    "path": "src\\lib\\aiRateLimit.ts",
+    "sha256": "F84362383CE6DDA0821D114B073945675334C1EDCDB4AF0EEEE8B2E9597F6D35"
+  },
+  {
+    "path": "src\\lib\\aiSettings.ts",
+    "sha256": "8E9B55BF18C3610071C32A248ECEB32B26030F95BA9C98D5B3AF39DB50BE99C2"
+  },
+  {
+    "path": "src\\lib\\arloIntegration.ts",
+    "sha256": "FC74099EDC6B06C0EF777AAA43F9E0B9F5ADA44EF0BCCE37635F43DC8B2462E9"
+  },
+  {
+    "path": "src\\lib\\auth\\backchannel.ts",
+    "sha256": "BA60947FD6E5E56D4BB2E4EFA60E4578426D999BD614F8F6CD7272168B730050"
+  },
+  {
+    "path": "src\\lib\\auth\\config.ts",
+    "sha256": "ECCD9CA677448B80A1D86DD49061396588DEB23768F47BD897D21A15F7CC9FE7"
+  },
+  {
+    "path": "src\\lib\\auth\\local.ts",
+    "sha256": "D18B04F994CB00DE40ED56617DFF5352189A393395CD8876E50F046BAB82CA28"
+  },
+  {
+    "path": "src\\lib\\auth\\return-path.ts",
+    "sha256": "54D0863F79E5F1BB3CDDE90FF7FC04F50D22A267838472D9C957E37117728472"
+  },
+  {
+    "path": "src\\lib\\auth\\server.ts",
+    "sha256": "CC434EDC3A2CD0F8FC0F12EF6BA56BC08B4647ED9FEC55BB0489CFB42D837C79"
+  },
+  {
+    "path": "src\\lib\\courses.ts",
+    "sha256": "383EE065572CFDE143F7E5E73D976FD4E7305B49F196C33F67EF7733598AA194"
+  },
+  {
+    "path": "src\\lib\\creatorCapabilities.ts",
+    "sha256": "9E047703B69A904D45991E7DA3FD947C5DB07FA3BE3209E53231E6D89CEF48D6"
+  },
+  {
+    "path": "src\\lib\\curriculum.ts",
+    "sha256": "CFCA442FD55A8C4EBCC3DDD30CFD954079D2C05B867AF82D0EA120EF98A9794B"
+  },
+  {
+    "path": "src\\lib\\experimentAgent.ts",
+    "sha256": "7C83A17DF40556D280AB5F9806E2ECD787ADF50FE0A54CBB15217FA8A7E5E00D"
+  },
+  {
+    "path": "src\\lib\\experimentCreator.ts",
+    "sha256": "D7074AE53AED5B4115A8465F2A7705575FC1886F825E6AB81822AE3D2A8949C5"
+  },
+  {
+    "path": "src\\lib\\experimentEngines.ts",
+    "sha256": "4F3A5D38CF551C068ECAEB15B81E2E162FAB5C59256CE9352B0FB4CEA7FB5AC8"
+  },
+  {
+    "path": "src\\lib\\experimentQuestions.ts",
+    "sha256": "2477A2FCC061ECA360853A812946AD7C61520316B72FD3651F43A679E700259E"
+  },
+  {
+    "path": "src\\lib\\experiments\\bPlusTree.ts",
+    "sha256": "0DB403CAF2F53EE96E613165831B275FF8A430CDAF48F92E103003A2826FD9F8"
+  },
+  {
+    "path": "src\\lib\\experiments\\curriculumAI.ts",
+    "sha256": "82ADDE4B838D905AB89159548835BAC7344553F7689265A89C3BB70E79AED114"
+  },
+  {
+    "path": "src\\lib\\experiments\\curriculumAlgorithms.ts",
+    "sha256": "9C597D379205ACD0D09ED1C54EB611AE92810C94167A0A126BE1BD0136FD0EDF"
+  },
+  {
+    "path": "src\\lib\\experiments\\curriculumDatabases.ts",
+    "sha256": "ACCFB68BC4B3E5E4AAD2AF037B22CB52314436BB59D1E17DBB5FFD703D25E4F0"
+  },
+  {
+    "path": "src\\lib\\experiments\\curriculumLab.ts",
+    "sha256": "F84EC79ACF0EEAD0085CEB00CB78363D29D73CFB8F1A0537BCEF8F26815DBAB0"
+  },
+  {
+    "path": "src\\lib\\experiments\\curriculumLabs.ts",
+    "sha256": "727ADADAE4D6054B8F5E758B1EBE6AA0930668916350B52C2CD88A2D4DFA91C6"
+  },
+  {
+    "path": "src\\lib\\experiments\\curriculumNetworks.ts",
+    "sha256": "96B5DB932B8597C32F357E39B8CB49AC8A5DD9ACDEBFCC966918FA8FF0F5C090"
+  },
+  {
+    "path": "src\\lib\\experiments\\curriculumProgramming.ts",
+    "sha256": "3802F2FABF6E3FDD584B08FDBB244CFA42721C81A2420A4D6B3E2AFBA35F1C0A"
+  },
+  {
+    "path": "src\\lib\\experiments\\curriculumSystems.ts",
+    "sha256": "CD696FF6E3A9A72F86681C4C9768FCFD0521876033258F4BD957919D3AEA65CD"
+  },
+  {
+    "path": "src\\lib\\experiments\\deadlockAvoidance.ts",
+    "sha256": "7AD597D348EB1FA3436CF844755D83E36776AED52D39C14FE9A1F694838EA8E8"
+  },
+  {
+    "path": "src\\lib\\experiments\\diagnosis.ts",
+    "sha256": "BB110BDFEABBCB32FA24E2BB5CE295547D25976E3CA4165FFD47DC4F3C446097"
+  },
+  {
+    "path": "src\\lib\\experiments\\dynamicRouting.ts",
+    "sha256": "D713CE4773938F71FEDBD09A2EBB7CCA119C7DD196236FE32313761D4FE40F23"
+  },
+  {
+    "path": "src\\lib\\experiments\\engine.ts",
+    "sha256": "A2B5A8D912A04C67482F94931EDBED71E40AD63C18D249D579464A7EAB07883B"
+  },
+  {
+    "path": "src\\lib\\experiments\\evidence.ts",
+    "sha256": "32E91AE425894B4E9FDF19BF8952B6E20E49C1722B0EB53F9EC208BED21D09E1"
+  },
+  {
+    "path": "src\\lib\\experiments\\evidencePosition.ts",
+    "sha256": "1321466C0EBB2490AE7BFC0696CDCFC6433F42CAB0F65E7E012196CF84153F70"
+  },
+  {
+    "path": "src\\lib\\experiments\\exploration.ts",
+    "sha256": "FA5CB7235768C91460265BABFFC3AAEA6C745556B0AEE0C25F425A05EC4F02D3"
+  },
+  {
+    "path": "src\\lib\\experiments\\gradientDescent.ts",
+    "sha256": "C99A5156E352384A2AABD932A0F890720F33FF3001476049AEC70B2BD5A4CBE3"
+  },
+  {
+    "path": "src\\lib\\experiments\\graphTraversal.ts",
+    "sha256": "5FDEF620BC57A59EBB23C63410112B43832ACADDB103ADB8F4B5D441502F31A4"
+  },
+  {
+    "path": "src\\lib\\experiments\\hashCollisions.ts",
+    "sha256": "B266479E8740DAC4C8B6D21092B576C44D56BB51378819DF145455F67E12C265"
+  },
+  {
+    "path": "src\\lib\\experiments\\keyframeEvidence.ts",
+    "sha256": "9060EF576809C5F3D644AFAE5D23A15C301481B8108F2F655D51D98BF3A985D4"
+  },
+  {
+    "path": "src\\lib\\experiments\\kMeans.ts",
+    "sha256": "F373B985B992085B21A1676327845FCA8CAF17E8005556F109AC2C1E2633A1C3"
+  },
+  {
+    "path": "src\\lib\\experiments\\knn.ts",
+    "sha256": "A06D1DBD574C133399EAB64E61CD3DBF861B103676C678C5499042C3BA9864D8"
+  },
+  {
+    "path": "src\\lib\\experiments\\memory.ts",
+    "sha256": "F8672434E856F0058509466F0F59DCF828DC0C0F8AD409128A3FBB14F74076AF"
+  },
+  {
+    "path": "src\\lib\\experiments\\memoryAllocation.ts",
+    "sha256": "1DA9796BD9A09BFFB79782AE56ACB8D61C8F3A886696AC561A1D457DBBB6BBC2"
+  },
+  {
+    "path": "src\\lib\\experiments\\network.ts",
+    "sha256": "F1059E567FA5C5C0F14AF557B10044FACAEBBB029CD578AC1D504ED5BA2C0011"
+  },
+  {
+    "path": "src\\lib\\experiments\\pageReplacement.ts",
+    "sha256": "7829813456640B1EB8BF0823A3B0BBDCA6469357D5A633C521B3D1B1CA9513C9"
+  },
+  {
+    "path": "src\\lib\\experiments\\report.ts",
+    "sha256": "88D90B1E77B2C5082389B838A8745A8DFC8369BDC2CABB0EB7715005EDB4E57A"
+  },
+  {
+    "path": "src\\lib\\experiments\\runComparison.ts",
+    "sha256": "E5B0AA24BEC178E06727569AE49650D1EDE59F327EF5DBD63DBBAA511260C56A"
+  },
+  {
+    "path": "src\\lib\\experiments\\runEvidence.ts",
+    "sha256": "DF706C8510F19259D1EBA0A4FEBE42BA52ECF93BF18D18092E31FBC93C44C009"
+  },
+  {
+    "path": "src\\lib\\experiments\\scheduling.ts",
+    "sha256": "5D22C8F377D654FD6A6ED5FCCE509E4D0CB5A9650C38CA9E83E3E98C929B4571"
+  },
+  {
+    "path": "src\\lib\\experiments\\sorting.ts",
+    "sha256": "18A8460F76FFF0C70D4F327F360B8755D6FA5545928D4B5A40C8F03C65C0638C"
+  },
+  {
+    "path": "src\\lib\\experiments\\tcpCongestion.ts",
+    "sha256": "0914F4F8DD8DE8B13E3C8C972DE30F6952770567D9C7E622D17D0F4B9692867D"
+  },
+  {
+    "path": "src\\lib\\experiments\\transactionConcurrency.ts",
+    "sha256": "A147764176BF1BBBAED0614818D291E0DD3D8F3724A791B9BE7A8FC3573AABED"
+  },
+  {
+    "path": "src\\lib\\experiments\\treeTraversal.ts",
+    "sha256": "3C53283AEF1C79EC7A516E63083640F98CC7E84E58CD66CE7F81AE718B02634D"
+  },
+  {
+    "path": "src\\lib\\knowledge.ts",
+    "sha256": "E692E65D79B006D02DE0F3C2B143FF234B66347B2DFBFFE3F12CFF3351E1251E"
+  },
+  {
+    "path": "src\\lib\\knowledgePractice.ts",
+    "sha256": "314C061F223714A30B7C4E46EB27D56FA4C03D9008A25EFF820EAE88FB4DECD0"
+  },
+  {
+    "path": "src\\lib\\knowledgeSearch.ts",
+    "sha256": "B54682EB46FA8073667D2DDA3E2B9AC5D1E9C2FBEA09C767ECE08D7BD7064CD5"
+  },
+  {
+    "path": "src\\lib\\learningPath.ts",
+    "sha256": "CFEA71806690B5E4138D87B49F42BC0D3C13B99BDB0C6AF57BC1FEF28AF46054"
+  },
+  {
+    "path": "src\\lib\\lessons\\growth.ts",
+    "sha256": "73758B66889144D8A776BDB9F588C14399B5D814AABF1A0173484C02F3AB589C"
+  },
+  {
+    "path": "src\\lib\\lessons\\teachingModels.ts",
+    "sha256": "9DE109DA05612B86975C8309E1243C27E218023F79EAD308D460CD8C357C5E8C"
+  },
+  {
+    "path": "src\\lib\\lessons\\teachingModelsAnalysisCases.ts",
+    "sha256": "E1E0801B1A6AC18B159007894D044E59C788E3A91C455771B43DF32F80CCCAEE"
+  },
+  {
+    "path": "src\\lib\\lessons\\teachingModelsComparisons.ts",
+    "sha256": "5FA97C9F1DE99E3C7977EF8B2F99EC49B7C165A1A9D79949C2C9E2270A5513CA"
+  },
+  {
+    "path": "src\\lib\\lessons\\teachingModelsCoreContinuations.ts",
+    "sha256": "D98FF96CC35DB0B9C1B867150954D88512CB86AA69DCB86071D07AA0684367E4"
+  },
+  {
+    "path": "src\\lib\\lessons\\teachingModelsDbAi.ts",
+    "sha256": "355E17AEF2FB8DED1D84F5B8C89BD5C8D5DD7BC0728ABD40CDC8099DCF6AFD5F"
+  },
+  {
+    "path": "src\\lib\\lessons\\teachingModelsNetProgramming.ts",
+    "sha256": "9E7EB9F5DA893E11CF6152A7425B89BD4792542319FBAEA0FAB44897A75A0D82"
+  },
+  {
+    "path": "src\\lib\\lessons\\teachingModelsTopicFollowups.ts",
+    "sha256": "EAEEC17FBF04CB84E9F7808330CE58E80E06E81210508D2790DD16C8D4FEEB92"
+  },
+  {
+    "path": "src\\lib\\lessons\\teachingModelsTraceComparisons.ts",
+    "sha256": "81E5CF3BD836EB3F37FD783C5393A5304A9F0F557A6A084AA353CBEB39AD119B"
+  },
+  {
+    "path": "src\\lib\\lessons\\teachingModelsWorkedCases.ts",
+    "sha256": "A70E79DBDC32B6F8506F6369C702B043F30A3E6AE9548C413D8C97C38D3C65B1"
+  },
+  {
+    "path": "src\\lib\\navigation.ts",
+    "sha256": "B00C0BDD843D95DABC36EF23B9790CAE5EA924B564044979B12EDA47913EF9AB"
+  },
+  {
+    "path": "src\\lib\\pathfinding.ts",
+    "sha256": "98F9FE8319726AE0E78F2A78DEA39B908E00AD30D596A6FF50BE2BC87D001D57"
+  },
+  {
+    "path": "src\\lib\\platformAI.ts",
+    "sha256": "591C4AB34A0DCC8EC060683753A6D6E551D15A1ED3D9C96E33E13555906C4447"
+  },
+  {
+    "path": "src\\lib\\platformQuota.ts",
+    "sha256": "149CF1044C58ABC76D9C70224817922A63A3868BA3BD538D08DCCEE73DA1907B"
+  },
+  {
+    "path": "src\\lib\\quickStart.ts",
+    "sha256": "384F9516FF3B8A4C61539000EA70FAF18DA1845C41DBF972DBA86D9201CA2E4D"
+  },
+  {
+    "path": "src\\lib\\server\\agentTools.ts",
+    "sha256": "D91DCB2D6E8A6A5F7C7FFB0BD47FC43FADD559058EA06ECB90AA15E359C2F2C1"
+  },
+  {
+    "path": "src\\lib\\server\\aiCredentialSession.ts",
+    "sha256": "C5FE41DF14C933D665CC84F5AD8D653AAD62B10A6862FC73985BCC22871E9589"
+  },
+  {
+    "path": "src\\lib\\server\\aiProvider.ts",
+    "sha256": "D14B58AC90454FC983A4F1C2FDD161CBBF9AC22D38C79770C834B109A6C334FA"
+  },
+  {
+    "path": "src\\lib\\server\\businessDatabase.ts",
+    "sha256": "9B918A85755519327C8C4B124FC89063A81FDE4845497B0EF291DA58ABCF1533"
+  },
+  {
+    "path": "src\\lib\\server\\businessIdentity.ts",
+    "sha256": "C38758772B90B7279426548A2C15024C53706D2E05BE6A9DD7EDE884AEF7387B"
+  },
+  {
+    "path": "src\\lib\\server\\businessRequest.ts",
+    "sha256": "AE88335C9B0823EE15A4A4337B811FD237EB73D7CF26215CC7560431E797FE36"
+  },
+  {
+    "path": "src\\lib\\server\\businessStore.ts",
+    "sha256": "C09D849A833CAB9C71EAF0D3B7E34B43C90476AB7D0F4AE1FAFAC1F7CF1DD514"
+  },
+  {
+    "path": "src\\lib\\server\\creatorAI.ts",
+    "sha256": "8B6E64DC0E8C471A8B20C1C64D9F46715B404A5DEE96E6721665CFFBDDE7A045"
+  },
+  {
+    "path": "src\\lib\\server\\experimentAgent.ts",
+    "sha256": "C13E08BC8E7ACB2ADECEF86D409CDC1CE4B38C3B2FD8AE3177C5B757A899AE07"
+  },
+  {
+    "path": "src\\lib\\server\\experimentAI.ts",
+    "sha256": "E61A840219AC9C53BEC88E0D98B744CFF3FC2D8E466E894CF989097312D4607B"
+  },
+  {
+    "path": "src\\lib\\server\\experimentContext.ts",
+    "sha256": "8B1AFF35DD12CD2452B3F317B815B5DC51507DFDF51C82E34D604208153FC229"
+  },
+  {
+    "path": "src\\lib\\server\\experimentExploration.ts",
+    "sha256": "C24EF0A90926847277E180CF0202087360110AC72066E29021185656B9BBA108"
+  },
+  {
+    "path": "src\\lib\\server\\experimentRecords.ts",
+    "sha256": "45BF86DCCAF6F00CEC2BACEB9016355A0446A382BB2B45F678C4505316AD1DC2"
+  },
+  {
+    "path": "src\\lib\\server\\localRecords.ts",
+    "sha256": "4222E50AE2B1BB654B8A09D8EBA0D0A82FBFE117DA66AFD2FEAB20722148B63B"
+  },
+  {
+    "path": "src\\lib\\server\\ownershipCheck.ts",
+    "sha256": "A12E6202A02F519EEB6D26842AE275E6FACC1991B9B4C898B32963DE304DC87F"
+  },
+  {
+    "path": "src\\lib\\server\\ownershipCheckPage.ts",
+    "sha256": "0B911CBF565CCD929DBDCD24739A3AE53C4DCA9E9E4A43ABC813815BAF2EE511"
+  },
+  {
+    "path": "src\\lib\\server\\ownershipSession.ts",
+    "sha256": "C46F8CA176BE902414CD0D45255825AB7EEBF3381B1A7A18A87BDC1DB11FC6EC"
+  },
+  {
+    "path": "src\\lib\\server\\platformLimits.ts",
+    "sha256": "A3156854EF9188F05BEE164E5BA68FEF4D967A75BDC722995D95243B222B2953"
+  },
+  {
+    "path": "src\\lib\\server\\siliconflowPricing.ts",
+    "sha256": "C5B80FAC4AAD502A4A56407163AD917B31B1319FECEA278F4C26A70048E36372"
+  },
+  {
+    "path": "src\\lib\\temporaryAI.ts",
+    "sha256": "0E59F413FB1A0C67BF058A8459F27F0B075AC0C1B88217FC87EC78E87B4C5291"
+  },
+  {
+    "path": "src\\lib\\tutorReply.ts",
+    "sha256": "0B0A611D714E655AB39C5E161007615E605595815FB64B13287CD0D99F4D27BC"
+  },
+  {
+    "path": "src\\lib\\workbenchHistory.ts",
+    "sha256": "F72B3F1640EF5B1FC845C4B36946679C2754F5D963C441E2E47995D994392B49"
+  },
+  {
+    "path": "src\\proxy.ts",
+    "sha256": "9CD481F7EDC5671EE0E0965D0547AB9DD83F97108F207683D00B40B71C49B8C3"
+  },
+  {
+    "path": "src\\store\\labStore.ts",
+    "sha256": "9AAFDE0773BEAFBF4DA69E8CFF2E10F0D54FCA9B8C91B2D5F078E614F100268B"
+  }
+]

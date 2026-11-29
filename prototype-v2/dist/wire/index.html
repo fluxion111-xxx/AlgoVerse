@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#191c1e" />
+    <title>智算万象 · 探索</title>
+    <link rel="stylesheet" href="wire.css" />
+  </head>
+  <body>
+    <a class="skip" href="#content">跳至正文</a>
+    <header class="bar">
+      <a href="#/home" class="wordmark">AlgoVerse <span>智算万象</span></a>
+      <nav aria-label="主导航">
+        <a data-nav="home" href="#/home">探索</a
+        ><a data-nav="library" href="#/library/cs3-course">知识馆</a
+        ><a data-nav="lab" href="#/lab/join">实验室</a>
+      </nav>
+      <button id="search" aria-label="全站搜索">
+        <svg aria-hidden="true" width="19" height="19">
+          <use href="../assets/icons.svg#search" />
+        </svg></button
+      ><button id="menu" aria-label="打开更多入口">菜单</button>
+    </header>
+    <main id="content" tabindex="-1"></main>
+    <footer>
+      <span>智算万象 · 布局与节奏预览</span
+      ><a href="sample.html">首页动效样片</a><a href="mobile.html">手机预览</a>
+    </footer>
+    <dialog id="lookup">
+      <div class="dialog-head">
+        <h2>全站搜索</h2>
+        <button data-close>关闭</button>
+      </div>
+      <label
+        >搜索课程、知识点或实验<input
+          type="search"
+          id="query"
+          autocomplete="off"
+      /></label>
+      <div id="hits"></div>
+    </dialog>
+    <dialog id="extras">
+      <div class="dialog-head">
+        <h2>更多入口</h2>
+        <button data-close>关闭</button>
+      </div>
+      <a href="http://localhost:3000/ai-tutor" target="_blank" rel="noopener"
+        >主站 Arlo 助教</a
+      ><a href="sample.html">观看首页样片</a><a href="mobile.html">手机预览</a
+      ><a href="../index.html">上一版原型</a>
+      <p>练习中心 · 筹备中</p>
+      <p>个人空间 · 筹备中</p>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

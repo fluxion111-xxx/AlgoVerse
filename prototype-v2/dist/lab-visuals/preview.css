@@ -1,0 +1,51 @@
+/* A query result strip and a record trace share the bench's ink and type. */
+#lab-list.instrument-bank { display:grid; grid-template-columns:minmax(245px,.83fr) minmax(0,1.4fr); align-items:start; gap:clamp(24px,5vw,92px); margin-block:28px 46px; }
+#lab-list .sample-station { min-width:0; color:#e8edef; }
+#lab-list .sample-station:only-child { grid-column:1/-1; max-width:800px; width:100%; }
+.sample-station header small,.sample-station .sample-run { font-size:13px; letter-spacing:.035em; color:#b8c6cc; }
+.sample-station h3 { margin:5px 0 20px; font-size:clamp(23px,2.2vw,35px); line-height:1.25; letter-spacing:-.055em; font-weight:560; }
+.sample-station .sample-run { display:inline-block; padding:5px 0; margin-top:13px; border-bottom:1px solid #81949e; color:#e8eff1; }
+.sample-station .sample-run:hover { border-color:#e4e9eb; }
+.sample-station button { background:transparent; color:#afbdc4; border:0; border-bottom:2px solid transparent; padding:6px 9px; min-height:36px; cursor:pointer; }
+.sample-station button[aria-pressed=true] { color:#f2f6f6; border-bottom-color:#c5d2d7; }
+.sample-station button:focus-visible,.sample-station input:focus-visible,.sample-station a:focus-visible { outline:2px solid #d4e0e4; outline-offset:3px; }
+.join-switch,.merge-rules { display:flex; gap:5px; align-items:baseline; font-size:14px; }
+.join-switch span,.merge-rules span { margin-right:7px; color:#b9c6cd; }
+.join-clause { margin:5px 0 13px; padding:8px 0; min-height:42px; color:#b9cfda; }
+.join-clause code { font:13px/1.45 ui-monospace,Consolas,monospace; overflow-wrap:anywhere; }
+.sample-relation { min-height:9.3em; }
+.sample-relation table { width:100%; border-collapse:collapse; font-size:16px; color:#e1e8ea; }
+.sample-relation caption { text-align:left; font-size:13px; color:#afbcc3; padding:0 0 5px; }
+.sample-relation th,.sample-relation td { text-align:left; padding:5px 0; border:0; border-bottom:1px solid #b9c8ce32; font-variant-numeric:tabular-nums; }
+.sample-relation th { font-size:13px; font-weight:500; color:#b2c1c9; }
+.sample-relation :is(th,td):last-child { text-align:right; }
+.sample-relation i { font:13px ui-monospace,monospace; color:#a5b4bd; }
+.join-tally { margin:6px 0 0; font-size:14px; color:#c5d2d8; }
+.sample-station[data-sample=merge] { padding-top:22px; }
+.merge-lanes { display:block; width:100%; height:auto; max-height:225px; margin:10px 0 7px; overflow:visible; background:radial-gradient(ellipse at 54% 58%,#5b788213,transparent 70%); }
+.merge-lanes text { text-anchor:middle; fill:#bccbd2; font:14px ui-monospace,Consolas,monospace; }
+.merge-lanes circle { fill:#b8c7ce; }
+.merge-lanes .thread { fill:none; stroke:#869aa4; stroke-width:2; stroke-opacity:.8; }
+.merge-lanes .thread-1 { stroke:#d1e0e1; stroke-dasharray:4 2; }
+.moving-record circle { fill:#273238; stroke:#9eafb9; stroke-width:1.4; }
+.moving-record text { fill:#edf3f4; font-size:19px; }
+.moving-record .token-id { fill:#b1c2ca; font-size:13px; }
+.merge-scrub { display:flex; gap:8px 20px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.merge-scrub label { display:flex; align-items:center; gap:13px; color:#bac8ce; font-size:14px; }
+.merge-scrub input[type=range] { padding:0; width:clamp(90px,12vw,175px); accent-color:#c0d1d7; min-height:32px; cursor:pointer; }
+.merge-scrub output { font-size:13px; color:#c8d4d9; }
+@media(prefers-reduced-motion:no-preference){
+ .merge-lanes .thread { transition:d .46s cubic-bezier(.2,.73,.18,1); }
+ .moving-record { transition:transform .46s cubic-bezier(.2,.73,.18,1); }
+ .sample-relation tbody tr { animation:join-row-in .32s ease-out both; }
+ .sample-relation tbody tr:nth-child(2){animation-delay:40ms;}
+ .sample-relation tbody tr:nth-child(3){animation-delay:80ms;}
+ @keyframes join-row-in { from{opacity:.35;transform:translateX(-5px)}to{opacity:1;transform:none} }
+}
+@media(max-width:730px){
+ #lab-list.instrument-bank { display:block; margin-block:20px 34px; }
+ #lab-list .sample-station + .sample-station { margin-top:32px; padding-top:16px; }
+ .sample-station[data-sample=merge] { padding-top:0; }
+ .merge-scrub { display:grid; gap:3px; }
+ .merge-scrub input[type=range] { width:44vw; max-width:230px; }
+}

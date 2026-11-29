@@ -1,0 +1,271 @@
+[
+  {
+    "repo": "RevealSlideshow",
+    "before": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 0,
+      "transform": "none",
+      "opacity": "1",
+      "clip": "none",
+      "active": "Pastiche Skin\n\t\t\t\t\t\tby Paul Clement\n\t\t\t\t\t\t\"A masterpiece!\" — Robert Waters\n\t\t\t\t\t\tExplore\n\t",
+      "body": 800
+    },
+    "during": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 0,
+      "transform": "none",
+      "opacity": "1",
+      "clip": "none",
+      "active": "Pastiche Skin\n\t\t\t\t\t\tby Paul Clement\n\t\t\t\t\t\t\"A masterpiece!\" — Robert Waters\n\t\t\t\t\t\tExplore\n\t",
+      "body": 800
+    },
+    "after": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 0,
+      "transform": "none",
+      "opacity": "1",
+      "clip": "none",
+      "active": "Enfilade Trees\n\t\t\t\t\t\tby Martin Quartz\n\t\t\t\t\t\t\"Amazing symmetry\" — Dan Muller\n\t\t\t\t\t\tExplore\n",
+      "body": 800
+    },
+    "runtimeErrors": []
+  },
+  {
+    "repo": "LiquidDistortion",
+    "before": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 1,
+      "transform": "matrix(1.2, 0, 0, 1.2, -600, -400)",
+      "opacity": "1",
+      "clip": "none",
+      "body": 800
+    },
+    "during": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 1,
+      "transform": "matrix(1.2, 0, 0, 1.2, -600, -400)",
+      "opacity": "1",
+      "clip": "none",
+      "body": 800
+    },
+    "after": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 1,
+      "transform": "matrix(1.2, 0, 0, 1.2, -600, -400)",
+      "opacity": "1",
+      "clip": "none",
+      "body": 800
+    },
+    "runtimeErrors": []
+  },
+  {
+    "repo": "3DCarousel",
+    "before": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 1,
+      "transform": "matrix3d(0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, -550, 1)",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 18,
+      "body": 4800
+    },
+    "during": {
+      "scroll": 660,
+      "loading": false,
+      "canvases": 1,
+      "transform": "matrix3d(-0.987085, 0.0466568, 0.15325, 0, 0.0543894, 0.997429, 0.0466568, 0, -0.150679, 0.0543894, -0.987085, 0, 0, 0, -550, 1)",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 18,
+      "body": 4800
+    },
+    "after": {
+      "scroll": 660,
+      "loading": false,
+      "canvases": 1,
+      "transform": "matrix3d(-0.996994, 0.0502857, 0.0589405, 0, 0.0532746, 0.997313, 0.0502857, 0, -0.0562535, 0.0532746, -0.996994, 0, 0, 0, -550, 1)",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 18,
+      "body": 4800
+    },
+    "runtimeErrors": [],
+    "preview": [
+      {
+        "opacity": "1",
+        "visibility": "visible"
+      }
+    ]
+  },
+  {
+    "repo": "SeamTransitions",
+    "before": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 1,
+      "transform": "none",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 3,
+      "body": 1811
+    },
+    "during": {
+      "scroll": 660,
+      "loading": false,
+      "canvases": 1,
+      "transform": "none",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 3,
+      "body": 1811
+    },
+    "after": {
+      "scroll": 660,
+      "loading": false,
+      "canvases": 1,
+      "transform": "none",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 3,
+      "body": 1811
+    },
+    "runtimeErrors": []
+  },
+  {
+    "repo": "ElasticGridScroll",
+    "before": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 0,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 7,
+      "body": 3803
+    },
+    "during": {
+      "scroll": 660,
+      "loading": false,
+      "canvases": 0,
+      "transform": "matrix(1, 0, 0, 1, 0, 137.927)",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 7,
+      "body": 3803
+    },
+    "after": {
+      "scroll": 660,
+      "loading": false,
+      "canvases": 0,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 7,
+      "body": 3803
+    },
+    "runtimeErrors": []
+  },
+  {
+    "repo": "ScrollBasedLayoutAnimations",
+    "before": {
+      "scroll": 1122,
+      "loading": false,
+      "canvases": 0,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 10,
+      "body": 41414
+    },
+    "during": {
+      "scroll": 1627,
+      "loading": false,
+      "canvases": 0,
+      "transform": "matrix(1, 0, 0, 1, -28.8167, 0)",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 10,
+      "body": 41414
+    },
+    "after": {
+      "scroll": 1782,
+      "loading": false,
+      "canvases": 0,
+      "transform": "matrix(1, 0, 0, 1, -42.56, 0)",
+      "opacity": "1",
+      "clip": "none",
+      "triggers": 10,
+      "body": 41414
+    },
+    "runtimeErrors": []
+  },
+  {
+    "repo": "MotionTransitionEffect",
+    "before": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 0,
+      "transform": "none",
+      "opacity": "1",
+      "clip": "none",
+      "active": "Masupitami",
+      "body": 800
+    },
+    "during": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 0,
+      "transform": "matrix(1.9996, 0, 0, 0.95002, -873.98, 0)",
+      "opacity": "0.5002",
+      "clip": "none",
+      "active": "Masupitami",
+      "body": 800
+    },
+    "after": {
+      "scroll": 0,
+      "loading": false,
+      "canvases": 0,
+      "transform": "matrix(2, 0, 0, 0.95, -1200, 0)",
+      "opacity": "0.5",
+      "clip": "none",
+      "active": "Waldorfian",
+      "body": 800
+    },
+    "runtimeErrors": []
+  },
+  {
+    "repo": "adapter",
+    "initial": {
+      "ready": "webgl",
+      "mode": "webgl",
+      "index": "0"
+    },
+    "middle": {
+      "liquid": "webgl",
+      "liquidIndex": "0",
+      "liquidProgress": "0.375"
+    },
+    "end": {
+      "liquid": "webgl",
+      "liquidIndex": "1",
+      "liquidProgress": "1"
+    },
+    "reduced": {
+      "liquid": "webgl",
+      "liquidIndex": "2",
+      "liquidProgress": "1"
+    },
+    "fallback": {
+      "ready": "static",
+      "mode": "static",
+      "images": 1
+    }
+  }
+]

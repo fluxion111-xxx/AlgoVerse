@@ -1,0 +1,58 @@
+[
+  {
+    "id": "vla-array",
+    "file": "../../assets/observatory.webp",
+    "title": "Very Large Array Observation Facility in New Mexico, USA",
+    "author": "braincontour",
+    "sourceUrl": "https://www.pexels.com/photo/very-large-array-observation-facility-in-new-mexico-usa-5032708/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "沿用台账已登记的 WebP。预览按屏幕比例取景。",
+    "subject": "甚大阵列的多面射电望远镜",
+    "role": "探索首页 / 阵列全景",
+    "alt": "蓝天下的甚大阵列望远镜",
+    "dimensions": [
+      1440,
+      957
+    ],
+    "sha256": "a16a28f9b91c2d983f4e0b052214433a2cb301ae3f355576a546a36bfca3556b"
+  },
+  {
+    "id": "vla-dish",
+    "file": "dish.webp",
+    "title": "Very large array antenna",
+    "author": "Cap'n Refsmmat",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Very_large_array_antenna.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Very_large_array_antenna.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "保持完整画幅，缩小并转为 WebP。预览按屏幕比例取景。本照片改编沿用 CC BY-SA 3.0。",
+    "subject": "VLA 单面天线及馈源支架",
+    "role": "探索首页 / 单天线",
+    "alt": "一面白色天线向天空倾斜，近处可见支架",
+    "dimensions": [
+      1237,
+      1650
+    ],
+    "sha256": "d2fe5cf1d5f4e89e1f79eb977ee8fb99cbca86ce4348298e914dcd7123e6a0fa"
+  },
+  {
+    "id": "vla-transporter",
+    "file": "transporter.webp",
+    "title": "NRAO VLA transporter",
+    "author": "BriYYZ",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:NRAO_VLA_transporter_(8305124480).jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/67/NRAO_VLA_transporter_%288305124480%29.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "changes": "保持完整画幅，缩小并转为 WebP。预览按屏幕比例取景。本照片改编沿用 CC BY-SA 2.0。",
+    "subject": "VLA 天线运输车",
+    "role": "探索首页 / 运输与阵列布置",
+    "alt": "一台红色多轮天线运输车停在轨道上",
+    "dimensions": [
+      1650,
+      928
+    ],
+    "sha256": "fd07b981f7e6951f00662e16879c744bc792b17000948dcd21d6c27e77692fc9"
+  }
+]

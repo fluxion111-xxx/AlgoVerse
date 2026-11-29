@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400">
+<title>SQL.js 的 exec 调用与结果</title><desc>运行 SELECT 6 * 7 AS value 后返回一列 value，值为 42。</desc>
+<defs><linearGradient id="bg" x2=".3" y2="1"><stop stop-color="#252b29"/><stop offset="1" stop-color="#141916"/></linearGradient></defs>
+<rect width="720" height="400" fill="url(#bg)"/>
+<g font-family="Consolas,monospace" xml:space="preserve">
+<text x="38" y="48" font-size="22" fill="#a4b0a8">JavaScript · sql.js</text>
+<path d="M38 73H680" stroke="#5e6861"/>
+<text x="38" y="129" font-size="32" fill="#e0e4dc"><tspan fill="#91ada1">const </tspan>db = <tspan fill="#91ada1">new</tspan> SQL.Database();</text>
+<text x="38" y="179" font-size="32" fill="#e0e4dc">db.exec(<tspan fill="#d8c6a4">"SELECT 6 * 7 AS value"</tspan>);</text>
+<path d="M39 222h17l-9 9m9-9-9-9" fill="none" stroke="#abbbb0" stroke-width="3"/>
+<g fill="#becbc1" font-size="28"><text x="75" y="255">[{</text><text x="109" y="296">columns: [<tspan fill="#e2c8a8">"value"</tspan>],</text><text x="109" y="337">values:  [[<tspan fill="#dce4bc">42</tspan>]]</text><text x="75" y="375">}]</text></g></g>
+</svg>

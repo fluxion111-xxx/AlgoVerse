@@ -1,0 +1,191 @@
+{
+  "description": "实验中心的示例回放。展示预设输入的真实引擎结果。独立于用户个人历史。",
+  "creation": "原创程序化 SVG。作者为智算万象原型项目。图中未嵌入任何第三方图像、字体文件或图标。第三方引擎授权只适用于其自身代码。",
+  "generator": "build-previews.mjs",
+  "assets": [
+    {
+      "path": "merge-trace.svg",
+      "sha256": "d2c0f7cf66bd8b156229ff562c0802cfe1dfb747d2bf1da55a5f77eab6d5032a",
+      "engine": "stable-merge",
+      "source": [
+        "../engine.js",
+        "../vendor/stable-merge.js (34911a9)"
+      ],
+      "upstream": "智算万象项目已有归并算法",
+      "rights": "现有项目引擎，未复制引擎源码。",
+      "location": "实验中心 · 稳定归并",
+      "replay": {
+        "left": {
+          "config": {
+            "tie": "left",
+            "values": [
+              2,
+              1,
+              2,
+              1
+            ]
+          },
+          "columns": [
+            "原序号",
+            "排序键"
+          ],
+          "rows": [
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "metrics": {
+            "rowCount": 4,
+            "inversions": 0
+          },
+          "steps": [
+            "轮宽 1 · 区间 [0, 2) · 编号 2、1",
+            "轮宽 1 · 区间 [2, 4) · 编号 4、3",
+            "轮宽 2 · 区间 [0, 4) · 编号 2、4、1、3"
+          ],
+          "engineId": "stable-merge",
+          "version": "stable-merge@1 / 34911a9"
+        },
+        "right": {
+          "config": {
+            "tie": "right",
+            "values": [
+              2,
+              1,
+              2,
+              1
+            ]
+          },
+          "columns": [
+            "原序号",
+            "排序键"
+          ],
+          "rows": [
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "metrics": {
+            "rowCount": 4,
+            "inversions": 2
+          },
+          "steps": [
+            "轮宽 1 · 区间 [0, 2) · 编号 2、1",
+            "轮宽 1 · 区间 [2, 4) · 编号 4、3",
+            "轮宽 2 · 区间 [0, 4) · 编号 4、2、3、1"
+          ],
+          "engineId": "stable-merge",
+          "version": "stable-merge@1 / 34911a9"
+        }
+      }
+    },
+    {
+      "path": "join-matrix.svg",
+      "sha256": "a897b271b78c1047f956fcf50543d86ed3d197d57f0559d50731aec054996408",
+      "engine": "sql-join",
+      "source": [
+        "../sql-worker.js",
+        "../engine.js",
+        "../vendor/sqljs-1.17.0/sql-wasm.wasm"
+      ],
+      "upstream": "https://github.com/sql-js/sql.js/tree/v1.17.0",
+      "rights": "SQL.js MIT，SQLite 公有领域，详见 ../vendor/sqljs-1.17.0/LICENSE。",
+      "location": "实验中心 · SQL 左连接",
+      "replay": {
+        "on": {
+          "columns": [
+            "学生",
+            "分数"
+          ],
+          "rows": [
+            [
+              "林一",
+              88
+            ],
+            [
+              "周宁",
+              null
+            ],
+            [
+              "何晴",
+              null
+            ]
+          ],
+          "sql": "SELECT l.name, s.score\nFROM learners AS l\nLEFT JOIN scores AS s\n  ON l.id = s.learner_id AND s.score >= :minScore\nORDER BY l.id;",
+          "metrics": {
+            "rowCount": 3,
+            "unmatchedCount": 2
+          },
+          "steps": [
+            "读入 3 名学生",
+            "读入 2 条成绩",
+            "ON 筛选 ≥ 60",
+            "返回 3 行"
+          ],
+          "config": {
+            "placement": "on",
+            "threshold": 60
+          },
+          "engineId": "sql-join",
+          "version": "sql.js@1.17.0 / join-v1"
+        },
+        "where": {
+          "columns": [
+            "学生",
+            "分数"
+          ],
+          "rows": [
+            [
+              "林一",
+              88
+            ]
+          ],
+          "sql": "SELECT l.name, s.score\nFROM learners AS l\nLEFT JOIN scores AS s\n  ON l.id = s.learner_id\nWHERE s.score >= :minScore\nORDER BY l.id;",
+          "metrics": {
+            "rowCount": 1,
+            "unmatchedCount": 0
+          },
+          "steps": [
+            "读入 3 名学生",
+            "读入 2 条成绩",
+            "WHERE 筛选 ≥ 60",
+            "返回 1 行"
+          ],
+          "config": {
+            "placement": "where",
+            "threshold": 60
+          },
+          "engineId": "sql-join",
+          "version": "sql.js@1.17.0 / join-v1"
+        }
+      }
+    }
+  ],
+  "runtime": "归并调用 runExperiment。SQL 使用 Node VM 提供 Worker 宿主对象，执行原 sql-worker.js，实际载入该版本的 JS 和 WASM。"
+}

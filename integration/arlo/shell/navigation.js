@@ -2,7 +2,9 @@
 // No auth tokens, native chat state, storage or model requests.
 (() => {
   const entry = new URL(window.location.href);
-  if (window.parent !== window) {
+  const isAuthPage = () => /^\/(?:login(?:\/2fa(?:\/setup)?)?|register|forgot-password|reset-password|verify)\/?$/.test(window.location.pathname);
+  const embeddedAuth = window.parent !== window && isAuthPage();
+  if (embeddedAuth) {
     document.documentElement.classList.add('algoverse-modal');
   }
   const topic = entry.searchParams.get('av_topic');
@@ -11,6 +13,33 @@
     const wrapper = document.getElementById('algoverse-navigation');
     const root = document.getElementById('root');
     if (!wrapper || !root) return;
+    if (embeddedAuth) {
+      const parentOrigin = wrapper.dataset.mainOrigin;
+      let lastHeight = 0;
+      // Only send layout information. The parent still confirms identity with its API.
+      const measure = (force = false) => {
+        const onAuthPage = isAuthPage();
+        root.toggleAttribute('data-auth-transition', !onAuthPage);
+        if (!onAuthPage) return;
+        const height = Math.ceil(root.getBoundingClientRect().height);
+        if (!height || (height === lastHeight && !force)) return;
+        lastHeight = height;
+        window.parent.postMessage({ type: 'algoverse-native-auth-size', height }, parentOrigin);
+      };
+      new ResizeObserver(() => measure()).observe(root);
+      new MutationObserver(() => measure()).observe(root, { childList: true, subtree: true });
+      window.addEventListener('message', event => {
+        if (event.source === window.parent && event.origin === parentOrigin &&
+            event.data?.type === 'algoverse-native-auth-measure') measure(true);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !event.defaultPrevented && isAuthPage()) {
+          window.parent.postMessage({ type: 'algoverse-native-auth-dismiss' }, parentOrigin);
+        }
+      });
+      measure();
+      return;
+    }
     const button = wrapper.querySelector('.editorial-nav-toggle');
     const menu = wrapper.querySelector('#editorial-mobile-navigation');
     function close(restoreFocus=false) {

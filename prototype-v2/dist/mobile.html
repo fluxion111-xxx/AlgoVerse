@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>智算万象 · 手机预览</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(at 25% 15%, #3e4042, #17191b 75%);
+        color: #e5e7e9;
+        font:
+          15px system-ui,
+          sans-serif;
+        padding: 16px;
+        min-height: 100vh;
+      }
+      header {
+        width: min(100%, 408px);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin: 0 auto 10px;
+      }
+      a {
+        color: #caccce;
+      }
+      iframe {
+        display: block;
+        margin: auto;
+        width: 390px;
+        max-width: 100%;
+        height: min(844px, calc(100dvh - 62px));
+        border: 1px solid #67696b;
+        border-radius: 16px;
+        background: #151719;
+        box-shadow: 0 16px 80px #121416;
+      }
+      @media (max-width: 420px) {
+        body {
+          padding: 0;
+        }
+        header {
+          padding: 7px 12px;
+          margin: 0;
+        }
+        iframe {
+          border: 0;
+          border-radius: 0;
+          width: 100%;
+          height: calc(100dvh - 36px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><span>手机预览 · 390 px</span><a href="./">自适应预览</a></header>
+    <iframe title="智算万象手机原型" src="./"></iframe>
+  </body>
+</html>

@@ -29,7 +29,7 @@ export function Header({ children, action }: { children?: ReactNode; action?: { 
       </NavigationLink>
       <nav className="editorial-nav" aria-label="主导航"><SiteLinks /></nav>
       <div className="editorial-header-actions">
-        <AccountEntry />
+        <AccountEntry highlightLogin={pathname === "/"} />
         {children}
         {actionHref.startsWith("#")
           ? <a className="editorial-nav-cta" href={actionHref}>{actionLabel}</a>

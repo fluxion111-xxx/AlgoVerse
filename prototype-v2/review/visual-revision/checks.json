@@ -1,0 +1,46 @@
+{
+  "heroRenderer": "webgl",
+  "checked": [],
+  "observations": {
+    "automaticSequence": [
+      0,
+      1,
+      2,
+      3,
+      0
+    ],
+    "liquidMidpoint": "0.075",
+    "disciplinesChecked": [
+      "structures",
+      "algorithms",
+      "programming",
+      "os",
+      "networks",
+      "databases",
+      "architecture",
+      "ai"
+    ],
+    "mobileWidths": [
+      390,
+      320
+    ],
+    "noWebGL": "CSS mask and image translate"
+  },
+  "visibleImages": {
+    "home": [
+      "/cinema/media/frontier.webp",
+      "/cinema/media/developer.webp",
+      "/cinema/media/processor.webp",
+      "/visual-assets/robotics.webp",
+      "/cinema/media/collaboration.webp"
+    ],
+    "knowledge": [
+      "/visual-assets/cs3-tree-traversal.svg",
+      "/visual-assets/merge-runs.svg",
+      "/visual-assets/left-null.svg",
+      "/visual-assets/ods-sllist.png",
+      "/visual-assets/sqljs-console.svg"
+    ]
+  },
+  "exceptions": []
+}

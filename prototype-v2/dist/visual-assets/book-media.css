@@ -1,0 +1,21 @@
+.book-shelves .book-entry[data-resource="cs3-course"] figure,
+.subject-plate img[data-book-medium="cs3-course"] {
+  background: radial-gradient(ellipse at 42% 36%, #f6f5ef, #d9dcd8);
+}
+.book-entry figure img[data-book-medium="cs3-course"] {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  padding: 12px;
+}
+#search-results img[data-book-medium="cs3-course"] { padding: 3px; }
+.subject-plate img[data-book-medium="cs3-course"] {
+  padding: 18px;
+}
+.book-entry figure:has([data-book-medium="merge-implementation"]),
+.subject-plate:has([data-book-medium="merge-implementation"]) img {
+  background:linear-gradient(135deg,#f8f8f5,#fff);
+}
+img[data-book-medium="merge-implementation"] { box-sizing:border-box; padding:7% 5%; }
+.reader .source-card img[data-book-medium="merge-implementation"] { padding:12px; }
+.book-no-image { display:inline-block; padding:1em; }

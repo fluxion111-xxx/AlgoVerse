@@ -131,11 +131,11 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
     returnTo.current = null;
     setIntent(mode); setError(""); setOpen(true);
   };
-  const dismiss = () => {
+  const dismiss = useCallback(() => {
     attempt.current++; setBusy(false);
     setOpen(false); returnTo.current = null; setError("");
     void rememberPreference();
-  };
+  }, [rememberPreference]);
   async function start() {
     const currentAttempt = ++attempt.current;
     setBusy(true); setError("");
@@ -205,10 +205,12 @@ function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, sta
   nativeOrigin: string | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [visible, setVisible] = useState(false);
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (open) {
+      setVisible(true);
       element.dataset.phase = "enter";
       if (!element.open) element.showModal();
       if (!embeddedLogin) element.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
@@ -218,8 +220,8 @@ function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, sta
     }
     if (element.open) {
       element.dataset.phase = "leave";
-      const delay = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
-      const timer = window.setTimeout(() => element.close(), delay);
+      const delay = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160;
+      const timer = window.setTimeout(() => { element.close(); setVisible(false); }, delay);
       return () => clearTimeout(timer);
     }
   }, [open, embeddedLogin]);
@@ -232,13 +234,8 @@ function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, sta
       const rect = event.currentTarget.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
     }}>
-    {nativeOrigin ? open && <div className="auth-native-content">
-      <button className="auth-close" type="button" aria-label="关闭登录窗口" onClick={dismiss}><Icon icon="lucide:x" width={20} aria-hidden="true" /></button>
-      <iframe className="auth-native-frame" title="阿洛账号"
-        src={`${nativeOrigin}/${intent}`}
-        allow="publickey-credentials-get; publickey-credentials-create" />
-      <button className="auth-guest" type="button" onClick={dismiss}>先逛逛 <Icon icon="lucide:arrow-right" width={16} aria-hidden="true" /></button>
-    </div> : embeddedLogin && open ? <SameOriginAuthFrame intent={intent} dismiss={dismiss} complete={embeddedComplete} /> : <div className="auth-card">
+    {nativeOrigin ? (open || visible) && <NativeAuthContent key={intent} origin={nativeOrigin} intent={intent} dismiss={dismiss} />
+      : embeddedLogin && (open || visible) ? <SameOriginAuthFrame intent={intent} dismiss={dismiss} complete={embeddedComplete} /> : <div className="auth-card">
       <button className="auth-close" type="button" aria-label="关闭登录窗口" onClick={dismiss}><Icon icon="lucide:x" width={20} aria-hidden="true" /></button>
       <div className="auth-brand" lang="en">ALGOVERSE</div>
       <div id="auth-panel">
@@ -256,4 +253,50 @@ function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, sta
       </div>
     </div>}
   </dialog>;
+}
+
+function NativeAuthContent({ origin, intent, dismiss }: { origin: string; intent: Intent; dismiss: () => void }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setFailed(true), 12000);
+    const receive = (event: MessageEvent) => {
+      if (event.origin !== origin || event.source !== frame.current?.contentWindow) return;
+      if (event.data?.type === "algoverse-native-auth-dismiss") { dismiss(); return; }
+      if (event.data?.type !== "algoverse-native-auth-size" ||
+          !Number.isFinite(event.data.height) || event.data.height <= 0) return;
+      window.clearTimeout(timeout);
+      setFailed(false);
+      setHeight(Math.min(4096, Math.ceil(event.data.height)));
+    };
+    window.addEventListener("message", receive);
+    return () => { window.clearTimeout(timeout); window.removeEventListener("message", receive); };
+  }, [origin, dismiss, retry]);
+
+  return <div className="auth-native-content">
+    <div className="auth-native-header">
+      <span className="auth-brand" lang="en">AlgoVerse</span>
+      <button className="auth-close" type="button" aria-label="关闭登录窗口" onClick={dismiss}>
+        <Icon icon="lucide:x" width={20} aria-hidden="true" />
+      </button>
+    </div>
+    <div className="auth-native-panel">
+      {!height && <div className="auth-native-status">
+        {failed ? <>
+          <p role="alert">登录页没加载。</p>
+          <button type="button" onClick={() => { setFailed(false); setRetry(value => value + 1); }}>重试</button>
+        </> : <p role="status"><span className="auth-spinner" aria-hidden="true" />正在加载…</p>}
+      </div>}
+      <iframe key={retry} ref={frame} className="auth-native-frame" title="阿洛账号"
+        style={{ height: height || 90, visibility: height ? "visible" : "hidden" }} src={`${origin}/${intent}`}
+        onLoad={() => frame.current?.contentWindow?.postMessage({ type: "algoverse-native-auth-measure" }, origin)}
+        allow="publickey-credentials-get; publickey-credentials-create" />
+    </div>
+    <div className="auth-guest-row">
+      <button className="auth-guest" type="button" onClick={dismiss}>以游客身份继续 <Icon icon="lucide:arrow-right" width={16} aria-hidden="true" /></button>
+    </div>
+  </div>;
 }

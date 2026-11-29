@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101215" />
+    <title>智算万象 · 探索首页</title>
+    <link rel="stylesheet" href="cinema.css" />
+    <link rel="stylesheet" href="../scene-navigation.css" />
+    <script type="module" src="../scene-navigation.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">跳至正文</a>
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="智算万象探索首页"
+        ><svg aria-hidden="true"><use href="../assets/icons.svg#layers" /></svg
+        ><span>AlgoVerse<small>智算万象</small></span></a
+      >
+      <nav aria-label="主导航">
+        <a href="./" aria-current="page">探索首页</a
+        ><a href="../index.html#/knowledge">知识中心</a
+        ><a href="../index.html#/experiments">实验中心</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="icon-button" id="open-search" aria-label="全站搜索">
+          <svg><use href="../assets/icons.svg#search" /></svg></button
+        ><a
+          class="arlo-entry"
+          href="http://localhost:3000/ai-tutor"
+          target="_blank"
+          rel="noopener"
+          >Arlo 助教</a
+        ><button id="open-menu" class="icon-button" aria-label="打开网站菜单">
+          <svg><use href="../assets/icons.svg#menu" /></svg>
+        </button>
+      </div>
+    </header>
+    <main id="content" tabindex="-1">
+      <section class="hero" aria-label="探索计算机科学">
+        <div id="hero-media" class="hero-media"></div>
+        <div class="hero-shade"></div>
+        <div class="hero-noise"></div>
+        <div class="hero-type">
+          <p class="eyebrow">计算机科学 · AI 学习与实验</p>
+          <h1>
+            <span><b>让想法，</b></span
+            ><span><b>经得起运行。</b></span>
+          </h1>
+          <p class="hero-lead">
+            从真实知识出发。<br />用实验，回答自己的问题。
+          </p>
+          <div class="actions">
+            <a class="button pale" href="../index.html#/experiments"
+              >开始一次探究</a
+            ><a class="quiet-link" href="../index.html#/knowledge"
+              >打开知识中心</a
+            >
+          </div>
+        </div>
+        <section class="scene-player" aria-label="计算现场轮播" aria-roledescription="轮播">
+          <div class="scene-dock" role="group" aria-label="选择计算现场"></div>
+          <div class="playback"><span id="scene-counter"></span><progress id="scene-progress" max="1" value="0" aria-label="当前画面播放进度"></progress></div>
+        </section>
+        <div class="hero-base">
+          <button id="explore-down">
+            <span class="scroll-mark" aria-hidden="true"></span>向下探索
+          </button>
+          <a class="sample-link" href="review.html">观看首页演示</a>
+        </div>
+      </section>
+      <section class="discovery wrap" aria-label="发现资源">
+        <div>
+          <p class="eyebrow">发现你的下一个问题</p>
+          <button class="search-invitation" id="search-invite">
+            搜课程、概念或实验<svg aria-hidden="true">
+              <use href="../assets/icons.svg#search" />
+            </svg>
+          </button>
+        </div>
+        <div class="resume"></div>
+      </section>
+      <section class="knowledge-stage" id="knowledge">
+        <div class="wrap stage-heading">
+          <div>
+            <p class="eyebrow">知识中心 / 开源资源</p>
+            <h2>理解，从出处开始。</h2>
+          </div>
+          <a class="quiet-link" href="../index.html#/knowledge">浏览真实资源</a>
+        </div>
+        <div class="knowledge-scroll">
+          <div class="knowledge-grid wrap">
+            <a
+              class="course-panel transform-panel"
+              href="../index.html#/read/cs3-course"
+              data-asset="cs3-diagram"
+              ><div class="panel-head">
+                <span>OpenDSA</span
+                ><small>CS3 / Data Structures & Algorithms</small>
+              </div>
+              <div
+                class="course-map"
+                role="img"
+                aria-label="CS3 课程中排序、归并概念、实现与实验的关系"
+              >
+                <span>数据结构与算法</span>
+                <div><b>排序</b><i></i><b>归并概念</b><i></i><b>实现</b></div>
+                <small>从课程读到一段实现</small>
+              </div>
+              <div class="panel-bottom">
+                <h3>打开 CS3 原课</h3>
+                <span>课程与原始出处</span>
+              </div></a
+            >
+            <a
+              class="concept-panel transform-panel"
+              href="../index.html#/read/merge-concepts"
+              data-asset="merge-diagram"
+              ><small>OpenDSA / Mergesort Concepts</small>
+              <div
+                class="merge-illustration"
+                role="img"
+                aria-label="把 2、1、2、1 拆分成两半，再归并成 1、1、2、2"
+              >
+                <span>2　1　2　1</span>
+                <div><b>1　2</b><b>1　2</b></div>
+                <span>1　1　2　2</span>
+              </div>
+              <h3>归并排序的两半</h3>
+              <p>看两段有序记录怎样相遇。</p></a
+            >
+            <a
+              class="code-panel transform-panel"
+              href="../index.html#/read/sqljs-api"
+              data-asset="sql-diagram"
+              ><small>SQL.js / v1.17.0</small>
+              <div class="code-view" aria-hidden="true">
+                <span>const</span> db = new SQL.Database();<br />db.exec(<em>query</em>);
+                <div class="code-table">
+                  <b>columns</b><b>values</b><span>学生 / 分数</span
+                  ><span>每一行的结果</span>
+                </div>
+              </div>
+              <h3>浏览器怎样运行查询</h3>
+              <p>从接口源码，追到返回的行。</p></a
+            >
+          </div>
+        </div>
+        <div class="knowledge-caption wrap">
+          <span>真实课程 · 固定版本 · 可追溯来源</span
+          ><span>封面示意由资源内容整理</span>
+        </div>
+      </section>
+      <section class="experiment-section" id="experiment">
+        <div class="experiment-heading wrap">
+          <p class="eyebrow">实验中心 / 轻量体验</p>
+          <h2>相同的键，<br /><span>会记得来路吗？</span></h2>
+          <p>每个数字带着原序号。<br />只换同键规则，观察输出。</p>
+        </div>
+        <div class="merge-console wrap">
+          <div class="console-toolbar">
+            <span>稳定归并</span>
+            <div aria-label="同键规则" class="tie-switch">
+              <button data-tie="left" aria-pressed="true">先取左侧</button
+              ><button data-tie="right" aria-pressed="false">先取右侧</button>
+            </div>
+            <small>浏览器内真实执行</small>
+          </div>
+          <div class="merge-viz" id="merge-viz"></div>
+          <div class="console-bottom">
+            <p><span>同键逆序</span><strong id="merge-metric"></strong></p>
+            <p class="observation" role="status"></p>
+            <button class="button" id="open-workbench">带入完整工作台</button>
+          </div>
+        </div>
+      </section>
+      <section class="idea-section">
+        <figure class="lab-image">
+          <img
+            src="media/collaboration.webp"
+            alt="计算设备旁的工作场景"
+            loading="lazy"
+          />
+          <figcaption>人与计算 / 真实工作现场</figcaption>
+        </figure>
+        <div class="idea-copy">
+          <p class="eyebrow">自由探索</p>
+          <h2>你的问题，<br />从这里开始。</h2>
+          <form id="idea-form">
+            <label class="sr" for="idea">写下你的想法</label
+            ><textarea
+              id="idea"
+              maxlength="400"
+              placeholder="例如，筛选位置会改变行数吗？"
+            ></textarea>
+            <div class="idea-buttons">
+              <button class="button pale" type="submit">带着想法去实验</button
+              ><button id="inspiration" type="button">取一个灵感</button>
+            </div>
+          </form>
+          <a href="../index.html#/workbench/join" class="idea-sql"
+            ><span>也可直接开始</span><strong>左连接，谁留下？</strong
+            ><small>SQL.js / 查看真实对照</small></a
+          >
+        </div>
+      </section>
+      <section class="arlo-band wrap">
+        <canvas id="silver-surface" aria-hidden="true"></canvas>
+        <div>
+          <p class="eyebrow">AI 助教 Arlo</p>
+          <h2>带着证据，继续追问。</h2>
+          <p>打开主站助教，讨论你的问题。</p>
+        </div>
+        <a
+          class="button"
+          href="http://localhost:3000/ai-tutor"
+          target="_blank"
+          rel="noopener"
+          >与 Arlo 讨论</a
+        >
+      </section>
+    </main>
+    <footer class="footer wrap">
+      <a class="brand" href="./">AlgoVerse<small>智算万象</small></a>
+      <div>
+        <a href="../index.html#/knowledge">知识中心</a
+        ><a href="../index.html#/experiments">实验中心</a
+        ><a href="http://localhost:3000/ai-tutor" target="_blank" rel="noopener"
+          >Arlo 助教</a
+        >
+      </div>
+      <div class="footer-info">
+        <a href="review.html#photos">素材来源与授权</a
+        ><small>本地首页设计原型</small>
+      </div>
+    </footer>
+    <dialog id="search-dialog">
+      <div class="dialog-header">
+        <h2>全站搜索</h2>
+        <button data-close class="icon-button" aria-label="关闭搜索">
+          <svg><use href="../assets/icons.svg#close" /></svg>
+        </button>
+      </div>
+      <label for="query">教材、概念或实验</label
+      ><input id="query" type="search" placeholder="试试「归并」或「SQL」" />
+      <div id="search-results"></div>
+    </dialog>
+    <dialog id="menu-dialog">
+      <div class="dialog-header">
+        <h2>智算万象</h2>
+        <button data-close class="icon-button" aria-label="关闭菜单">
+          <svg><use href="../assets/icons.svg#close" /></svg>
+        </button>
+      </div>
+      <nav>
+        <a href="./">探索首页</a><a href="../index.html#/knowledge">知识中心</a
+        ><a href="../index.html#/experiments">实验中心</a
+        ><a href="http://localhost:3000/ai-tutor" target="_blank" rel="noopener"
+          >AI 助教 Arlo</a
+        ><span>练习中心 · 筹备中</span><span>个人空间 · 筹备中</span>
+      </nav>
+    </dialog>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <script type="module" src="home.js"></script>
+  </body>
+</html>

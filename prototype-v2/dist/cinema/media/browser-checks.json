@@ -1,0 +1,187 @@
+{
+  "heroRenderer": "webgl",
+  "checked": [
+    {
+      "seconds": 0,
+      "action": "品牌入场，四图按实时时钟播放"
+    },
+    {
+      "seconds": 3.62,
+      "action": "自动换到开发现场"
+    },
+    {
+      "seconds": 10.22,
+      "action": "自动换到芯片与电路"
+    },
+    {
+      "seconds": 15.64,
+      "action": "自动换到机器人控制"
+    },
+    {
+      "seconds": 21.33,
+      "action": "第四张自动回到第一张"
+    },
+    {
+      "seconds": 27.11,
+      "action": "点击机械臂缩略图"
+    },
+    {
+      "seconds": 28.75,
+      "action": "滚轮带动课程图和标题"
+    },
+    {
+      "seconds": 30.05,
+      "action": "试跑归并，观察同键逆序"
+    },
+    {
+      "seconds": 31.89,
+      "action": "滚动遮罩，照片沿窗口移动"
+    },
+    {
+      "seconds": 34.34,
+      "action": "导航遮罩进入知识中心"
+    },
+    {
+      "seconds": 37.15,
+      "action": "课程封面悬停"
+    },
+    {
+      "seconds": 37.88,
+      "action": "打开教材及来源档案"
+    },
+    {
+      "seconds": 38.99,
+      "action": "从知识点回到原课程"
+    },
+    {
+      "seconds": 40.03,
+      "action": "沿选读路线查阅知识点"
+    },
+    {
+      "seconds": 41.08,
+      "action": "进入实验中心"
+    },
+    {
+      "seconds": 43.59,
+      "action": "选一个问题，生成实验建议"
+    },
+    {
+      "seconds": 44.33,
+      "action": "查看样本回放"
+    },
+    {
+      "seconds": 45.54,
+      "action": "切换条件，查看样本行"
+    },
+    {
+      "seconds": 46.37,
+      "action": "拖动归并步骤"
+    },
+    {
+      "seconds": 47.27,
+      "action": "进入 SQL 工作台"
+    },
+    {
+      "seconds": 48.24,
+      "action": "真实运行双组对照"
+    },
+    {
+      "seconds": 50.24,
+      "action": "返回探索首页"
+    }
+  ],
+  "observations": {
+    "automaticSequence": [
+      0,
+      1,
+      2,
+      3,
+      0
+    ],
+    "liquidMidpoint": "0.076",
+    "scrollSamples": {
+      "before": [
+        "polygon(0% 0%, 85.8838% 0%, 100% 100%, 0% 100%)",
+        "matrix(1.10671, 0, 0, 1.10671, 0, 11.1638)"
+      ],
+      "after": [
+        "polygon(0% 0%, 93.8384% 0%, 100% 100%, 0% 100%)",
+        "matrix(1.08875, 0, 0, 1.08875, 0, 3.59835)"
+      ]
+    },
+    "navigation": [
+      {
+        "link": ".masthead nav [href*=\"knowledge\"]",
+        "frames": [
+          {
+            "phase": "uncover",
+            "transform": "matrix(1, 0, 0, 1, 0, 0)"
+          }
+        ]
+      },
+      {
+        "link": ".mast [data-nav=\"experiments\"]",
+        "frames": [
+          {
+            "phase": "cover",
+            "transform": "matrix(1, 0, 0, 1, 0, 982.62)"
+          },
+          {
+            "phase": "uncover",
+            "transform": "matrix(1, 0, 0, 1, 0, 0)"
+          }
+        ]
+      },
+      {
+        "link": ".mast [data-nav=\"home\"]",
+        "frames": [
+          {
+            "phase": "uncover",
+            "transform": "matrix(1, 0, 0, 1, 0, 0)"
+          }
+        ]
+      }
+    ],
+    "bookHover": {
+      "before": "none",
+      "after": "matrix(1.03151, 0, 0, 1.03151, 0, -1.90118)"
+    },
+    "sqlRowCounts": [
+      3,
+      1
+    ],
+    "disciplinesChecked": [
+      "structures",
+      "algorithms",
+      "programming",
+      "os",
+      "networks",
+      "databases",
+      "architecture",
+      "ai"
+    ],
+    "mobileWidths": [
+      390,
+      320
+    ],
+    "noWebGL": "CSS mask and image translate"
+  },
+  "visibleImages": {
+    "home": [
+      "/cinema/media/frontier.webp",
+      "/cinema/media/developer.webp",
+      "/cinema/media/processor.webp",
+      "/visual-assets/robotics.webp",
+      "/cinema/media/collaboration.webp"
+    ],
+    "knowledge": [
+      "/cinema/media/typing.webp",
+      "/visual-assets/merge-runs.svg",
+      "/visual-assets/left-null.svg",
+      "/visual-assets/ods-sllist.png",
+      "/visual-assets/sqljs-console.svg"
+    ]
+  },
+  "recordedFrames": 584,
+  "exceptions": []
+}

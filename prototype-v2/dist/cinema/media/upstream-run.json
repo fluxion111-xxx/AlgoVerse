@@ -1,0 +1,54 @@
+{
+  "reveal": {
+    "orig": "matrix(1.1, 0, 0, 1.1, 0, 0)",
+    "hover": "matrix(1.15457, 0, 0, 1.15457, 0, 0)",
+    "leave": "matrix(1.1, 0, 0, 1.1, 0, 0)",
+    "states": [
+      {
+        "mask": "matrix(1, 0, 0, 1, 0, 800)",
+        "title": "Pastiche Skin"
+      },
+      {
+        "mask": "matrix(1, 0, 0, 1, 0, 210.976)",
+        "title": "Pastiche Skin"
+      },
+      {
+        "mask": "matrix(1, 0, 0, 1, 0, 4.08306)",
+        "title": "Pastiche Skin"
+      },
+      {
+        "mask": "matrix(1, 0, 0, 1, 0, -162.133)",
+        "title": "Enfilade Trees"
+      },
+      {
+        "mask": "matrix(1, 0, 0, 1, 0, -772.398)",
+        "title": "Enfilade Trees"
+      },
+      {
+        "mask": "matrix(1, 0, 0, 1, 0, -800)",
+        "title": "Enfilade Trees"
+      }
+    ]
+  },
+  "gallery": {
+    "start": "matrix(1, 0, 0, 1, 0, 0)",
+    "layout": [
+      {
+        "y": 1354,
+        "matrix": "matrix(1, 0, 0, 1, -4.6107, 0)"
+      },
+      {
+        "y": 1485,
+        "matrix": "matrix(1, 0, 0, 1, -16.226, 0)"
+      },
+      {
+        "y": 1780,
+        "matrix": "matrix(1, 0, 0, 1, -42.3827, 0)"
+      }
+    ]
+  },
+  "liquid": {
+    "canvas": 1
+  },
+  "runtimeErrors": []
+}

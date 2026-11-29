@@ -4,10 +4,6 @@
 body { background-image: repeating-linear-gradient(101deg, #897a5410 0 1px, transparent 1px 5px); }
 .bg-surface-primary { background-image: radial-gradient(ellipse at 87% 5%, #7f9e7c17, transparent 65%), repeating-linear-gradient(101deg, #897a5408 0 1px, transparent 1px 5px); }
 textarea { letter-spacing: .01em; }
-.algoverse-modal #algoverse-navigation { display: none; }
-.algoverse-modal #root .min-h-screen > main { align-items: flex-start; justify-content: flex-start; }
-.algoverse-modal #root .min-h-screen > main > div { width: 100%; max-width: none; }
-.algoverse-modal #root main h1 { text-align: left; }
 button, input, textarea { border-radius: 4px; }
 button:focus-visible, a:focus-visible { outline-offset: 4px; }
 /* Native AuthLayout shares its logo with other auth screens. Hide the whole
@@ -16,3 +12,67 @@ button:focus-visible, a:focus-visible { outline-offset: 4px; }
 #root .min-h-screen:has(> main form:is([aria-label="Registration form"],[aria-label="注册表单"])) > .bg-cover:has(> img[src="assets/logo.svg"]) {
   display: none;
 }
+
+/* Embedded account forms share the white surface of the host dialog.
+   Both the standalone account pages and the chat keep their own themes. */
+html.algoverse-modal, html.algoverse-modal body {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  background: #fff;
+  color-scheme: light;
+}
+.algoverse-modal #algoverse-navigation { display: none; }
+.algoverse-modal body #root {
+  --surface-primary: 255 255 255;
+  --surface-secondary: 246 246 246;
+  --surface-hover: 244 244 244;
+  --text-primary: 32 32 32;
+  --text-secondary: 85 85 85;
+  --text-secondary-alt: 90 90 90;
+  --field-fill: 255 255 255;
+  --field-text: 32 32 32;
+  --border-light: 215 215 215;
+  --border-control: 215 215 215;
+  --border-field-focus: 122 96 52;
+  --focus-control: 122 96 52;
+  --accent-primary: 115 86 43;
+  --accent-primary-hover: 87 63 27;
+  --text-destructive: 160 46 38;
+  display: flow-root;
+  height: auto;
+  min-height: 0;
+  color: #202020;
+  font: 16px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+.algoverse-modal #root[data-auth-transition] { visibility: hidden; }
+.algoverse-modal #root .min-h-screen { min-height: 0; }
+.algoverse-modal #root .bg-surface-primary { background: #fff; }
+.algoverse-modal #root .min-h-screen > :is(.bg-cover:has(> img[src="assets/logo.svg"]), .absolute.inset-s-0.bottom-0),
+.algoverse-modal #root [role="contentinfo"]:not(:has(a)) { display: none; }
+.algoverse-modal #root .min-h-screen > main { align-items: flex-start; justify-content: flex-start; }
+.algoverse-modal #root .min-h-screen > main > div {
+  width: 100%; max-width: none; padding: 4px 3px; border-radius: 0; overflow: visible;
+}
+.algoverse-modal #root main h1 {
+  margin: 0 0 16px; color: #202020; text-align: left;
+  font-size: 27px; line-height: 1.35; font-weight: 650;
+}
+.algoverse-modal #root main form { margin-block: 0; }
+.algoverse-modal #root main form > .mb-4 { margin-bottom: 12px; }
+.algoverse-modal #root main form > .mt-6 { margin-top: 14px; }
+.algoverse-modal #root main form + p { margin-block: 8px 0; text-align: left; font-weight: 400; }
+.algoverse-modal #root main .lc-field {
+  height: 47px; border: 1px solid #d7d7d7; border-radius: 10px;
+  background: #fff; color: #202020; font-size: 16px;
+}
+.algoverse-modal #root main .lc-field + label { background: #fff; color: #595959; }
+.algoverse-modal #root main .lc-field:focus { border-color: #7a6034; outline: 1px solid #7a6034; }
+.algoverse-modal #root main .lc-field[aria-invalid="true"] { border-color: #a02e26; }
+.algoverse-modal #root main .lc-field[aria-invalid="true"]:focus { outline-color: #a02e26; }
+.algoverse-modal #root main button[type="submit"] {
+  min-height: 44px; height: auto; padding: 9px 16px; border-radius: 9px;
+  background: #c6aa75; color: #211c14; font: inherit; font-weight: 650;
+}
+.algoverse-modal #root main button[type="submit"]:hover:not(:disabled) { background: #d4ba88; }
+.algoverse-modal #root main button[type="submit"]:focus-visible { outline: 2px solid #7a6034; outline-offset: 2px; }

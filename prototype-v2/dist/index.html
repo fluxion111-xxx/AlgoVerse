@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#131518" />
+    <title>智算万象 · 探索</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./journal.css" />
+    <link rel="stylesheet" href="./centers.css" />
+    <link rel="stylesheet" href="./visual-assets/book-media.css" />
+    <link rel="stylesheet" href="./lab-visuals/preview.css" />
+    <link rel="stylesheet" href="./scene-navigation.css" />
+    <script type="module" src="./scene-navigation.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">跳至正文</a>
+    <header class="mast">
+      <a class="brand" href="./cinema/" aria-label="智算万象首页"
+        ><span class="brand-icon"
+          ><svg aria-hidden="true">
+            <use href="./assets/icons.svg#layers" /></svg></span
+        ><span class="wordmark">AlgoVerse<small>智算万象</small></span></a
+      >
+      <nav class="nav" aria-label="主导航">
+        <a data-nav="home" href="./cinema/">探索首页</a
+        ><a data-nav="knowledge" href="#/knowledge">知识中心</a
+        ><a data-nav="experiments" href="#/experiments">实验中心</a>
+      </nav>
+      <div class="nav-tools">
+        <button id="open-search" class="icon-btn" aria-label="全站搜索">
+          <svg><use href="./assets/icons.svg#search" /></svg></button
+        ><a
+          class="arlo"
+          href="http://localhost:3000/ai-tutor"
+          target="_blank"
+          rel="noopener"
+          >Arlo 助教</a
+        ><button
+          id="nav-menu"
+          class="icon-btn"
+          aria-label="打开菜单"
+          aria-expanded="false"
+        >
+          <svg><use href="./assets/icons.svg#menu" /></svg>
+        </button>
+      </div>
+    </header>
+    <aside id="menu" hidden>
+      <nav aria-label="网站菜单">
+        <a href="./cinema/">探索首页</a><a href="#/knowledge">知识中心</a
+        ><a href="#/experiments">实验中心</a
+        ><a href="http://localhost:3000/ai-tutor" target="_blank" rel="noopener"
+          >主站 Arlo</a
+        ><span>练习中心 <small>筹备中</small></span
+        ><span>个人空间 <small>筹备中</small></span>
+      </nav>
+    </aside>
+    <main id="content" tabindex="-1"></main>
+    <footer>
+      <a class="footer-brand" href="./cinema/">AlgoVerse</a>
+      <div>智算万象 · 本地设计原型</div><a href="./cinema/review.html#photos">图源与授权</a>
+      <a href="http://localhost:3000" target="_blank" rel="noopener"
+        >打开原主站</a
+      >
+    </footer>
+    <dialog id="search-dialog">
+      <div class="dialog-head">
+        <h2>全站搜索</h2>
+        <button id="close-search" class="icon-btn" aria-label="关闭搜索">
+          <svg><use href="./assets/icons.svg#close" /></svg>
+        </button>
+      </div>
+      <label class="searchbox"
+        ><svg><use href="./assets/icons.svg#search" /></svg
+        ><input
+          id="global-query"
+          type="search"
+          placeholder="搜教材、代码或实验"
+      /></label>
+      <div id="search-results"></div>
+    </dialog>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

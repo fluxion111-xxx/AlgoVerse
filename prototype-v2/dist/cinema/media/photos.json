@@ -1,0 +1,229 @@
+{
+  "version": "cinema-home",
+  "checkedAt": "2026-11-29",
+  "scope": "本文件提供来源、许可、语义和建议使用位置。实际页面槽位由父任务最终核对。",
+  "licenseCheck": "作品页与 Pexels 官方许可/Commons 文件页核验。CC BY 2.0 使用须展示作者、原作品、许可链接、修改说明。",
+  "assets": [
+    {
+      "id": "commons-frontier-3",
+      "file": "frontier.webp",
+      "title": "Frontier Supercomputer (3)",
+      "author": "OLCF at ORNL",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(3).jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/9/91/Frontier_Supercomputer_%283%29.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "subject": "橡树岭国家实验室 Frontier 超算机柜与互连",
+      "intendedUsage": "首页首屏：计算设施",
+      "status": "available",
+      "notes": "适合主图。基于原作缩小并转换 WebP，CSS 可能进行冷调、曝光、动态遮罩与屏幕适配裁切；这些修改应随署名记录。",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "dimensions": [
+        2000,
+        1334
+      ],
+      "sha256": "8e03136154db1196cfc213c15021e4cab3e5807481315278c33cb449fa58cd92",
+      "pHash64": "bb47b03e58b0cb91"
+    },
+    {
+      "id": "pexels-6963944",
+      "file": "developer.webp",
+      "title": "A Man Looking at a Computer Screen with Data",
+      "author": "Mikhail Nilov",
+      "sourceUrl": "https://www.pexels.com/photo/a-man-looking-at-a-computer-screen-with-data-6963944/",
+      "downloadUrl": "https://images.pexels.com/photos/6963944/pexels-photo-6963944.jpeg",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "subject": "多屏前的编程人员",
+      "intendedUsage": "首页首屏：编程与探究",
+      "status": "available",
+      "notes": "实拍人物图库；画面可代表编程环境，不代表平台用户或本机构。",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "dimensions": [
+        2000,
+        1355
+      ],
+      "sha256": "458feacba81480c4111116d5aa06b29ba6f154a7cbb6934d5c2a2c0feed00995",
+      "pHash64": "d3f16cf036e48626"
+    },
+    {
+      "id": "pexels-1432674",
+      "file": "processor.webp",
+      "title": "Close-Up Photography of Dell Motherboard",
+      "author": "Pok Rie",
+      "sourceUrl": "https://www.pexels.com/photo/close-up-photography-of-dell-motherboard-1432674/",
+      "downloadUrl": "https://images.pexels.com/photos/1432674/pexels-photo-1432674.jpeg",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "subject": "主板电路、元件与 CPU 插座",
+      "intendedUsage": "首页首屏：硬件基础",
+      "status": "available",
+      "notes": "是主板电路照片，不是裸硅、晶圆或量子芯片。",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "dimensions": [
+        2000,
+        1334
+      ],
+      "sha256": "f311fc5bac95f2c0c38b0393712de985ca7796143782db04c563db696da58400",
+      "pHash64": "d10e47dc38f91371"
+    },
+    {
+      "id": "pexels-17489153",
+      "file": "server-detail.webp",
+      "title": "Light on Computer",
+      "author": "panumas nikhomkhai",
+      "sourceUrl": "https://www.pexels.com/photo/light-on-computer-17489153/",
+      "downloadUrl": "https://images.pexels.com/photos/17489153/pexels-photo-17489153.jpeg",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "subject": "蓝色照明下的服务器模块",
+      "intendedUsage": "首页科研计算背景",
+      "status": "available",
+      "notes": "与 Frontier 是不同设施；仅以独立计算设备题材呈现。",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "dimensions": [
+        1500,
+        998
+      ],
+      "sha256": "99d1948dd3b56e4b00d602f0b2f2a35734a838c11484d7e0bd9d6b39d9a80332",
+      "pHash64": "92986d306d656d6d"
+    },
+    {
+      "id": "pexels-1181472",
+      "file": "collaboration.webp",
+      "title": "Woman Wearing Red and Black Checkered Blouse Using Macbook",
+      "author": "Christina Morillo",
+      "sourceUrl": "https://www.pexels.com/photo/woman-wearing-red-and-black-checkered-blouse-using-macbook-1181472/",
+      "downloadUrl": "https://images.pexels.com/photos/1181472/pexels-photo-1181472.jpeg",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "subject": "两位开发人员共同查看屏幕",
+      "intendedUsage": "首页 AI 助教或共同学习入口背景",
+      "status": "available",
+      "notes": "照片只传达共同学习场景；不暗示画中人物为产品代言。",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "dimensions": [
+        1500,
+        1002
+      ],
+      "sha256": "6f2d3746c627c7c2903e107002b24e7a6ad28c3b217f0669500fce4dbf0acb51",
+      "pHash64": "e785916c8ea83ab5"
+    },
+    {
+      "id": "pexels-5926382",
+      "file": "typing.webp",
+      "title": "Crop Faceless Developer Working on Software Code on Laptop",
+      "author": "Sora Shimazaki",
+      "sourceUrl": "https://www.pexels.com/photo/crop-faceless-developer-working-on-software-code-on-laptop-5926382/",
+      "downloadUrl": "https://images.pexels.com/photos/5926382/pexels-photo-5926382.jpeg",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "subject": "开发者双手输入代码的俯拍",
+      "intendedUsage": "首页自由探究入口背景",
+      "status": "available",
+      "notes": "仅表达编程输入；具体算法演示应由真实引擎生成。",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "dimensions": [
+        1500,
+        1000
+      ],
+      "sha256": "0a2e5c69c3f4bd5a8abfc7128c62e84dfa6ae40fd4528ded798324594e5a5004",
+      "pHash64": "a1c91dd25eb51ac3"
+    },
+    {
+      "id": "pexels-6424584",
+      "file": "sourcecode.webp",
+      "title": "Programming Code on Screen",
+      "author": "Nemuel Sereti",
+      "sourceUrl": "https://www.pexels.com/photo/programming-code-on-screen-6424584/",
+      "downloadUrl": "https://images.pexels.com/photos/6424584/pexels-photo-6424584.jpeg",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "subject": "屏幕代码的浅景深近拍",
+      "intendedUsage": "首页代码与知识资源背景",
+      "status": "available",
+      "notes": "只作代码阅读题材背景；知识点需要教材和实际示意图。",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "dimensions": [
+        1500,
+        1000
+      ],
+      "sha256": "1bcf1a7de6ca501143ae75aa2aad3d49994dcdafbd243b9525879fae627d59a4",
+      "pHash64": "8f747087788e4579"
+    },
+    {
+      "id": "pexels-4508751",
+      "file": "servers.webp",
+      "title": "Server Racks on Data Center",
+      "author": "Brett Sayles",
+      "sourceUrl": "https://www.pexels.com/photo/server-racks-on-data-center-4508751/",
+      "downloadUrl": "https://images.pexels.com/photos/4508751/pexels-photo-4508751.jpeg",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "subject": "机柜通道和移动工作台",
+      "intendedUsage": "候选库存，不建议本轮使用",
+      "status": "inventory",
+      "notes": "该画面与旧版 assets/lab.webp 为高度相似场景，避免作为新素材制造差异。",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "dimensions": [
+        1500,
+        1000
+      ],
+      "sha256": "ef87da4629587b0b4ecf3be83e38e5ab633ad9ebf2cd7670c3aee3b0d39ae31a",
+      "pHash64": "c33f903f37432e12"
+    }
+  ],
+  "duplicateCheck": {
+    "method": "所有新照片 SHA-256 和 64 位灰度 DCT pHash，8x8，AC 中位数阈值。原图两两比较，<=8 提示复核；同场景再人工判断。",
+    "exactDuplicateCount": 0,
+    "nearDuplicateCandidates": [],
+    "minNewPair": {
+      "a": "frontier.webp",
+      "b": "collaboration.webp",
+      "distance": 26
+    },
+    "closestPriorAssets": [
+      {
+        "new": "frontier.webp",
+        "old": "chip.webp",
+        "distance": 28
+      },
+      {
+        "new": "developer.webp",
+        "old": "programming.webp",
+        "distance": 22
+      },
+      {
+        "new": "processor.webp",
+        "old": "cover.webp",
+        "distance": 26
+      },
+      {
+        "new": "server-detail.webp",
+        "old": "hero.webp",
+        "distance": 28
+      },
+      {
+        "new": "collaboration.webp",
+        "old": "chip.webp",
+        "distance": 22
+      },
+      {
+        "new": "typing.webp",
+        "old": "network.webp",
+        "distance": 24
+      },
+      {
+        "new": "sourcecode.webp",
+        "old": "network.webp",
+        "distance": 28
+      },
+      {
+        "new": "servers.webp",
+        "old": "chip.webp",
+        "distance": 24
+      }
+    ],
+    "manual": "所有候选均目视检查；servers.webp 与旧 lab.webp 同场景且近似，列为库存。其余七张在题材、构图和对象上各异，不借裁剪/调色伪装新图。"
+  }
+}

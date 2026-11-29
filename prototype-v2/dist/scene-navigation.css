@@ -1,0 +1,45 @@
+.route-curtain { position:fixed; z-index:9999; inset:-3vh 0; pointer-events:none; transform:translateY(103%); background:linear-gradient(174deg,#3f4a51 0%,#222c33 9%,#131a20 56%,#1c272f 93%,#667680 99.6%,#b8c7ce 100%); }
+.route-curtain[hidden] { display:none; }
+@media(prefers-reduced-motion:reduce){ .route-curtain {display:none;} }
+
+.mast .nav {
+  display: flex;
+  margin-left: 0;
+  gap: clamp(14px, 2vw, 28px);
+}
+.mast .nav-tools,
+.masthead .nav-tools {
+  margin-left: auto;
+}
+:is(.mast .nav, .masthead nav) a {
+  white-space: nowrap;
+}
+@media (max-width: 559px) {
+  :root { --compact-header-height: 82px; }
+  .mast, .masthead {
+    height: var(--compact-header-height);
+    display: grid;
+    grid-template: "brand tools" 48px "nav nav" 33px / 1fr auto;
+    gap: 0;
+  }
+  :is(.mast, .masthead) .brand { grid-area: brand; justify-self: start; }
+  :is(.mast, .masthead) .nav-tools { grid-area: tools; }
+  :is(.mast .nav, .masthead nav) {
+    grid-area: nav;
+    align-self: stretch;
+    height: auto;
+    gap: 20px;
+    font-size: 13px;
+  }
+  :is(.mast .nav, .masthead nav) a {
+    display: flex;
+    align-items: center;
+    padding: 0 0 4px;
+  }
+  .mast .nav a[aria-current]::after { bottom: 0; }
+  .masthead nav [aria-current] { padding-bottom: 4px; }
+  #menu { top: var(--compact-header-height); }
+  #knowledge, #experiment, .idea-section, .arlo-band {
+    scroll-margin-top: var(--compact-header-height);
+  }
+}

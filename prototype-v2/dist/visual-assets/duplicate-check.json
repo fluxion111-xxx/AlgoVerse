@@ -1,0 +1,188 @@
+{
+  "scope": "本轮五项知识资源的配图互查，并与活动页图片、旧图及摄影库存交叉比较。按实际文件地址归一化；同一资料的索引和阅读页用同一个文件。",
+  "method": "SHA-256，以及统一用 sharp 解码和渲染后的灰度 DCT pHash。哈明距离 ≤8 纳入近似图复核。",
+  "activeKnowledgeArt": [
+    "cinema/media/typing.webp",
+    "visual-assets/merge-runs.svg",
+    "visual-assets/ods-sllist.png",
+    "visual-assets/left-null.svg",
+    "visual-assets/sqljs-console.svg"
+  ],
+  "inventoryCount": 33,
+  "comparisonCount": 150,
+  "exactMatches": [],
+  "nearMatches": [],
+  "nearest": {
+    "a": "visual-assets/left-null.svg",
+    "b": "wire/media/transporter.webp",
+    "pHashDistance": 20,
+    "sameBytes": false
+  },
+  "fingerprints": [
+    {
+      "file": "assets/archive.webp",
+      "sha256": "55a2bd75b22eb79955d13d320418a6e45ef37890be8ea427a8b67f4ea716e963",
+      "pHash64": "95e9a272f3183c39"
+    },
+    {
+      "file": "assets/chip.webp",
+      "sha256": "16865d698f992006c4a84474d82845405df758e19d6fd5f3358c36cf9bf2fded",
+      "pHash64": "c88fa4269ef836b2"
+    },
+    {
+      "file": "assets/cover.webp",
+      "sha256": "157245baf17598e34c4d01a51f756deba5dbd74a413c6ee60d3b6f82620c4ccb",
+      "pHash64": "c09760da2d7a3fe0"
+    },
+    {
+      "file": "assets/hero.webp",
+      "sha256": "2a6a8430dab1a39322765578673e50c4670533f822f98dc5cf9bef6bd3f5002d",
+      "pHash64": "914f6a646dd1b493"
+    },
+    {
+      "file": "assets/human.webp",
+      "sha256": "028f91c9229288a32f192d9aa0ad15cbe07b1a39f06d01bbb96902a1b3d5aa66",
+      "pHash64": "9a343dc60b3be88b"
+    },
+    {
+      "file": "assets/lab.webp",
+      "sha256": "a20568a20a1762a3beeee7b336b99cc0a91adaab3bfa5a38853139e9bab665ea",
+      "pHash64": "c6b19b33d121f31c"
+    },
+    {
+      "file": "assets/network.webp",
+      "sha256": "320df8600bc78094788f5e5aff494712c54483d9c3df8979e3b22a278e45dc0d",
+      "pHash64": "c1c163e6373c58d9"
+    },
+    {
+      "file": "assets/observatory.webp",
+      "sha256": "a16a28f9b91c2d983f4e0b052214433a2cb301ae3f355576a546a36bfca3556b",
+      "pHash64": "8e4b61f637993093"
+    },
+    {
+      "file": "assets/optics.webp",
+      "sha256": "1b8078181ff157c5e7802913674bb2abc1a434888046ed79899beb3bf81fcbbf",
+      "pHash64": "c5af6a361e98628b"
+    },
+    {
+      "file": "assets/programming.webp",
+      "sha256": "e3f8727fc0d28950a1576add66cc3dc4b14f1c311d560490e03aa70d9253059f",
+      "pHash64": "dfec49da35c24a21"
+    },
+    {
+      "file": "assets/scope.webp",
+      "sha256": "47b3c6bb18bd1091e3417ddc3e6fd0083da9a05b73db71c134dd49b9c939e44e",
+      "pHash64": "c0b5f7a967132cc8"
+    },
+    {
+      "file": "wire/media/dish.webp",
+      "sha256": "d2fe5cf1d5f4e89e1f79eb977ee8fb99cbca86ce4348298e914dcd7123e6a0fa",
+      "pHash64": "b1c04ef1b80ea773"
+    },
+    {
+      "file": "wire/media/transporter.webp",
+      "sha256": "fd07b981f7e6951f00662e16879c744bc792b17000948dcd21d6c27e77692fc9",
+      "pHash64": "bb95463a9760e817"
+    },
+    {
+      "file": "visual-assets/cs3-course.svg",
+      "sha256": "19c24e48968206eb39bfae80678ea602c17fda15f7d0b62a9f2c6b826ad15ead",
+      "pHash64": "d49a782ca3e61ec9"
+    },
+    {
+      "file": "visual-assets/left-null.svg",
+      "sha256": "a28ea54224cbf34d4f144d26ae71843f6946594a888cfaca182916a494787815",
+      "pHash64": "bfb3c0cc37302c17"
+    },
+    {
+      "file": "visual-assets/merge-concepts.svg",
+      "sha256": "1c218a728d98ca4163b5ff2a179463a17010e4063c3e69225f188bf7e3ed2d7f",
+      "pHash64": "d4b868d06fe3186b"
+    },
+    {
+      "file": "visual-assets/merge-implementation.svg",
+      "sha256": "ccb2feedfa7328ffe1d829d11af56d02b9203be495f8c781b48c83b5d1c27d83",
+      "pHash64": "d0da6ba56ac2956a"
+    },
+    {
+      "file": "visual-assets/merge-runs.svg",
+      "sha256": "6b85d148117aa3cd49a4d49e393b52d4d6c676733d44bf6434d096515204db1e",
+      "pHash64": "85661b397a91a6c7"
+    },
+    {
+      "file": "visual-assets/ods-sllist.png",
+      "sha256": "b1d3499cbd6f537468b064556e007ca31a38caa5cf9ee55cf1fab6150bb82657",
+      "pHash64": "aa84a5f13fc168da"
+    },
+    {
+      "file": "visual-assets/outer-join.svg",
+      "sha256": "c5dbddb06a997caa17a9785f84998566298888b47e0c3f0582274f0850962a31",
+      "pHash64": "d4b963334a947acc"
+    },
+    {
+      "file": "visual-assets/robotics.webp",
+      "sha256": "c57f779b73f4b8181abbcb7ab77b71656789a695ce2cddfafec97bd6335ba20a",
+      "pHash64": "c003ef3b9c3d383c"
+    },
+    {
+      "file": "visual-assets/sqljs-api.svg",
+      "sha256": "380c954633aa91fa3e72560c9093fae798e4048b2908d3aff0df304bfd885ce6",
+      "pHash64": "cf993026c6ce8e99"
+    },
+    {
+      "file": "visual-assets/sqljs-console.svg",
+      "sha256": "1c38a78ab5bb29a7eb38321e996658eac1c229cbac2237f62907be8972cf9136",
+      "pHash64": "c0932f6d37c49b1a"
+    },
+    {
+      "file": "cinema/media/collaboration.webp",
+      "sha256": "6f2d3746c627c7c2903e107002b24e7a6ad28c3b217f0669500fce4dbf0acb51",
+      "pHash64": "e785916c8ec83ab5"
+    },
+    {
+      "file": "cinema/media/developer.webp",
+      "sha256": "458feacba81480c4111116d5aa06b29ba6f154a7cbb6934d5c2a2c0feed00995",
+      "pHash64": "d3f16cf236a48626"
+    },
+    {
+      "file": "cinema/media/frontier.webp",
+      "sha256": "8e03136154db1196cfc213c15021e4cab3e5807481315278c33cb449fa58cd92",
+      "pHash64": "bb47b03e58b0cb91"
+    },
+    {
+      "file": "cinema/media/processor.webp",
+      "sha256": "f311fc5bac95f2c0c38b0393712de985ca7796143782db04c563db696da58400",
+      "pHash64": "d10e47dc38f91371"
+    },
+    {
+      "file": "cinema/media/server-detail.webp",
+      "sha256": "99d1948dd3b56e4b00d602f0b2f2a35734a838c11484d7e0bd9d6b39d9a80332",
+      "pHash64": "92906d706d656d6d"
+    },
+    {
+      "file": "cinema/media/servers.webp",
+      "sha256": "ef87da4629587b0b4ecf3be83e38e5ab633ad9ebf2cd7670c3aee3b0d39ae31a",
+      "pHash64": "c33f903f37432e12"
+    },
+    {
+      "file": "cinema/media/sourcecode.webp",
+      "sha256": "1bcf1a7de6ca501143ae75aa2aad3d49994dcdafbd243b9525879fae627d59a4",
+      "pHash64": "8f647087788ec579"
+    },
+    {
+      "file": "cinema/media/typing.webp",
+      "sha256": "0a2e5c69c3f4bd5a8abfc7128c62e84dfa6ae40fd4528ded798324594e5a5004",
+      "pHash64": "a1c91dd25eb51ac3"
+    },
+    {
+      "file": "lab-visuals/join-matrix.svg",
+      "sha256": "a897b271b78c1047f956fcf50543d86ed3d197d57f0559d50731aec054996408",
+      "pHash64": "d0b3e169e1c4c69e"
+    },
+    {
+      "file": "lab-visuals/merge-trace.svg",
+      "sha256": "d2c0f7cf66bd8b156229ff562c0802cfe1dfb747d2bf1da55a5f77eab6d5032a",
+      "pHash64": "e1e1e9c3f244ad38"
+    }
+  ]
+}

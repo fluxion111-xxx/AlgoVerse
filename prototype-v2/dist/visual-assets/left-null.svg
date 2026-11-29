@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400">
+<title>左连接如何保留没有成绩的学生</title><desc>学生一、二、三。前两人分别得到 88 和 45 分。第三人没有匹配的成绩，结果里的值为 NULL。</desc>
+<defs><linearGradient id="paper" x2=".8" y2="1"><stop stop-color="#ece7dd"/><stop offset="1" stop-color="#d6d2c9"/></linearGradient><pattern id="halftone" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#9c978b"/></pattern></defs>
+<rect width="720" height="400" fill="url(#paper)"/>
+<rect x="48" y="156" width="322" height="166" fill="url(#halftone)"/>
+<rect x="50" y="96" width="322" height="166" fill="#8d9a9d"/><path d="M74 148H345M74 189H345" stroke="#697a7d"/>
+<g fill="#182326" font-family="Consolas, monospace"><text x="72" y="132" font-size="21">learners.id</text><text x="72" y="181" font-size="24">01</text><text x="72" y="230" font-size="24">02</text></g>
+<path d="M340 214h232" stroke="#454b48" stroke-width="2"/><path d="M484 208l10 6-10 6" fill="none" stroke="#454b48" stroke-width="2"/>
+<rect x="162" y="220" width="488" height="105" fill="#eeeae1" stroke="#555d57" stroke-width="2"/>
+<path d="M357 221v103" stroke="#555d57"/><g fill="#292b28" font-family="Georgia,serif"><text x="184" y="297" font-size="75">03</text><text x="391" y="299" font-size="82" font-style="italic">NULL</text></g>
+<g fill="#333a36" font-family="Consolas, monospace" font-size="20"><text x="52" y="56">LEFT JOIN</text><text x="390" y="198">scores.score</text><text x="164" y="363">id = 3</text></g>
+</svg>

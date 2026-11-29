@@ -1,0 +1,15 @@
+智算万象 · 本轮三页视觉与交互验收
+
+探索首页    http://127.0.0.1:4378/cinema/
+知识中心    http://127.0.0.1:4378/index.html#/knowledge
+实验中心    http://127.0.0.1:4378/index.html#/experiments
+手机视口    http://127.0.0.1:4378/cinema/mobile.html
+实际录屏    http://127.0.0.1:4378/cinema/media/platform-demo.mp4
+本轮验收    http://127.0.0.1:4378/cinema/review.html
+
+在 D:\智算万象 运行 node prototype-v2/preview-cinema.mjs 可重新启动服务。
+node prototype-v2/check-cinema.mjs --film 使用隔离的 Chrome 配置验证并重新录制。
+node prototype-v2/audit-visuals.mjs 检查实际素材与受保护文件。
+截图与浏览器证据位于 prototype-v2/review/visual-revision。
+原型被编辑的既有文件已保存于 prototype-v2/research/visual-revision/previous-ui.zip。
+原片复播和本轮上游演示实测位于 prototype-v2/research/motion-round2。

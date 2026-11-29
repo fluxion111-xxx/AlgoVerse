@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400">
+<title>归并两个有序区间</title><desc>左段 3、5、8、12，右段 2、6、9、10。两段合并后按高度递增，颜色保留输入来源。</desc>
+<defs><linearGradient id="ground" x2=".95" y2="1"><stop stop-color="#292824"/><stop offset="1" stop-color="#17191a"/></linearGradient></defs>
+<style>text{font-family:Consolas,monospace}.label{font-size:19px;fill:#c5bfb6}.key{font-size:18px;fill:#e4dcd0;text-anchor:middle}.first{fill:#e1d9c7}.second{fill:#b77d61}</style>
+<rect width="720" height="400" fill="url(#ground)"/>
+<text x="42" y="40" class="label">A</text><text x="390" y="40" class="label">B</text>
+<path d="M40 151H324M389 151H676M40 348H676" fill="none" stroke="#837e73" stroke-width="2"/>
+<g class="first"><path d="M57 135h43v15H57z M120 123h43v27h-43z M183 107h43v43h-43z M246 85h43v65h-43z"/></g>
+<g class="second"><path d="M405 139h43v11h-43z M468 118h43v32h-43z M531 102h43v48h-43z M594 96h43v54h-43z"/></g>
+<g class="key"><text x="78" y="177">3</text><text x="141" y="177">5</text><text x="204" y="177">8</text><text x="267" y="177">12</text><text x="426" y="177">2</text><text x="489" y="177">6</text><text x="552" y="177">9</text><text x="615" y="177">10</text></g>
+<text x="41" y="224" class="label">merge(A, B)</text>
+<g class="first"><path d="M136 324h47v23h-47z M213 309h47v38h-47z M367 287h47v60h-47z M598 257h47v90h-47z"/></g>
+<g class="second"><path d="M59 332h47v15H59z M290 302h47v45h-47z M444 280h47v67h-47z M521 272h47v75h-47z"/></g>
+<g class="key"><text x="82" y="375">2</text><text x="159" y="375">3</text><text x="236" y="375">5</text><text x="313" y="375">6</text><text x="390" y="375">8</text><text x="467" y="375">9</text><text x="544" y="375">10</text><text x="621" y="375">12</text></g>
+</svg>

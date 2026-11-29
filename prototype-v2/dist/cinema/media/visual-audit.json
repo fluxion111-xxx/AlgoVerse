@@ -1,0 +1,251 @@
+{
+  "inventory": [
+    {
+      "path": "cinema/media/frontier.webp",
+      "title": "橡树岭国家实验室 Frontier 超算机柜与互连",
+      "author": "OLCF at ORNL",
+      "source": "https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(3).jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "placement": "探索首页 · 轮播大图与对应缩略图",
+      "sha256": "8e03136154db1196cfc213c15021e4cab3e5807481315278c33cb449fa58cd92",
+      "pHash64": "bb47b03e58b0cb91"
+    },
+    {
+      "path": "cinema/media/developer.webp",
+      "title": "多屏前的编程人员",
+      "author": "Mikhail Nilov",
+      "source": "https://www.pexels.com/photo/a-man-looking-at-a-computer-screen-with-data-6963944/",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "placement": "探索首页 · 轮播大图与对应缩略图",
+      "sha256": "458feacba81480c4111116d5aa06b29ba6f154a7cbb6934d5c2a2c0feed00995",
+      "pHash64": "d3f16cf236a48626"
+    },
+    {
+      "path": "cinema/media/processor.webp",
+      "title": "主板电路、元件与 CPU 插座",
+      "author": "Pok Rie",
+      "source": "https://www.pexels.com/photo/close-up-photography-of-dell-motherboard-1432674/",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "placement": "探索首页 · 轮播大图与对应缩略图",
+      "sha256": "f311fc5bac95f2c0c38b0393712de985ca7796143782db04c563db696da58400",
+      "pHash64": "d10e47dc38f91371"
+    },
+    {
+      "path": "cinema/media/collaboration.webp",
+      "title": "两位开发人员共同查看屏幕",
+      "author": "Christina Morillo",
+      "source": "https://www.pexels.com/photo/woman-wearing-red-and-black-checkered-blouse-using-macbook-1181472/",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "changes": "保持原画幅，缩小并转换 WebP；页面可作声明过的屏幕适配裁切与调色。",
+      "placement": "探索首页 · 提出想法",
+      "sha256": "6f2d3746c627c7c2903e107002b24e7a6ad28c3b217f0669500fce4dbf0acb51",
+      "pHash64": "e785916c8ec83ab5"
+    },
+    {
+      "file": "robotics.webp",
+      "resource": "home-scene-4",
+      "title": "Robotic Arm in Modern Industrial Setting",
+      "author": "Magda Ehlers",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "source": "https://www.pexels.com/photo/robotic-arm-in-modern-industrial-setting-35280311/",
+      "download": "https://images.pexels.com/photos/35280311/pexels-photo-35280311.jpeg",
+      "changes": "保持原始画幅，缩至 2000 × 1334 并转为 WebP。",
+      "placement": "首页轮播与本镜头缩略图",
+      "subject": "工业机械臂、自动控制",
+      "sha256": "c57f779b73f4b8181abbcb7ab77b71656789a695ce2cddfafec97bd6335ba20a",
+      "path": "visual-assets/robotics.webp",
+      "pHash64": "c003ef3b9c3d383c"
+    },
+    {
+      "resource": "cs3-course",
+      "file": "cs3-tree-traversal.svg",
+      "title": "Binary tree traversion · 二叉树遍历",
+      "medium": "原始教学插图",
+      "author": "Moberg（基于 Derrick Coetzee、Inductiveload 的原图）",
+      "source": "https://commons.wikimedia.org/w/index.php?title=File:Binary_tree_traversion.svg&oldid=824330682",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Binary_tree_traversion.svg",
+      "courseContext": "https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BinaryTreeTraversal.html",
+      "license": "公有领域（作者声明）",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+      "changes": "原始 SVG，保留节点、行进路线和三色访问标记。用作 CS3 第 7.5 节的补充插图。",
+      "placement": "知识中心课程封面、同一课程阅读页与检索结果",
+      "sha256": "76d4954566811cfdd133cc77f1e66e54b9b3dae8ab99255c0256fc3511f95ae3",
+      "path": "visual-assets/cs3-tree-traversal.svg",
+      "pHash64": "e3e43c1387e8d878"
+    },
+    {
+      "resource": "merge-concepts",
+      "file": "merge-runs.svg",
+      "title": "归并前后的两组记录",
+      "medium": "算法可视化",
+      "author": "智算万象原型",
+      "source": "https://github.com/OpenDSA/OpenDSA/blob/bfdd194c912598cfa0f3d4df4eb514329c7d519d/RST/en/Sorting/Mergesort.rst",
+      "license": "本原型原创图形",
+      "licenseUrl": "",
+      "changes": "用已有 stable-merge 引擎归并两个有序区间；柱高为键，色调标明来源区间。",
+      "placement": "知识中心书目、同一资料的阅读页与检索结果",
+      "sha256": "6b85d148117aa3cd49a4d49e393b52d4d6c676733d44bf6434d096515204db1e",
+      "sample": {
+        "left": [
+          3,
+          5,
+          8,
+          12
+        ],
+        "right": [
+          2,
+          6,
+          9,
+          10
+        ],
+        "orderedIds": [
+          5,
+          1,
+          2,
+          6,
+          3,
+          7,
+          8,
+          4
+        ],
+        "keys": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12
+        ]
+      },
+      "path": "visual-assets/merge-runs.svg",
+      "pHash64": "85661b397a91a6c7"
+    },
+    {
+      "resource": "merge-implementation",
+      "file": "ods-sllist.png",
+      "title": "Open Data Structures · Figure 3.1",
+      "medium": "教材原图",
+      "author": "Pat Morin",
+      "source": "https://opendatastructures.org/ods-python/3_1_SLList_Singly_Linked_Li.html",
+      "license": "CC BY 2.5 CA",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+      "changes": "从作者网站直接收录 PNG 原图，保留全部节点与操作。作为 OpenDSA 归并实现的补充教材，图中 add(x) 展示尾部追加。",
+      "placement": "知识中心书目、同一资料的阅读页与检索结果",
+      "sha256": "b1d3499cbd6f537468b064556e007ca31a38caa5cf9ee55cf1fab6150bb82657",
+      "download": "https://opendatastructures.org/ods-python/img1137.png",
+      "sourcePage": "https://opendatastructures.org/",
+      "sourceFile": "https://github.com/patmorin/ods/blob/9d22c44906dda2017b2ef0c762025bee644b58aa/latex/figs/sllist.ipe",
+      "path": "visual-assets/ods-sllist.png",
+      "pHash64": "aa84a5f13fc168da"
+    },
+    {
+      "resource": "outer-join",
+      "file": "left-null.svg",
+      "title": "左连接中的缺失值",
+      "medium": "技术原理图",
+      "author": "智算万象原型",
+      "source": "https://sqlite.org/lang_select.html#where_clause_filtering_",
+      "license": "本原型原创图形",
+      "licenseUrl": "",
+      "changes": "依据 SQLite 的连接规则及已有学生样本绘图。突出第三人缺少匹配项时仍有输出。",
+      "placement": "知识中心书目、同一资料的阅读页与检索结果",
+      "sha256": "a28ea54224cbf34d4f144d26ae71843f6946594a888cfaca182916a494787815",
+      "sample": {
+        "columns": [
+          "id",
+          "score"
+        ],
+        "values": [
+          [
+            1,
+            88
+          ],
+          [
+            2,
+            45
+          ],
+          [
+            3,
+            null
+          ]
+        ]
+      },
+      "path": "visual-assets/left-null.svg",
+      "pHash64": "bfb3c0cc37302c17"
+    },
+    {
+      "resource": "sqljs-api",
+      "file": "sqljs-console.svg",
+      "title": "Database.exec 调用与实际输出",
+      "medium": "代码演示",
+      "author": "智算万象原型",
+      "source": "https://github.com/sql-js/sql.js/blob/v1.17.0/src/api.js",
+      "license": "本原型原创图形",
+      "licenseUrl": "",
+      "changes": "在原型已安装的 sql.js 1.17.0 WASM 中执行查询，显示代码与其结构化输出。",
+      "placement": "知识中心书目、同一资料的阅读页与检索结果",
+      "sha256": "1c38a78ab5bb29a7eb38321e996658eac1c229cbac2237f62907be8972cf9136",
+      "query": "SELECT 6 * 7 AS value",
+      "output": [
+        {
+          "columns": [
+            "value"
+          ],
+          "values": [
+            [
+              42
+            ]
+          ]
+        }
+      ],
+      "path": "visual-assets/sqljs-console.svg",
+      "pHash64": "c0932f6d37c49b1a"
+    },
+    {
+      "path": "lab-visuals/merge-trace.svg",
+      "title": "实验中心 · 稳定归并",
+      "author": "智算万象原型",
+      "source": "../lab-visuals/provenance.json",
+      "license": "本地原创 SVG",
+      "changes": "现有实验引擎的预设样本输出。",
+      "placement": "全站搜索与同一工作台的样本图。实验目录以存档数据交互呈现。",
+      "sha256": "d2c0f7cf66bd8b156229ff562c0802cfe1dfb747d2bf1da55a5f77eab6d5032a",
+      "pHash64": "e1e1e9c3f244ad38"
+    },
+    {
+      "path": "lab-visuals/join-matrix.svg",
+      "title": "实验中心 · SQL 左连接",
+      "author": "智算万象原型",
+      "source": "../lab-visuals/provenance.json",
+      "license": "本地原创 SVG",
+      "changes": "现有实验引擎的预设样本输出。",
+      "placement": "全站搜索与同一工作台的样本图。实验目录以存档数据交互呈现。",
+      "sha256": "a897b271b78c1047f956fcf50543d86ed3d197d57f0559d50731aec054996408",
+      "pHash64": "d0b3e169e1c4c69e"
+    }
+  ],
+  "subjects": 12,
+  "pairs": 66,
+  "identical": [],
+  "near": [],
+  "nearest": {
+    "a": "lab-visuals/join-matrix.svg",
+    "b": "visual-assets/sqljs-console.svg",
+    "identical": false,
+    "distance": 20
+  },
+  "threshold": 8,
+  "protectedFiles": 1570,
+  "changed": [],
+  "reuse": "同图只用于同一主题的缩略索引、检索结果、详情或工作台。历史原型、署名页和录屏不纳入页面用图计数。首页的三个课程导引和互动归并由 HTML/SVG 根据内容绘制，不引用知识或实验目录图。"
+}

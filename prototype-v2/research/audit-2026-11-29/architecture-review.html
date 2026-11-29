@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>智算万象 2.0｜第二阶段架构与重复性审计</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:linear-gradient(115deg,#f4f4f0,#e9eced);color:#23282b;font:16px/1.72 "Microsoft YaHei",system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:45px clamp(18px,5vw,65px) 70px}header{border-bottom:2px solid #24292c;padding-bottom:19px}h1{font-size:clamp(30px,4vw,48px);line-height:1.16;margin:.35em 0}h2{font-size:28px;margin:45px 0 13px;border-top:1px solid #7a8488;padding-top:15px}h3{margin:24px 0 6px;font-size:20px}p{margin:8px 0}small,figcaption{color:#454f55}a{color:#264e64;text-underline-offset:3px;overflow-wrap:anywhere}nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin:16px 0}figure{margin:12px 0}figure img{max-width:100%;height:auto}figcaption{font-size:13px}.shots{display:grid;grid-template-columns:1.12fr 1fr .97fr;gap:9px}.shots img{width:100%;display:block}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #bfc6c8;padding:9px 8px}th{background:#dde2e3}td:first-child{font-weight:600}code{overflow-wrap:anywhere}.tbl{overflow:auto}.tbl table{min-width:610px}li+li{margin-top:6px}ul,ol{padding-left:24px}@media(max-width:650px){.shots{display:block}.shots figure{max-width:380px}main{padding-top:22px}}@media print{body{background:white}main{max-width:none;padding:0}a{color:inherit}tr,figure{break-inside:avoid}h2,h3{break-after:avoid}.tbl{overflow:visible}.tbl table{min-width:0}nav{display:none}}
+</style><main><header><small>2026-11-29　·　第二阶段独立审计　·　供方案验收</small>
+<h1>架构对照与重复性审计</h1>
+<p>建议重排三个入口的主任务，再决定每个位置需要什么图。知识中心最急需的是可定位的课程结构，实验中心最急需的是让输入、变量和结果先于装饰出现。射电望远镜可以留在探索首页。</p></header>
+<nav aria-label="报告目录"><a href="#architecture">架构偏差</a><a href="#media">图像重复</a><a href="#layout">布局与内容重复</a><a href="#motion">动效差距</a><a href="#accept">验收与顺序</a><a href="image-register.json">逐图台账</a></nav>
+<p><strong>证据范围。</strong>对照<a href="../../../AlgoVerse-2.0-Architecture.md">架构文档 §2–9</a>、当前 dist 源码、已有桌面与手机验收图、原片 932 帧分析和四例 Codrops 运行记录。本轮另以隔离 Chrome 读取 7 个当前桌面路由和空查询搜索层的实际 DOM，对其余资源详情核对公共渲染器及逐条配置。原站记录、进度和 AI 接口仅作源码对照。本轮没有运行主站登录、读取业务数据库或调用模型。以下优先级和验收阈值均为本轮提案。</p>
+<div class="shots"><figure><img src="../../review/desktop.png" alt="探索页的左标题右摄影"><figcaption>探索 / 大标题与射电阵列</figcaption></figure><figure><img src="../../review/knowledge.png" alt="知识页的标题、射电阵列推荐与列表"><figcaption>知识 / 同图成为 CS3 推荐</figcaption></figure><figure><img src="../../review/experiments.png" alt="实验页的摄影栏、草稿与目录"><figcaption>实验 / 草稿有用，摄影占首屏</figcaption></figure></div>
+<section id="architecture"><h2>一　产品架构偏差</h2>
+<p>原型已有 5 条真实资源索引、2 个可执行模板和按数据生成的多标签。当前覆盖度由这批样本决定。验收应区分第二阶段能演示的使用关系、正式数据接入和正式账户联动。</p>
+<div class="tbl"><table><thead><tr><th>架构要求</th><th>现状与偏差</th><th>拟保留与补足</th></tr></thead><tbody>
+<tr><td>探索与继续学习 §4.1</td><td>全站搜索、选读、轻实验可用。专题标题和图片键手写于首页，最近入口只读 last-lab，无法回到上次读到的章节。</td><td>精选由资源 ID 引用。保存最近阅读锚点与探究对象，根据真实记录给出续读或续做。</td></tr>
+<tr><td>课程、章节、知识点及路线 §4.2</td><td>5 条平级记录，只有类型、标签和关联实验。课程、教材、代码并列。同一实验 ID 推出「一起参照」，不能表示章节上下级、先修或跨课程关系。</td><td>先让 CS3 → Sorting → Mergesort Concepts / Implementing Mergesort 可定位；从概念连到实现、实验和出处。路线只能选用已登记知识点。</td></tr>
+<tr><td>真实阅读 §4.2</td><td>5 条详情各有 3–5 句平台导引、原文链接、笔记和收藏；当前没有带定位的原文阅读面、公式/代码/插图渲染示例或学习进度。</td><td>原型用有出处的一小段展示阅读版式、来源层次与续读。完整教材导入及持久化留在后续正式阶段。</td></tr>
+<tr><td>非线性探究 §4.3</td><td>自由想法、两条灵感、关键词匹配、未知引擎提示、参数、猜想、可测预测、历史比较和改参可用。建议来源本地；扩展主要在同一模板内切换条件。</td><td>保留可直接运行、先写猜想或从历史开始的入口。建议列出匹配依据、变量、可测指标、关联知识；增加从证据返回原问题及任选下一个问题的路径。</td></tr>
+<tr><td>实验创造与档案 §4.3</td><td>SQL 只开放阈值和条件位置；归并只开放键序列和同键规则。每模板本机最多保存 40 次运行。缺少独立命名的探究项目、自定义方案版本及报告阅读视图。</td><td>设计「保存为我的实验」：沿用已有引擎及参数边界，记录问题、预测、配置、引擎版本和运行 ID。对照报告引用原记录。确定性样例的随机种子标记为不适用。</td></tr>
+<tr><td>统一资源服务与 Arlo §3、4.4、6–7</td><td>资源与引擎注册表分离，可扩展。原型存储在 localStorage，Arlo 是主站外链；原型未演示按来源引用资料或按运行 ID 解释证据。</td><td>第二阶段先画清所需上下文、引用、不可答状态。正式阶段再映射已有查询/账户接口，沿用统一登录、PostgreSQL、模型与 LibreChat。</td></tr>
+<tr><td>练习与个人空间 §4.5</td><td>菜单有筹备入口，符合本轮范围。</td><td>保持入口；现有笔记、收藏、记录将来通过统一身份归属，无须为占位入口重建服务。</td></tr>
+</tbody></table></div>
+<h3>功能重复建设和资源重复导入</h3>
+<ul><li><strong>共用引擎有价值。</strong>首页观测台与归并工作台均调用 runExperiment。保留同一计算源。首页演示固定的 [1,2,1,2]；进入工作台当前只带模板 ID。建议「带入工作台」传入眼前的输入和同键规则，并呈现当前选项，避免点进去又做一遍。参考 <a href="../../dist/field-journal.js">首页实现</a>和<a href="../../dist/engine.js">引擎</a>。</li>
+<li><strong>同一运行操作出现两次。</strong>设计面板已有「运行两组对照」，常驻侧栏又有「用当前参数跑对照」。保留当前面板的主操作；侧栏放问题、预测或所选证据。同一操作在缺少历史记录的空状态出现仍有价值。全局搜索负责跨库定位，页内筛选负责缩小当前集合，可继续共用查询逻辑。<a href="../../dist/workbench.js">工作台</a> · <a href="../../dist/app.js">路由与搜索</a></li>
+<li><strong>避免两套正式系统。</strong>主站已有实验历史、可比运行、进度和上下文函数，以及规划和诊断入口。正式接线前按字段对照状态与权限，以现有服务为候选；原型的本机记录只作演示。源码存在不能代替运行验证。<a href="../../../src/lib/server/experimentRecords.ts">记录与进度</a> · <a href="../../../src/lib/server/experimentContext.ts">上下文</a> · <a href="../../../src/lib/server/experimentAI.ts">规划与诊断</a></li>
+<li><strong>当前可证的重复在展示层。</strong>5 个资源 ID 和 5 个原文目标 URL 各自唯一。CS3 全书与其两章粒度不同，保留各自引用。首页手写标题、图键、摘要与目录并存，有漂移风险。尚无原型批量导入管线，不能从重复展示推断数据库已有重行。拟按来源项目、作品路径、语言和章节锚点定位作品，版本/内容哈希定位修订；列表、详情、推荐只引用稳定 ID。正式导入阶段用两次相同输入与一次版本更新分别验幂等和历史引用。</li></ul>
+</section>
+<section id="media"><h2>二　图片重复与主题错配</h2>
+<p><strong>11 张实拍，8 张在用、3 张库存。</strong>首页初始正文有 8 个 img、6 张不同图；知识页为 6 个和 5 张；实验页为 3 个和 3 张。空查询搜索层有 7 个 img，显微镜出现 2 次。以上是显示位置，未计图标、隐藏路由、CSS 视觉层或网络缓存请求。</p>
+<figure><img src="../../review/photography.jpg" alt="11 张实拍照片的对照图，各图注明本地标识"><figcaption>素材接触表。完整出处、作者、许可、文件指纹、使用位置和逐图处置均已录入<a href="image-register.json">基线台账</a>。</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>图片与用例</th><th>判断</th><th>替换或保留方式</th></tr></thead><tbody>
+<tr><td>射电阵列 / 首页主图和图索；CS3 推荐、列表、详情和搜索</td><td>图索回显同一摄影有用。CS3 推荐和列表在同页抢同一焦点，射电设备也无法说明课程范围。</td><td>限定于首页观测现场。CS3 使用真实目录生成的课程剖面；课程入口到同一课程详情可延续该封面。</td></tr>
+<tr><td>老控制台 / 现场画廊、首页归并选读、归并概念详情与索引</td><td>机械开关能够表达历史现场，不能揭示分治与稳定性。</td><td>历史照片留专题；概念页改用两段有序记录的合并图，注明图源与编号含义。</td></tr>
+<tr><td>显微镜 / 归并实现教材与归并实验</td><td>是不同学习对象，连全站搜索都出现两个一样的缩略图。显微镜与移动记录无直接关系。</td><td>实现页展示数组缓冲区或链表指针；实验呈现本次运行的记录轨迹。两者使用不同视觉对象。</td></tr>
+<tr><td>示波器、机柜 / 左连接读物、SQL 工作台</td><td>两张不同照片，同样不能解释落单行、NULL 或筛选位置。多换一张摄影仍会错配。</td><td>读物用输入两表及 NULL 补行示意；工作台展示实际查询与差异行，可取消装饰图。</td></tr>
+<tr><td>飞行模拟器、协作编程 / 实验入口、SQL.js API</td><td>能说明人物活动，不能说明本页要做哪种实验或 API 怎样返回列和行。</td><td>模拟器留在人物现场；API 用真实 exec 调用与结果结构。数据库知识的实物照片须能说明具体对象。</td></tr>
+<tr><td>控制大厅、处理器、机械硬盘、网线</td><td>大厅只在首页画廊出现。后面三张是库存，未见当前页面引用。</td><td>保留来源与库存状态。未来有飞控、体系结构、存储或网络的明确内容时再选用。</td></tr></tbody></table></div>
+<p><strong>查重方法与限制。</strong>对 11 个文件的全部 55 对计算 SHA-256 和 64 位灰度 DCT 感知哈希。为每张图检查原图、镜像、中央保留 75% 宽高、居中正方裁切四种视图。全图最小汉明距离为 20；16 种两两组合中的最小值为 18。本次以 ≤8 作为提示人工复核的阈值，命中 0 对，SHA-256 相同为 0 对。人工对照接触表、资源 ID 与使用位置后，确认的问题是同文件跨主题复用及题材错配。该筛查不能排除任意局部裁切、相似场景或同一拍摄序列。</p>
+<h3>统一图片管理机制</h3>
+<p>本轮台账已记录每张实拍的来源、授权、主题和实际使用位置。下一版拟将「素材」「变体」「使用位置」分开管理。素材保存稳定 ID、作者、作品页、许可及版本、署名文字、原作/第三方范围、主题、指纹和审核状态；变体指向母图，记录裁切和变换；使用记录写入页面、槽位、课程/知识点/实验 ID、作用、替代文本及复用理由。SVG 图标单列品牌或操作角色；教材图登记图号与版本；实验动态图登记引擎、输入、输出字段及其可重复生成方式。</p>
+<p>引用前依次检查相同来源与 SHA、归属同一母图与感知近似、跨对象实际使用、人工语义复核。审核者需能回答「这幅图可以帮助读者理解哪个概念或完成哪个动作？」同一作品的索引、详情与搜索可共用身份图，当前画廊的主图和选择器可共用画面；出现于不同主题时逐项审查。重复裁切、镜像、调色计为同一母图。建议发布前列出无出处、无授权结论、无主题、无用途、跨主题未说明和库存未引用六类记录。</p>
+<h3>优先替换素材的来源</h3>
+<ul><li><strong>CS3 原教材优先。</strong>用真实课程目录解释课程结构，分开选用第 8.9 节的归并概念与第 8.10 节的实现资料。OpenDSA 项目采用 MIT；本地保存具体图、脚本或第三方素材前，应记录其文件、提交、作者和适用许可。可先链接原章。<a href="https://opendsa-server.cs.vt.edu/OpenDSA/Books/CS3/html/index.html">课程目录</a> · <a href="https://opendsa-server.cs.vt.edu/OpenDSA/Books/CS3/html/Mergesort.html">概念</a> · <a href="https://opendsa-server.cs.vt.edu/OpenDSA/Books/CS3/html/MergesortImpl.html">实现</a> · <a href="https://github.com/OpenDSA/OpenDSA">源码与许可入口</a></li>
+<li><strong>SQL 采用可复算素材。</strong>规范提供 ON、NULL 扩展和 WHERE 的依据；示意图用本项目样本生成。源码读物使用已登记的 SQL.js 版本，示例运行生成真实 columns / values。无需另引数据库运行时。<a href="https://sqlite.org/lang_select.html#where_clause_filtering_">SQLite 规范</a> · <a href="https://github.com/sql-js/sql.js">SQL.js 项目及许可</a></li>
+<li><strong>中文图解作备选。</strong>《Hello 算法》有归并图解。其图片、视频等适用 CC BY-NC-SA 4.0，不能将代码许可套给插图。建议先做相关原章外链；若以后希望内嵌，逐项确认平台用途、授权及衍生作品条件。<a href="https://www.hello-algo.com/chapter_sorting/merge_sort/">归并图解</a> · <a href="https://github.com/krahets/hello-algo#license">项目许可说明</a></li>
+<li><strong>摄影仅承担现场叙事。</strong>按具体叙事需求选择同一研究现场的全景、操作、读数等独立作品；每张登记作者和作品页，避免让画中机构或人员看似为课程背书。现有素材已有作品链接。<a href="../../ASSETS.md">摄影清单</a> · <a href="https://www.pexels.com/license/">Pexels 许可</a></li></ul></section>
+<section id="layout"><h2>三　布局、文案与内容重复</h2>
+<p>三个入口已经有区别：首页可切换照片，知识页可筛选书目，实验页能提交想法。相似感来自主要内容的出现顺序。三页都先展示双语小标题、大标题和摄影，再用横线转入列表或分栏。实验页纵向位置虽不同，用户仍要先解读摄影与宣传标题。这种重复在手机上更明显，有限的首屏先让给了相似题头。</p>
+<div class="tbl"><table><thead><tr><th>入口与首要任务</th><th>桌面构图与首个动作</th><th>手机与页面间衔接</th></tr></thead><tbody>
+<tr><td>探索首页 / 从现场发现问题</td><td>采用一个有来源的计算现场专题。第一幕是环境全景；第二幕拉近到具体观测对象；第三幕展示与它有关的问题或数据。可切换镜头、任选跳读。若射电专题尚无已核实的相关资源，就明确收束于摄影现场，另开独立的算法选读章节。</td><td>画面顺序沿自然滚动展开；保留直接进入知识馆、实验室和全局搜索的短路径。选择轻实验后可带参数进入工作台。</td></tr>
+<tr><td>知识中心 / 在课程中找到概念</td><td>首屏以可定位的课程目录为主体。左侧是课程与章节，中央显示选中知识点的原题、图号、来源和导读；相关实现与实验做正文旁注。跨课程检索是另一种入口，不必看完推荐图。</td><td>用章节选择器或可收起目录替代常驻侧栏。阅读返回后恢复原目录、筛选和锚点。专题插图随选中的概念变化。</td></tr>
+<tr><td>实验中心 / 把想法变成可验证的对照</td><td>首屏围绕自由想法和可直接操作的样本台。SQL 展示含缺失成绩的输入表；归并展示带原序号的键。输入、灵感、直接运行、恢复历史可任选；切换实验会替换整个样本与变量面板。</td><td>默认先见问题输入和直接运行入口；样本、变量、草稿可独立展开。运行反馈就地出现，可回到原猜想或打开完整工作台。</td></tr>
+<tr><td>阅读详情 / 工作台</td><td>阅读采用连续正文、图注、来源和页边关联。工作台以执行状态、两次记录、输入差异和证据为主体。把知识馆的插图变成实验时，要给出样本映射；两页可分别深链。</td><td>阅读保留字号和定位；对照采用有明确 A/B 标签的可切换或纵排视图，始终看得见参数名、单位和数据来源。</td></tr>
+</tbody></table></div>
+<h3>删减什么，复用什么</h3><p>核对资源注册表后，5 条记录的 19 句导读在去除首尾空白后全部不同。内容的集中发生在主题与去向：3 条连到同一归并实验，2 条连到同一左连接实验。不同层级反复改写同一问题，比逐字重复更影响体验。</p>
+<ul><li><strong>文案。</strong>首页「两条记录，键值相同。排完序，谁在前面？」、观测台「相等时，先取哪边？」和实验列表「相同的数，谁先走？」连续提出近义问题。首页留一个引题；教材用「同键记录的原始顺序」定义概念；工作台控件写「同键优先侧」，结果写实测逆序对数。三个位置各增加一种信息。</li>
+<li><strong>课程推荐与内容。</strong>知识页一幅大图和一条目录都打开 CS3；首页左连接专题与检索结果又展示相同资料。保留可检索的规范条目。策展入口若保留，应解释为何把规范与源码合读，并带到对应段落。首页当前所有选读最终都落到两种实验，披露首批范围，后续根据真实来源增加题材。</li>
+<li><strong>组件。</strong>共用主导航、焦点、字号层级、色彩、来源徽记、资源 ID、搜索匹配、适配器和结果格式。精选专题、章节树、证据台各自编排。保持返回、键盘与错误反馈一致。不要把三者都做成「标题＋右图＋分割线＋图文行」。</li>
+<li><strong>样式与旧实现。</strong>当前入口同时引入 style.css 与 journal.css，前者仍有旧首页、page-mast、exp-intro 等选择器；editorial-motion.js 也仍在目录，当前路由实际导入 gallery-motion.js。获准改版后先做路由、断点、交互状态的覆盖核对，再合并重复声明，保留工作台和弹层依赖。<a href="../../dist/index.html">页面入口</a> · <a href="../../dist/gallery-motion.js">当前动效模块</a></li></ul>
+</section>
+<section id="motion"><h2>四　动效表现与原片差距</h2>
+<p>现版实现了标题逐行裁切、照片换幅、局部 Canvas 折面、资源图片进入阅读页的共享元素转场，以及减少动态效果模式。归并示例也有随真实结果变化的连线。最值得改的是<strong>动作之间的因果关系</strong>：连续滚动能否引出下一条信息，切换课程能否保持位置，运行实验能否让人看见哪一行发生变化。</p>
+<div class="tbl"><table><thead><tr><th>原片连续证据</th><th>当前偏差</th><th>建议分镜与验证方式</th></tr></thead><tbody>
+<tr><td>2.50–2.70 秒：字与图几乎同步上移；随后左暗右亮的操作面进入。</td><td>首屏已有共同滚动和遮罩；后续摄影、选读、归并或 SQL 主要靠段落拼接，未围绕同一专题持续推进。</td><td>首页安排「建立现场—揭示细节—停驻读题」三个节拍。滚轮反向时能回看，直接滚过能立即到正文。以真实滚轮录像看接缝和停留时间。</td></tr>
+<tr><td>8.70–14.40 秒：标题、细栏、长画幅接续出现。14.40–18.00 秒局部纹理减弱，文字保持可读。</td><td>现版首屏丝线短时响应，后段主要使用类似的图片裁切和标题错速。图库模块对列表条目与编辑图片采用同一套默认轨迹。</td><td>将局部显影用于揭示专题对象。知识馆目录保持安静，选中章节时只展开关联图或图注。实验室让输入变化、执行、结果变化形成自己的节奏。</td></tr>
+<tr><td>20.50–22.67 秒：主图与右窄图轨可停留。约 24.17–24.83 秒，固定画面中标题分行出现。</td><td>首页图轨和标题均已有对应实现。阅读共享元素目前选中的是主题照片。若照片与内容无关，过渡越顺畅，错误关联越显眼。</td><td>只在同一课程、同一图或同一条记录间使用连续转场。教材到实验则让样本编号延续。无对应对象时采用直接切换。键盘、返回和减少动态效果都要保留终态。</td></tr></tbody></table></div>
+<p><strong>实测边界。</strong>已有 Codrops 原例及适配器测量可复用。适配器测试页存在 sticky 夹具，但当前页面模板未挂 data-gallery-sticky；首页标题另用 reading-pin 做 CSS 吸附。不能用测试夹具的位移证明成品具备完整滚动分镜。目录重新筛选会替换节点，挂载时收集的动画目标也需复验。拍屏不足以识别原网站所用的渲染器。建议先复用既有 Motion、原生转场及真实记录轨迹，新增 WebGL 以独立镜头确有可辨收益为条件。<a href="../video/README.md">逐帧记录</a> · <a href="../motion/README.md">四例运行记录</a> · <a href="../motion/observations/adapter.json">夹具测量</a></p></section>
+<section id="accept"><h2>验收标准与实施顺序</h2>
+<p>以下是方案获批后用于第二阶段原型复验的标准。建议将四类问题独立签收，其中一项通过不能替代其他三项。</p>
+<div class="tbl"><table><thead><tr><th>独立验收项</th><th>复核操作</th><th>通过证据</th></tr></thead><tbody>
+<tr><td>A　架构和探究</td><td>从课程找到一章和一个概念，打开原始出处，跳到对应实验。另从自由提问、直接运行、历史记录三处分别进入工作台。输入无匹配问题，切换预测与变量。</td><td>每项可独立进入，真实运行、历史、建议和推断明确区分。默认阈值 60 的 SQL 对照仍为 3/1 行；归并默认样本的两种策略仍为 0/2 对同键逆序。无匹配时留存想法。只以受支持参数创建可重复运行的方案。</td></tr>
+<tr><td>B　图片和授权</td><td>对完整登记册重新计算精确与近似指纹，检查所有静态图、教材图、动态图及其内容对象；逐屏查看首页、推荐、目录、搜索和详情。用一张测试镜像验证归入同一母图。</td><td>每个展示位置可反查作者、许可、主题与用途。无未解释的跨对象共图、无未处理的近似候选。射电照片退出通用课程入口；图解能解释对应知识点；同一课程封面复用有明示理由。</td></tr>
+<tr><td>C　布局、文案和重复功能</td><td>并排查看桌面及 390/320 像素首屏，遮住站名、页名与摄影，再按主任务判断页面。分别做一次发现问题、定位章节、调整变量。逐项标注同屏同目标按钮与近义提问。</td><td>仍能辨认专题、课程目录、样本台三种结构。每个主操作都能找到，图文没有遮挡。重复入口须服务不同范围或状态；画面转换能保留课程位置或实验输入。资源推荐可追溯到同一稳定 ID。用额外的已审核来源做扩展演练，新主题能进入筛选与检索，无需改导航或枚举固定学科。</td></tr>
+<tr><td>D　动效和可操作性</td><td>录下实际成品连续滚动、反向滚动、点选、返回；桌面键盘、手机触摸和系统减少动态效果分别复核。实验录下修改参数、成功、失败或取消和 A/B 对照。</td><td>录像可指出每一处运动揭示了什么。首页有建立、揭示、停驻的节奏；馆内选章后位置可辨；实验变化可追踪到具体样本与数值。快速操作不丢焦点，不锁滚动，不遮挡输入；静态降级能读到同样结论。</td></tr>
+</tbody></table></div>
+<p><strong>建议顺序。</strong>① 先确认三个入口要完成的任务和课程/实验对象关系。② 核准逐图处置及可用教材素材，比较三个独立的低保真版式。③ 仅在批准后，于独立原型制作三个代表场景并录制连续操作。④ 达到上述四项标准后再决定是否进入第三阶段。正式数据库导入幂等、账户隔离、LibreChat 联动另列后续集成验收，不能由本地原型代签。</p>
+<p><strong>本轮交付边界。</strong>仅新增本报告与图片基线台账，均在 research 目录，供本地阅读。正式主站、原型实现、原图、认证、数据库和部署均不在本次写入范围。</p>
+</section></main></html>

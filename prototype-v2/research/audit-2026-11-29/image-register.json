@@ -1,0 +1,313 @@
+{
+  "审计日期": "2026-11-29",
+  "范围": "prototype-v2/dist/assets 下全部 WebP。使用位置按模板、画廊切换状态与对象登记；全站搜索按未筛选状态。此快照是审计文档。",
+  "方法": "字节 SHA-256；灰度 32×32 Lanczos，正交归一比例 DCT 左上 8×8，AC 中位数作阈值，含 DC 输出 64 位。原图、水平镜像、中央保留 75% 宽高、居中正方形裁切，各自计算。异源两两比较 16 种组合，Hamming ≤8 人工复核。",
+  "统计": {
+    "文件数": 11,
+    "当前被使用": 8,
+    "库存": 3,
+    "文件对": 55,
+    "相同SHA256对": 0,
+    "近似候选对": 0,
+    "全图最小距离": 20,
+    "全图最近对": [
+      "chip",
+      "optics"
+    ],
+    "变体最小距离": 18,
+    "变体最近对": [
+      "observatory",
+      "optics"
+    ]
+  },
+  "记录": [
+    {
+      "asset_id": "pexels-586104",
+      "file": "dist/assets/cover.webp",
+      "subject": "地图投影前的飞行控制室",
+      "author": "SpaceX",
+      "title": "Group of Colleagues Working in Modern Office with Big Map on Screen",
+      "source_url": "https://www.pexels.com/photo/group-of-colleagues-working-in-modern-office-with-big-map-on-screen-586104/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        2000,
+        1333
+      ],
+      "sha256": "157245baf17598e34c4d01a51f756deba5dbd74a413c6ee60d3b6f82620c4ccb",
+      "pHash64": {
+        "original": "c0b760da2d7a3fc0",
+        "mirror": "95c2358b782f6a95",
+        "central75": "d522f583d813e85b",
+        "square": "cda269954a5d22fc"
+      },
+      "usage": [
+        "首页现场画廊 · 主图及缩略图"
+      ],
+      "decision": "保留飞控现场，注明拍摄题材。"
+    },
+    {
+      "asset_id": "pexels-3862150",
+      "file": "dist/assets/human.webp",
+      "subject": "工程师操作飞行模拟器",
+      "author": "ThisIsEngineering",
+      "title": "Engineers Controlling Flight Simulator",
+      "source_url": "https://www.pexels.com/photo/engineers-controlling-flight-simulator-3862150/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        1250,
+        834
+      ],
+      "sha256": "028f91c9229288a32f192d9aa0ad15cbe07b1a39f06d01bbb96902a1b3d5aa66",
+      "pHash64": {
+        "original": "da343dc6093be88b",
+        "mirror": "8f6148915c6abddc",
+        "central75": "d62d2be2147319f2",
+        "square": "d62d0ae61d3e69c4"
+      },
+      "usage": [
+        "首页现场画廊 · 主图及缩略图",
+        "实验中心 · 自由想法入口"
+      ],
+      "decision": "可留首页。实验中心首屏转为可操作的样本与变量。"
+    },
+    {
+      "asset_id": "pexels-35253092",
+      "file": "dist/assets/archive.webp",
+      "subject": "复古计算机和控制开关",
+      "author": "Muhammad Azmir",
+      "title": "Vintage Control Room with Retro Computers",
+      "source_url": "https://www.pexels.com/photo/vintage-control-room-with-retro-computers-35253092/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        1159,
+        1500
+      ],
+      "sha256": "55a2bd75b22eb79955d13d320418a6e45ef37890be8ea427a8b67f4ea716e963",
+      "pHash64": {
+        "original": "95e9a272f3183c39",
+        "mirror": "c0acf72fa64c6968",
+        "central75": "c9eba472f394221b",
+        "square": "c5ed86e2e39a2278"
+      },
+      "usage": [
+        "首页现场画廊 · 主图及缩略图",
+        "首页 · 归并选读",
+        "知识目录、全站搜索、阅读详情 · merge-concepts"
+      ],
+      "decision": "留在计算史场景。归并概念改用分解与回合并的教材图。"
+    },
+    {
+      "asset_id": "pexels-5032708",
+      "file": "dist/assets/observatory.webp",
+      "subject": "新墨西哥州射电望远镜阵列",
+      "author": "braincontour",
+      "title": "Very Large Array Observation Facility in New Mexico, USA",
+      "source_url": "https://www.pexels.com/photo/very-large-array-observation-facility-in-new-mexico-usa-5032708/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        1440,
+        957
+      ],
+      "sha256": "a16a28f9b91c2d983f4e0b052214433a2cb301ae3f355576a546a36bfca3556b",
+      "pHash64": {
+        "original": "8e4b61f637993093",
+        "mirror": "db1e34a362cc65c6",
+        "central75": "cc49fa64136ee7c0",
+        "square": "c4497b2631db3e91"
+      },
+      "usage": [
+        "首页现场画廊 · 主图及对应缩略图",
+        "知识中心 · CS3 推荐",
+        "知识目录、全站搜索、阅读详情 · cs3-course"
+      ],
+      "decision": "留在首页的射电观测现场。CS3 改用源自课程目录的概念关系图。"
+    },
+    {
+      "asset_id": "pexels-12863111",
+      "file": "dist/assets/optics.webp",
+      "subject": "透过显微镜检查电子元件",
+      "author": "Jacob Yavin",
+      "title": "A Technician Using a Microscope",
+      "source_url": "https://www.pexels.com/photo/a-technician-using-a-microscope-12863111/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        1200,
+        801
+      ],
+      "sha256": "1b8078181ff157c5e7802913674bb2abc1a434888046ed79899beb3bf81fcbbf",
+      "pHash64": {
+        "original": "c5af6a361e9c6289",
+        "mirror": "80fa3b634ac837dc",
+        "central75": "a8ca62260ab55fcf",
+        "square": "caa76726159971d2"
+      },
+      "usage": [
+        "知识目录、全站搜索、阅读详情 · merge-implementation",
+        "实验目录、全站搜索、工作台 · merge"
+      ],
+      "decision": "撤出这两个对象的归并主题。教材改用元素移动图；实验用真实轨迹。"
+    },
+    {
+      "asset_id": "pexels-34007241",
+      "file": "dist/assets/scope.webp",
+      "subject": "电子实验台上的示波器",
+      "author": "khezez",
+      "title": "Electronics Lab with Oscilloscopes and Engineers",
+      "source_url": "https://www.pexels.com/photo/electronics-lab-with-oscilloscopes-and-engineers-34007241/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        1200,
+        900
+      ],
+      "sha256": "47b3c6bb18bd1091e3417ddc3e6fd0083da9a05b73db71c134dd49b9c939e44e",
+      "pHash64": {
+        "original": "80b5f7a967132ec8",
+        "mirror": "d5e0a0f43646799d",
+        "central75": "fca697ad51312c34",
+        "square": "fcb4b73961102ecc"
+      },
+      "usage": [
+        "首页 · SQL 专题",
+        "知识目录、全站搜索、阅读详情 · outer-join"
+      ],
+      "decision": "左连接改用输入表、NULL 延展和筛选后的行。"
+    },
+    {
+      "asset_id": "pexels-1181263",
+      "file": "dist/assets/programming.webp",
+      "subject": "在笔记本电脑前讨论代码",
+      "author": "Christina Morillo",
+      "title": "Two Women Looking at the Code at Laptop",
+      "source_url": "https://www.pexels.com/photo/two-women-looking-at-the-code-at-laptop-1181263/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        1200,
+        801
+      ],
+      "sha256": "e3f8727fc0d28950a1576add66cc3dc4b14f1c311d560490e03aa70d9253059f",
+      "pHash64": {
+        "original": "dfec49d835c64a21",
+        "mirror": "8ab91c8f609b9b74",
+        "central75": "876cdb9c21c679c2",
+        "square": "876d58952ac7457a"
+      },
+      "usage": [
+        "首页 · SQL.js 源码选读",
+        "知识目录、全站搜索、阅读详情 · sqljs-api"
+      ],
+      "decision": "可留作协作编程现场。源码读物改用固定版本的 exec 接口和实际输出。"
+    },
+    {
+      "asset_id": "pexels-37454689",
+      "file": "dist/assets/hero.webp",
+      "subject": "黑底上的机械硬盘零件",
+      "author": "Star Zhang",
+      "title": "Disassembled Hard Drive Components on Black Background",
+      "source_url": "https://www.pexels.com/photo/disassembled-hard-drive-components-on-black-background-37454689/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        1400,
+        934
+      ],
+      "sha256": "2a6a8430dab1a39322765578673e50c4670533f822f98dc5cf9bef6bd3f5002d",
+      "pHash64": {
+        "original": "914f6a646dc1bc93",
+        "mirror": "c41b3f3138d4e9c6",
+        "central75": "b11c726f4868af6c",
+        "square": "b04c666748f8bfb0"
+      },
+      "usage": [],
+      "decision": "库存，机械存储主题出现时再选用。"
+    },
+    {
+      "asset_id": "pexels-19892598",
+      "file": "dist/assets/chip.webp",
+      "subject": "主板与处理器",
+      "author": "Andrey Matveev",
+      "title": "Black Computer Component",
+      "source_url": "https://www.pexels.com/photo/black-computer-component-19892598/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        1420,
+        1065
+      ],
+      "sha256": "16865d698f992006c4a84474d82845405df758e19d6fd5f3358c36cf9bf2fded",
+      "pHash64": {
+        "original": "c98fa4269ed836b2",
+        "mirror": "9cd27173c88d6267",
+        "central75": "d8802f27c9c946f7",
+        "square": "da802f278ddc3636"
+      },
+      "usage": [],
+      "decision": "库存，处理器或体系结构主题出现时再选用。"
+    },
+    {
+      "asset_id": "pexels-4597280",
+      "file": "dist/assets/lab.webp",
+      "subject": "机柜和移动工作台",
+      "author": "Brett Sayles",
+      "title": "Black Hardwares on Data Server Room",
+      "source_url": "https://www.pexels.com/photo/black-hardwares-on-data-server-room-4597280/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        1640,
+        1094
+      ],
+      "sha256": "a20568a20a1762a3beeee7b336b99cc0a91adaab3bfa5a38853139e9bab665ea",
+      "pHash64": {
+        "original": "c6b19b33d121f31c",
+        "mirror": "9be4ce668474a659",
+        "central75": "c7f30923c870f8f8",
+        "square": "c7b29838f878b40f"
+      },
+      "usage": [
+        "实验目录、全站搜索、工作台 · join"
+      ],
+      "decision": "机柜可归基础设施题材。工作台用运行样本取代题头装饰。"
+    },
+    {
+      "asset_id": "pexels-1054397",
+      "file": "dist/assets/network.webp",
+      "subject": "服务器机架上的以太网线",
+      "author": "Josh Sorenson",
+      "title": "Ethernet Cables Plugged on a Server Rack",
+      "source_url": "https://www.pexels.com/photo/ethernet-cables-plugged-on-a-server-rack-1054397/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "来源依据": "原型 ASSETS.md 中逐图记录；本轮复核平台许可及使用位置。",
+      "size": [
+        727,
+        1090
+      ],
+      "sha256": "320df8600bc78094788f5e5aff494712c54483d9c3df8979e3b22a278e45dc0d",
+      "pHash64": {
+        "original": "c1e161e6373c58d9",
+        "mirror": "94b436b363692d8d",
+        "central75": "c8e0e8d2372727a7",
+        "square": "c9c1c1c13e363eae"
+      },
+      "usage": [],
+      "decision": "库存，网络设备主题出现时再选用。"
+    }
+  ]
+}

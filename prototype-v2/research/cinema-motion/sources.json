@@ -1,0 +1,44 @@
+[
+  {
+    "name": "3DCarousel",
+    "commit": "b18acdc8900f46302bf1601ace47eee87f418e1c",
+    "repository": "https://github.com/codrops/3DCarousel",
+    "source": "https://github.com/codrops/3DCarousel/tree/b18acdc8900f46302bf1601ace47eee87f418e1c"
+  },
+  {
+    "name": "ElasticGridScroll",
+    "commit": "40e474582ae72df26cd9d90b05d5b15fed423abd",
+    "repository": "https://github.com/codrops/ElasticGridScroll",
+    "source": "https://github.com/codrops/ElasticGridScroll/tree/40e474582ae72df26cd9d90b05d5b15fed423abd"
+  },
+  {
+    "name": "LiquidDistortion",
+    "commit": "d8f91ae96e4a0777385f4bb557b4484a0a22f550",
+    "repository": "https://github.com/codrops/LiquidDistortion",
+    "source": "https://github.com/codrops/LiquidDistortion/tree/d8f91ae96e4a0777385f4bb557b4484a0a22f550"
+  },
+  {
+    "name": "MotionTransitionEffect",
+    "commit": "b1d49d5acc0987a6fd3f94d2f5e0413a7cb96ebe",
+    "repository": "https://github.com/codrops/MotionTransitionEffect",
+    "source": "https://github.com/codrops/MotionTransitionEffect/tree/b1d49d5acc0987a6fd3f94d2f5e0413a7cb96ebe"
+  },
+  {
+    "name": "RevealSlideshow",
+    "commit": "36178f4efa6c172c2c48bb1cf4d0db30e3b2e22c",
+    "repository": "https://github.com/codrops/RevealSlideshow",
+    "source": "https://github.com/codrops/RevealSlideshow/tree/36178f4efa6c172c2c48bb1cf4d0db30e3b2e22c"
+  },
+  {
+    "name": "ScrollBasedLayoutAnimations",
+    "commit": "729029a0f2c31e7c39e15d5c6433a0f4f2bac498",
+    "repository": "https://github.com/codrops/ScrollBasedLayoutAnimations",
+    "source": "https://github.com/codrops/ScrollBasedLayoutAnimations/tree/729029a0f2c31e7c39e15d5c6433a0f4f2bac498"
+  },
+  {
+    "name": "SeamTransitions",
+    "commit": "54ce5b6480b0502e0afa8781a6130b84638b77a3",
+    "repository": "https://github.com/codrops/SeamTransitions",
+    "source": "https://github.com/codrops/SeamTransitions/tree/54ce5b6480b0502e0afa8781a6130b84638b77a3"
+  }
+]

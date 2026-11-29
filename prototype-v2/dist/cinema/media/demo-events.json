@@ -1,0 +1,77 @@
+{
+  "heroRenderer": "webgl",
+  "checked": [
+    "390px",
+    "320px",
+    {
+      "seconds": 6.05,
+      "action": "计算场景液态切换"
+    },
+    {
+      "seconds": 7.76,
+      "action": "指针局部位移"
+    },
+    {
+      "seconds": 8.77,
+      "action": "硬件场景切换"
+    },
+    {
+      "seconds": 10.48,
+      "action": "全站检索"
+    },
+    {
+      "seconds": 11,
+      "action": "检索归并资源"
+    },
+    {
+      "seconds": 12.61,
+      "action": "滚动进入资源"
+    },
+    {
+      "seconds": 14.51,
+      "action": "滚动聚合课程图"
+    },
+    {
+      "seconds": 16.73,
+      "action": "资源悬停层次"
+    },
+    {
+      "seconds": 17.53,
+      "action": "进入真实归并体验"
+    },
+    {
+      "seconds": 19.75,
+      "action": "切换右侧优先"
+    },
+    {
+      "seconds": 21.45,
+      "action": "返回左侧优先"
+    },
+    {
+      "seconds": 22.66,
+      "action": "自由想法"
+    },
+    {
+      "seconds": 24.57,
+      "action": "灵感填入草稿"
+    },
+    {
+      "seconds": 25.98,
+      "action": "助教入口与局部曲面"
+    },
+    {
+      "seconds": 27.99,
+      "action": "返回首屏"
+    }
+  ],
+  "distortionMid": "0.013",
+  "imageSources": [
+    "media/developer.webp",
+    "media/frontier.webp",
+    "media/developer.webp",
+    "media/processor.webp",
+    "media/collaboration.webp"
+  ],
+  "recordedFrames": 229,
+  "exceptions": []
+}

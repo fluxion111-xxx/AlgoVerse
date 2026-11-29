@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 390" role="img" aria-labelledby="title desc">
+<title id="title">连接结果的差别</title><desc id="desc">阈值为 60。条件放在 ON 时返回三行，其中两行的分数为 NULL。放在 WHERE 时只返回林一的 88 分。</desc>
+<style>
+text{font-family:"Segoe UI","Microsoft YaHei",sans-serif;fill:#f0f3f4;font-weight:500}
+.mono{font-family:Consolas,"SFMono-Regular","Microsoft YaHei",monospace;font-variant-numeric:tabular-nums}
+.meta{font-size:19px;fill:#b3bcc2}.h{font-size:31px;font-weight:600}.val{font-size:24px}.line{stroke:#525c62;stroke-width:1}
+.sweep{animation:scan 6s ease-in-out infinite;opacity:0}@keyframes scan{0%,12%,83%,100%{opacity:0;transform:translateY(0)}18%{opacity:.42}70%{opacity:.28;transform:translateY(115px)}78%{opacity:0;transform:translateY(115px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.pulse,.sweep{display:none}}
+</style>
+<defs><linearGradient id="graphite" x2="1" y2=".5"><stop stop-color="#101619"/><stop offset=".7" stop-color="#253139"/><stop offset="1" stop-color="#171e24"/></linearGradient></defs>
+<rect width="780" height="390" fill="url(#graphite)"/>
+<text x="34" y="45" class="h">连接结果的差别</text><text x="746" y="42" class="meta" text-anchor="end">样本回放</text>
+<path class="line" d="M34 65H746 M434 86V323 M34 339H746"/>
+<text x="34" y="107" class="mono" style="font-size:28px;font-weight:700">ON</text><text x="396" y="109" class="val" text-anchor="end">3 行</text><rect x="34" y="129" width="362" height="6" fill="#48555b"/><rect x="34" y="129" width="362" height="6" fill="#c3d8da"/><text x="44" y="180" class="meta">学生</text><text x="384" y="180" class="meta" text-anchor="end">分数</text><path d="M34 194H396" stroke="#859199"/><path d="M34 242h362" stroke="#465259"/><text x="44" y="228" class="val">林一</text><text x="384" y="228" class="mono val" text-anchor="end" style="fill:#eff4f4">88</text><path d="M34 285h362" stroke="#465259"/><text x="44" y="271" class="val">周宁</text><text x="384" y="271" class="mono val" text-anchor="end" style="fill:#a5b6c0">NULL</text><path d="M34 328h362" stroke="#465259"/><text x="44" y="314" class="val">何晴</text><text x="384" y="314" class="mono val" text-anchor="end" style="fill:#a5b6c0">NULL</text><text x="472" y="107" class="mono" style="font-size:28px;font-weight:700">WHERE</text><text x="746" y="109" class="val" text-anchor="end">1 行</text><rect x="472" y="129" width="274" height="6" fill="#48555b"/><rect x="472" y="129" width="91.33333333333333" height="6" fill="#c3d8da"/><text x="482" y="180" class="meta">学生</text><text x="734" y="180" class="meta" text-anchor="end">分数</text><path d="M472 194H746" stroke="#859199"/><path d="M472 242h274" stroke="#465259"/><text x="482" y="228" class="val">林一</text><text x="734" y="228" class="mono val" text-anchor="end" style="fill:#eff4f4">88</text>
+<path class="sweep" d="M34 202H396 M472 202H746" stroke="#bbd4dc" stroke-width="2"/>
+<text x="34" y="371" class="mono val">成绩 ≥ 60</text><text x="746" y="371" class="meta" text-anchor="end">同样本 · 仅移动条件</text>
+</svg>
