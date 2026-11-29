@@ -1,0 +1,297 @@
+{
+  "CheckedAt": "2026-11-28T16:05:49.1246491Z",
+  "TrustStores": [
+    {
+      "Store": "CurrentUser/Root",
+      "ExactThumbprintPresent": false,
+      "SameSubjectCount": 0
+    },
+    {
+      "Store": "CurrentUser/CA",
+      "ExactThumbprintPresent": false,
+      "SameSubjectCount": 0
+    },
+    {
+      "Store": "CurrentUser/Disallowed",
+      "ExactThumbprintPresent": false,
+      "SameSubjectCount": 0
+    },
+    {
+      "Store": "LocalMachine/Root",
+      "ExactThumbprintPresent": false,
+      "SameSubjectCount": 0
+    },
+    {
+      "Store": "LocalMachine/CA",
+      "ExactThumbprintPresent": false,
+      "SameSubjectCount": 0
+    },
+    {
+      "Store": "LocalMachine/Disallowed",
+      "ExactThumbprintPresent": false,
+      "SameSubjectCount": 0
+    }
+  ],
+  "Permissions": [
+    {
+      "Path": ".poc/identity/private/tls",
+      "Protected": false,
+      "Rules": [
+        {
+          "Principal": "other-local-sid",
+          "Rights": "Modify, Synchronize",
+          "Inherited": true
+        },
+        {
+          "Principal": "sandbox-group",
+          "Rights": "Modify, Synchronize",
+          "Inherited": true
+        },
+        {
+          "Principal": "other-local-sid",
+          "Rights": "Modify, Synchronize",
+          "Inherited": true
+        },
+        {
+          "Principal": "BUILTIN\\Administrators",
+          "Rights": "FullControl",
+          "Inherited": true
+        },
+        {
+          "Principal": "BUILTIN\\Administrators",
+          "Rights": "268435456",
+          "Inherited": true
+        },
+        {
+          "Principal": "NT AUTHORITY\\SYSTEM",
+          "Rights": "FullControl",
+          "Inherited": true
+        },
+        {
+          "Principal": "NT AUTHORITY\\SYSTEM",
+          "Rights": "268435456",
+          "Inherited": true
+        },
+        {
+          "Principal": "NT AUTHORITY\\Authenticated Users",
+          "Rights": "Modify, Synchronize",
+          "Inherited": true
+        },
+        {
+          "Principal": "NT AUTHORITY\\Authenticated Users",
+          "Rights": "-536805376",
+          "Inherited": true
+        },
+        {
+          "Principal": "BUILTIN\\Users",
+          "Rights": "ReadAndExecute, Synchronize",
+          "Inherited": true
+        },
+        {
+          "Principal": "BUILTIN\\Users",
+          "Rights": "-1610612736",
+          "Inherited": true
+        }
+      ]
+    },
+    {
+      "Path": ".poc/identity/private/tls/ca.key",
+      "Protected": true,
+      "Rules": [
+        {
+          "Principal": "NT AUTHORITY\\SYSTEM",
+          "Rights": "FullControl",
+          "Inherited": false
+        },
+        {
+          "Principal": "BUILTIN\\Administrators",
+          "Rights": "FullControl",
+          "Inherited": false
+        },
+        {
+          "Principal": "current-user",
+          "Rights": "FullControl",
+          "Inherited": false
+        }
+      ]
+    },
+    {
+      "Path": ".poc/identity/private/tls/server.key",
+      "Protected": true,
+      "Rules": [
+        {
+          "Principal": "NT AUTHORITY\\SYSTEM",
+          "Rights": "FullControl",
+          "Inherited": false
+        },
+        {
+          "Principal": "BUILTIN\\Administrators",
+          "Rights": "FullControl",
+          "Inherited": false
+        },
+        {
+          "Principal": "current-user",
+          "Rights": "FullControl",
+          "Inherited": false
+        }
+      ]
+    },
+    {
+      "Path": ".poc/identity/private/tls/ca.crt",
+      "Protected": false,
+      "Rules": [
+        {
+          "Principal": "other-local-sid",
+          "Rights": "Modify, Synchronize",
+          "Inherited": true
+        },
+        {
+          "Principal": "sandbox-group",
+          "Rights": "Modify, Synchronize",
+          "Inherited": true
+        },
+        {
+          "Principal": "other-local-sid",
+          "Rights": "Modify, Synchronize",
+          "Inherited": true
+        },
+        {
+          "Principal": "BUILTIN\\Administrators",
+          "Rights": "FullControl",
+          "Inherited": true
+        },
+        {
+          "Principal": "NT AUTHORITY\\SYSTEM",
+          "Rights": "FullControl",
+          "Inherited": true
+        },
+        {
+          "Principal": "NT AUTHORITY\\Authenticated Users",
+          "Rights": "Modify, Synchronize",
+          "Inherited": true
+        },
+        {
+          "Principal": "BUILTIN\\Users",
+          "Rights": "ReadAndExecute, Synchronize",
+          "Inherited": true
+        }
+      ]
+    }
+  ],
+  "Policies": [
+    {
+      "Scope": "HKCU",
+      "Product": "Google\\Chrome",
+      "Policy": "RequireOnlineRevocationChecksForLocalAnchors",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKCU",
+      "Product": "Google\\Chrome",
+      "Policy": "EnableOnlineRevocationChecks",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKCU",
+      "Product": "Google\\Chrome",
+      "Policy": "CACertificates",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKCU",
+      "Product": "Google\\Chrome",
+      "Policy": "CAPlatformIntegrationEnabled",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKLM",
+      "Product": "Google\\Chrome",
+      "Policy": "RequireOnlineRevocationChecksForLocalAnchors",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKLM",
+      "Product": "Google\\Chrome",
+      "Policy": "EnableOnlineRevocationChecks",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKLM",
+      "Product": "Google\\Chrome",
+      "Policy": "CACertificates",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKLM",
+      "Product": "Google\\Chrome",
+      "Policy": "CAPlatformIntegrationEnabled",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKCU",
+      "Product": "Microsoft\\Edge",
+      "Policy": "RequireOnlineRevocationChecksForLocalAnchors",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKCU",
+      "Product": "Microsoft\\Edge",
+      "Policy": "EnableOnlineRevocationChecks",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKCU",
+      "Product": "Microsoft\\Edge",
+      "Policy": "CACertificates",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKCU",
+      "Product": "Microsoft\\Edge",
+      "Policy": "CAPlatformIntegrationEnabled",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKLM",
+      "Product": "Microsoft\\Edge",
+      "Policy": "RequireOnlineRevocationChecksForLocalAnchors",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKLM",
+      "Product": "Microsoft\\Edge",
+      "Policy": "EnableOnlineRevocationChecks",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKLM",
+      "Product": "Microsoft\\Edge",
+      "Policy": "CACertificates",
+      "Configured": false,
+      "Value": null
+    },
+    {
+      "Scope": "HKLM",
+      "Product": "Microsoft\\Edge",
+      "Policy": "CAPlatformIntegrationEnabled",
+      "Configured": false,
+      "Value": null
+    }
+  ],
+  "TrustStoreChanged": false,
+  "PrivateKeyContentsRead": false
+}

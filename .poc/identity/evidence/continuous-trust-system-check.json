@@ -1,0 +1,13 @@
+{
+  "CheckedAt": "2026-11-28T16:13:23.4020010Z",
+  "SystemTlsCurlExit": 35,
+  "SystemTlsOutput": [
+    "curl: (35) schannel: next InitializeSecurityContext failed: CRYPT_E_NO_REVOCATION_CHECK (0x80092012) - 吊销功能无法检查证书是否吊销。"
+  ],
+  "ExtraCaProvided": false,
+  "TlsVerificationDisabled": false,
+  "ExistingServicesUnchanged": true,
+  "GatewayStarted": true,
+  "ManualBrowserPending": true,
+  "RollbackPending": true
+}

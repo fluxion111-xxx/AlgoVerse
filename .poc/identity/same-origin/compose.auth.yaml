@@ -1,0 +1,97 @@
+name: algoverse-identity-so
+services:
+  gateway:
+    volumes:
+      - ./proxy-headers.conf:/etc/nginx/p2a-proxy-headers.conf:ro
+      - ../private/same-origin/main-shell:/usr/share/nginx/algoverse:ro
+      - ../../../integration/arlo/shell/filter.conf:/etc/nginx/arlo-navigation-filter.conf:ro
+    networks:
+      p2a:
+        aliases: [portal-so.p2a.localhost, chat-so.p2a.localhost]
+  so-keycloak:
+    image: quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    restart: "no"
+    mem_limit: 1g
+    env_file: [../private/same-origin/keycloak.env]
+    environment:
+      KC_HOSTNAME: https://portal-so.p2a.localhost:3444/sso
+      KC_HTTP_RELATIVE_PATH: /sso
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+    command: [start-dev, --import-realm]
+    volumes:
+      - ../private/same-origin/realm.json:/opt/keycloak/data/import/algoverse-so.json:ro
+      - ../private/same-origin/theme/p2a:/opt/keycloak/themes/p2a:ro
+    networks: [p2a]
+  so-app:
+    build:
+      context: ../../..
+      dockerfile: .poc/identity/same-origin/Dockerfile
+    image: algoverse-identity-so-main:local
+    restart: "no"
+    mem_limit: 2g
+    env_file: [../private/same-origin/app.env]
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ../private/same-origin/ca.crt:/certs/ca.crt:ro
+      - ../private/same-origin/main-data:/app/data
+    networks: [p2a]
+  so-librechat:
+    image: registry.librechat.ai/librechat-ai/librechat:v0.8.9@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b
+    restart: "no"
+    mem_limit: 1536m
+    env_file: [../private/same-origin/librechat.env]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3080"
+      NODE_ENV: production
+      DOMAIN_CLIENT: https://chat-so.p2a.localhost:3444
+      DOMAIN_SERVER: https://chat-so.p2a.localhost:3444
+      APP_TITLE: 阿洛 · 同源隔离验证
+      CUSTOM_FOOTER: ''
+      CONFIG_PATH: /app/p2a.yaml
+      ENDPOINTS: custom,agents
+      SEARCH: "false"
+      USE_REDIS: "false"
+      ALLOW_EMAIL_LOGIN: "false"
+      ALLOW_REGISTRATION: "false"
+      ALLOW_SOCIAL_LOGIN: "true"
+      ALLOW_SOCIAL_REGISTRATION: "true"
+      OPENID_SCOPE: openid profile email
+      OPENID_CALLBACK_URL: /oauth/openid/callback
+      OPENID_USE_PKCE: "true"
+      OPENID_GENERATE_NONCE: "true"
+      OPENID_REUSE_TOKENS: "true"
+      OPENID_USE_END_SESSION_ENDPOINT: "true"
+      OPENID_POST_LOGOUT_REDIRECT_URI: https://chat-so.p2a.localhost:3444/login
+      OPENID_AUTO_REDIRECT: "true"
+      OPENID_REUSE_MAX_SESSION_AGE_MS: "1"
+      OPENID_BUTTON_LABEL: 统一登录
+      DEBUG_LOGGING: "false"
+      DEBUG_CONSOLE: "false"
+      DEBUG_OPENID_REQUESTS: "false"
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+      P2A_SESSION_GUARD: "true"
+      LIBRECHAT_TEMP_CREDENTIALS_PATH: /app/data/.env.temp
+    command: [sh, /app/start-p2a-librechat.sh]
+    volumes:
+      - ../librechat.yaml:/app/p2a.yaml:ro
+      - ../private/same-origin/ca.crt:/certs/ca.crt:ro
+      - ../main/librechat-session-guard.cjs:/app/algoverse-session-guard.cjs:ro
+      - ../main/start-librechat.sh:/app/start-p2a-librechat.sh:ro
+      - so-lc-data:/app/data
+      - so-lc-uploads:/app/uploads
+      - so-lc-images:/app/client/public/images
+      - so-lc-logs:/app/logs
+    networks: [p2a]
+networks:
+  p2a:
+    external: true
+    name: algoverse-identity-p2a_p2a
+volumes:
+  so-lc-data:
+  so-lc-uploads:
+  so-lc-images:
+  so-lc-logs:

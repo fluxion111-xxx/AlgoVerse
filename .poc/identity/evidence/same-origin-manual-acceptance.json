@@ -1,0 +1,16 @@
+{
+  "CheckedAt": "2026-11-29T02:49:02.5597395Z",
+  "Source": "User manual confirmation",
+  "PortalUrl": "https://portal-so.p2a.localhost:3444/?auth=login",
+  "HomeBackgroundPreserved": true,
+  "NativeUsernameAndPasswordVisible": true,
+  "NoCertificateWarning": true,
+  "BrowserEmbeddingVerified": true,
+  "ManualLoginCompleted": false,
+  "ChatBrowserVerified": false,
+  "AccountIsolationVerified": false,
+  "CrossLogoutVerified": false,
+  "ProtocolChecksPassed": 22,
+  "ModelRequests": 0,
+  "BrowserAutomation": false
+}

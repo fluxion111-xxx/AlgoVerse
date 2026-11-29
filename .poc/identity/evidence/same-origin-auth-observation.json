@@ -1,0 +1,110 @@
+{
+  "checkedAt": "2026-11-29T02:56:17.398Z",
+  "actors": [
+    {
+      "actor": "A",
+      "mainUserExists": false,
+      "mainActiveSessions": 0,
+      "mainCorrectlyBoundSessions": 0,
+      "chatUserExists": false,
+      "sameSubject": null,
+      "expectedChatIssuer": null,
+      "subjectHash": null,
+      "chatRole": null,
+      "conversations": 0,
+      "files": 0,
+      "memories": 0
+    },
+    {
+      "actor": "B",
+      "mainUserExists": false,
+      "mainActiveSessions": 0,
+      "mainCorrectlyBoundSessions": 0,
+      "chatUserExists": false,
+      "sameSubject": null,
+      "expectedChatIssuer": null,
+      "subjectHash": null,
+      "chatRole": null,
+      "conversations": 0,
+      "files": 0,
+      "memories": 0
+    }
+  ],
+  "bootstrapMainSessions": 0,
+  "keycloakEvents": [
+    {
+      "type": "LOGOUT",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:45:50.105Z",
+      "actor": "probe"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:45:49.886Z",
+      "actor": "probe"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:45:49.830Z",
+      "actor": "probe"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:45:49.804Z",
+      "actor": "probe"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:45:49.700Z",
+      "actor": "probe"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:45:49.665Z",
+      "actor": "probe"
+    },
+    {
+      "type": "REFRESH_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:44:59.960Z",
+      "actor": "probe"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:44:59.852Z",
+      "actor": "probe"
+    },
+    {
+      "type": "LOGIN",
+      "client": "librechat-so",
+      "at": "2026-11-29T02:44:59.802Z",
+      "actor": "probe"
+    },
+    {
+      "type": "CODE_TO_TOKEN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:44:59.579Z",
+      "actor": "probe"
+    },
+    {
+      "type": "LOGIN",
+      "client": "algoverse-so",
+      "at": "2026-11-29T02:44:59.473Z",
+      "actor": "probe"
+    }
+  ],
+  "oldMainCounts": {
+    "users": 14,
+    "accounts": 14,
+    "sessions": 15
+  },
+  "readOnly": true,
+  "credentialsSelected": false,
+  "realArloDatabaseAccessed": false
+}

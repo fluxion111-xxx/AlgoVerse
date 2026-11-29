@@ -1,0 +1,12 @@
+# Override only the retained preflight gateway. Never mount the signing CA key.
+services:
+  gateway:
+    volumes:
+      - type: bind
+        source: ${P2A_MKCERT_LEAF_DIR:?Set the prepared edge directory}/server.pem
+        target: /certs/server.crt
+        read_only: true
+      - type: bind
+        source: ${P2A_MKCERT_LEAF_DIR:?Set the prepared edge directory}/server-key.pem
+        target: /certs/server.key
+        read_only: true

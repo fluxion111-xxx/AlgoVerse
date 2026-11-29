@@ -14,7 +14,12 @@ export function identityConfig() {
       throw new Error("Identity endpoints require credential-free HTTPS URLs");
     }
   }
+  const embeddedLogin = process.env.ALGOVERSE_AUTH_MODAL_MODE === "same-origin";
+  if (embeddedLogin && (baseURL.origin !== issuer.origin || !issuer.pathname.startsWith("/sso/"))) {
+    throw new Error("Embedded login requires the same HTTPS origin and /sso/ provider path");
+  }
   return {
+    embeddedLogin,
     baseURL: baseURL.origin,
     issuer: issuer.href.replace(/\/$/, ""),
     databaseURL: setting("DATABASE_URL"),

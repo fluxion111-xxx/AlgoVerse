@@ -1,0 +1,3 @@
+html[data-algoverse-embedded=true], html[data-algoverse-embedded=true] body { background: transparent; }
+html[data-algoverse-embedded=true] .login-pf-page { min-height: 0; padding: 0; }
+html[data-algoverse-embedded=true] .login-pf-page .card-pf { width: 100%; max-width: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }

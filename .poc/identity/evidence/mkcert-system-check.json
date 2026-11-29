@@ -1,0 +1,18 @@
+{
+  "CheckedAt": "2026-11-28T16:43:10.1784722Z",
+  "CaThumbprint": "3F511EBD4F3F40AA6D45DE72134D55BFE34EBB20",
+  "CurrentUserTrusted": true,
+  "MachineTargetAbsent": true,
+  "OldCaAbsent": true,
+  "ExistingServicesUnchanged": true,
+  "SystemTlsCurlExit": 35,
+  "SystemTlsCurlOutput": [
+    "curl: (35) schannel: next InitializeSecurityContext failed: CRYPT_E_NO_REVOCATION_CHECK (0x80092012) - 吊销功能无法检查证书是否吊销。"
+  ],
+  "ExtraCaProvidedToCurl": false,
+  "TlsVerificationDisabled": false,
+  "BrowserVerified": false,
+  "DatabaseChanges": false,
+  "CloudResourcesCreated": false,
+  "RollbackPending": true
+}

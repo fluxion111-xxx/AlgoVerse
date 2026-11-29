@@ -1,0 +1,55 @@
+{
+  "checkedAt": "2026-11-29T02:30:25.703Z",
+  "marker": "FCAA7BDD",
+  "caThumbprint": "3F511EBD4F3F40AA6D45DE72134D55BFE34EBB20",
+  "caSha256": "881FFA55C4689B93CEBAD6ED91B1A4574653071336D981BEC06E4F06CC736772",
+  "leafSha256": "F13FD93F5F23FD882BD9ACA3B7652CAA181B20DA609687495B44A881C1DF1483",
+  "materialChecks": {
+    "caFingerprint": true,
+    "caSelfSignature": true,
+    "leafSignature": true,
+    "leafFingerprint": true,
+    "leafValidNow": true,
+    "domains": true
+  },
+  "results": [
+    {
+      "host": "portal-so.p2a.localhost",
+      "httpStatus": 200,
+      "checks": {
+        "authorized": true,
+        "servedLeafMatches": true,
+        "status": true,
+        "marker": true,
+        "noAuth": true,
+        "noModelRequests": true,
+        "sameOrigin": true,
+        "framePolicy": true
+      },
+      "passed": true
+    },
+    {
+      "host": "chat-so.p2a.localhost",
+      "httpStatus": 200,
+      "checks": {
+        "authorized": true,
+        "servedLeafMatches": true,
+        "status": true,
+        "marker": true,
+        "noAuth": true,
+        "noModelRequests": true,
+        "sameOrigin": true,
+        "framePolicy": true
+      },
+      "passed": true
+    }
+  ],
+  "trustSource": "explicit-mkcert-project-ca",
+  "tlsVerificationDisabled": false,
+  "browserVerified": false,
+  "dnsOverriddenToLoopback": true,
+  "privateKeyContentsRead": false,
+  "authenticationReady": false,
+  "modelRequests": 0,
+  "databasesChanged": false
+}

@@ -1,0 +1,17 @@
+{
+  "CheckedAt": "2026-11-28T16:31:59.2143272Z",
+  "Thumbprint": "8706E08DE1FF9467EDE621D7C994BC9BAE9530F1",
+  "RemovalMethod": "User manually removed exact certificate in certmgr.msc; agent verified absence and original root sets",
+  "CurrentUserCaAbsent": true,
+  "MachineCaAbsent": true,
+  "UserRootSetRestored": true,
+  "MachineRootSetUnchanged": true,
+  "UserRootsAdded": [],
+  "UserRootsRemoved": [],
+  "PhysicalUserRootAbsent": true,
+  "ContinuousAcceptanceActive": false,
+  "PrivateKeyPermissionsRetained": true,
+  "CertificateFilesDeleted": false,
+  "DatabaseChanges": false,
+  "BrowserAutomation": false
+}

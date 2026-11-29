@@ -1,0 +1,22 @@
+{
+  "PreparedAt": "2026-11-28T16:38:38.9828480Z",
+  "Version": "v1.4.4",
+  "Download": "https://github.com/FiloSottile/mkcert/releases/download/v1.4.4/mkcert-v1.4.4-windows-amd64.exe",
+  "BinarySha256": "D2660B50A9ED59EADA480750561C96ABC2ED4C9A38C6A24D93E30E0977631398",
+  "HashCorroboration": "https://raw.githubusercontent.com/ScoopInstaller/Extras/master/bucket/mkcert.json",
+  "PublisherSignatureVerified": false,
+  "CaThumbprint": "3F511EBD4F3F40AA6D45DE72134D55BFE34EBB20",
+  "CaSha256": "881FFA55C4689B93CEBAD6ED91B1A4574653071336D981BEC06E4F06CC736772",
+  "LeafSha256": "F13FD93F5F23FD882BD9ACA3B7652CAA181B20DA609687495B44A881C1DF1483",
+  "Hosts": [
+    "portal-so.p2a.localhost",
+    "chat-so.p2a.localhost"
+  ],
+  "CaNotAfter": "2036-11-28T16:38:38.0000000Z",
+  "LeafNotAfter": "2029-02-28T16:38:38.0000000Z",
+  "CaKeyOutsideWorkspace": true,
+  "PrivateKeysPrinted": false,
+  "TrustStoreChanged": false,
+  "DatabasesChanged": false,
+  "BrowserVerified": false
+}

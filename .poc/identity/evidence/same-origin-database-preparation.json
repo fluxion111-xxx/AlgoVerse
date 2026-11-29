@@ -1,0 +1,17 @@
+{
+  "CheckedAt": "2026-11-29T02:43:06.9014662Z",
+  "NewLogicalDatabases": [
+    "algoverse_so",
+    "keycloak_so",
+    "LibreChatSO"
+  ],
+  "OldPostgresAuthCountsPreserved": true,
+  "OldPostgresAuthCounts": {
+    "users": 14,
+    "accounts": 14,
+    "sessions": 15
+  },
+  "RealArloMongoAccessed": false,
+  "RealDataMigrated": false,
+  "CertificatesChanged": false
+}

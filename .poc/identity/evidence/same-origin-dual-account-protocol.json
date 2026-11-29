@@ -1,0 +1,211 @@
+{
+  "startedAt": "2026-11-29T03:13:56.758Z",
+  "marker": "P2A_SO_54bdd286-96c1-4d29-b70c-473ef82b2d4f",
+  "results": [
+    {
+      "name": "guest_is_not_authenticated",
+      "passed": true
+    },
+    {
+      "name": "guest_entry_native",
+      "passed": true
+    },
+    {
+      "name": "guest_temporary_record_created",
+      "passed": true
+    },
+    {
+      "name": "A_signin_start",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "A_code_pkce_state_nonce",
+      "passed": true
+    },
+    {
+      "name": "A_real_native_form",
+      "passed": true
+    },
+    {
+      "name": "A_native_callback",
+      "passed": true
+    },
+    {
+      "name": "A_main_identity",
+      "passed": true
+    },
+    {
+      "name": "A_main_routes_to_isolated_chat",
+      "passed": true
+    },
+    {
+      "name": "A_no_second_password",
+      "passed": false
+    },
+    {
+      "name": "cleanup_main_native_logout",
+      "passed": true
+    },
+    {
+      "name": "cleanup_logout_destination",
+      "passed": true
+    },
+    {
+      "name": "cleanup_provider_logout_completed",
+      "passed": true
+    }
+  ],
+  "trace": [
+    {
+      "stage": "guest",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/identity",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "stage": "guest",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/identity/guest",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "stage": "guest",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/experiments/history",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "stage": "A",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/auth/sign-in/social",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/realms/algoverse-so/protocol/openid-connect/auth",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/realms/algoverse-so/login-actions/authenticate",
+      "method": "POST",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/auth/callback/keycloak-p2a",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/auth/embedded-complete",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/identity",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "stage": "A",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/ai-tutor",
+      "method": "GET",
+      "status": 307
+    },
+    {
+      "stage": "A",
+      "origin": "https://chat-so.p2a.localhost:3444",
+      "path": "/oauth/openid",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/realms/algoverse-so/protocol/openid-connect/auth",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://chat-so.p2a.localhost:3444",
+      "path": "/oauth/openid/callback",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "stage": "A",
+      "origin": "https://chat-so.p2a.localhost:3444",
+      "path": "/login",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "stage": "cleanup",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/identity",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "stage": "cleanup",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/identity/sign-out",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "stage": "cleanup",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/realms/algoverse-so/protocol/openid-connect/logout",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "stage": "cleanup",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/welcome",
+      "method": "GET",
+      "status": 307
+    },
+    {
+      "stage": "cleanup",
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "syntheticActorsOnly": true,
+  "browserAutomation": false,
+  "manualAcceptance": false,
+  "realDataUsed": false,
+  "modelRequests": 0,
+  "credentialsPrinted": false,
+  "failure": {
+    "stage": "A",
+    "check": "A_no_second_password"
+  },
+  "finishedAt": "2026-11-29T03:13:57.111Z",
+  "cleanup": [
+    {
+      "nativeLogout": true
+    }
+  ],
+  "passed": false
+}

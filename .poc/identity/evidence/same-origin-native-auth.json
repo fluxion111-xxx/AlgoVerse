@@ -1,0 +1,246 @@
+{
+  "checkedAt": "2026-11-29T02:45:50.195Z",
+  "results": [
+    {
+      "name": "native_discovery_exact_same_origin_issuer",
+      "passed": true
+    },
+    {
+      "name": "main_unauthenticated_and_embedded_mode_enabled",
+      "passed": true
+    },
+    {
+      "name": "original_home_served_without_redirect",
+      "passed": true
+    },
+    {
+      "name": "provider_admin_not_public",
+      "passed": true
+    },
+    {
+      "name": "native_better_auth_signin_start",
+      "passed": true
+    },
+    {
+      "name": "authorization_code_pkce_state_nonce",
+      "passed": true
+    },
+    {
+      "name": "real_native_username_password_form",
+      "passed": true
+    },
+    {
+      "name": "native_frame_security_unchanged",
+      "passed": true
+    },
+    {
+      "name": "native_form_and_action_same_origin",
+      "passed": true
+    },
+    {
+      "name": "theme_and_frame_presentation_script_available",
+      "passed": true
+    },
+    {
+      "name": "native_callback_reaches_completion_page",
+      "passed": true
+    },
+    {
+      "name": "native_main_session_created",
+      "passed": true
+    },
+    {
+      "name": "logout_credential_not_exposed",
+      "passed": true
+    },
+    {
+      "name": "main_points_to_isolated_native_chat",
+      "passed": true
+    },
+    {
+      "name": "native_chat_sso_without_second_password",
+      "passed": true
+    },
+    {
+      "name": "native_librechat_refresh",
+      "passed": true
+    },
+    {
+      "name": "both_apps_same_issuer_and_subject",
+      "passed": true
+    },
+    {
+      "name": "native_librechat_synthetic_user_role",
+      "passed": true
+    },
+    {
+      "name": "native_provider_logout_url",
+      "passed": true
+    },
+    {
+      "name": "native_logout_completed",
+      "passed": true
+    },
+    {
+      "name": "main_old_cookie_rejected",
+      "passed": true
+    },
+    {
+      "name": "signed_backchannel_revokes_native_chat_before_expiry",
+      "passed": true
+    }
+  ],
+  "trace": [
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/realms/algoverse-so/.well-known/openid-configuration",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/identity",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/admin/",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/auth/sign-in/social",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/realms/algoverse-so/protocol/openid-connect/auth",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/realms/algoverse-so/login-actions/authenticate",
+      "method": "POST",
+      "status": 302
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/auth/callback/keycloak-p2a",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/auth/embedded-complete",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/identity",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/auth/get-session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/ai-tutor",
+      "method": "GET",
+      "status": 307
+    },
+    {
+      "origin": "https://chat-so.p2a.localhost:3444",
+      "path": "/oauth/openid",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/realms/algoverse-so/protocol/openid-connect/auth",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "origin": "https://chat-so.p2a.localhost:3444",
+      "path": "/oauth/openid/callback",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "origin": "https://chat-so.p2a.localhost:3444",
+      "path": "/",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "origin": "https://chat-so.p2a.localhost:3444",
+      "path": "/api/auth/refresh",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "origin": "https://chat-so.p2a.localhost:3444",
+      "path": "/api/user",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/identity/sign-out",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/sso/realms/algoverse-so/protocol/openid-connect/logout",
+      "method": "GET",
+      "status": 302
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/welcome",
+      "method": "GET",
+      "status": 307
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "origin": "https://portal-so.p2a.localhost:3444",
+      "path": "/api/identity",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "origin": "https://chat-so.p2a.localhost:3444",
+      "path": "/api/user",
+      "method": "GET",
+      "status": 401
+    }
+  ],
+  "syntheticBootstrapOnly": true,
+  "manualStudentsUsed": false,
+  "browserAutomation": false,
+  "browserEmbeddingVerified": false,
+  "realDataUsed": false,
+  "modelRequests": 0,
+  "credentialsPrinted": false
+}

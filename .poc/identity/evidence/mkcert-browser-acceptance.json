@@ -1,0 +1,18 @@
+{
+  "CheckedAt": "2026-11-29T02:35:53.5563779Z",
+  "ManualBrowserResult": "User confirmed no certificate warning and marker FCAA7BDD",
+  "VerifiedHost": "portal-so.p2a.localhost",
+  "Marker": "FCAA7BDD",
+  "PortalBrowserVerified": true,
+  "ChatBrowserVerified": false,
+  "MatchingAccessLogs": [
+    "2026-11-29T02:30:25+00:00 portal-so.p2a.localhost GET /phase-one 200",
+    "2026-11-29T02:32:17+00:00 portal-so.p2a.localhost GET /phase-one 200"
+  ],
+  "ServerAccessMatched": true,
+  "BrowserAutomation": false,
+  "AuthenticationReady": false,
+  "CaThumbprint": "3F511EBD4F3F40AA6D45DE72134D55BFE34EBB20",
+  "HistoricalCertificateFailureRootCause": "Not conclusively identified; current manual browser success does not establish prior cause",
+  "RollbackPending": true
+}

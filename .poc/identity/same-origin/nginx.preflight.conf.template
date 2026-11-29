@@ -1,0 +1,28 @@
+events {}
+http {
+  log_format probe '$time_iso8601 $host $request_method $uri $status';
+  access_log /dev/stdout probe;
+  error_log /dev/stderr warn;
+  ssl_certificate /certs/server.crt;
+  ssl_certificate_key /certs/server.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  server {
+    listen 3444 ssl default_server;
+    server_name _;
+    return 444;
+  }
+  server {
+    listen 3444 ssl;
+    server_name portal-so.p2a.localhost chat-so.p2a.localhost;
+    add_header Cache-Control "no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    add_header Content-Security-Policy "frame-src 'self'; frame-ancestors 'self'; object-src 'none'; default-src 'none'" always;
+    default_type application/json;
+    location = /phase-one {
+      if ($request_method != GET) { return 405; }
+      return 200 '{"stage":"same-origin-preflight","marker":"__MARKER__","authenticationReady":false,"modelRequests":0}';
+    }
+    location / { return 404; }
+  }
+}

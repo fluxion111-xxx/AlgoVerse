@@ -1,0 +1,109 @@
+events {}
+http {
+  include /etc/nginx/mime.types;
+  include /usr/share/nginx/algoverse/default-language.conf;
+  resolver 127.0.0.11 ipv6=off valid=5s;
+  log_format identity '$time_iso8601 $host $request_method $uri $status upstream=$upstream_status';
+  access_log /dev/stdout identity;
+  error_log /dev/stderr warn;
+  ssl_certificate /certs/server.crt;
+  ssl_certificate_key /certs/server.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  proxy_http_version 1.1;
+  proxy_buffering off;
+  proxy_read_timeout 120s;
+  map $oidc_cookie_revoked $oidc_clear_refresh { default ""; yes "refreshToken=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"; }
+  map $oidc_cookie_revoked $oidc_clear_user { default ""; yes "openid_user_id=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"; }
+  map $oidc_cookie_revoked $oidc_clear_provider { default ""; yes "token_provider=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"; }
+  map $oidc_cookie_revoked $oidc_clear_session { default ""; yes "connect.sid=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"; }
+  map $oidc_cookie_revoked $oidc_clear_id { default ""; yes "openid_id_token=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"; }
+  map $oidc_cookie_revoked $oidc_clear_access { default ""; yes "openid_access_token=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"; }
+  server { listen 3444 ssl default_server; server_name _; return 444; }
+  server {
+    listen 3444 ssl;
+    server_name portal-so.p2a.localhost;
+    set $main_upstream http://so-app:3000;
+    set $identity_upstream http://so-keycloak:8080;
+    location = /phase-one {
+      default_type application/json;
+      add_header Cache-Control no-store always;
+      add_header X-Frame-Options SAMEORIGIN always;
+      add_header Content-Security-Policy "default-src 'none'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'" always;
+      if ($request_method != GET) { return 405; }
+      return 200 '{"stage":"same-origin-preflight","marker":"__MARKER__","authenticationReady":false,"modelRequests":0}';
+    }
+    location ^~ /sso/realms/algoverse-so/ {
+      proxy_pass $identity_upstream;
+      include /etc/nginx/p2a-proxy-headers.conf;
+    }
+    location ^~ /sso/resources/ {
+      proxy_pass $identity_upstream;
+      include /etc/nginx/p2a-proxy-headers.conf;
+    }
+    location /sso/ { return 404; }
+    location / {
+      proxy_pass $main_upstream;
+      include /etc/nginx/p2a-proxy-headers.conf;
+      add_header X-Frame-Options SAMEORIGIN always;
+      add_header Content-Security-Policy "frame-ancestors 'self'; object-src 'none'" always;
+    }
+  }
+  server {
+    listen 3444 ssl;
+    server_name chat-so.p2a.localhost;
+    set $chat_upstream http://so-librechat:3080;
+    set $guard_upstream http://so-librechat:3090;
+    client_max_body_size 20m;
+    location = /phase-one {
+      default_type application/json;
+      add_header Cache-Control no-store always;
+      add_header X-Frame-Options SAMEORIGIN always;
+      add_header Content-Security-Policy "default-src 'none'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'" always;
+      return 200 '{"stage":"same-origin-preflight","marker":"__MARKER__","authenticationReady":false,"modelRequests":0}';
+    }
+    location = /_oidc_session_check {
+      internal;
+      proxy_pass $guard_upstream/check;
+      proxy_pass_request_body off;
+      proxy_set_header Content-Length "";
+      proxy_set_header Authorization $http_authorization;
+      proxy_set_header Cookie $http_cookie;
+    }
+    location = /oauth/openid/backchannel-logout { proxy_pass $guard_upstream/logout; }
+    location @oidc_session_expired {
+      add_header Set-Cookie $oidc_clear_refresh always;
+      add_header Set-Cookie $oidc_clear_user always;
+      add_header Set-Cookie $oidc_clear_provider always;
+      add_header Set-Cookie $oidc_clear_session always;
+      add_header Set-Cookie $oidc_clear_id always;
+      add_header Set-Cookie $oidc_clear_access always;
+      add_header Cache-Control no-store always;
+      default_type application/json;
+      return 401 '{"error":"请重新登录"}';
+    }
+    include /usr/share/nginx/algoverse/locale.conf;
+    location ^~ /algoverse-shell/ { alias /usr/share/nginx/algoverse/; }
+    # The only configured model endpoint is also an unreachable discard port.
+    location ~ ^/api/(agents/chat|ask|messages/.*regenerate) {
+      if ($request_method = POST) { return 403; }
+      proxy_pass $chat_upstream;
+      include /etc/nginx/p2a-proxy-headers.conf;
+    }
+    location ~ ^/(api|images|uploads)/ {
+      auth_request /_oidc_session_check;
+      auth_request_set $oidc_cookie_revoked $upstream_http_x_algoverse_cookie_revoked;
+      error_page 401 = @oidc_session_expired;
+      proxy_pass $chat_upstream;
+      include /etc/nginx/p2a-proxy-headers.conf;
+    }
+    location / {
+      proxy_pass $chat_upstream;
+      include /etc/nginx/p2a-proxy-headers.conf;
+      sub_filter_once on;
+      include /etc/nginx/arlo-navigation-filter.conf;
+      include /usr/share/nginx/algoverse/locale-filter.conf;
+      proxy_set_header Accept-Language zh-CN;
+      add_header Set-Cookie $algoverse_default_language_cookie always;
+    }
+  }
+}

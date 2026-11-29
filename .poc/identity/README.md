@@ -1,5 +1,7 @@
 # P2-A：统一登录隔离验证
 
+> 2026-11-29：当前人工验收入口为 `https://portal-so.p2a.localhost:3444/` 与 `https://chat-so.p2a.localhost:3444/`。用户已确认门户 HTTPS 和首页内真实 Keycloak 表单，22 项协议检查通过，手动学生登录及隔离/退出验收进行中。最新阶段、证据、配置与回滚见 same-origin/README.md；以下旧 3443 地址和原始 POC 描述保留为历史，不应当作当前操作指令。没有重装证书或切换生产。
+
 > 2026-11-28 更新：`compose.main.yaml` 已使 P2-A 的 app 运行真实主站代码。当前接入、入口、证据与回滚以根目录 `MAIN-IDENTITY-LOCAL.md` 为准。下文保留最初验证端的建立记录，不能再据其中“未接入”“账号为 0”等历史描述判断当前状态。本轮不重复进行证书例外或信任库操作。
 
 > 当前界面入口已改为原首页 Modal；真实账号密码仍交给同风格 Keycloak 原生表单。最新 UI 与主题说明见根目录 `AUTH-MODAL-ACCEPTANCE.md`。

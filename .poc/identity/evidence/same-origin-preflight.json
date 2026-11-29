@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-11-28T15:53:26.220Z",
+  "marker": "FCAA7BDD",
+  "tlsVerification": true,
+  "browserAutomation": false,
+  "browsersVerified": false,
+  "databasesCreated": false,
+  "results": [
+    {
+      "host": "portal-so.p2a.localhost",
+      "status": 200,
+      "markerMatches": true,
+      "authenticationReady": false,
+      "xFrameOptions": "SAMEORIGIN",
+      "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none'; default-src 'none'",
+      "tlsAuthorized": true,
+      "passed": true
+    },
+    {
+      "host": "chat-so.p2a.localhost",
+      "status": 200,
+      "markerMatches": true,
+      "authenticationReady": false,
+      "xFrameOptions": "SAMEORIGIN",
+      "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none'; default-src 'none'",
+      "tlsAuthorized": true,
+      "passed": true
+    }
+  ],
+  "browserVerification": {
+    "source": "user_manual",
+    "reportedAt": "2026-11-28T15:56:26.722Z",
+    "status": "blocked",
+    "error": "NET::ERR_CERT_AUTHORITY_INVALID",
+    "warningBypassed": false
+  },
+  "nextStageStarted": false,
+  "gatewayStopped": true,
+  "trustStoreChanged": false
+}

@@ -6,6 +6,7 @@ import { createAuthClient } from "better-auth/react";
 import { Icon } from "@iconify/react";
 import { safeReturnPath } from "@/lib/auth/return-path";
 import "./auth-modal.css";
+import { SameOriginAuthFrame } from "./SameOriginAuthFrame";
 
 type Intent = "login" | "register";
 type User = { id: string; name: string };
@@ -46,6 +47,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [enabled, setEnabled] = useState(false);
+  const [embeddedLogin, setEmbeddedLogin] = useState(false);
   const [isOpen, setOpen] = useState(false);
   const [intent, setIntent] = useState<Intent>("login");
   const [busy, setBusy] = useState(false);
@@ -78,7 +80,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
         const nextUser: User | null = data.user ?? null;
         const changed = previousUser.current !== undefined && previousUser.current !== (nextUser?.id ?? null);
         previousUser.current = nextUser?.id ?? null;
-        setUser(nextUser); setEnabled(data.enabled === true);
+        setUser(nextUser); setEnabled(data.enabled === true); setEmbeddedLogin(data.embeddedLogin === true);
         if (changed) router.refresh();
         const url = new URL(location.href);
         const requestedIntent = url.searchParams.get("auth");
@@ -160,16 +162,29 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
       window.location.assign(result.url);
     } catch { setError("退出未完成，请重试。"); setBusy(false); }
   }
+  async function embeddedComplete() {
+    // A frame message only notifies; the native server session grants identity.
+    const response = await fetch("/api/identity", { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok || !data.user?.id) throw new Error("Native session not established");
+    setUser(data.user); previousUser.current = data.user.id;
+    setOpen(false); setBusy(false); dismissed.current = true;
+    const target = returnTo.current; returnTo.current = null;
+    if (target && target !== pagePath()) router.replace(target);
+    else { restorePosition(); router.refresh(); }
+  }
   return <Account.Provider value={{ user, open, logout, busy, error }}>
     {children}
     <AuthModal open={isOpen} intent={intent} setIntent={mode => { setIntent(mode); setError(""); }}
-      enabled={enabled} busy={busy} error={error} dismiss={dismiss} start={start} />
+      enabled={enabled} busy={busy} error={error} dismiss={dismiss} start={start}
+      embeddedLogin={embeddedLogin} embeddedComplete={embeddedComplete} />
   </Account.Provider>;
 }
 
-function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, start }: {
+function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, start, embeddedLogin, embeddedComplete }: {
   open: boolean; intent: Intent; setIntent: (mode: Intent) => void; enabled: boolean;
   busy: boolean; error: string; dismiss: () => void; start: () => Promise<void>;
+  embeddedLogin: boolean; embeddedComplete: () => Promise<void>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -178,7 +193,7 @@ function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, sta
     if (open) {
       element.dataset.phase = "enter";
       if (!element.open) element.showModal();
-      element.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+      if (!embeddedLogin) element.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
       const overflow = document.documentElement.style.overflow;
       document.documentElement.style.overflow = "hidden";
       return () => { document.documentElement.style.overflow = overflow; };
@@ -189,15 +204,16 @@ function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, sta
       const timer = window.setTimeout(() => element.close(), delay);
       return () => clearTimeout(timer);
     }
-  }, [open]);
-  return <dialog ref={dialog} className="auth-modal" aria-labelledby="auth-title" aria-describedby="auth-description"
+  }, [open, embeddedLogin]);
+  return <dialog ref={dialog} className="auth-modal" aria-labelledby={embeddedLogin ? undefined : "auth-title"} aria-describedby={embeddedLogin ? undefined : "auth-description"}
+    aria-label={embeddedLogin ? "智算万象登录与注册" : undefined}
     onCancel={event => { event.preventDefault(); dismiss(); }}
     onClick={event => {
       if (event.target !== event.currentTarget) return;
       const rect = event.currentTarget.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
     }}>
-    <div className="auth-card">
+    {embeddedLogin && open ? <SameOriginAuthFrame intent={intent} dismiss={dismiss} complete={embeddedComplete} /> : <div className="auth-card">
       <button className="auth-close" type="button" aria-label="关闭登录窗口" onClick={dismiss}><Icon icon="lucide:x" width={20} aria-hidden="true" /></button>
       <div className="auth-brand" lang="en">ALGOVERSE</div>
       <div id="auth-panel">
@@ -213,6 +229,6 @@ function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, sta
       <div className="auth-guest-row">
         <button className="auth-guest" type="button" onClick={dismiss}>暂不登录，游客体验 <Icon icon="lucide:arrow-right" width={16} aria-hidden="true" /></button>
       </div>
-    </div>
+    </div>}
   </dialog>;
 }

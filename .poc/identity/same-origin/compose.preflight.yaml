@@ -1,0 +1,16 @@
+name: algoverse-identity-so
+services:
+  gateway:
+    image: docker.io/library/nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: "no"
+    mem_limit: 96m
+    ports: ["127.0.0.1:3444:3444"]
+    volumes:
+      - ../private/same-origin/nginx.preflight.conf:/etc/nginx/nginx.conf:ro
+      - ../private/tls/server.crt:/certs/server.crt:ro
+      - ../private/tls/server.key:/certs/server.key:ro
+    networks: [isolated, edge]
+networks:
+  isolated:
+    internal: true
+  edge:

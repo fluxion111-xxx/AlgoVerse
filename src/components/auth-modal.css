@@ -6,6 +6,10 @@
   font-family: "Microsoft YaHei", "PingFang SC", sans-serif; text-align: center;
 }
 .auth-modal::backdrop { background: #7f887878; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.auth-frame-wrap { position: relative; min-height: 180px; }
+.auth-provider-frame { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: transparent; }
+.auth-frame-state { padding: 70px 28px; color: #596e61; font-size: 14px; }
+.auth-frame-state button { padding: 10px 20px; border: 1px solid #d8ded4; border-radius: 8px; color: #214c38; background: linear-gradient(135deg,#fafbf4,#f0f3e8); cursor: pointer; }
 .auth-modal[open][data-phase=enter] { animation: auth-arrive .24s cubic-bezier(.2,.7,.25,1) both; }
 .auth-modal[open][data-phase=enter]::backdrop { animation: auth-shade-in .24s ease both; }
 .auth-modal[open][data-phase=leave] { animation: auth-depart .18s ease both; pointer-events: none; }

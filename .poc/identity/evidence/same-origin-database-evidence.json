@@ -1,0 +1,23 @@
+{
+  "CheckedAt": "2026-11-29T02:48:22.0477237Z",
+  "SameIssuerAndSubjectAcrossDatabases": true,
+  "ProbeSubjectHash": "7daef75539982cb17bb3167e5163682f52d36ded190995dc5275c85a1c4be9e5",
+  "NativeChatProbeRole": "USER",
+  "NewMainUsers": 1,
+  "NewChatUsers": 1,
+  "ProbeSessionsClosed": true,
+  "MainCannotConnectOldDatabase": true,
+  "MainCannotConnectKeycloakDatabase": true,
+  "MainRoleNotSuperuser": true,
+  "ChatCannotReadOldDatabase": true,
+  "OldMainCounts": {
+    "users": 14,
+    "accounts": 14,
+    "sessions": 15
+  },
+  "StudentsManuallyTested": false,
+  "BrowserEmbeddingVerified": false,
+  "RealArloDatabaseAccessed": false,
+  "ModelRequests": 0,
+  "PrivateConfigPermissionsRestricted": true
+}

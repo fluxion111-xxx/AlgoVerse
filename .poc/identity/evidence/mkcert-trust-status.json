@@ -1,0 +1,16 @@
+{
+  "CheckedAt": "2026-11-29T02:31:01.3111787Z",
+  "Action": "Inspect",
+  "Thumbprint": "3F511EBD4F3F40AA6D45DE72134D55BFE34EBB20",
+  "Sha256": "881FFA55C4689B93CEBAD6ED91B1A4574653071336D981BEC06E4F06CC736772",
+  "Trusted": true,
+  "Store": "CurrentUser/Root",
+  "UserRootsAdded": [
+    "3F511EBD4F3F40AA6D45DE72134D55BFE34EBB20"
+  ],
+  "UserRootsRemoved": [],
+  "MachineRootSetUnchanged": true,
+  "RollbackPending": true,
+  "BrowserVerified": false,
+  "DatabaseChanges": false
+}

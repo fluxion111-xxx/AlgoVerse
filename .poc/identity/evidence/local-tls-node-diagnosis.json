@@ -1,0 +1,108 @@
+{
+  "checkedAt": "2026-11-28T16:05:25.071Z",
+  "changesTrustStore": false,
+  "browserAutomation": false,
+  "tlsVerificationDisabled": false,
+  "privateKeysRead": false,
+  "nodeExtraCaConfigured": false,
+  "nodeSystemCaFlagConfigured": false,
+  "ca": {
+    "subject": "CN=AlgoVerse P2A Synthetic Local CA",
+    "issuer": "CN=AlgoVerse P2A Synthetic Local CA",
+    "isCA": true,
+    "sha256": "40:6A:44:22:10:5E:C5:03:CA:88:0C:3B:8A:3A:A0:4C:C5:CA:56:48:BA:9D:C1:C9:11:83:6C:10:9D:56:13:87",
+    "thumbprint": "8706E08DE1FF9467EDE621D7C994BC9BAE9530F1",
+    "notBefore": "Nov 27 12:48:44 2026 GMT",
+    "notAfter": "Dec 27 12:48:44 2026 GMT",
+    "validNow": true,
+    "selfSignatureValid": true,
+    "publicEvidenceCopyMatches": true
+  },
+  "leaf": {
+    "subject": "CN=*.p2a.localhost",
+    "issuer": "CN=AlgoVerse P2A Synthetic Local CA",
+    "isCA": false,
+    "sha256": "9E:1A:46:64:59:6C:F1:90:AF:33:13:C1:30:94:92:69:E6:B8:18:5B:97:12:71:83:D6:E0:87:46:80:59:5F:CA",
+    "thumbprint": "58EC5016D2E8F49A3E0792E94B3B328D7E33D0EB",
+    "notBefore": "Nov 27 12:48:44 2026 GMT",
+    "notAfter": "Dec  4 12:48:44 2026 GMT",
+    "subjectAltName": "DNS:*.p2a.localhost",
+    "validNow": true,
+    "signedByExpectedCA": true,
+    "issuerMatches": true
+  },
+  "domainCoverage": [
+    {
+      "host": "app.p2a.localhost",
+      "matched": true
+    },
+    {
+      "host": "auth.p2a.localhost",
+      "matched": true
+    },
+    {
+      "host": "chat.p2a.localhost",
+      "matched": true
+    },
+    {
+      "host": "portal-so.p2a.localhost",
+      "matched": true
+    },
+    {
+      "host": "chat-so.p2a.localhost",
+      "matched": true
+    }
+  ],
+  "checks": [
+    {
+      "host": "app.p2a.localhost",
+      "port": 3443,
+      "trust": "node-default",
+      "tlsAuthorized": false,
+      "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+    },
+    {
+      "host": "app.p2a.localhost",
+      "port": 3443,
+      "trust": "project-ca",
+      "tlsAuthorized": true,
+      "hostnameMatched": true,
+      "servedLeafMatches": true,
+      "servedLeafSha256": "9E:1A:46:64:59:6C:F1:90:AF:33:13:C1:30:94:92:69:E6:B8:18:5B:97:12:71:83:D6:E0:87:46:80:59:5F:CA"
+    },
+    {
+      "host": "auth.p2a.localhost",
+      "port": 3443,
+      "trust": "node-default",
+      "tlsAuthorized": false,
+      "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+    },
+    {
+      "host": "auth.p2a.localhost",
+      "port": 3443,
+      "trust": "project-ca",
+      "tlsAuthorized": true,
+      "hostnameMatched": true,
+      "servedLeafMatches": true,
+      "servedLeafSha256": "9E:1A:46:64:59:6C:F1:90:AF:33:13:C1:30:94:92:69:E6:B8:18:5B:97:12:71:83:D6:E0:87:46:80:59:5F:CA"
+    },
+    {
+      "host": "chat.p2a.localhost",
+      "port": 3443,
+      "trust": "node-default",
+      "tlsAuthorized": false,
+      "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+    },
+    {
+      "host": "chat.p2a.localhost",
+      "port": 3443,
+      "trust": "project-ca",
+      "tlsAuthorized": true,
+      "hostnameMatched": true,
+      "servedLeafMatches": true,
+      "servedLeafSha256": "9E:1A:46:64:59:6C:F1:90:AF:33:13:C1:30:94:92:69:E6:B8:18:5B:97:12:71:83:D6:E0:87:46:80:59:5F:CA"
+    }
+  ],
+  "sameOriginPort3444": "Not probed: retained gateway is stopped; prior evidence is separate.",
+  "scope": "Node TLS evidence only. Windows trust and manual browser acceptance are separate."
+}

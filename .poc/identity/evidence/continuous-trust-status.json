@@ -1,0 +1,15 @@
+{
+  "CheckedAt": "2026-11-28T16:31:59.2143272Z",
+  "Trusted": false,
+  "Thumbprint": "8706E08DE1FF9467EDE621D7C994BC9BAE9530F1",
+  "UserRootsAdded": [],
+  "UserRootsRemoved": [],
+  "MachineRootsUnchanged": true,
+  "CertificatePermissionsHardened": true,
+  "BrowserVerified": false,
+  "ContinuousAcceptanceActive": false,
+  "RollbackPending": false,
+  "ImportPhaseUserRootsAdded": [
+    "8706E08DE1FF9467EDE621D7C994BC9BAE9530F1"
+  ]
+}

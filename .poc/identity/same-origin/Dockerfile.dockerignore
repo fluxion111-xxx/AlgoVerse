@@ -1,0 +1,7 @@
+**
+!src
+!src/**
+!.poc
+!.poc/identity
+!.poc/identity/same-origin
+!.poc/identity/same-origin/migrate.mjs
