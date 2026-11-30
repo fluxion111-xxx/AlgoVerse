@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PathfindingWorkbench } from "@/components/PathfindingWorkbench";
+import { LabReading } from "@/components/experiments/LabReading";
 import { LabWorkspace } from "@/components/experiments/LabWorkspace";
 import { ExperimentBench } from "@/components/experiments/ExperimentBench";
 import { ExperimentRunReports } from "@/components/experiments/ExperimentRunReports";
@@ -37,7 +38,8 @@ export default async function PathfindingPage({ searchParams }: {
         {entry && <p>{entry.topic.title} · {context.run ? "本轮结果已保存" : "来自知识探索"}</p>}
         {context.run && context.workflow?.isAI && <Link className="catalog-direct" href={workflowRoute("run", context.task)}>返回本轮对比</Link>}
       </header>
-      <ExperimentBench engine={context.engine ?? pathfindingEngine} context={context}
+      <LabReading engineId={pathfindingEngine.id} topicId={entry?.topic.id} />
+        <ExperimentBench engine={context.engine ?? pathfindingEngine} context={context}
         action={entry ? runKnowledgeExperiment.bind(null, entry.topic.id) : runLabExperiment} />
       {context.run && <ExperimentRunReports run={context.run} />}
     </div>
@@ -50,7 +52,8 @@ export default async function PathfindingPage({ searchParams }: {
         <h1>路径搜索实验</h1>
         <p>画一张地图，看两种算法怎么走。</p>
       </header>
-      <PathfindingWorkbench save={saveQuickComparison} />
+      <LabReading engineId={pathfindingEngine.id} />
+        <PathfindingWorkbench save={saveQuickComparison} />
     </div>
   </LabWorkspace>;
 }

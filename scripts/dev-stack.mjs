@@ -9,6 +9,9 @@ export const root = fileURLToPath(new URL('../', import.meta.url));
 export const project = 'algoverse-librechat-poc';
 export const site = 'http://localhost:3000';
 export const arlo = 'http://localhost:3088';
+const resourceProject = 'algoverse-resources';
+const resourceMount = '/var/lib/postgresql/data';
+export const resourceContainer = `${resourceProject}-postgres-1`;
 export const images = {
   api: 'sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b',
   mongodb: 'sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef',
@@ -20,6 +23,7 @@ export const serviceLabels = {
   'arlo-gateway': '阿洛网关',
   api: 'LibreChat API',
   mongodb: 'MongoDB',
+  resources: '知识库 PostgreSQL',
 };
 export function startupSummary(status) {
   return [
@@ -136,28 +140,52 @@ export async function preflight(run = docker) {
   validateCompose(config, configVolume);
   return { containers, env };
 }
-export async function portAvailable(port) {
+export function resourceDatabaseState(run = docker) {
+  const format = '{"project":{{json (index .Config.Labels "com.docker.compose.project")}},"service":{{json (index .Config.Labels "com.docker.compose.service")}},"state":{{json .State.Status}},"ports":{{json .HostConfig.PortBindings}},"mounts":{{json .Mounts}}}';
+  const database = JSON.parse(run(['inspect', '--format', format, resourceContainer]));
+  const ports = database.ports?.['5432/tcp'];
+  if (database.project !== resourceProject || database.service !== 'postgres' ||
+      !['running', 'exited', 'created'].includes(database.state) ||
+      ports?.length !== 1 || ports[0].HostIp !== '127.0.0.1' || ports[0].HostPort !== '35433' ||
+      !database.mounts?.some(mount => mount.Type === 'volume' && mount.Name === `${resourceProject}_resource-data` && mount.Destination === resourceMount)) {
+    throw new Error('现有知识库容器、端口或数据卷不匹配。');
+  }
+  return database.state;
+}
+export async function portAvailable(port, host = '127.0.0.1') {
   return await new Promise((resolve, reject) => {
     const server = net.createServer();
-    server.once('error', err => err.code === 'EADDRINUSE' ? resolve(false) : reject(err));
-    server.listen(port, '127.0.0.1', () => server.close(() => resolve(true)));
+    server.once('error', err => {
+      if (err.code === 'EADDRINUSE') resolve(false);
+      else if (host === '::1' && ['EADDRNOTAVAIL', 'EAFNOSUPPORT'].includes(err.code)) resolve(true);
+      else reject(err);
+    });
+    server.listen(port, host, () => server.close(() => resolve(true)));
   });
 }
 export async function request(url, timeout = 5000) {
-  return fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(timeout), headers: { 'User-Agent': 'AlgoVerse-Startup/1.0' } });
+  return fetch(url, { cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(timeout), headers: { 'User-Agent': 'AlgoVerse-Startup/1.0' } });
 }
-export async function verifySite(requireArlo = true, fetchRequest = request) {
+export async function verifyDevRun(runId, fetchRequest = request) {
+  const health = await fetchRequest(site + '/health');
+  return health.ok && health.headers.get('X-Algoverse-Local-Run') === runId;
+}
+export async function verifySite(fetchRequest = request) {
   const home = await fetchRequest(site, 15000);
   const html = await home.text();
-  if (!home.ok || !html.includes('AlgoVerse') || !html.includes('/experiments') || !html.includes('/learning-path')) throw new Error('3000 端口不是预期主站。');
+  if (!home.ok || !html.includes('data-homepage="cinema"') || !html.includes('data-site-navigation="2"') || !html.includes('href="/experiments"') || !html.includes('href="/knowledge"')) {
+    throw new Error('3000 端口未提供智算万象 2.0 摄影首页及统一导航。');
+  }
   const identity = await fetchRequest(site + '/api/identity', 15000);
   const data = await identity.json();
   if (identity.status !== 200 || data.enabled !== true || data.nativeOrigin !== arlo) {
-    throw new Error('3000 端口上的主站版本不匹配。请先停止使用该端口的开发进程。');
+    throw new Error('主站未连上原阿洛认证。');
   }
-  if (requireArlo) {
-    const entry = await fetchRequest(site + '/ai-tutor', 15000);
-    if (!entry.ok || !(await entry.text()).includes('登录后聊天')) throw new Error('主站游客入口未就绪。');
+  const entry = await fetchRequest(site + '/ai-tutor', 15000);
+  if (!entry.ok || !(await entry.text()).includes('登录后聊天')) throw new Error('主站游客入口未就绪。');
+  const catalog = await fetchRequest(site + '/api/resources?size=1', 15000);
+  if (!catalog.ok || !Array.isArray((await catalog.json()).resources)) {
+    throw new Error('知识库未就绪。请检查现有 PostgreSQL 和本机资源库只读连接。');
   }
 }
 export async function waitFor(label, check, seconds = 120, cancelled = () => false) {

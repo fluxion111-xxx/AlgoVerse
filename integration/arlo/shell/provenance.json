@@ -1,13 +1,7 @@
 {
-  "generatedAt": "2026-11-27T13:13:38.099Z",
-  "source": "src/components/Header.tsx via anonymous homepage SSR",
+  "source": "src/components/Header.tsx",
   "navigation": "src/lib/navigation.ts",
   "siteOrigin": "http://localhost:3000",
-  "headerSha256": "a3ef061b3e33d710e30e475dc5cd6bc5f7523d4c2234c8483374d028d597a4d4",
-  "cssSource": "src/app/home-editorial.css",
-  "icons": [
-    "https://api.iconify.design/lucide/triangle.svg",
-    "https://api.iconify.design/lucide/arrow-up-right.svg",
-    "https://api.iconify.design/lucide/menu.svg"
-  ]
+  "headerSha256": "2a0c490c5b9d1125e77ab44077887815afe1d0430c1ec5a7ce2f4f6771c7166c",
+  "cssSource": "src/app/theme.css"
 }

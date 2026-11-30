@@ -10,5 +10,5 @@ export async function updateTopicReading(topicId: string, form: FormData) {
   if (!entry || (read !== "yes" && read !== "no")) return;
   await setReadTopic(topicId, read === "yes");
   revalidatePath(`/experiments/${entry.domain.id}`);
-  revalidatePath("/learning-path");
+  revalidatePath("/knowledge/study");
 }

@@ -114,9 +114,31 @@ function cleanTex(source) {
   return source.replace(/(^|[^\\])%[^\r\n]*/g, "$1");
 }
 
+function latexChapter(source, tree, imageReference, path, sourceTitle) {
+  const bytes = tree.read(path);
+  const body = utf8.decode(bytes);
+  const markup = cleanTex(body);
+  const headings = [...markup.matchAll(/\\(chapter|section|subsection|subsubsection)\*?(?:\[[^\]]+\])?\{((?:[^{}]|\{[^{}]*\})+)\}/g)]
+    .map(([, kind, title]) => ({ title, level: ["chapter", "section", "subsection", "subsubsection"].indexOf(kind) + 1 }));
+  const images = [];
+  for (const [, reference] of markup.matchAll(/\\includegraphics\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}/g)) {
+    const asset = resolvePath(path, reference);
+    const candidate = [asset, asset + ".ipe", asset + ".svg", asset + ".pdf",
+      asset.replace(/-[\da-d]+$/, "") + ".ipe"].find(name => tree.has(name));
+    images.push(imageReference(reference, candidate ?? asset, path));
+  }
+  const title = sourceTitle ?? source.untitled?.[path] ?? headings[0]?.title;
+  if (!title || !body.trim()) throw new Error("Incomplete LaTeX section: " + path);
+  return { path, title, body, bytes, headings, images };
+}
+
 function latexBook(source, tree, addAttachment, imageReference) {
+  if (source.sections) {
+    const chapters = source.sections.map(({ path, title }) => latexChapter(source, tree, imageReference, path, title));
+    for (const path of source.supportFiles) addAttachment(path, "companion");
+    return chapters;
+  }
   const root = posix.dirname(source.contents);
-  const paths = new Set(tree.paths);
   const master = cleanTex(utf8.decode(tree.read(source.contents)));
   const sections = [...master.matchAll(/\\include\{([^}]+)\}/g)]
     .map(([, reference]) => reference.replace(/-lang$/, ""))
@@ -128,23 +150,7 @@ function latexBook(source, tree, addAttachment, imageReference) {
     if (path.startsWith(source.codeDirectory) && path.endsWith(".java")) addAttachment(path, "code");
   }
 
-  return [source.contents, ...sections].map(path => {
-    const bytes = tree.read(path);
-    const body = utf8.decode(bytes);
-    const markup = cleanTex(body);
-    const headings = [...markup.matchAll(/\\(chapter|section|subsection|subsubsection)\*?(?:\[[^\]]+\])?\{((?:[^{}]|\{[^{}]*\})+)\}/g)]
-      .map(([, kind, title]) => ({ title, level: ["chapter", "section", "subsection", "subsubsection"].indexOf(kind) + 1 }));
-    const images = [];
-    for (const [, reference] of markup.matchAll(/\\includegraphics\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}/g)) {
-      const asset = resolvePath(path, reference);
-      const candidate = [asset, asset + ".ipe", asset + ".svg", asset + ".pdf",
-        asset.replace(/-[\da-d]+$/, "") + ".ipe"].find(name => paths.has(name));
-      images.push(imageReference(reference, candidate ?? asset));
-    }
-    const title = source.untitled?.[path] ?? headings[0]?.title;
-    if (!title || !body.trim()) throw new Error("Incomplete LaTeX section: " + path);
-    return { path, title, body, bytes, headings, images };
-  });
+  return [source.contents, ...sections].map(path => latexChapter(source, tree, imageReference, path));
 }
 
 function bookdown(source, tree, addAttachment, imageReference) {
@@ -197,6 +203,11 @@ function sourceImages(markup, format, markdownImages) {
   });
   if (format === "jupyterbook") {
     for (const [, reference] of markup.matchAll(/^background-image: url\(["']?([^()"']+)["']?\)/gm)) {
+      references.push(reference);
+    }
+  }
+  if (format === "markdeep") {
+    for (const [, reference] of markup.matchAll(/!\[(?:[^[\]]|\[[^[\]]*\])*\]\(\s*(\.\.\/images\/[\w./-]+)(?:[ \t]+[^()\r\n]*)?\)/g)) {
       references.push(reference);
     }
   }
@@ -291,7 +302,7 @@ function sourceBook(source, tree, addAttachment, imageReference) {
     const sectionName = format === "markbind" ? path.replace(/\/(?:text|exercises)\.md$/, "").replaceAll("/", " / ") : undefined;
     const title = source.untitled?.[path] ?? sourceTitle ?? markBindTitle ?? headings[0]?.title ?? sectionName;
     if (!title || !body.trim()) throw new Error("Incomplete textbook section: " + path);
-    const references = sourceImages(markup, format, markdownImages);
+    const references = [...sourceImages(markup, format, markdownImages), ...Object.keys(source.chapterImageAliases?.[path] ?? {})];
     if (format === "fullstackopen") {
       const cover = /^mainImage: (\S+)/m.exec(frontmatter.exec(body)?.[1] ?? "")?.[1];
       if (cover) references.push(cover);
@@ -303,7 +314,7 @@ function sourceBook(source, tree, addAttachment, imageReference) {
       }
       if (format === "markbind") url = url.replace(/^\{\{baseUrl\}\}/, "").replaceAll("\\", "/");
       if (remote.test(url)) return imageReference(reference, url, path);
-      const local = resolvePath(path, decodeURIComponent(url), ["markbind", "linuxjourney"].includes(format) ? "" : root);
+      const local = resolvePath(path, source.chapterImageAliases?.[path]?.[reference] ?? decodeURIComponent(url), ["markbind", "linuxjourney"].includes(format) ? "" : root);
       return imageReference(reference, format === "jupyterbook" ? jupyterPath(local) : local, path);
     });
     chapters.push({ path, title, body, bytes, headings, images });
@@ -370,6 +381,14 @@ function sourceBook(source, tree, addAttachment, imageReference) {
     linuxJourneySections(source, tree, visit, read, addAttachment);
   } else if (format === "markbind") {
     markBindSections(source, tree, visit, read);
+  } else if (format === "markdown" && source.contentsLinks) {
+    walk(fromMarkdown(read(source.contents)), node => {
+      if (node.type !== "link" || remote.test(node.url) || !node.url.endsWith(".md")) return;
+      visit(resolvePath(source.contents, decodeURIComponent(node.url), root), plainText(node));
+    });
+    addAttachment(source.contents, "companion");
+  } else if (source.sections) {
+    for (const { path, title } of source.sections) visit(path, title);
   } else {
     visit(source.contents);
   }
@@ -408,10 +427,48 @@ function pdfBook(source, tree, addAttachment) {
   });
 }
 
+function notebookBook(source, tree, addAttachment, imageReference) {
+  return source.sections.map(({ path, title }) => {
+    const notebook = JSON.parse(utf8.decode(tree.read(path)));
+    if (notebook.nbformat !== 4 || !Array.isArray(notebook.cells)) throw new Error("Invalid notebook: " + path);
+    const language = notebook.metadata?.kernelspec?.language ?? notebook.metadata?.language_info?.name ?? "text";
+    const cells = notebook.cells.map(cell => {
+      if (!["markdown", "code", "raw"].includes(cell.cell_type)) throw new Error("Unsupported notebook cell: " + path);
+      const body = Array.isArray(cell.source) ? cell.source.join("") : cell.source;
+      if (typeof body !== "string" || body.includes("\0")) throw new Error("Invalid notebook cell source: " + path);
+      return { type: cell.cell_type, body };
+    });
+    const prose = cells.filter(cell => cell.type === "markdown").map(cell => cell.body).join("\n\n");
+    if (!prose.trim() || !cells.some(cell => cell.type === "code" && cell.body.trim())) throw new Error("Notebook has no lesson: " + path);
+    const { headings, images: markdownImages } = markdownDetails(prose);
+    const references = new Set(sourceImages(prose, "markdown", markdownImages));
+    const images = [...references].map(reference => {
+      if (remote.test(reference)) return imageReference(reference, reference, path);
+      const decoded = decodeURIComponent(reference);
+      const local = resolvePath(path, decoded);
+      const movedImage = source.notebookImageRoot && decoded.startsWith(source.notebookImageRoot) && tree.has(decoded);
+      return imageReference(reference, !tree.has(local) && movedImage ? decoded : local, path);
+    });
+    const body = cells.map(cell => cell.body).join("\n\n");
+    return { path, title, body, bytes: Buffer.from(body), headings, images, structure: { language, cells } };
+  });
+}
+
+function codeBook(source, tree) {
+  return source.sections.map(({ path, title }) => {
+    const bytes = tree.read(path);
+    const body = utf8.decode(bytes);
+    if (!body.trim()) throw new Error("Empty source sample: " + path);
+    if (source.format === "json") JSON.parse(body);
+    return { path, title, body, bytes, headings: [], images: [] };
+  });
+}
+
 export function readStructuredBook(source, tree, addAttachment, imageReference) {
   const adapters = { rst: rstBook, latex: latexBook, bookdown, pdf: pdfBook,
     jekyll: sourceBook, d2lbook: sourceBook, jupyterbook: sourceBook,
-    fullstackopen: sourceBook, linuxjourney: sourceBook, markbind: sourceBook };
+    fullstackopen: sourceBook, linuxjourney: sourceBook, markbind: sourceBook,
+    markdown: sourceBook, markdeep: sourceBook, html: sourceBook, ipynb: notebookBook, code: codeBook, json: codeBook };
   if (!Object.hasOwn(adapters, source.format)) throw new Error("Unsupported textbook format");
   const read = adapters[source.format];
   return read(source, tree, addAttachment, imageReference);

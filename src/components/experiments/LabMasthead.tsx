@@ -3,7 +3,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { courses, courseRoute, pathfindingRoute } from "@/lib/courses";
-import { Header } from "@/components/Header";
+
 import { CatalogIcon } from "./CatalogEffects";
 
 const searchEntries = [
@@ -30,7 +30,7 @@ export function LabMasthead() {
   const entries = searchEntries.filter(({ title, keywords }) => `${title} ${keywords}`.toLowerCase().includes(term));
 
   return (
-    <Header>
+    <div className="lab-module-tools">
       <button className="lab-header-tool" type="button" popoverTarget="lab-search" aria-label="搜索课程">
         <CatalogIcon icon="lucide:search" width={18} />
       </button>
@@ -48,7 +48,7 @@ export function LabMasthead() {
       <div className="lab-index-popover" id="lab-profile" popover="auto" ref={profile} onKeyDown={dismissOnEscape}>
         <p>访客模式</p>
         <ul>
-          <li><Link href="/learning-path" onClick={() => profile.current?.hidePopover()}>学习路径</Link></li>
+          <li><Link href="/knowledge/study" onClick={() => profile.current?.hidePopover()}>学习路径</Link></li>
           <li>
             <button type="button" onClick={() => {
               profile.current?.hidePopover();
@@ -57,6 +57,6 @@ export function LabMasthead() {
           </li>
         </ul>
       </div>
-    </Header>
+    </div>
   );
 }

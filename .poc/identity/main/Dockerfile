@@ -5,9 +5,10 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY src ./src
 COPY public ./public
+COPY prototype-v2/dist ./prototype-v2/dist
 COPY next.config.ts tsconfig.json postcss.config.mjs ./
 COPY .poc/identity/main/migrate.mjs ./tools/identity-migrate.mjs
 RUN npm run build
 ENV NODE_ENV=production
 EXPOSE 3000
-CMD ["sh", "-c", "node tools/identity-migrate.mjs && exec npm start"]
+CMD ["sh", "-c", "node tools/identity-migrate.mjs && exec ./node_modules/.bin/next start --hostname 0.0.0.0 --port 3000"]

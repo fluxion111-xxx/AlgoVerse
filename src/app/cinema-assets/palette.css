@@ -1,0 +1,251 @@
+:root {
+  --coal: var(--av-bg);
+  --paper: var(--av-text);
+  --silver: var(--av-muted);
+  --dim: var(--av-muted);
+  --line: var(--av-line);
+  --gold: var(--av-text);
+}
+body {
+  background: radial-gradient(ellipse at 91% 12%, var(--av-surface), var(--av-bg) 60%);
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--av-line);
+}
+.masthead {
+  border-bottom: 1px solid color-mix(in srgb, var(--av-line) 15%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--av-bg) 79%, transparent), color-mix(in srgb, var(--av-bg) 15%, transparent));
+}
+.brand small {
+  color: var(--av-text);
+}
+.masthead nav {
+  color: var(--av-text);
+}
+.masthead nav [aria-current] {
+  color: var(--av-text);
+  border-bottom: 1px solid var(--av-line);
+}
+.arlo-entry {
+  border: 1px solid color-mix(in srgb, var(--av-line) 45%, transparent);
+  background: color-mix(in srgb, var(--av-bg) 19%, transparent);
+}
+.eyebrow {
+  color: var(--av-muted);
+}
+.hero {
+  background: radial-gradient(at 80% 20%, var(--av-surface), var(--av-bg) 65%);
+}
+.hero-media {
+  background: var(--av-surface);
+}
+.hero-shade {
+  background:
+    linear-gradient(
+      0deg,
+      var(--av-bg) 0%,
+      color-mix(in srgb, var(--av-bg) 87%, transparent) 9%,
+      color-mix(in srgb, var(--av-bg) 11%, transparent) 51%,
+      color-mix(in srgb, var(--av-bg) 18%, transparent) 76%,
+      color-mix(in srgb, var(--av-bg) 36%, transparent)
+    ),
+    linear-gradient(90deg, color-mix(in srgb, var(--av-bg) 74%, transparent) 0%, color-mix(in srgb, var(--av-bg) 19%, transparent) 65%, color-mix(in srgb, var(--av-bg) 20%, transparent));
+}
+.hero-type h1 {
+  text-shadow: 0 2px 40px color-mix(in srgb, var(--av-bg) 23%, transparent);
+}
+.hero-lead {
+  color: var(--av-text);
+}
+.button {
+  border: 1px solid color-mix(in srgb, var(--av-line) 52%, transparent);
+  background: color-mix(in srgb, var(--av-surface) 2%, transparent);
+}
+.button:hover {
+  background: color-mix(in srgb, var(--av-surface) 7%, transparent);
+  border-color: var(--av-line);
+}
+.button.pale {
+  background: var(--av-button);
+  color: var(--av-on-button);
+  border-color: var(--av-line);
+}
+.quiet-link {
+  border-bottom: 1px solid color-mix(in srgb, var(--av-line) 49%, transparent);
+}
+.scene-dock button {
+  border: 1px solid color-mix(in srgb, var(--av-line) 27%, transparent);
+  background: color-mix(in srgb, var(--av-surface) 50%, transparent);
+}
+.scene-dock button[aria-pressed="true"] {
+  border-color: var(--av-line);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--av-bg) 90%, transparent), 0 0 0 2px color-mix(in srgb, var(--av-bg) 69%, transparent);
+}
+.knowledge-stage {
+  background: radial-gradient(ellipse at 35% 58%, var(--av-surface), var(--av-bg) 65%);
+}
+.opening-light > i {
+  background: radial-gradient(ellipse at 72% 4%, color-mix(in srgb, var(--av-surface) 20%, transparent), transparent 61%);
+}
+.opening-light > b {
+  background: radial-gradient(ellipse at 32% 4%, color-mix(in srgb, var(--av-surface) 21%, transparent), transparent 58%);
+}
+.course-feature {
+  background: linear-gradient(110deg, var(--av-surface), var(--av-surface));
+}
+.course-feature::after {
+  background: linear-gradient(0deg, color-mix(in srgb, var(--av-bg) 94%, transparent), color-mix(in srgb, var(--av-bg) 56%, transparent) 27%, transparent 65%);
+}
+.feature-copy small, .course-reading small {
+  color: var(--av-text);
+}
+.feature-copy span { border-bottom: 1px solid color-mix(in srgb, var(--av-line) 50%, transparent); }
+.course-reading {
+  border-block-start: 1px solid color-mix(in srgb, var(--av-line) 30%, transparent);
+}
+.course-reading:last-child { border-block-end: 1px solid color-mix(in srgb, var(--av-line) 30%, transparent); }
+.course-reading p { color: var(--av-muted); }
+.fold-interlude {
+  background: radial-gradient(ellipse at 65% 50%, color-mix(in srgb, var(--av-surface) 69%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--av-bg), var(--av-surface));
+}
+.experiment-section {
+  background: radial-gradient(ellipse at 74% 55%, var(--av-surface), transparent 63%),
+    repeating-linear-gradient(90deg, transparent 0 59px, color-mix(in srgb, var(--av-surface) 4%, transparent) 59px 60px),
+    linear-gradient(115deg, var(--av-surface), var(--av-surface));
+  border-block: 1px solid color-mix(in srgb, var(--av-line) 18%, transparent);
+  color: var(--av-text);
+}
+.experiment-heading h2 span { color: var(--av-muted); }
+.experiment-heading .reveal-line:first-child span { color: var(--av-text); }
+.experiment-heading > p:not(.eyebrow) { color: var(--av-muted); }
+.console-toolbar {
+  border-block: 1px solid color-mix(in srgb, var(--av-line) 32%, transparent);
+}
+.tie-switch {
+  border: 1px solid color-mix(in srgb, var(--av-line) 46%, transparent);
+}
+.tie-switch [aria-pressed="true"] {
+  background: var(--av-surface);
+  color: var(--av-text);
+}
+.console-toolbar > small { color: var(--av-muted); }
+.console-bottom {
+  border-top: 1px solid color-mix(in srgb, var(--av-line) 31%, transparent);
+}
+.console-bottom p span { color: var(--av-muted); }
+.observation { color: var(--av-muted); }
+.experiment-section .button { border-color: color-mix(in srgb, var(--av-line) 51%, transparent); background: color-mix(in srgb, var(--av-surface) 4%, transparent); }
+.experiment-section .button:hover { background: color-mix(in srgb, var(--av-surface) 13%, transparent); }
+.edge-interlude {
+  background: linear-gradient(180deg, var(--av-surface), var(--av-surface));
+}
+.edge-interlude > i {
+  background: linear-gradient(125deg, transparent 24%, color-mix(in srgb, var(--av-surface) 10%, transparent) 41%, color-mix(in srgb, var(--av-surface) 46%, transparent) 53%, color-mix(in srgb, var(--av-surface) 38%, transparent) 56%, transparent 73%);
+}
+.edge-interlude > b {
+  background: linear-gradient(133deg, transparent 37%, color-mix(in srgb, var(--av-bg) 81%, transparent) 49%, transparent 63%);
+}
+.idea-section {
+  background: linear-gradient(120deg, var(--av-surface), var(--av-bg));
+}
+.lab-image::after {
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--av-surface) 16%, transparent)),
+    linear-gradient(0deg, color-mix(in srgb, var(--av-bg) 66%, transparent), transparent 70%);
+}
+.idea-copy textarea {
+  background: linear-gradient(155deg, var(--av-bg), var(--av-surface));
+  border: 1px solid color-mix(in srgb, var(--av-line) 48%, transparent);
+  box-shadow: inset 0 2px 7px color-mix(in srgb, var(--av-bg) 33%, transparent);
+  color: var(--av-text);
+}
+.idea-copy textarea::placeholder {
+  color: var(--av-muted);
+}
+.idea-buttons > button:not(.button) {
+  border: 1px solid color-mix(in srgb, var(--av-line) 41%, transparent);
+  background: color-mix(in srgb, var(--av-surface) 3%, transparent);
+}
+.idea-copy textarea:focus { border-color: var(--av-line); }
+.idea-buttons .button.pale {
+  background: linear-gradient(170deg, var(--av-button), var(--av-button));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--av-bg) 47%, transparent);
+}
+.idea-buttons .button.pale:hover { background: var(--av-button); }
+.idea-buttons > button:not(.button):hover { background: color-mix(in srgb, var(--av-surface) 11%, transparent); }
+.idea-sql span,
+.idea-sql small {
+  color: var(--av-muted);
+}
+.arlo-band {
+  background: radial-gradient(ellipse at 78% 100%, var(--av-surface), var(--av-surface) 70%);
+}
+.arlo-band p:not(.eyebrow) {
+  color: var(--av-muted);
+}
+.footer {
+  background: linear-gradient(120deg, var(--av-bg), var(--av-surface));
+}
+.footer > div {
+  color: var(--av-muted);
+}
+.footer-info small {
+  color: var(--av-muted);
+}
+dialog {
+  border: 1px solid var(--av-line);
+  background: linear-gradient(128deg, var(--av-surface), var(--av-surface));
+}
+dialog::backdrop {
+  background: color-mix(in srgb, var(--av-bg) 91%, transparent);
+}
+dialog label {
+  color: var(--av-muted);
+}
+#query {
+  background: var(--av-bg);
+  border: 1px solid var(--av-line);
+  color: var(--av-text);
+}
+#search-results > a small {
+  color: var(--av-muted);
+}
+#menu-dialog nav span {
+  color: var(--av-muted);
+}
+#notice {
+  background: var(--av-surface);
+  color: var(--av-text);
+}
+@media (max-width: 720px) {
+  .hero-shade {
+    background:
+      linear-gradient(
+        0deg,
+        var(--av-bg) 0%,
+        color-mix(in srgb, var(--av-bg) 87%, transparent) 21%,
+        color-mix(in srgb, var(--av-bg) 46%, transparent) 43%,
+        transparent 70%,
+        color-mix(in srgb, var(--av-bg) 40%, transparent)
+      ),
+      linear-gradient(90deg, color-mix(in srgb, var(--av-surface) 13%, transparent), color-mix(in srgb, var(--av-bg) 13%, transparent));
+  }
+}
+.hero-media[data-liquid="static"]::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--av-surface) 30%, transparent), transparent);
+}
+.masthead.scrolled{background:linear-gradient(110deg,color-mix(in srgb, var(--av-surface) 93%, transparent),color-mix(in srgb, var(--av-bg) 95%, transparent));border-color:color-mix(in srgb, var(--av-line) 20%, transparent)}
+.scene-dock button { background:linear-gradient(110deg,color-mix(in srgb, var(--av-bg) 86%, transparent),color-mix(in srgb, var(--av-surface) 79%, transparent)); }
+.playback { color:var(--av-text); background:linear-gradient(110deg,color-mix(in srgb, var(--av-bg) 93%, transparent),color-mix(in srgb, var(--av-surface) 70%, transparent)); }
+#scene-progress { background:var(--av-surface); }
+#scene-progress::-webkit-progress-bar { background:var(--av-surface); }
+#scene-progress::-webkit-progress-value { background:var(--av-surface); }
+#scene-progress::-moz-progress-bar { background:var(--av-surface); }
+@media(min-width:721px){
+ .hero { background:radial-gradient(ellipse at 45% 60%,var(--av-surface),var(--av-bg) 53%,var(--av-bg)); }
+ .hero-shade { background:linear-gradient(90deg,var(--av-bg) 0%,color-mix(in srgb, var(--av-bg) 96%, transparent) 18%,color-mix(in srgb, var(--av-surface) 77%, transparent) 32%,color-mix(in srgb, var(--av-surface) 12%, transparent) 55%,transparent 75%),linear-gradient(0deg,var(--av-bg) 0%,color-mix(in srgb, var(--av-bg) 66%, transparent) 14%,transparent 45%,color-mix(in srgb, var(--av-bg) 10%, transparent) 75%,color-mix(in srgb, var(--av-bg) 47%, transparent)); }
+}

@@ -215,7 +215,7 @@ export function curriculumRoute(scope: CurriculumScope = {}, goal?: string, sear
   if (search?.status && search.status !== "all") params.set("status", search.status);
   if (search?.q) params.set("q", search.q);
   if (search?.page && search.page > 1) params.set("page", String(search.page));
-  return `/learning-path${params.size ? `?${params}` : ""}#knowledge-map`;
+  return `/knowledge/study${params.size ? `?${params}` : ""}#knowledge-map`;
 }
 
 export function learningTopicRoute({ domain, course, chapter, topic }: KnowledgeEntry, goal?: string) {

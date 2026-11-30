@@ -52,6 +52,8 @@ export function mountLiquid(container, urls, verticalFocalPoints = []) {
     pointerY = 0.5;
   let fromAlpha = [];
   let fallbackAnimation;
+  let canvas;
+  let contextLost = false;
   let dimensions = { width: 1, height: 1 };
   let textures = [],
     noiseTexture,
@@ -59,7 +61,7 @@ export function mountLiquid(container, urls, verticalFocalPoints = []) {
   const ease = (t) => t * t * (3 - 2 * t);
   function resize() {
     dimensions = container.getBoundingClientRect();
-    if (!renderer) return;
+    if (!live || !renderer || !stage || contextLost) return;
     renderer.resize(
       Math.max(1, dimensions.width),
       Math.max(1, dimensions.height),
@@ -97,7 +99,7 @@ export function mountLiquid(container, urls, verticalFocalPoints = []) {
   }
   function animate(now) {
     raf = 0;
-    if (!live || !renderer) return;
+    if (!live || !renderer || contextLost) return;
     if (preference.matches || document.hidden || !visibility) {
       settled();
       return;
@@ -154,7 +156,7 @@ export function mountLiquid(container, urls, verticalFocalPoints = []) {
     raf = requestAnimationFrame(animate);
   }
   function move(event) {
-    if (!renderer || !filter || preference.matches || running) return;
+    if (!live || !renderer || !filter || contextLost || preference.matches || running) return;
     const rect = container.getBoundingClientRect();
     pointerX = (event.clientX - rect.left) / rect.width;
     pointerY = (event.clientY - rect.top) / rect.height;
@@ -163,13 +165,13 @@ export function mountLiquid(container, urls, verticalFocalPoints = []) {
     renderer.render(stage);
   }
   function leave() {
-    if (renderer && filter && !running) {
+    if (live && renderer && filter && !contextLost && !running) {
       filter.scale.set(0);
       renderer.render(stage);
     }
   }
   function motionChange() {
-    if (renderer && filter) {
+    if (live && renderer && filter && !contextLost) {
       cancelAnimationFrame(raf);
       settled();
     }
@@ -185,6 +187,36 @@ export function mountLiquid(container, urls, verticalFocalPoints = []) {
   container.addEventListener("pointerleave", leave);
   preference.addEventListener("change", motionChange);
   document.addEventListener("visibilitychange", motionChange);
+  function onContextLost() {
+    contextLost = true;
+    cancelAnimationFrame(raf);
+    running = false;
+    container.dataset.liquid = "static";
+    container.dataset.liquidIndex = String(desired);
+    canvas.style.display = "none";
+    fallback.style.opacity = "1";
+  }
+  function onContextRestored() {
+    // Pixi's own restoration listener has already rebuilt the GPU resources.
+    contextLost = false;
+    resize();
+    settled();
+    canvas.style.display = "";
+    fallback.style.opacity = "0";
+    container.dataset.liquid = "webgl";
+  }
+  function releaseRenderer() {
+    canvas?.removeEventListener("webglcontextlost", onContextLost);
+    canvas?.removeEventListener("webglcontextrestored", onContextRestored);
+    // Texture disposal calls back into Pixi's texture manager, including after context restoration.
+    textures.forEach(texture => texture.destroy(true));
+    textures = [];
+    noiseTexture?.destroy(true);
+    noiseTexture = undefined;
+    renderer?.destroy(true);
+    renderer = undefined;
+    canvas = undefined;
+  }
   const ready = (async () => {
     try {
       const PIXI = await loadPixi();
@@ -258,12 +290,15 @@ export function mountLiquid(container, urls, verticalFocalPoints = []) {
         height: "100%",
       });
       renderer.view.setAttribute("aria-hidden", "true");
-      renderer.view.addEventListener("webglcontextlost", () => {
-        container.dataset.liquid = "static";
-        renderer.view.style.display = "none";
-        fallback.style.opacity = "1";
-      });
-      container.append(renderer.view);
+      canvas = renderer.view;
+      canvas.addEventListener("webglcontextlost", onContextLost);
+      canvas.addEventListener("webglcontextrestored", onContextRestored);
+      container.append(canvas);
+      // The context may already have been lost while the slide images were loading.
+      if (renderer.gl.isContextLost()) {
+        onContextLost();
+        return "static";
+      }
       resize();
       current = desired;
       container.dataset.liquid = "webgl";
@@ -272,27 +307,25 @@ export function mountLiquid(container, urls, verticalFocalPoints = []) {
       fallback.style.opacity = "0";
       return "webgl";
     } catch {
-      if (renderer) {
-        renderer.destroy(true);
-        renderer = undefined;
-      }
+      if (!live) return "disposed";
+      releaseRenderer();
       container.dataset.liquid = "static";
       container.dataset.liquidIndex = String(desired);
       return "static";
     }
   })();
   function dispose() {
+    if (!live) return;
     live = false;
     cancelAnimationFrame(raf);
+    fallbackAnimation?.cancel();
     size.disconnect();
     observer.disconnect();
     container.removeEventListener("pointermove", move);
     container.removeEventListener("pointerleave", leave);
     preference.removeEventListener("change", motionChange);
     document.removeEventListener("visibilitychange", motionChange);
-    renderer?.destroy(true);
-    textures.forEach((texture) => texture.destroy(true));
-    noiseTexture?.destroy(true);
+    releaseRenderer();
     fallback.remove();
   }
   return { go, ready, dispose };

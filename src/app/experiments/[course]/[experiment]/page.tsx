@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LabReading } from "@/components/experiments/LabReading";
 import { LabWorkspace } from "@/components/experiments/LabWorkspace";
 import { ExperimentBench } from "@/components/experiments/ExperimentBench";
 import { ExperimentRunReports } from "@/components/experiments/ExperimentRunReports";
@@ -54,6 +55,7 @@ export default async function ExperimentPage({ params, searchParams }: Experimen
           {entry && <p>{entry.topic.title} · {context.run ? "本轮结果已保存" : "来自知识探索"}</p>}
           {context.run && context.workflow?.isAI && <Link className="catalog-direct" href={workflowRoute("run", context.task)}>返回本轮对比</Link>}
         </header>
+        <LabReading engineId={engine.id} topicId={entry?.topic.id} />
         <ExperimentBench engine={context.engine ?? engine} context={context} action={action} />
         {context.run && <ExperimentRunReports run={context.run} />}
       </div>

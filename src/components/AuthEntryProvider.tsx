@@ -36,6 +36,16 @@ function restorePosition() {
   } catch { /* Neither position nor preference grants an identity. */ }
 }
 
+function finishNativeLogin(target: string | null) {
+  const here = pagePath();
+  if (target && target !== here) {
+    window.location.replace(target);
+    return;
+  }
+  storePosition(here);
+  window.location.reload();
+}
+
 export function useAccountEntry() {
   const context = useContext(Account);
   if (!context) throw new Error("Account entry requires its provider");
@@ -81,6 +91,11 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
         const nextUser: User | null = data.user ?? null;
         const changed = previousUser.current !== undefined && previousUser.current !== (nextUser?.id ?? null);
         previousUser.current = nextUser?.id ?? null;
+        if (changed && nextUser && data.nativeOrigin === "http://localhost:3088") {
+          // The native form changed the session outside the Next router.
+          finishNativeLogin(returnTo.current);
+          return;
+        }
         setUser(nextUser); setEnabled(data.enabled === true); setEmbeddedLogin(data.embeddedLogin === true);
         setNativeOrigin(data.nativeOrigin === "http://localhost:3088" ? data.nativeOrigin : null);
         if (changed) router.refresh();
@@ -171,6 +186,10 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
     const response = await fetch("/api/identity", { cache: "no-store" });
     const data = await response.json();
     if (!response.ok || !data.user?.id) throw new Error("Native session not established");
+    if (data.nativeOrigin === "http://localhost:3088") {
+      finishNativeLogin(returnTo.current);
+      return;
+    }
     setUser(data.user); previousUser.current = data.user.id;
     setOpen(false); setBusy(false); dismissed.current = true;
     const target = returnTo.current; returnTo.current = null;

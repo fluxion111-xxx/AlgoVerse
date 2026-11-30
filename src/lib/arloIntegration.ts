@@ -2,11 +2,10 @@
 export const arloLegacyCookie = "algoverse_arlo_legacy";
 export const arloDefaultSpec = "arlo-deepseek-flash";
 export type ArloEntryContext = { topic?: unknown; runId?: unknown };
-export type ArloIntegration = { backend: "legacy" } | { backend: "librechat"; origin: string | null; chatUrl: string | null };
+export type ArloIntegration = { backend: "librechat"; origin: string | null; chatUrl: string | null };
 
 export function getArloIntegration(env: NodeJS.ProcessEnv = process.env): ArloIntegration {
-  const backend = env.ALGOVERSE_ARLO_BACKEND ?? (env.NODE_ENV === "development" ? "librechat" : "legacy");
-  if (backend === "legacy") return { backend: "legacy" };
+  const backend = env.ALGOVERSE_ARLO_BACKEND ?? "librechat";
   const raw = env.LIBRECHAT_PUBLIC_URL ?? (env.NODE_ENV === "development" ? "http://localhost:3088" : "");
   try {
     const url = new URL(raw);

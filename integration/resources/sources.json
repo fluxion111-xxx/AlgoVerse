@@ -651,5 +651,1735 @@
       {"id": "web-development", "title": "Web 前后端开发"},
       {"id": "linux", "title": "Linux 系统"}
     ]
+  },
+  "microsoft-security-101-zh": {
+    "kind": "textbook",
+    "format": "markdown",
+    "edition": "简体中文防御性安全入门课程",
+    "title": "网络安全入门（Microsoft Security 101）",
+    "language": "zh-CN",
+    "repository": "https://github.com/microsoft/Security-101",
+    "revision": "b0a31ff7ebb9983d24bcdc6a38a4d008e6e89d0c",
+    "originalUrl": "https://microsoft.github.io/Security-101/",
+    "editionUrl": "https://github.com/microsoft/Security-101/tree/b0a31ff7ebb9983d24bcdc6a38a4d008e6e89d0c/translations/zh",
+    "credits": ["Microsoft Security 101 教学团队与贡献者"],
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseSha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "c5f8bb7b9507e2fd51349d1ce6ae22d3c4f061653799c5ea77a1d0050a55aecf"},
+      {"path": "translations/zh/README.md", "sha256": "48eca75459bcf0c7cffedb735e1bc44d0c597b41e6d82679414126bfa92aeb87"}
+    ],
+    "contents": "translations/zh/README.md",
+    "expectedSections": 33,
+    "sections": [
+      {"path": "translations/zh/README.md", "title": "网络安全入门课程导读"},
+      {"path": "translations/zh/1.1 The CIA triad and other key concepts.md"},
+      {"path": "translations/zh/1.2 Common cybersecurity threats.md"},
+      {"path": "translations/zh/1.3 Understanding risk management.md"},
+      {"path": "translations/zh/1.4 Security practices and documentation.md"},
+      {"path": "translations/zh/1.5 Zero trust.md"},
+      {"path": "translations/zh/1.6 Shared responsibility model.md"},
+      {"path": "translations/zh/1.7 End of module quiz.md", "title": "模块 1 小测"},
+      {"path": "translations/zh/2.1 IAM key concepts.md"},
+      {"path": "translations/zh/2.2 IAM zero trust architecture.md"},
+      {"path": "translations/zh/2.3 IAM capabilities.md"},
+      {"path": "translations/zh/2.4 End of module quiz.md", "title": "模块 2 小测"},
+      {"path": "translations/zh/3.1 Networking key concepts.md"},
+      {"path": "translations/zh/3.2 Networking zero trust architecture.md"},
+      {"path": "translations/zh/3.3 Network security capabilities.md"},
+      {"path": "translations/zh/3.4 End of module quiz.md", "title": "模块 3 小测"},
+      {"path": "translations/zh/4.1 SecOps key concepts.md"},
+      {"path": "translations/zh/4.2 SecOps zero trust architecture.md"},
+      {"path": "translations/zh/4.3 SecOps capabilities.md"},
+      {"path": "translations/zh/4.4 End of module quiz.md", "title": "模块 4 小测"},
+      {"path": "translations/zh/5.1 AppSec key concepts.md"},
+      {"path": "translations/zh/5.2 AppSec key capabilities.md", "title": "应用安全能力"},
+      {"path": "translations/zh/5.3 End of module quiz.md", "title": "模块 5 小测"},
+      {"path": "translations/zh/6.1 Infrastructure security key concepts.md"},
+      {"path": "translations/zh/6.2 Infrastructure security capabilities.md"},
+      {"path": "translations/zh/6.3 End of module quiz.md", "title": "模块 6 小测"},
+      {"path": "translations/zh/7.1 Data security key concepts.md"},
+      {"path": "translations/zh/7.2 Data security capabilities.md"},
+      {"path": "translations/zh/7.3 End of module quiz.md", "title": "模块 7 小测"},
+      {"path": "translations/zh/8.1 AI security key concepts.md"},
+      {"path": "translations/zh/8.2 AI security capabilities.md"},
+      {"path": "translations/zh/8.3 Responsible AI.md"},
+      {"path": "translations/zh/8.4 End of module quiz.md", "title": "模块 8 小测"}
+    ],
+    "approvedImages": {
+      "translated_images/ciatriad.0cf01e809b3845866bec11e829aac615e19a7b2a2897a4aafeb8000955a3f4b5.zh.png": "CC0-1.0",
+      "translated_images/circleofrisk.f6652bf797466df15a5c2ba772aff10db31631c281cdfce420681fd73916b735.zh.png": "CC0-1.0",
+      "translated_images/osilayers.3489744e4715f50913c8f8cfe8deaccdcee6b0642bb18344496faed0abb58051.zh.png": "CC0-1.0"
+    },
+    "rightsNotes": [
+      "完整覆盖上游安全基础、身份、网络、安全运营、应用、基础设施、数据和 AI 安全八个模块。保存上游发布的简中译稿与小测，原文标明译稿由上游自动翻译并保留英文固定源。",
+      "固定仓库 LICENSE 为 CC0 1.0。选入三幅上游原创教学图。视频、徽标、其他平台插图维持原出处。",
+      "课内为防御性概念、场景与练习，配套目录无独立代码包或数据集。"
+    ],
+    "subjects": [{"id": "computer-security", "title": "计算机安全"}]
+  },
+  "cambridge-distributed-systems": {
+    "kind": "textbook",
+    "format": "latex",
+    "edition": "University of Cambridge 2026/27 讲义快照",
+    "title": "Distributed Systems（University of Cambridge）",
+    "language": "en",
+    "repository": "https://github.com/ept/dist-sys",
+    "revision": "b8167ac35e3f529b851460dfc0feacc9e2436c92",
+    "originalUrl": "https://www.cl.cam.ac.uk/teaching/2627/ConcDisSys/",
+    "credits": ["Martin Kleppmann", "University of Cambridge Computer Science Tripos"],
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licenseFile": "README.md",
+    "licenseSha256": "7ff4250c6b9038d0f78af37a430172bbd357e9cb82a740b776356fe89998dcbd",
+    "codeLicense": "CC-BY-SA-4.0",
+    "codeLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "contents": "dist-sys.tex",
+    "expectedSections": 2,
+    "sections": [
+      {"path": "dist-sys.tex", "title": "Distributed Systems — full lecture notes"},
+      {"path": "examples1.tex", "title": "Supervision examples"}
+    ],
+    "supportFiles": ["dist-sys-notes.tex", "dist-sys-handout.tex", "dist-sys-slides.tex", "solutions.tex", "setup.tex", "references.bib"],
+    "codeFiles": [
+      "code/lamport-broadcast.js", "code/monotonic.java", "code/nonmonotonic.java",
+      "code/payment-rpc.java", "code/payment-rpc.js", "code/payment-rpc.proto"
+    ],
+    "approvedImages": {},
+    "datasets": [
+      {"name": "Conflict-resolution JSON examples", "license": "CC-BY-SA-4.0", "url": "https://github.com/ept/dist-sys/tree/b8167ac35e3f529b851460dfc0feacc9e2436c92/code", "credits": "Martin Kleppmann 教学示例", "mirroredFiles": ["code/conflict1.json", "code/conflict2.json", "code/conflict3.json", "code/conflict4.json"]},
+      {"name": "Payment RPC JSON examples", "license": "CC-BY-SA-4.0", "url": "https://github.com/ept/dist-sys/tree/b8167ac35e3f529b851460dfc0feacc9e2436c92/code", "credits": "Martin Kleppmann 教学示例", "mirroredFiles": ["code/payment-rpc.json", "code/payment-response.json"]},
+      {"name": "Quartz drift spreadsheet", "url": "https://github.com/ept/dist-sys/blob/b8167ac35e3f529b851460dfc0feacc9e2436c92/images/quartz-drift.xlsx", "note": "表格数据的独立来源与再分发范围待确认，仅保留固定出处。"}
+    ],
+    "rightsNotes": [
+      "保留完整分布式系统讲义的八个主题、监督课习题、原文公式、证明、解题片段与 TikZ 原始图形。讲义的正文与示例源码同用 CC BY-SA 4.0。",
+      "外部照片、平台截图、表格作图与其他独立图源保留固定出处。构建入口作为原稿附件登记，无需运行仓库脚本。",
+      "作者列有刘巍然的中文字幕与视频，本条教材使用英文讲义原稿。"
+    ],
+    "subjects": [{"id": "distributed-systems", "title": "分布式系统"}]
+  },
+  "ray-tracing-in-one-weekend": {
+    "kind": "textbook",
+    "format": "markdeep",
+    "edition": "v4.0.2 三部曲",
+    "title": "Ray Tracing in One Weekend（三部曲）",
+    "language": "en",
+    "repository": "https://github.com/RayTracing/raytracing.github.io",
+    "revision": "0ab7db4c08fe23f23c0d9d30fed166c83cefed91",
+    "originalUrl": "https://raytracing.github.io/",
+    "credits": ["Peter Shirley", "Trevor David Black", "Steve Hollasch 与项目贡献者"],
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseFile": "COPYING.txt",
+    "licenseSha256": "f4e7f373b9b996950337e8d41a4a2939c2d90b7725e9baf3d5084a22717ad328",
+    "licenseEvidence": [
+      {"path": "index.html", "sha256": "ce2c21336c4e773148c41c8f911318147fd76170d72183d951409cb9f1e67fca"},
+      {"path": "CHANGELOG.md", "sha256": "f10ae8c4dba53bbce9b3da7de530e6f00388786a1d9060d1c972c048c2672049"}
+    ],
+    "codeLicense": "CC0-1.0",
+    "codeLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "imageLicense": "CC0-1.0",
+    "contents": "index.html",
+    "expectedSections": 4,
+    "sections": [
+      {"path": "books/RayTracingInOneWeekend.html", "title": "Ray Tracing in One Weekend"},
+      {"path": "books/RayTracingTheNextWeek.html", "title": "Ray Tracing: The Next Week"},
+      {"path": "books/RayTracingTheRestOfYourLife.html", "title": "Ray Tracing: The Rest of Your Life"},
+      {"path": "books/acknowledgments.md.html", "title": "Acknowledgments"}
+    ],
+    "imageDirectories": ["images/"],
+    "unmirroredImages": ["images/earthmap.jpg", "images/img-2.05-earth-sphere.png", "images/img-2.23-book2-final.jpg"],
+    "codeDirectories": ["src/InOneWeekend/", "src/TheNextWeek/", "src/TheRestOfYourLife/"],
+    "codeExtensions": [".cc", ".h"],
+    "rightsNotes": [
+      "发布页与 COPYING 声明 CC0 1.0。保留各卷既有版权署名、Markdeep/TeX 原稿、公式推导、示例和致谢。仓库提供的三卷作者示例源码与自制插图、输出图使用 CC0。",
+      "Markdeep 运行库和第三方 stb 实现保持独立来源。教材原稿经 API 按文本传递，原书脚本留在原稿中。",
+      "中文候选的译稿授权或可复核的 GitHub 来源尚未确认，因此入库官方英文发行版。"
+    ],
+    "datasets": [
+      {"name": "Earth texture", "url": "https://github.com/RayTracing/raytracing.github.io/blob/0ab7db4c08fe23f23c0d9d30fed166c83cefed91/images/earthmap.jpg", "note": "教材标为网上取用的地球纹理。纹理及使用该纹理的示例渲染保留固定出处。"}
+    ],
+    "subjects": [{"id": "computer-graphics", "title": "计算机图形学"}]
+  },
+  "tinykv-distributed-lab": {
+    "kind": "lab",
+    "linkOnly": true,
+    "title": "TinyKV 分布式键值存储实验",
+    "language": "en",
+    "repository": "https://github.com/talent-plan/tinykv",
+    "revision": "cf7ed8da34fea520c7e2f909e23bd5c27414961a",
+    "originalUrl": "https://github.com/talent-plan/tinykv/tree/cf7ed8da34fea520c7e2f909e23bd5c27414961a/doc",
+    "credits": ["Talent Plan TinyKV 项目与贡献者"],
+    "license": "Apache-2.0",
+    "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+    "licenseSha256": "b5f8ab3af857aaaa160b34ef7c4a4bb6879fddbd9ea9cfe7249a45b2ac348cf3",
+    "licenseEvidence": [{"path": "README.md", "sha256": "7a1301ba96f9bbb1a555b72e0f6b37b2bc6d88286f247c7556b65f87e3455487"}],
+    "rightsNotes": ["登记四阶段实验说明和骨架仓库固定入口。实验源码、图稿及测试数据在上游使用。"],
+    "subjects": [{"id": "distributed-systems", "title": "分布式系统"}]
+  },
+  "renderhelp-graphics-project": {
+    "kind": "project",
+    "linkOnly": true,
+    "title": "RenderHelp 软件渲染管线教学项目",
+    "language": "zh-CN",
+    "repository": "https://github.com/skywind3000/RenderHelp",
+    "revision": "4e710272c04e3d12e1f2f89dc86b7b13cde84e1b",
+    "originalUrl": "https://github.com/skywind3000/RenderHelp/tree/4e710272c04e3d12e1f2f89dc86b7b13cde84e1b",
+    "credits": ["Linwei", "RenderHelp 项目贡献者"],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "licenseSha256": "8f64ffe081e6ac91c1a3bcf18dae3965219d74669462090543c634166eafa131",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "67c16e7e85ec78fcda26650c26b869b2ef238c94b5cb9b99d79a87c144cb467f"},
+      {"path": "res/readme.txt", "sha256": "b5936c029867b6022dd534819405557252150705b6cf999c7c7efdeda1dc2ef9"}
+    ],
+    "rightsNotes": ["项目源代码采用 MIT。第三方 Diablo 模型和纹理有独立来源说明，本站登记项目固定入口。"],
+    "subjects": [{"id": "computer-graphics", "title": "计算机图形学"}]
+  },
+  "nju-distributed-learning-index": {
+    "kind": "index",
+    "linkOnly": true,
+    "title": "南京大学 Disalg 分布式系统学习入门",
+    "language": "zh-CN",
+    "repository": "https://github.com/Disalg-ICS-NJU/distributed-system-learning",
+    "revision": "7d28443df5ca9baf20fe1586a58384e6ca2199ff",
+    "originalUrl": "https://github.com/Disalg-ICS-NJU/distributed-system-learning/blob/7d28443df5ca9baf20fe1586a58384e6ca2199ff/README.md",
+    "credits": ["Disalg-ICS-NJU 与项目贡献者"],
+    "license": "GPL-3.0-only",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "licenseEvidence": [{"path": "README.md", "sha256": "ac33e6e078a6288de16e50db8e7388677a98ab704a4be38ab4c4b47cd5861039"}],
+    "rightsNotes": ["项目许可用于自编索引。收录的第三方论文、课程、图和数据沿用各自原始授权。"],
+    "subjects": [{"id": "distributed-systems", "title": "分布式系统"}]
+  },
+  "docker-practice-zh": {
+    "kind": "textbook",
+    "format": "markdown",
+    "title": "Docker 从入门到实践",
+    "language": "zh-CN",
+    "repository": "https://github.com/yeasy/docker_practice",
+    "revision": "1c4e0538d82b6eec25ddcd58377bb32e63141ef7",
+    "originalUrl": "https://github.com/yeasy/docker_practice/blob/1c4e0538d82b6eec25ddcd58377bb32e63141ef7/SUMMARY.md",
+    "edition": "v1.9.3",
+    "editionUrl": "https://github.com/yeasy/docker_practice/releases/tag/v1.9.3",
+    "credits": ["杨保华（yeasy）", "Docker 从入门到实践项目贡献者"],
+    "license": "CC-BY-NC-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "licenseFile": "README.md",
+    "licenseSha256": "9a1403c94a8c7cf46e2a136f7e599ac61df3d83d799ea35513b88f106f03e53d",
+    "licenseEvidence": [
+      {"path": "SUMMARY.md", "sha256": "5d9a638039b4e62a309eb2dc3ffaef46f96ac6003957236d9629b3bacb45fd9b"},
+      {"path": "CONTRIBUTING.md", "sha256": "5c05fc5f7745ce1e1100c9941c6f31e439dbc355565ebfda9a8b42529c323ded"}
+    ],
+    "nonCommercial": true,
+    "contents": "SUMMARY.md",
+    "contentsLinks": true,
+    "expectedSections": 195,
+    "codeLicense": "CC-BY-NC-SA-4.0",
+    "codeLicenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "codeFiles": [
+      "04_image/demo/buildkit/Dockerfile", "04_image/demo/buildkit/Dockerfile.buildkit", "04_image/demo/buildkit/package.json", "04_image/demo/buildkit/src/index.js",
+      "04_image/demo/multi-arch/Dockerfile",
+      "04_image/demo/multistage-builds/Dockerfile", "04_image/demo/multistage-builds/Dockerfile.build", "04_image/demo/multistage-builds/Dockerfile.copy",
+      "04_image/demo/multistage-builds/Dockerfile.one", "04_image/demo/multistage-builds/app.go", "04_image/demo/multistage-builds/build.sh",
+      "06_repository/demo/config.yml", "06_repository/demo/docker-compose.yml", "06_repository/demo/root-ca.cnf", "06_repository/demo/site.cnf",
+      "11_compose/demo/app/Dockerfile", "11_compose/demo/app/app.py", "11_compose/demo/app/docker-compose.yml",
+      "15_etcd/demo/cluster/docker-compose.yml", "17_ecosystem/demo/example.fcc",
+      "21_case_devops/drone_demo.app.go", "21_case_devops/drone_demo.drone.yml", "21_case_devops/drone_docker-compose.yml", "21_case_devops/drone_env.example"
+    ],
+    "approvedImages": {
+      "_images/docker-on-linux.png": "CC-BY-NC-SA-4.0"
+    },
+    "rightsNotes": [
+      "固定版本 README 将全书按 CC BY-NC-SA 4.0 授权。保留正文、内嵌示例和可核对的原书示例文件。仅在明确启用的本机非商业预览提供正文和附件。",
+      "单独镜像书中的 Linux 架构示意图。其余图像引用走来源链接，包括厂商图、截图、商标、徽标和来源无法单独确认的图像。",
+      "Laravel 配套工程、Django 和 WordPress 外部示例、注册表演示认证文件及 BuildKit 演示密钥输入留在上游。书内分发许可不延伸至外部容器镜像、依赖或工具下载。"
+    ],
+    "datasets": [
+      {"name": "教学配置、命令输出与示例 JSON", "url": "https://github.com/yeasy/docker_practice/blob/1c4e0538d82b6eec25ddcd58377bb32e63141ef7/SUMMARY.md", "license": "CC-BY-NC-SA-4.0", "credits": "Docker 从入门到实践项目贡献者", "note": "随原文和示例保存。"},
+      {"name": "Docker 官方镜像与示例运行数据", "url": "https://hub.docker.com/search?image_filter=official", "note": "每个镜像及其内容适用各自的授权和分发条款，仅登记上游入口。"},
+      {"name": "Laravel 多阶段构建示例项目", "url": "https://github.com/khs1994-docker/laravel-demo", "note": "第三方代码、依赖及数据由独立项目提供，仅登记上游入口。"},
+      {"name": "Fedora CoreOS 安装镜像", "url": "https://fedoraproject.org/coreos/download/", "note": "系统镜像包含各自授权的软件包，仅登记上游入口。"}
+    ],
+    "subjects": [{"id": "cloud-computing", "title": "云计算与虚拟化"}, {"id": "containers", "title": "容器技术"}]
+  },
+  "openeuler-virtualization-guide-zh": {
+    "kind": "textbook",
+    "format": "markdown",
+    "title": "openEuler 虚拟化用户指南",
+    "language": "zh-CN",
+    "repository": "https://atomgit.com/openeuler/docs-centralized",
+    "revision": "340da04d8508f0470f13ddbada77f75dc0282267",
+    "originalUrl": "https://docs.openeuler.org/zh/docs/24.03_LTS/docs/Virtualization/virtualization.html",
+    "edition": "openEuler 24.03 LTS 完整官方指南",
+    "editionUrl": "https://atomgit.com/openeuler/docs-centralized/tree/340da04d8508f0470f13ddbada77f75dc0282267/docs/zh/docs/Virtualization",
+    "credits": ["openEuler 社区及文档贡献者"],
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licenseSha256": "fcc8a87920214067b4f9f81aceec79d4593e70184c25fe81f0e880ab30347856",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "c1c7ebe02e5a8c4d411044cebf1ffd92cbc8073401d9ed2406b56a3ae010af3b"},
+      {"path": "docs/zh/menu/index.md", "sha256": "623354cd7f420db41c358d78940421847d92602c1464fbf9c3c8ad75d43c9dab"}
+    ],
+    "contents": "docs/zh/docs/Virtualization/virtualization.md",
+    "expectedSections": 17,
+    "sections": [
+      {"path": "docs/zh/docs/Virtualization/virtualization.md", "title": "虚拟化用户指南"},
+      {"path": "docs/zh/docs/Virtualization/认识虚拟化.md", "title": "认识虚拟化"},
+      {"path": "docs/zh/docs/Virtualization/安装虚拟化组件.md", "title": "安装虚拟化组件"},
+      {"path": "docs/zh/docs/Virtualization/准备使用环境.md", "title": "准备使用环境"},
+      {"path": "docs/zh/docs/Virtualization/虚拟机配置.md", "title": "虚拟机配置"},
+      {"path": "docs/zh/docs/Virtualization/管理虚拟机.md", "title": "管理虚拟机"},
+      {"path": "docs/zh/docs/Virtualization/热迁移虚拟机.md", "title": "热迁移虚拟机"},
+      {"path": "docs/zh/docs/Virtualization/管理系统资源.md", "title": "管理系统资源"},
+      {"path": "docs/zh/docs/Virtualization/管理设备.md", "title": "管理设备"},
+      {"path": "docs/zh/docs/Virtualization/管理虚拟机可维护性.md", "title": "管理虚拟机可维护性"},
+      {"path": "docs/zh/docs/Virtualization/最佳实践.md", "title": "最佳实践"},
+      {"path": "docs/zh/docs/Virtualization/工具使用指南.md", "title": "工具使用指南"},
+      {"path": "docs/zh/docs/Virtualization/vmtop.md", "title": "vmtop"},
+      {"path": "docs/zh/docs/Virtualization/LibcarePlus.md", "title": "LibcarePlus"},
+      {"path": "docs/zh/docs/Virtualization/Skylark.md", "title": "Skylark虚拟机混部"},
+      {"path": "docs/zh/docs/Virtualization/常见问题与解决方法.md", "title": "常见问题与解决方法"},
+      {"path": "docs/zh/docs/Virtualization/附录.md", "title": "附录"}
+    ],
+    "approvedImages": {
+      "docs/zh/docs/Virtualization/figures/virtualized-architecture.png": "CC-BY-SA-4.0",
+      "docs/zh/docs/Virtualization/figures/kvm-architecture.png": "CC-BY-SA-4.0",
+      "docs/zh/docs/Virtualization/figures/virtual-network-structure.png": "CC-BY-SA-4.0",
+      "docs/zh/docs/Virtualization/figures/status-transition-diagram.png": "CC-BY-SA-4.0"
+    },
+    "rightsNotes": [
+      "以官方 AtomGit 24.03 LTS 分支的中文导航核对完整《虚拟化用户指南》。该提交仓库 LICENSE 为 CC BY-SA 4.0。",
+      "文档内命令、XML、运行输出和演算按原文保存。四张原稿的教学图随指南授权，两种提示图标保留固定出处。",
+      "原稿路径内没有独立源码包或数据集。ISO 与虚拟机磁盘镜像由学习者从发行版获取或按原文创建。"
+    ],
+    "datasets": [
+      {"name": "openEuler 安装 ISO 与系统镜像", "url": "https://www.openeuler.org/zh/download/", "note": "介质内的软件包和其他内容沿用各自授权，仅登记上游入口。"},
+      {"name": "教学用 QCOW2 虚拟磁盘", "url": "https://docs.openeuler.org/zh/docs/24.03_LTS/docs/Virtualization/%E5%87%86%E5%A4%87%E4%BD%BF%E7%94%A8%E7%8E%AF%E5%A2%83.html", "note": "按指南示例在本地生成，指南内的参数和命令随原文保存。"}
+    ],
+    "subjects": [{"id": "cloud-computing", "title": "云计算与虚拟化"}, {"id": "virtualization", "title": "虚拟化"}]
+  },
+  "kubernetes-the-hard-way-lab": {
+    "kind": "lab",
+    "linkOnly": true,
+    "title": "Kubernetes The Hard Way 集群安装实验",
+    "language": "en",
+    "repository": "https://github.com/kelseyhightower/kubernetes-the-hard-way",
+    "revision": "52eb26dad1a3e9e8083a899bc854421eb4842a73",
+    "originalUrl": "https://github.com/kelseyhightower/kubernetes-the-hard-way/tree/52eb26dad1a3e9e8083a899bc854421eb4842a73/docs",
+    "credits": ["Kelsey Hightower 与项目贡献者"],
+    "license": "Apache-2.0",
+    "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+    "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "licenseEvidence": [{"path": "README.md", "sha256": "2a6676b5aeb4f965b9d2bb80aeed8323d019dc5ae49f266199add002629cb298"}],
+    "rightsNotes": ["登记固定版集群安装和排错实验。项目源码、配置、图片及上游二进制依赖均保留来源。"],
+    "subjects": [{"id": "cloud-computing", "title": "云计算与虚拟化"}, {"id": "containers", "title": "容器技术"}]
+  },
+  "kubevirt-virtualization-project": {
+    "kind": "project",
+    "linkOnly": true,
+    "title": "KubeVirt Kubernetes 虚拟机项目",
+    "language": "en",
+    "repository": "https://github.com/kubevirt/kubevirt",
+    "revision": "60d89bbb488092cde93198494eb50860f0e537b8",
+    "originalUrl": "https://github.com/kubevirt/kubevirt/tree/60d89bbb488092cde93198494eb50860f0e537b8",
+    "credits": ["KubeVirt 项目与贡献者"],
+    "license": "Apache-2.0",
+    "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+    "licenseSha256": "5febf914b9f9eed690207764788b0660d5a6ceefdf6f9fb2d8e47bdac3ffefa3",
+    "licenseEvidence": [{"path": "README.md", "sha256": "681d91797a85c19e74dff7727e41d1950dbfaf01a9b9d8c5024b815dece5e2cc"}],
+    "rightsNotes": ["登记项目固定入口。项目使用 Apache 2.0，第三方依赖、发行制品、徽标和客户机镜像沿用各自的上游来源。"],
+    "subjects": [{"id": "cloud-computing", "title": "云计算与虚拟化"}, {"id": "virtualization", "title": "虚拟化"}]
+  },
+  "awesome-cloud-native-index": {
+    "kind": "index",
+    "linkOnly": true,
+    "title": "Awesome Cloud Native 云原生资源索引",
+    "language": "en",
+    "repository": "https://github.com/rootsongjc/awesome-cloud-native",
+    "revision": "020c39c1ed68336536ed24a4c3c7371e2d938fde",
+    "originalUrl": "https://github.com/rootsongjc/awesome-cloud-native/blob/020c39c1ed68336536ed24a4c3c7371e2d938fde/README.md",
+    "credits": ["Jimmy Song（rootsongjc）与项目贡献者"],
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseFile": "license",
+    "licenseSha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "licenseEvidence": [{"path": "README.md", "sha256": "1f51f7bd75131ed99e6de66663154372c09e1fb3ec22bfe210e9323a8f8d3a6d"}],
+    "rightsNotes": ["CC0 1.0 覆盖自编链接索引。索引所指向的课程、代码、图像和数据沿用各自的上游授权。"],
+    "subjects": [{"id": "cloud-computing", "title": "云计算与虚拟化"}]
+  },
+  "wangdoc-c-programming": {
+    "kind": "textbook",
+    "format": "markdown",
+    "title": "网道《C 语言教程》",
+    "language": "zh-CN",
+    "repository": "https://github.com/wangdoc/clang-tutorial",
+    "revision": "96e02b1bfb98243703f4dced594f6893bda5565d",
+    "originalUrl": "https://github.com/wangdoc/clang-tutorial/blob/96e02b1bfb98243703f4dced594f6893bda5565d/chapters.yml",
+    "edition": "中文正式目录快照",
+    "credits": [
+      "阮一峰",
+      "网道（WangDoc）及项目贡献者"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "contents": "chapters.yml",
+    "expectedSections": 39,
+    "sections": [
+      {"path": "docs/intro.md", "title": "简介"},
+      {"path": "docs/syntax.md", "title": "基本语法"},
+      {"path": "docs/variable.md", "title": "变量"},
+      {"path": "docs/operator.md", "title": "运算符"},
+      {"path": "docs/flow-control.md", "title": "流程控制"},
+      {"path": "docs/types.md", "title": "数据类型"},
+      {"path": "docs/pointer.md", "title": "指针"},
+      {"path": "docs/function.md", "title": "函数"},
+      {"path": "docs/array.md", "title": "数组"},
+      {"path": "docs/string.md", "title": "字符串"},
+      {"path": "docs/memory.md", "title": "内存管理"},
+      {"path": "docs/struct.md", "title": "struct 结构"},
+      {"path": "docs/typedef.md", "title": "typedef 命令"},
+      {"path": "docs/union.md", "title": "Union 结构"},
+      {"path": "docs/enum.md", "title": "Enum 类型"},
+      {"path": "docs/preprocessor.md", "title": "预处理器"},
+      {"path": "docs/io.md", "title": "I/O 函数"},
+      {"path": "docs/file.md", "title": "文件操作"},
+      {"path": "docs/specifier.md", "title": "变量说明符"},
+      {"path": "docs/multifile.md", "title": "多文件项目"},
+      {"path": "docs/cli.md", "title": "命令行环境"},
+      {"path": "docs/multibyte.md", "title": "多字节字符"},
+      {"path": "docs/lib/assert.h.md", "title": "assert.h"},
+      {"path": "docs/lib/ctype.h.md", "title": "ctype.h"},
+      {"path": "docs/lib/errno.h.md", "title": "errno.h"},
+      {"path": "docs/lib/float.h.md", "title": "float.h"},
+      {"path": "docs/lib/inttypes.h.md", "title": "inttypes.h"},
+      {"path": "docs/lib/iso646.h.md", "title": "iso646.h"},
+      {"path": "docs/lib/limits.h.md", "title": "limits.h"},
+      {"path": "docs/lib/locale.h.md", "title": "locale.h"},
+      {"path": "docs/lib/math.h.md", "title": "math.h"},
+      {"path": "docs/lib/signal.h.md", "title": "signal.h"},
+      {"path": "docs/lib/stdint.h.md", "title": "stdint.h"},
+      {"path": "docs/lib/stdlib.h.md", "title": "stdlib.h"},
+      {"path": "docs/lib/stdio.h.md", "title": "stdio.h"},
+      {"path": "docs/lib/string.h.md", "title": "string.h"},
+      {"path": "docs/lib/time.h.md", "title": "time.h"},
+      {"path": "docs/lib/wchar.h.md", "title": "wchar.h"},
+      {"path": "docs/lib/wctype.h.md", "title": "wctype.h"}
+    ],
+    "additionalCompanions": [
+      "chapters.yml"
+    ],
+    "approvedImages": {},
+    "rightsNotes": [
+      "固定 Git 仓库的 package.json 声明 CC BY-SA 4.0。作者在线版页面标注 CC BY-SA 3.0，本条目采用 Git 原稿所声明的 4.0。",
+      "按 chapters.yml 导入全部 39 个已列出的条目。未编入正式目录的 stdarg.h、stdbool.h 与 stddef.h 原稿保留在同一提交。",
+      "C 示例、终端命令、输入和输出随 Markdown 原文保存。正式目录没有独立代码包、图片或配套数据集。"
+    ],
+    "subjects": [
+      {
+        "id": "c-programming",
+        "title": "C 程序设计"
+      }
+    ],
+    "licenseFile": "package.json",
+    "licenseSha256": "ac1245f34e64cd1d721dfe525cf3b0d756baae423e9a9d0195b4e62625bf9a3c",
+    "licenseEvidence": [
+      {"path": "chapters.yml", "sha256": "2b371b9ebae6f287da02f6599c9ab129b6f16cc12f51a5e4474567eefac87f1a"}
+    ]
+  },
+  "cpp-fundamentals-zh": {
+    "kind": "textbook",
+    "format": "markdown",
+    "title": "《现代 C++ 系统教程》卷一：C++ 基础入门",
+    "language": "zh-CN",
+    "repository": "https://github.com/Awesome-Embedded-Learning-Studio/Tutorial_AwesomeModernCPP",
+    "revision": "e31d2bde4ce73278f7d7fd6e36e5d100e872bcb0",
+    "originalUrl": "https://github.com/Awesome-Embedded-Learning-Studio/Tutorial_AwesomeModernCPP/blob/e31d2bde4ce73278f7d7fd6e36e5d100e872bcb0/documents/vol1-fundamentals/index.md",
+    "edition": "卷一 C++ 主线 · 2026-11-29 快照",
+    "credits": [
+      "Charliechen",
+      "Awesome Embedded Learning Studio 与贡献者"
+    ],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "codeLicense": "MIT",
+    "codeLicenseUrl": "https://opensource.org/license/mit",
+    "contents": "documents/vol1-fundamentals/index.md",
+    "expectedSections": 66,
+    "sections": [
+      {"path": "documents/vol1-fundamentals/index.md"},
+      {"path": "documents/vol1-fundamentals/ch00/index.md"},
+      {"path": "documents/vol1-fundamentals/ch00/00-preface.md"},
+      {"path": "documents/vol1-fundamentals/ch00/01-setup-linux.md"},
+      {"path": "documents/vol1-fundamentals/ch00/02-setup-windows.md"},
+      {"path": "documents/vol1-fundamentals/ch00/03-first-program.md"},
+      {"path": "documents/vol1-fundamentals/ch01/index.md"},
+      {"path": "documents/vol1-fundamentals/ch01/01-basic-types.md"},
+      {"path": "documents/vol1-fundamentals/ch01/02-type-conversion.md"},
+      {"path": "documents/vol1-fundamentals/ch01/03-const-basics.md"},
+      {"path": "documents/vol1-fundamentals/ch01/04-value-categories.md"},
+      {"path": "documents/vol1-fundamentals/ch02/index.md"},
+      {"path": "documents/vol1-fundamentals/ch02/01-conditionals.md"},
+      {"path": "documents/vol1-fundamentals/ch02/02-loops.md"},
+      {"path": "documents/vol1-fundamentals/ch02/03-range-for.md"},
+      {"path": "documents/vol1-fundamentals/ch03/index.md"},
+      {"path": "documents/vol1-fundamentals/ch03/01-function-basics.md"},
+      {"path": "documents/vol1-fundamentals/ch03/02-pass-by-value-ref.md"},
+      {"path": "documents/vol1-fundamentals/ch03/03-overloading-default.md"},
+      {"path": "documents/vol1-fundamentals/ch03/04-inline-constexpr.md"},
+      {"path": "documents/vol1-fundamentals/ch04/index.md"},
+      {"path": "documents/vol1-fundamentals/ch04/01-pointer-basics.md"},
+      {"path": "documents/vol1-fundamentals/ch04/02-pointer-arithmetic.md"},
+      {"path": "documents/vol1-fundamentals/ch04/03-references.md"},
+      {"path": "documents/vol1-fundamentals/ch04/04-smart-ptr-preview.md"},
+      {"path": "documents/vol1-fundamentals/ch05/index.md"},
+      {"path": "documents/vol1-fundamentals/ch05/01-c-arrays.md"},
+      {"path": "documents/vol1-fundamentals/ch05/02-std-array.md"},
+      {"path": "documents/vol1-fundamentals/ch05/03-std-string.md"},
+      {"path": "documents/vol1-fundamentals/ch06/index.md"},
+      {"path": "documents/vol1-fundamentals/ch06/01-class-basics.md"},
+      {"path": "documents/vol1-fundamentals/ch06/02-constructors.md"},
+      {"path": "documents/vol1-fundamentals/ch06/03-destructors.md"},
+      {"path": "documents/vol1-fundamentals/ch06/04-static-members.md"},
+      {"path": "documents/vol1-fundamentals/ch06/05-friends.md"},
+      {"path": "documents/vol1-fundamentals/ch06/06-this-and-cascading.md"},
+      {"path": "documents/vol1-fundamentals/ch07/index.md"},
+      {"path": "documents/vol1-fundamentals/ch07/01-arithmetic-comparison.md"},
+      {"path": "documents/vol1-fundamentals/ch07/02-io-subscript.md"},
+      {"path": "documents/vol1-fundamentals/ch07/03-call-and-conversion.md"},
+      {"path": "documents/vol1-fundamentals/ch08/index.md"},
+      {"path": "documents/vol1-fundamentals/ch08/01-inheritance-vs-composition.md"},
+      {"path": "documents/vol1-fundamentals/ch08/02-single-inheritance.md"},
+      {"path": "documents/vol1-fundamentals/ch08/03-virtual-functions.md"},
+      {"path": "documents/vol1-fundamentals/ch08/04-abstract-classes.md"},
+      {"path": "documents/vol1-fundamentals/ch08/05-multiple-inheritance.md"},
+      {"path": "documents/vol1-fundamentals/ch08/06-oop-in-practice.md"},
+      {"path": "documents/vol1-fundamentals/ch09/index.md"},
+      {"path": "documents/vol1-fundamentals/ch09/00-why-generics.md"},
+      {"path": "documents/vol1-fundamentals/ch09/01-function-templates.md"},
+      {"path": "documents/vol1-fundamentals/ch09/02-class-templates.md"},
+      {"path": "documents/vol1-fundamentals/ch09/03-specialization-basics.md"},
+      {"path": "documents/vol1-fundamentals/ch10/index.md"},
+      {"path": "documents/vol1-fundamentals/ch10/00-what-is-stl.md"},
+      {"path": "documents/vol1-fundamentals/ch10/01-vector.md"},
+      {"path": "documents/vol1-fundamentals/ch10/02-map-set.md"},
+      {"path": "documents/vol1-fundamentals/ch10/03-algorithms-intro.md"},
+      {"path": "documents/vol1-fundamentals/ch10/04-stl-patterns.md"},
+      {"path": "documents/vol1-fundamentals/ch11/index.md"},
+      {"path": "documents/vol1-fundamentals/ch11/01-try-catch.md"},
+      {"path": "documents/vol1-fundamentals/ch11/02-exception-safety.md"},
+      {"path": "documents/vol1-fundamentals/ch11/03-error-handling-comparison.md"},
+      {"path": "documents/vol1-fundamentals/ch12/index.md"},
+      {"path": "documents/vol1-fundamentals/ch12/01-memory-layout.md"},
+      {"path": "documents/vol1-fundamentals/ch12/02-new-delete.md"},
+      {"path": "documents/vol1-fundamentals/ch12/03-alignment-padding.md"}
+    ],
+    "codeDirectories": [
+      "code/examples/vol1/"
+    ],
+    "codeExtensions": [
+      ".cpp"
+    ],
+    "approvedImages": {
+      "documents/vol1-fundamentals/ch00/assets/00-preface/learning-route.drawio": "MIT",
+      "documents/vol1-fundamentals/ch00/assets/03-first-program/compilation-pipeline.drawio": "MIT",
+      "documents/vol1-fundamentals/ch08/03-virtual-functions-vtable.drawio": "MIT",
+      "documents/vol1-fundamentals/ch08/03-virtual-functions-call.drawio": "MIT",
+      "documents/vol1-fundamentals/ch12/01-memory-layout.drawio": "MIT",
+      "documents/vol1-fundamentals/ch12/03-tiny-padding.drawio": "MIT",
+      "documents/vol1-fundamentals/ch12/03-flip-padding.drawio": "MIT",
+      "documents/vol1-fundamentals/ch12/03-outer-padding.drawio": "MIT",
+      "documents/vol1-fundamentals/ch12/03-badlayout-padding.drawio": "MIT",
+      "documents/vol1-fundamentals/ch12/03-goodlayout-padding.drawio": "MIT"
+    },
+    "rightsNotes": [
+      "依据卷一章节导航核对第 0 至第 12 章全部 C++ 正文，覆盖环境配置、指针和引用、面向对象、模板、STL、异常与内存模型。卷末另列的 C 速通补充材料走原仓库入口。",
+      "仓库明确按 MIT 授权分发。保留正文中的示例、卷一的 30 份 C++ 源码以及 10 个原始 Draw.io 教学图稿。VS Code 界面截图沿用固定来源。",
+      "独立的第三方库、软件安装包与编辑器资源从其上游获取。卷一 C++ 主线没有独立数据集。"
+    ],
+    "subjects": [
+      {
+        "id": "cpp-programming",
+        "title": "C++ 程序设计"
+      }
+    ],
+    "licenseSha256": "359bd529795babec0e218d580a4d21bb4b43a3f2a711808607698a46a1e77f41",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "47700671f9b805cdac96e8c27857b5558b7d580b8f2e22f0c69b38da13a7f536"},
+      {"path": "documents/vol1-fundamentals/index.md", "sha256": "a20b6082c0764c27dfbe290349678fd949da437f1eeb8b5ebd75caf9f9efcbe4"},
+      {"path": "site/.vitepress/config/sidebar.ts", "sha256": "252795bdb5346a6c125e9684ff1c6f44ebe8b07a16309daa8bb8f6928ee1012d"}
+    ]
+  },
+  "modern-cpp-tutorial-zh": {
+    "kind": "textbook",
+    "format": "markdown",
+    "title": "《现代 C++ 教程：高速上手 C++11 到 C++26》",
+    "language": "zh-CN",
+    "repository": "https://github.com/changkun/modern-cpp-tutorial",
+    "revision": "b7933b7bc7695415e6d2b9d5da7305e8cc72f495",
+    "originalUrl": "https://github.com/changkun/modern-cpp-tutorial/blob/b7933b7bc7695415e6d2b9d5da7305e8cc72f495/book/zh-cn/toc.md",
+    "edition": "C++11–C++26 中文快照 · 2026-11-09",
+    "credits": [
+      "欧长坤",
+      "项目贡献者"
+    ],
+    "license": "CC-BY-NC-ND-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "nonCommercial": true,
+    "codeLicense": "MIT",
+    "codeLicenseUrl": "https://opensource.org/license/mit",
+    "contents": "book/zh-cn/toc.md",
+    "contentsLinks": true,
+    "expectedSections": 16,
+    "codeDirectories": [
+      "code/",
+      "exercises/"
+    ],
+    "codeExtensions": [
+      ".c",
+      ".cpp",
+      ".h",
+      ".hpp",
+      ".html"
+    ],
+    "codeFiles": [
+      "code/1/Makefile",
+      "code/10/Makefile",
+      "code/11/Makefile",
+      "code/12/Makefile",
+      "code/2/Makefile",
+      "code/3/Makefile",
+      "code/4/Makefile",
+      "code/5/Makefile",
+      "code/6/Makefile",
+      "code/7/Makefile",
+      "code/8/Makefile",
+      "code/9/Makefile",
+      "exercises/6/Makefile",
+      "exercises/7/7.1/Makefile",
+      "exercises/7/Makefile"
+    ],
+    "approvedImages": {
+      "assets/figures/comparison.png": "CC-BY-NC-ND-4.0",
+      "assets/figures/pointers1.png": "CC-BY-NC-ND-4.0",
+      "assets/figures/pointers2.png": "CC-BY-NC-ND-4.0"
+    },
+    "rightsNotes": [
+      "正文、原目录和三张教材图按 CC BY-NC-ND 4.0 原样保存，仅供本机非商业预览。搜索和目录字段用于定位未改动的原稿。",
+      "固定版本根目录 LICENSE 将项目代码按 MIT 许可开放。书中示例、章节目录中的独立程序、习题解答、构建文件和两个 HTML 测试页原样保留。许可徽标使用 CC 官方链接。",
+      "这套书以已有 C++ 基础为前提，涵盖现代特性。示例输入和输出随原稿或代码保存，书目没有独立配套数据集。"
+    ],
+    "subjects": [
+      {
+        "id": "cpp-programming",
+        "title": "C++ 程序设计"
+      }
+    ],
+    "licenseFile": "README-zh-cn.md",
+    "licenseSha256": "2dd1db158810656b9e729724d735a06a4b3041dd147ae1fc16e925e66d394119",
+    "licenseEvidence": [
+      {"path": "LICENSE", "sha256": "0e2a4c22d5e92e3d43bf2ff2ae729522aca02122f0172b4f8ac04331c62f5743"},
+      {"path": "book/zh-cn/toc.md", "sha256": "a7575d8a33c7b7992139624f8ea4c8345cd1e1f354608e4f2cb3c6584ff0dae2"}
+    ]
+  },
+  "think-java-2e": {
+    "kind": "textbook",
+    "format": "latex",
+    "title": "Think Java：How to Think Like a Computer Scientist",
+    "language": "en",
+    "repository": "https://github.com/ChrisMayfield/ThinkJava2",
+    "revision": "da9e97f02b9bd71aaf4277dcbe6e07b06d4620f6",
+    "originalUrl": "https://github.com/ChrisMayfield/ThinkJava2/blob/da9e97f02b9bd71aaf4277dcbe6e07b06d4620f6/thinkjava2.tex",
+    "edition": "Second Edition · v7.1.1",
+    "editionUrl": "https://github.com/ChrisMayfield/ThinkJava2/tree/v7.1.1",
+    "credits": [
+      "Allen B. Downey",
+      "Chris Mayfield",
+      "© 2020 Allen B. Downey and Chris Mayfield"
+    ],
+    "license": "CC-BY-NC-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "nonCommercial": true,
+    "codeLicense": "CC-BY-NC-SA-4.0",
+    "codeLicenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "contents": "thinkjava2.tex",
+    "sections": [
+      {"path": "thinkjava2.tex", "title": "Think Java, Second Edition — Front Matter"},
+      {"path": "ch00.tex"},
+      {"path": "ch01.tex"},
+      {"path": "ch02.tex"},
+      {"path": "ch03.tex"},
+      {"path": "ch04.tex"},
+      {"path": "ch05.tex"},
+      {"path": "ch06.tex"},
+      {"path": "ch07.tex"},
+      {"path": "ch08.tex"},
+      {"path": "ch09.tex"},
+      {"path": "ch10.tex"},
+      {"path": "ch11.tex"},
+      {"path": "ch12.tex"},
+      {"path": "ch13.tex"},
+      {"path": "ch14.tex"},
+      {"path": "ch15.tex"},
+      {"path": "ch16.tex"},
+      {"path": "ch17.tex"},
+      {"path": "appa.tex"},
+      {"path": "appb.tex"},
+      {"path": "appc.tex"},
+      {"path": "appd.tex"}
+    ],
+    "supportFiles": [
+      "latexonly.tex"
+    ],
+    "codeFiles": [
+      "code/appe/Circle.java",
+      "code/appe/Recursive.java",
+      "code/appe/Tables.java",
+      "code/appe/Time.java",
+      "code/appe/Unreachable.java",
+      "code/appe/Validate.java",
+      "code/appe/Vowels.java",
+      "code/ch03/GuessSoln.java",
+      "code/ch08/Ch8.java",
+      "code/ch13/Deck.java",
+      "code/ch15/Conway1.java",
+      "code/ch15/Conway2.java",
+      "code/ch16/Langton.java",
+      "code/ch17/Mole.java",
+      "code/ch17/MoleHill.java",
+      "code/ch17/MovingPolygon.java",
+      "code/ch17/RegularPolygon.java",
+      "code/ch17/RotatingPolygon.java",
+      "code/ch17/Sim2.java",
+      "code/ch17/Sim3.java",
+      "code/ch17/WhackAMole.java",
+      "code/misc/Point.java",
+      "code/misc/PointTest.java",
+      "code/misc/Pose.java",
+      "code/misc/PoseTest.java",
+      "code/misc/Triangle.java",
+      "code/misc/TriangleTest.java"
+    ],
+    "approvedImages": {
+      "figs/interpreter.pdf": "CC-BY-NC-SA-4.0",
+      "figs/compiler.pdf": "CC-BY-NC-SA-4.0",
+      "figs/state.pdf": "CC-BY-NC-SA-4.0",
+      "figs/state2.pdf": "CC-BY-NC-SA-4.0",
+      "figs/system.pdf": "CC-BY-NC-SA-4.0",
+      "figs/package.pdf": "CC-BY-NC-SA-4.0",
+      "figs/hopper1.pdf": "CC-BY-NC-SA-4.0",
+      "figs/hopper2.pdf": "CC-BY-NC-SA-4.0",
+      "figs/stack1.pdf": "CC-BY-NC-SA-4.0",
+      "figs/param.pdf": "CC-BY-NC-SA-4.0",
+      "figs/while.pdf": "CC-BY-NC-SA-4.0",
+      "figs/for.pdf": "CC-BY-NC-SA-4.0",
+      "figs/banana.pdf": "CC-BY-NC-SA-4.0",
+      "figs/array.pdf": "CC-BY-NC-SA-4.0",
+      "figs/array2.pdf": "CC-BY-NC-SA-4.0",
+      "figs/array3.pdf": "CC-BY-NC-SA-4.0",
+      "figs/array4.pdf": "CC-BY-NC-SA-4.0",
+      "figs/stack2.pdf": "CC-BY-NC-SA-4.0",
+      "figs/stack3.pdf": "CC-BY-NC-SA-4.0",
+      "figs/stack4.pdf": "CC-BY-NC-SA-4.0",
+      "figs/mem1.pdf": "CC-BY-NC-SA-4.0",
+      "figs/mem2.pdf": "CC-BY-NC-SA-4.0",
+      "figs/mem3.pdf": "CC-BY-NC-SA-4.0",
+      "figs/mem4.pdf": "CC-BY-NC-SA-4.0",
+      "figs/nullempty.pdf": "CC-BY-NC-SA-4.0",
+      "figs/reference.pdf": "CC-BY-NC-SA-4.0",
+      "figs/rectangle.pdf": "CC-BY-NC-SA-4.0",
+      "figs/rectangle2.pdf": "CC-BY-NC-SA-4.0",
+      "figs/aliasing.pdf": "CC-BY-NC-SA-4.0",
+      "figs/aliasing2.pdf": "CC-BY-NC-SA-4.0",
+      "figs/point-rect.pdf": "CC-BY-NC-SA-4.0",
+      "figs/reference3.pdf": "CC-BY-NC-SA-4.0",
+      "figs/time.pdf": "CC-BY-NC-SA-4.0",
+      "figs/time2.pdf": "CC-BY-NC-SA-4.0",
+      "figs/stringarray.pdf": "CC-BY-NC-SA-4.0",
+      "figs/cardarray.pdf": "CC-BY-NC-SA-4.0",
+      "figs/cardarray2.pdf": "CC-BY-NC-SA-4.0",
+      "figs/deckobject.pdf": "CC-BY-NC-SA-4.0",
+      "figs/subdeck.pdf": "CC-BY-NC-SA-4.0",
+      "figs/deck.pdf": "CC-BY-NC-SA-4.0",
+      "figs/uml1.png": "CC-BY-NC-SA-4.0",
+      "figs/glider.png": "CC-BY-NC-SA-4.0",
+      "figs/figure15-2.png": "CC-BY-NC-SA-4.0",
+      "figs/2D-array.pdf": "CC-BY-NC-SA-4.0",
+      "figs/conway.png": "CC-BY-NC-SA-4.0",
+      "figs/grid.pdf": "CC-BY-NC-SA-4.0",
+      "figs/figure15-6.png": "CC-BY-NC-SA-4.0",
+      "figs/uml2.png": "CC-BY-NC-SA-4.0",
+      "figs/hexagon.pdf": "CC-BY-NC-SA-4.0",
+      "figs/drawing.png": "CC-BY-NC-SA-4.0",
+      "figs/coordinates.pdf": "CC-BY-NC-SA-4.0",
+      "figs/circle.pdf": "CC-BY-NC-SA-4.0",
+      "figs/moire.pdf": "CC-BY-NC-SA-4.0"
+    },
+    "imageLinks": {
+      "figs/CPU.jpg": "https://commons.wikimedia.org/wiki/File:Intel_80486DX2_top.jpg"
+    },
+    "rightsNotes": [
+      "第二版 7.1.1 作者原稿的版权页声明 CC BY-NC-SA 4.0。按主文件的输入顺序保留卷首、第 0 至第 17 章和附录 A–D。",
+      "正文、数学记号、内嵌 Java 示例和题目以原版 LaTeX 保存。保留 27 份同仓示例或解答文件；旧版 MickeySoln.java 在文件头单列 GPL 3.0，记录在固定书源码仓中。MIT 随书练习代码另有固定配套条目。",
+      "原书的原创示意图保留图稿。IDE、API 文档和工具截图、第三方硬件照片及涉及第三方形象的图走出处。CPU 照片为 Andrew Dunn 的 CC BY-SA 2.0，内存照片沿用原稿指向的独立来源。",
+      "两份简单生命游戏网格按书内许可保存。Pulsar 的第三方模式说明、扑克素材与其他配套工程依赖使用独立上游。"
+    ],
+    "datasets": [
+      {
+        "name": "生命游戏样例网格",
+        "license": "CC-BY-NC-SA-4.0",
+        "url": "https://github.com/ChrisMayfield/ThinkJava2/blob/da9e97f02b9bd71aaf4277dcbe6e07b06d4620f6/ch15.tex",
+        "credits": "Allen B. Downey、Chris Mayfield 的教材示例",
+        "mirroredFiles": [
+          "code/ch15/empty.cells",
+          "code/ch15/glider.cells"
+        ]
+      },
+      {
+        "name": "Pulsar 细胞自动机样例",
+        "url": "https://github.com/ChrisMayfield/ThinkJava2/blob/da9e97f02b9bd71aaf4277dcbe6e07b06d4620f6/code/ch15/pulsar.cells",
+        "note": "固定文件标注 John Conway，并指向 LifeWiki。原样文件走上游。"
+      },
+      {
+        "name": "PySol Oxymoron 扑克牌素材",
+        "url": "https://github.com/ChrisMayfield/ThinkJavaCode2/tree/a15b84d85862d0e3236fc0fe8655526a340b1856/ch12/cardset-oxymoron",
+        "note": "由配套代码引用，素材包带独立来源，保留固定链接。"
+      },
+      {
+        "name": "绘图示例笑脸图",
+        "license": "Public domain",
+        "url": "https://github.com/ChrisMayfield/ThinkJavaCode2/blob/a15b84d85862d0e3236fc0fe8655526a340b1856/ch17/face-smile.txt",
+        "note": "随 GitHub 配套仓的署名说明登记来源。"
+      }
+    ],
+    "subjects": [
+      {
+        "id": "java",
+        "title": "Java"
+      }
+    ],
+    "licenseFile": "thinkjava2.tex",
+    "licenseSha256": "3abfdadcf736cd0e95f4667eb3b23a5cfe0df0b51244b96556c8d4a77efa9d60",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "b94ef7445a6063809c025d4bb9b77cee4b93c00e8a8829e9f15673919b98d52d"},
+      {"path": "code/README.md", "sha256": "55f1cfdcead8e73bd0ebee8c28be455d540d14935a26ca7ccd52328f3dc5eb26"}
+    ]
+  },
+  "exercism-c-lab": {
+    "kind": "lab",
+    "linkOnly": true,
+    "title": "Exercism C 语言编程练习",
+    "language": "en",
+    "repository": "https://github.com/exercism/c",
+    "revision": "fd2897b353504d778f308a88ab0244f8ede8e582",
+    "originalUrl": "https://github.com/exercism/c/blob/fd2897b353504d778f308a88ab0244f8ede8e582/README.md",
+    "credits": [
+      "Exercism 与 C 赛道贡献者"
+    ],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "rightsNotes": [
+      "保留练习题、样例和测试所在的固定树入口。题目与共享数据沿用相应上游条款。"
+    ],
+    "subjects": [
+      {
+        "id": "c-programming",
+        "title": "C 程序设计"
+      }
+    ],
+    "editionUrl": "https://github.com/exercism/c/tree/fd2897b353504d778f308a88ab0244f8ede8e582/exercises",
+    "licenseSha256": "e52f804e74f0fbd34e8927962319df346166b8194094309a0aee318693df44df",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "1eda166f05aa0315db70d3834220f83475fcc7140c6ffde34dd836f19e49416e"}
+    ]
+  },
+  "java-design-patterns-project": {
+    "kind": "project",
+    "linkOnly": true,
+    "title": "Java Design Patterns 设计模式示例项目",
+    "language": "zh-CN",
+    "repository": "https://github.com/iluwatar/java-design-patterns",
+    "revision": "4cabb204f240240bea319605a5ffa46ded728001",
+    "originalUrl": "https://github.com/iluwatar/java-design-patterns/blob/4cabb204f240240bea319605a5ffa46ded728001/localization/zh/README.md",
+    "credits": [
+      "Ilkka Seppälä 与项目贡献者"
+    ],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "rightsNotes": [
+      "从固定版简中说明进入原项目。源代码适用 MIT，图像、外部依赖与测试数据沿用各自来源。"
+    ],
+    "subjects": [
+      {
+        "id": "java",
+        "title": "Java"
+      }
+    ],
+    "licenseFile": "LICENSE.md",
+    "licenseSha256": "07a8cd752d929cf9d167f4f743e6601ad371bf89ebb7196adb255a7bbc8d4644",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "8dd9f5ca9437a7a7f912eb8de5407aa821e418c41c41db42480ce930e7be9909"}
+    ]
+  },
+  "awesome-cpp-index": {
+    "kind": "index",
+    "linkOnly": true,
+    "title": "Awesome C++ 资源索引",
+    "language": "en",
+    "repository": "https://github.com/fffaraz/awesome-cpp",
+    "revision": "486cbf79e7ead4478bd1132c9fbaf40b4f0df350",
+    "originalUrl": "https://github.com/fffaraz/awesome-cpp/blob/486cbf79e7ead4478bd1132c9fbaf40b4f0df350/README.md",
+    "credits": [
+      "Faraz Fallahi 与项目贡献者"
+    ],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "rightsNotes": [
+      "MIT 许可覆盖自编索引，链接指向的第三方课程、书、代码和数据按各自许可访问。"
+    ],
+    "subjects": [
+      {
+        "id": "c-programming",
+        "title": "C 程序设计"
+      },
+      {
+        "id": "cpp-programming",
+        "title": "C++ 程序设计"
+      }
+    ],
+    "licenseSha256": "47f7b691dc48194eefe7e54b9e77a401510968cbb65fd9bf335da57c33c2ffbb",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "020a0968f22310264844b3b737de5b54a682194521d5eb1ef42cf3ddb653e22b"}
+    ]
+  },
+  "think-java-2e-examples": {
+    "kind": "code",
+    "linkOnly": true,
+    "title": "Think Java 第二版配套代码与练习骨架",
+    "language": "en",
+    "repository": "https://github.com/ChrisMayfield/ThinkJavaCode2",
+    "revision": "a15b84d85862d0e3236fc0fe8655526a340b1856",
+    "originalUrl": "https://github.com/ChrisMayfield/ThinkJavaCode2/blob/a15b84d85862d0e3236fc0fe8655526a340b1856/README.md",
+    "credits": [
+      "Allen B. Downey",
+      "Chris Mayfield"
+    ],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "rightsNotes": [
+      "作者将随书示例与练习骨架按 MIT 开放。牌面、词典和测试载荷沿用配套仓库的独立来源。"
+    ],
+    "subjects": [
+      {
+        "id": "java",
+        "title": "Java"
+      }
+    ],
+    "licenseSha256": "80b81f9903fff8ec8bb4dd9ed077931ec9886bfc8bfe3f52ef74cc1390c4b228",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "997fdc02ad0145a9b167e00fb1438ca7768a69073173cf69bf2a16dfdefbbf61"}
+    ]
+  },
+  "aima-python-lessons": {
+    "kind": "notebook",
+    "title": "AIMA Python 人工智能 Notebook",
+    "language": "en",
+    "repository": "https://github.com/aimacode/aima-python",
+    "revision": "f4cac52c8d01411e4989d35c932c7e06fec684ae",
+    "originalUrl": "https://github.com/aimacode/aima-python/tree/f4cac52c8d01411e4989d35c932c7e06fec684ae/notebooks",
+    "credits": [
+      "AIMA Python contributors"
+    ],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "licenseSha256": "20d3931305eed48a9287938cce469ae9482a998d073b828c6e9cbcf60916a0f1",
+    "licenseEvidence": [
+      {"path": ".gitmodules", "sha256": "84b04bd580a56af0c680cad31a5e3dfcd62204fb4e3658c2bc4ad7dcd494a0b3"},
+      {"path": "notebooks/index.ipynb", "sha256": "1bcc12e96abda71c2f333acc0e1b417dfbb85069ad3c62382c3d42638945f300"},
+      {"path": ".gitmodules", "sha256": "84b04bd580a56af0c680cad31a5e3dfcd62204fb4e3658c2bc4ad7dcd494a0b3"}
+    ],
+    "datasets": [
+      {
+        "name": "AIMA 独立配套数据",
+        "url": "https://github.com/aimacode/aima-data/tree/342926be91e9355147d676b7de183b2548979a18",
+        "note": "原仓库以固定子模块引用。数据按各自授权审核，本条目不镜像子模块文件。"
+      }
+    ],
+    "subjects": [
+      {
+        "id": "artificial-intelligence",
+        "title": "人工智能"
+      }
+    ],
+    "format": "ipynb",
+    "contents": "notebooks/index.ipynb",
+    "expectedSections": 13,
+    "sections": [
+      {"title": "Introduction", "path": "notebooks/intro.ipynb"},
+      {"title": "Agents", "path": "notebooks/agents.ipynb"},
+      {"title": "Search", "path": "notebooks/search.ipynb"},
+      {"title": "Games", "path": "notebooks/games.ipynb"},
+      {"title": "Constraint Satisfaction Problems", "path": "notebooks/csp.ipynb"},
+      {"title": "Logic", "path": "notebooks/logic.ipynb"},
+      {"title": "Planning", "path": "notebooks/planning.ipynb"},
+      {"title": "Probability", "path": "notebooks/probability.ipynb"},
+      {"title": "Markov Decision Processes", "path": "notebooks/mdp.ipynb"},
+      {"title": "Learning", "path": "notebooks/learning.ipynb"},
+      {"title": "Reinforcement Learning", "path": "notebooks/reinforcement_learning.ipynb"},
+      {"title": "Statistical Language Processing Tools", "path": "notebooks/text.ipynb"},
+      {"title": "Natural Language Processing", "path": "notebooks/nlp.ipynb"}
+    ],
+    "notebookImageRoot": "images/",
+    "codeLicense": "MIT",
+    "codeLicenseUrl": "https://opensource.org/license/mit",
+    "codeDirectories": [
+      "aima/"
+    ],
+    "codeExtensions": [
+      ".py"
+    ],
+    "approvedImages": {
+      "images/knn_plot.png": "MIT"
+    },
+    "rightsNotes": [
+      "导入原目录列出的 13 个教学 Notebook。原目录的 rl.ipynb 对应此提交中 reinforcement_learning.ipynb。保留每个 Notebook 的原始 Markdown、代码和原始文本单元。",
+      "AIMA Python 教学源码和仓库内自编 Notebook 采用 MIT，商业出版教材正文及插图另有权利。只镜像审核过的仓库内 KNN 绘图，其他图仅保留其出处。独立数据和预计算输出未纳入。",
+      "浏览器按单元阅读、复制和查看配套代码。项目的完整 Python 依赖与内核不随 Notebook 启动。"
+    ]
+  },
+  "linux-upskill-lessons": {
+    "kind": "lab",
+    "title": "Linux Upskill Challenge 实训教程",
+    "language": "en",
+    "repository": "https://github.com/livialima/linuxupskillchallenge",
+    "revision": "fc9ed4f08ee315541292d8f5aa9f515832668f40",
+    "originalUrl": "https://github.com/livialima/linuxupskillchallenge/tree/fc9ed4f08ee315541292d8f5aa9f515832668f40/docs",
+    "credits": [
+      "Steve Brorens（原作者）",
+      "Livia Lima 与 Linux Upskill Challenge 贡献者"
+    ],
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseSha256": "07ef332f614bc385443873942aae90a35a42ebd971db8f8ee4fc345adfa207bd",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "8acc50e733d4883bfe0ce10b331ea5ebf6eec6217cc3b823f85b8be3adc91162"},
+      {"path": "mkdocs.yml", "sha256": "b5d153855e8936d159949aeca49e9962a7cc49778c7bdb7d3a2a88c2f77fa379"}
+    ],
+    "subjects": [
+      {
+        "id": "linux",
+        "title": "Linux 系统"
+      }
+    ],
+    "format": "markdown",
+    "contents": "docs/how-this-works.md",
+    "expectedSections": 23,
+    "sections": [
+      {"path": "docs/how-this-works.md", "title": "How this works"},
+      {"path": "docs/00.md", "title": "Day 0 – Get Your Own Server"},
+      {"title": "Day 1 - Get to know your server", "path": "docs/01.md"},
+      {"title": "Day 2 - Basic navigation", "path": "docs/02.md"},
+      {"title": "Day 3 - Power trip!", "path": "docs/03.md"},
+      {"title": "Day 4 - Installing software, exploring the file structure", "path": "docs/04.md"},
+      {"title": "Day 5 - More or less", "path": "docs/05.md"},
+      {"title": "Day 6 - Editing with \"vim\"", "path": "docs/06.md"},
+      {"title": "Day 7 - The server and its services", "path": "docs/07.md"},
+      {"title": "Day 8 - The infamous \"grep\" and other text processors", "path": "docs/08.md"},
+      {"title": "Day 9 - Diving into networking", "path": "docs/09.md"},
+      {"title": "Day 10 - Scheduling tasks", "path": "docs/10.md"},
+      {"title": "Day 11 - Finding things", "path": "docs/11.md"},
+      {"title": "Day 12 - Transferring files", "path": "docs/12.md"},
+      {"title": "Day 13 - Users and Groups", "path": "docs/13.md"},
+      {"title": "Day 14 - Who has permission?", "path": "docs/14.md"},
+      {"title": "Day 15 - Deeper into repositories", "path": "docs/15.md"},
+      {"title": "Day 16 - Archiving and compressing", "path": "docs/16.md"},
+      {"title": "Day 17 - Build from the source", "path": "docs/17.md"},
+      {"title": "Day 18 - Log rotation", "path": "docs/18.md"},
+      {"title": "Day 19 - Inodes, symlinks and other shortcuts", "path": "docs/19.md"},
+      {"title": "Day 20 - Scripting", "path": "docs/20.md"},
+      {"title": "Day 21 - What's next?", "path": "docs/21.md"}
+    ],
+    "approvedImages": {},
+    "additionalCompanions": [
+      "docs/00-Local-Server.md"
+    ],
+    "rightsNotes": [
+      "依据课程目录导入准备页和 Day 0–21 的全部正文。实训步骤随原稿保留，可在自己管理的本地 Linux 环境完成。另附课程的本地服务器准备原稿。",
+      "课程原稿遵循 CC BY 4.0。界面截图及独立平台素材保留出处。该课程是实训指导。"
+    ]
+  },
+  "exercism-c-lessons": {
+    "kind": "lab",
+    "title": "Exercism C 编程练习选编",
+    "language": "en",
+    "repository": "https://github.com/exercism/c",
+    "revision": "fd2897b353504d778f308a88ab0244f8ede8e582",
+    "originalUrl": "https://github.com/exercism/c/tree/fd2897b353504d778f308a88ab0244f8ede8e582/exercises/practice",
+    "credits": [
+      "Exercism 与 C 赛道贡献者"
+    ],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "subjects": [
+      {
+        "id": "c-programming",
+        "title": "C 程序设计"
+      }
+    ],
+    "editionUrl": "https://github.com/exercism/c/tree/fd2897b353504d778f308a88ab0244f8ede8e582/exercises",
+    "licenseSha256": "e52f804e74f0fbd34e8927962319df346166b8194094309a0aee318693df44df",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "1eda166f05aa0315db70d3834220f83475fcc7140c6ffde34dd836f19e49416e"}
+    ],
+    "format": "markdown",
+    "contents": "exercises/practice/hello-world/.docs/instructions.md",
+    "sections": [
+      {"title": "Hello World", "path": "exercises/practice/hello-world/.docs/instructions.md"},
+      {"title": "Two Fer", "path": "exercises/practice/two-fer/.docs/instructions.md"},
+      {"title": "Leap", "path": "exercises/practice/leap/.docs/instructions.md"},
+      {"title": "Hamming", "path": "exercises/practice/hamming/.docs/instructions.md"},
+      {"title": "Resistor Color", "path": "exercises/practice/resistor-color/.docs/instructions.md"},
+      {"title": "Pangram", "path": "exercises/practice/pangram/.docs/instructions.md"}
+    ],
+    "expectedSections": 6,
+    "codeFiles": [
+      "exercises/practice/hello-world/hello_world.c",
+      "exercises/practice/hello-world/hello_world.h",
+      "exercises/practice/hello-world/test_hello_world.c",
+      "exercises/practice/two-fer/test_two_fer.c",
+      "exercises/practice/two-fer/two_fer.c",
+      "exercises/practice/two-fer/two_fer.h",
+      "exercises/practice/leap/leap.c",
+      "exercises/practice/leap/leap.h",
+      "exercises/practice/leap/test_leap.c",
+      "exercises/practice/hamming/hamming.c",
+      "exercises/practice/hamming/hamming.h",
+      "exercises/practice/hamming/test_hamming.c",
+      "exercises/practice/resistor-color/resistor_color.c",
+      "exercises/practice/resistor-color/resistor_color.h",
+      "exercises/practice/resistor-color/test_resistor_color.c",
+      "exercises/practice/pangram/pangram.c",
+      "exercises/practice/pangram/pangram.h",
+      "exercises/practice/pangram/test_pangram.c"
+    ],
+    "codeLicense": "MIT",
+    "codeLicenseUrl": "https://opensource.org/license/mit",
+    "approvedImages": {},
+    "rightsNotes": [
+      "保留 6 道原题，以及 C 赛道对应的骨架、头文件和测试源码。题面来自采用 MIT 的 Exercism 题库和 C 赛道。第三方 Unity 框架及独立数据文件未镜像。",
+      "本条目是练习，在线阅读不运行 C 编译器。"
+    ]
+  },
+  "think-java-local-samples": {
+    "kind": "code",
+    "title": "Think Java 第二版站内示例",
+    "language": "en",
+    "repository": "https://github.com/ChrisMayfield/ThinkJavaCode2",
+    "revision": "a15b84d85862d0e3236fc0fe8655526a340b1856",
+    "originalUrl": "https://github.com/ChrisMayfield/ThinkJavaCode2/tree/a15b84d85862d0e3236fc0fe8655526a340b1856",
+    "credits": [
+      "Allen B. Downey",
+      "Chris Mayfield"
+    ],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "subjects": [
+      {
+        "id": "java",
+        "title": "Java"
+      }
+    ],
+    "licenseSha256": "80b81f9903fff8ec8bb4dd9ed077931ec9886bfc8bfe3f52ef74cc1390c4b228",
+    "licenseEvidence": [
+      {"path": "README.md", "sha256": "997fdc02ad0145a9b167e00fb1438ca7768a69073173cf69bf2a16dfdefbbf61"}
+    ],
+    "format": "code",
+    "contents": "appa/Series.java",
+    "sections": [
+      {"path": "appa/Series.java", "title": "appa / Series.java"},
+      {"path": "appa/SeriesTest.java", "title": "appa / SeriesTest.java"},
+      {"path": "appb/Convert.java", "title": "appb / Convert.java"},
+      {"path": "appb/DigitUtil.java", "title": "appb / DigitUtil.java"},
+      {"path": "appb/Goodbye.java", "title": "appb / Goodbye.java"},
+      {"path": "appc/Drawing.java", "title": "appc / Drawing.java"},
+      {"path": "appc/Mickey.java", "title": "appc / Mickey.java"},
+      {"path": "appc/Moire.java", "title": "appc / Moire.java"},
+      {"path": "appd/Complex.java", "title": "appd / Complex.java"},
+      {"path": "appd/Infinite.java", "title": "appd / Infinite.java"},
+      {"path": "ch01/Goodbye.java", "title": "ch01 / Goodbye.java"},
+      {"path": "ch01/Hello.java", "title": "ch01 / Hello.java"},
+      {"path": "ch01/Hello2.java", "title": "ch01 / Hello2.java"},
+      {"path": "ch01/Hello3.java", "title": "ch01 / Hello3.java"},
+      {"path": "ch02/DeclareAssign.java", "title": "ch02 / DeclareAssign.java"},
+      {"path": "ch02/FloatingPoint.java", "title": "ch02 / FloatingPoint.java"},
+      {"path": "ch02/Hello.java", "title": "ch02 / Hello.java"},
+      {"path": "ch02/MemoryDiagram.java", "title": "ch02 / MemoryDiagram.java"},
+      {"path": "ch02/PrintingVars.java", "title": "ch02 / PrintingVars.java"},
+      {"path": "ch02/StringConcat.java", "title": "ch02 / StringConcat.java"},
+      {"path": "ch03/Convert.java", "title": "ch03 / Convert.java"},
+      {"path": "ch03/Echo.java", "title": "ch03 / Echo.java"},
+      {"path": "ch03/Formatting.java", "title": "ch03 / Formatting.java"},
+      {"path": "ch03/GuessStarter.java", "title": "ch03 / GuessStarter.java"},
+      {"path": "ch03/Literals.java", "title": "ch03 / Literals.java"},
+      {"path": "ch03/ScannerBug.java", "title": "ch03 / ScannerBug.java"},
+      {"path": "ch04/Baffle.java", "title": "ch04 / Baffle.java"},
+      {"path": "ch04/Circle.java", "title": "ch04 / Circle.java"},
+      {"path": "ch04/Distance.java", "title": "ch04 / Distance.java"},
+      {"path": "ch04/MathMethods.java", "title": "ch04 / MathMethods.java"},
+      {"path": "ch04/NewLine.java", "title": "ch04 / NewLine.java"},
+      {"path": "ch04/PrintTime.java", "title": "ch04 / PrintTime.java"},
+      {"path": "ch04/PrintTwice.java", "title": "ch04 / PrintTwice.java"},
+      {"path": "ch04/Wugga.java", "title": "ch04 / Wugga.java"},
+      {"path": "ch04/Zoop.java", "title": "ch04 / Zoop.java"},
+      {"path": "ch05/ChainNest.java", "title": "ch05 / ChainNest.java"},
+      {"path": "ch05/DigitUtil.java", "title": "ch05 / DigitUtil.java"},
+      {"path": "ch05/Hoopy.java", "title": "ch05 / Hoopy.java"},
+      {"path": "ch05/IfElse.java", "title": "ch05 / IfElse.java"},
+      {"path": "ch05/Logarithm.java", "title": "ch05 / Logarithm.java"},
+      {"path": "ch05/LogicalOpers.java", "title": "ch05 / LogicalOpers.java"},
+      {"path": "ch05/Switch.java", "title": "ch05 / Switch.java"},
+      {"path": "ch06/Exercise.java", "title": "ch06 / Exercise.java"},
+      {"path": "ch06/Format.java", "title": "ch06 / Format.java"},
+      {"path": "ch06/Loops.java", "title": "ch06 / Loops.java"},
+      {"path": "ch06/Strings.java", "title": "ch06 / Strings.java"},
+      {"path": "ch07/ArrayExamples.java", "title": "ch07 / ArrayExamples.java"},
+      {"path": "ch07/Doubloon.java", "title": "ch07 / Doubloon.java"},
+      {"path": "ch07/Fruit.java", "title": "ch07 / Fruit.java"},
+      {"path": "ch07/Histogram.java", "title": "ch07 / Histogram.java"},
+      {"path": "ch07/Inefficient.java", "title": "ch07 / Inefficient.java"},
+      {"path": "ch07/MakeDubMus.java", "title": "ch07 / MakeDubMus.java"},
+      {"path": "ch08/CodingBat.java", "title": "ch08 / CodingBat.java"},
+      {"path": "ch08/Examples.java", "title": "ch08 / Examples.java"},
+      {"path": "ch08/Exercise.java", "title": "ch08 / Exercise.java"},
+      {"path": "ch08/Recurse.java", "title": "ch08 / Recurse.java"},
+      {"path": "ch08/Series.java", "title": "ch08 / Series.java"},
+      {"path": "ch09/ArgValid.java", "title": "ch09 / ArgValid.java"},
+      {"path": "ch09/BigInt.java", "title": "ch09 / BigInt.java"},
+      {"path": "ch09/Max.java", "title": "ch09 / Max.java"},
+      {"path": "ch09/Objects.java", "title": "ch09 / Objects.java"},
+      {"path": "ch09/Parens.java", "title": "ch09 / Parens.java"},
+      {"path": "ch09/Pow.java", "title": "ch09 / Pow.java"},
+      {"path": "ch09/Tables.java", "title": "ch09 / Tables.java"},
+      {"path": "ch10/Builder.java", "title": "ch10 / Builder.java"},
+      {"path": "ch10/PointRect.java", "title": "ch10 / PointRect.java"},
+      {"path": "ch10/Riddle.java", "title": "ch10 / Riddle.java"},
+      {"path": "ch10/Surprise.java", "title": "ch10 / Surprise.java"},
+      {"path": "ch11/Time.java", "title": "ch11 / Time.java"},
+      {"path": "ch11/TimeClient.java", "title": "ch11 / TimeClient.java"},
+      {"path": "ch12/Card.java", "title": "ch12 / Card.java"},
+      {"path": "ch12/CardTable.java", "title": "ch12 / CardTable.java"},
+      {"path": "ch12/Search.java", "title": "ch12 / Search.java"},
+      {"path": "ch13/Deck.java", "title": "ch13 / Deck.java"},
+      {"path": "ch13/Pile.java", "title": "ch13 / Pile.java"},
+      {"path": "ch13/Test.java", "title": "ch13 / Test.java"},
+      {"path": "ch13/War.java", "title": "ch13 / War.java"},
+      {"path": "ch14/CardCollection.java", "title": "ch14 / CardCollection.java"},
+      {"path": "ch14/Deck.java", "title": "ch14 / Deck.java"},
+      {"path": "ch14/Eights.java", "title": "ch14 / Eights.java"},
+      {"path": "ch14/Hand.java", "title": "ch14 / Hand.java"},
+      {"path": "ch14/Player.java", "title": "ch14 / Player.java"},
+      {"path": "ch14/Test.java", "title": "ch14 / Test.java"},
+      {"path": "ch15/Cell.java", "title": "ch15 / Cell.java"},
+      {"path": "ch15/Conway.java", "title": "ch15 / Conway.java"},
+      {"path": "ch15/GridCanvas.java", "title": "ch15 / GridCanvas.java"},
+      {"path": "ch16/Automaton.java", "title": "ch16 / Automaton.java"},
+      {"path": "ch16/Conway.java", "title": "ch16 / Conway.java"},
+      {"path": "ch16/Langton.java", "title": "ch16 / Langton.java"},
+      {"path": "ch17/Actor.java", "title": "ch17 / Actor.java"},
+      {"path": "ch17/BlinkingPolygon.java", "title": "ch17 / BlinkingPolygon.java"},
+      {"path": "ch17/DrawablePolygon.java", "title": "ch17 / DrawablePolygon.java"},
+      {"path": "ch17/Drawing.java", "title": "ch17 / Drawing.java"},
+      {"path": "ch17/Main.java", "title": "ch17 / Main.java"},
+      {"path": "ch17/RegularPolygon.java", "title": "ch17 / RegularPolygon.java"},
+      {"path": "ch17/Sprite.java", "title": "ch17 / Sprite.java"},
+      {"path": "ch17/VideoGame.java", "title": "ch17 / VideoGame.java"}
+    ],
+    "expectedSections": 97,
+    "codeLicense": "MIT",
+    "codeLicenseUrl": "https://opensource.org/license/mit",
+    "rightsNotes": [
+      "代码来自作者正式配套仓库。仅导入 Git 中存为普通文件的 Java 源码，MIT。独立素材、词典、二进制、符号链接和构建制品保留上游出处。"
+    ]
+  },
+  "microsoft-web-development-zh": {
+    "kind": "textbook",
+    "title": "微软《Web 开发入门》中文版",
+    "language": "zh-CN",
+    "repository": "https://github.com/microsoft/Web-Dev-For-Beginners",
+    "revision": "93b9967af14efd43246c713217dad40d7c27c2f5",
+    "credits": [
+      "Microsoft Cloud Advocates",
+      "Web Dev for Beginners 课程与简体中文翻译贡献者"
+    ],
+    "originalUrl": "https://github.com/microsoft/Web-Dev-For-Beginners/blob/93b9967af14efd43246c713217dad40d7c27c2f5/translations/zh-CN/README.md",
+    "format": "markdown",
+    "contents": "translations/zh-CN/README.md",
+    "expectedSections": 47,
+    "sections": [
+      {
+        "path": "translations/zh-CN/1-getting-started-lessons/1-intro-to-programming-languages/README.md",
+        "title": "01 · 编程语言与现代开发工具简介"
+      },
+      {
+        "path": "translations/zh-CN/1-getting-started-lessons/1-intro-to-programming-languages/assignment.md",
+        "title": "01 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/1-getting-started-lessons/2-github-basics/README.md",
+        "title": "02 · GitHub简介"
+      },
+      {
+        "path": "translations/zh-CN/1-getting-started-lessons/3-accessibility/README.md",
+        "title": "03 · 创建无障碍网页"
+      },
+      {
+        "path": "translations/zh-CN/1-getting-started-lessons/3-accessibility/assignment.md",
+        "title": "03 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/2-js-basics/1-data-types/README.md",
+        "title": "04 · JavaScript 基础：数据类型"
+      },
+      {
+        "path": "translations/zh-CN/2-js-basics/1-data-types/assignment.md",
+        "title": "04 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/2-js-basics/2-functions-methods/README.md",
+        "title": "05 · JavaScript 基础：方法与函数"
+      },
+      {
+        "path": "translations/zh-CN/2-js-basics/2-functions-methods/assignment.md",
+        "title": "05 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/2-js-basics/3-making-decisions/README.md",
+        "title": "06 · JavaScript基础：做出决策"
+      },
+      {
+        "path": "translations/zh-CN/2-js-basics/3-making-decisions/assignment.md",
+        "title": "06 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/2-js-basics/4-arrays-loops/README.md",
+        "title": "07 · JavaScript 基础知识：数组和循环"
+      },
+      {
+        "path": "translations/zh-CN/2-js-basics/4-arrays-loops/assignment.md",
+        "title": "07 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/3-terrarium/1-intro-to-html/README.md",
+        "title": "08 · Terrarium 项目第一部分：HTML 入门"
+      },
+      {
+        "path": "translations/zh-CN/3-terrarium/1-intro-to-html/assignment.md",
+        "title": "08 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/3-terrarium/2-intro-to-css/README.md",
+        "title": "09 · Terrarium Project 第二部分：CSS 介绍"
+      },
+      {
+        "path": "translations/zh-CN/3-terrarium/2-intro-to-css/assignment.md",
+        "title": "09 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/3-terrarium/3-intro-to-DOM-and-closures/README.md",
+        "title": "10 · Terrarium 项目第三部分：DOM 操作与 JavaScript 闭包"
+      },
+      {
+        "path": "translations/zh-CN/3-terrarium/3-intro-to-DOM-and-closures/assignment.md",
+        "title": "10 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/4-typing-game/typing-game/README.md",
+        "title": "11 · 使用事件创建游戏"
+      },
+      {
+        "path": "translations/zh-CN/4-typing-game/typing-game/assignment.md",
+        "title": "11 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/5-browser-extension/1-about-browsers/README.md",
+        "title": "12 · 浏览器扩展项目第一部分：关于浏览器的一切"
+      },
+      {
+        "path": "translations/zh-CN/5-browser-extension/1-about-browsers/assignment.md",
+        "title": "12 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/5-browser-extension/2-forms-browsers-local-storage/README.md",
+        "title": "13 · 浏览器扩展项目第二部分：调用 API，使用本地存储"
+      },
+      {
+        "path": "translations/zh-CN/5-browser-extension/2-forms-browsers-local-storage/assignment.md",
+        "title": "13 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/5-browser-extension/3-background-tasks-and-performance/README.md",
+        "title": "14 · 浏览器扩展项目 第3部分：了解后台任务与性能"
+      },
+      {
+        "path": "translations/zh-CN/5-browser-extension/3-background-tasks-and-performance/assignment.md",
+        "title": "14 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/1-introduction/README.md",
+        "title": "15 · 构建一个太空游戏 第一部分: 介绍"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/1-introduction/assignment.md",
+        "title": "15 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/2-drawing-to-canvas/README.md",
+        "title": "16 · 构建太空游戏第二部分：将英雄和怪物绘制到画布上"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/2-drawing-to-canvas/assignment.md",
+        "title": "16 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/3-moving-elements-around/README.md",
+        "title": "17 · 构建太空游戏 第3部分：添加运动"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/3-moving-elements-around/assignment.md",
+        "title": "17 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/4-collision-detection/README.md",
+        "title": "18 · 构建太空游戏 第4部分：添加激光枪并检测碰撞"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/4-collision-detection/assignment.md",
+        "title": "18 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/5-keeping-score/README.md",
+        "title": "19 · 构建太空游戏 第5部分：计分与生命"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/5-keeping-score/assignment.md",
+        "title": "19 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/6-end-condition/README.md",
+        "title": "20 · 构建太空游戏第6部分：结束与重启"
+      },
+      {
+        "path": "translations/zh-CN/6-space-game/6-end-condition/assignment.md",
+        "title": "20 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/7-bank-project/1-template-route/README.md",
+        "title": "21 · 构建银行应用第1部分：Web应用中的HTML模板与路由"
+      },
+      {
+        "path": "translations/zh-CN/7-bank-project/1-template-route/assignment.md",
+        "title": "21 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/7-bank-project/2-forms/README.md",
+        "title": "22 · 构建银行应用第 2 部分：构建登录和注册表单"
+      },
+      {
+        "path": "translations/zh-CN/7-bank-project/2-forms/assignment.md",
+        "title": "22 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/7-bank-project/3-data/README.md",
+        "title": "23 · 构建银行应用 第3部分：获取和使用数据的方法"
+      },
+      {
+        "path": "translations/zh-CN/7-bank-project/3-data/assignment.md",
+        "title": "23 · 练习"
+      },
+      {
+        "path": "translations/zh-CN/7-bank-project/4-state-management/README.md",
+        "title": "24 · 构建银行应用 第4部分：状态管理概念"
+      },
+      {
+        "path": "translations/zh-CN/7-bank-project/4-state-management/assignment.md",
+        "title": "24 · 练习"
+      }
+    ],
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "licenseSha256": "9906940f61b1f0b533fa7d99baf55178b2808fbe113ea51dfbfad8572ccd5f2b",
+    "licenseEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "6c128e5e226b88adb6cb70258a8d3486eea33ed95f9271561afeaa5c1e98106d"
+      },
+      {
+        "path": "translations/zh-CN/README.md",
+        "sha256": "710f0f4e3a7d4f45a0a7bed1b34f8c094bca6e671da987b040bdd73742aa734c"
+      }
+    ],
+    "codeLicense": "MIT",
+    "codeLicenseUrl": "https://opensource.org/license/mit",
+    "codeFiles": [
+      "3-terrarium/solution/index.html",
+      "3-terrarium/solution/script.js",
+      "3-terrarium/solution/style.css",
+      "4-typing-game/solution/index.css",
+      "4-typing-game/solution/index.html",
+      "4-typing-game/solution/index.js",
+      "6-space-game/solution/app.js",
+      "6-space-game/solution/index.html",
+      "7-bank-project/solution/app.js",
+      "7-bank-project/solution/index.html",
+      "7-bank-project/solution/styles.css"
+    ],
+    "approvedImages": {
+      "translated_images/zh-CN/webdev101-js-datatypes.4cc470179730702c.webp": "MIT",
+      "translated_images/zh-CN/webdev101-js-functions.be049c4726e94f8b.webp": "MIT",
+      "translated_images/zh-CN/webdev101-js-decisions.69e1b20f272dd1f0.webp": "MIT",
+      "translated_images/zh-CN/webdev101-js-arrays.439d7528b8a29455.webp": "MIT"
+    },
+    "rightsNotes": [
+      "按照官方课程表导入 24 节简体中文正文，并跟随原顺序附上每节存在的作业。原文及翻译免责声明原样保留。",
+      "官方仓库 MIT 许可覆盖课件及所收录自编代码。外部预习视频、测验服务、媒体素材、字体和第三方依赖保留独立出处。"
+    ],
+    "subjects": [
+      {
+        "id": "web-development",
+        "title": "Web 前后端开发"
+      }
+    ]
+  },
+  "wangdoc-bash": {
+    "kind": "textbook",
+    "format": "markdown",
+    "title": "网道《Bash 脚本教程》",
+    "language": "zh-CN",
+    "repository": "https://github.com/wangdoc/bash-tutorial",
+    "revision": "0eb97b741ad95a7c243c196297ff0e685b1a4eac",
+    "originalUrl": "https://github.com/wangdoc/bash-tutorial/blob/0eb97b741ad95a7c243c196297ff0e685b1a4eac/chapters.yml",
+    "edition": "中文正式目录快照",
+    "credits": [
+      "网道（WangDoc）及项目贡献者"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "contents": "chapters.yml",
+    "expectedSections": 21,
+    "sections": [
+      {
+        "path": "docs/intro.md",
+        "title": "简介"
+      },
+      {
+        "path": "docs/grammar.md",
+        "title": "基本语法"
+      },
+      {
+        "path": "docs/expansion.md",
+        "title": "模式扩展"
+      },
+      {
+        "path": "docs/quotation.md",
+        "title": "引号和转义"
+      },
+      {
+        "path": "docs/variable.md",
+        "title": "变量"
+      },
+      {
+        "path": "docs/string.md",
+        "title": "字符串操作"
+      },
+      {
+        "path": "docs/arithmetic.md",
+        "title": "算术运算"
+      },
+      {
+        "path": "docs/history.md",
+        "title": "操作历史"
+      },
+      {
+        "path": "docs/readline.md",
+        "title": "行操作"
+      },
+      {
+        "path": "docs/stack.md",
+        "title": "目录堆栈"
+      },
+      {
+        "path": "docs/script.md",
+        "title": "脚本入门"
+      },
+      {
+        "path": "docs/read.md",
+        "title": "read 命令"
+      },
+      {
+        "path": "docs/condition.md",
+        "title": "条件判断"
+      },
+      {
+        "path": "docs/loop.md",
+        "title": "循环"
+      },
+      {
+        "path": "docs/function.md",
+        "title": "函数"
+      },
+      {
+        "path": "docs/array.md",
+        "title": "数组"
+      },
+      {
+        "path": "docs/set.md",
+        "title": "set 命令，shopt 命令"
+      },
+      {
+        "path": "docs/debug.md",
+        "title": "脚本除错"
+      },
+      {
+        "path": "docs/mktemp.md",
+        "title": "mktemp 命令，trap 命令"
+      },
+      {
+        "path": "docs/startup.md",
+        "title": "启动环境"
+      },
+      {
+        "path": "docs/prompt.md",
+        "title": "命令提示符"
+      }
+    ],
+    "additionalCompanions": [
+      "chapters.yml"
+    ],
+    "approvedImages": {},
+    "rightsNotes": [
+      "采用固定提交中 package.json 声明的 CC BY-SA 4.0。章节按上游目录排序，保留中文原稿与命令示例。"
+    ],
+    "subjects": [
+      {
+        "id": "linux-systems",
+        "title": "Linux 系统"
+      }
+    ],
+    "licenseFile": "package.json",
+    "licenseSha256": "8dc1d5d397e2435599fd5eeaf2cf677c0b5637ef99cab04fd1593dcab8c07f8c",
+    "licenseEvidence": [
+      {
+        "path": "chapters.yml",
+        "sha256": "f3c1c6b38e07331dadbc47be876345c56372d16b45f4f9006f9c81fee0bb971b"
+      }
+    ]
+  },
+  "llvm-kaleidoscope-zh": {
+    "kind": "textbook",
+    "format": "markdown",
+    "title": "用 LLVM 构建语言前端：Kaleidoscope 中文教程",
+    "language": "zh-CN",
+    "repository": "https://github.com/hunterzju/llvm-tutorial",
+    "revision": "3d5855001cb94376fb0ad0872067a441673ca5ce",
+    "originalUrl": "https://releases.llvm.org/12.0.1/docs/tutorial/MyFirstLanguageFrontend/index.html",
+    "editionUrl": "https://github.com/hunterzju/llvm-tutorial/tree/3d5855001cb94376fb0ad0872067a441673ca5ce/MyFirstLanguageFrontend/doc/zh-md",
+    "edition": "LLVM 12.0.1 中文译本",
+    "credits": [
+      "LLVM Project 教程作者与贡献者",
+      "hunterzju 等中文译者"
+    ],
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/hunterzju/llvm-tutorial/blob/3d5855001cb94376fb0ad0872067a441673ca5ce/LICENSE",
+    "codeLicense": "Apache-2.0 WITH LLVM-exception",
+    "codeLicenseUrl": "https://github.com/llvm/llvm-project/blob/llvmorg-12.0.1/llvm/LICENSE.TXT",
+    "imageLicense": "Apache-2.0 WITH LLVM-exception",
+    "licenseFile": "LICENSE",
+    "licenseSha256": "ce1545aca2ad5b01e7f3b493907da2bdac1cb025fd2ddc1f928ac5ca8b5ba709",
+    "licenseEvidence": [
+      {
+        "path": "README.md",
+        "sha256": "85961b5b7700b432717c6a3a9321bbed04c909b38edc8711ae3f37abcfcfe55a"
+      }
+    ],
+    "contents": "MyFirstLanguageFrontend/doc/zh-md/zh-index.md",
+    "expectedSections": 11,
+    "sections": [
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-index.md",
+        "title": "我使用LLVM的第一个语言前端教程"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl01.md",
+        "title": "Kaleidoscope：Kaleidoscope介绍与词法分析"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl02.md",
+        "title": "Kaleidoscope：实现解析器和AST"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl03.md",
+        "title": "Kaleidoscope：LLVM IR的代码生成"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl04.md",
+        "title": "Kaleidoscope：添加JIT和优化器支持"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl05.md",
+        "title": "Kaleidoscope：扩展语言：控制流"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl06.md",
+        "title": "Kaleidoscope：扩展语言：用户定义运算符"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl07.md",
+        "title": "Kaleidoscope：扩展语言：可变变量"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl08.md",
+        "title": "Kaleidoscope：编译成目标代码"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl09.md",
+        "title": "Kaleidoscope：添加调试信息"
+      },
+      {
+        "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl10.md",
+        "title": "Kaleidoscope：结论和其他有用的LLVM花絮"
+      }
+    ],
+    "approvedImages": {
+      "MyFirstLanguageFrontend/doc/pics/LangImpl05-cfg.png": "Apache-2.0 WITH LLVM-exception"
+    },
+    "chapterImageAliases": {
+      "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl05.md": {
+        "../pics/zh-LangImpl05-cfg.png": "../pics/LangImpl05-cfg.png"
+      }
+    },
+    "codeFiles": [
+      "MyFirstLanguageFrontend/answer/Chapter2/toy.cpp",
+      "MyFirstLanguageFrontend/answer/Chapter3/toy.cpp",
+      "MyFirstLanguageFrontend/answer/Chapter4/toy.cpp",
+      "MyFirstLanguageFrontend/answer/Chapter5/toy.cpp",
+      "MyFirstLanguageFrontend/answer/Chapter6/toy.cpp",
+      "MyFirstLanguageFrontend/answer/Chapter7/toy.cpp",
+      "MyFirstLanguageFrontend/answer/Chapter8/toy.cpp",
+      "MyFirstLanguageFrontend/answer/Chapter9/toy.cpp"
+    ],
+    "additionalCompanions": [
+      "README.md"
+    ],
+    "rightsNotes": [
+      "中文译稿使用译者的 Apache 2.0 许可。LLVM 原文、原图与示例遵循 Apache 2.0 with LLVM Exceptions。原始许可证：https://github.com/llvm/llvm-project/blob/llvmorg-12.0.1/llvm/LICENSE.TXT",
+      "保留固定版本译稿。第五章的控制流图按原版图名展示。"
+    ],
+    "subjects": [
+      {
+        "id": "compilers",
+        "title": "编译原理"
+      }
+    ]
   }
 }

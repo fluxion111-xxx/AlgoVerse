@@ -40,21 +40,6 @@
       measure();
       return;
     }
-    const button = wrapper.querySelector('.editorial-nav-toggle');
-    const menu = wrapper.querySelector('#editorial-mobile-navigation');
-    function close(restoreFocus=false) {
-      if (!button || !menu) return;
-      menu.hidden=true; button.setAttribute('aria-expanded','false');
-      button.childNodes[0].textContent='菜单';
-      if (restoreFocus) button.focus();
-    }
-    button?.addEventListener('click',()=>{
-      const expanded=button.getAttribute('aria-expanded')!=='true';
-      button.setAttribute('aria-expanded',String(expanded));menu.hidden=!expanded;
-      button.childNodes[0].textContent=expanded?'关闭':'菜单';
-    });
-    wrapper.addEventListener('keydown',event=>{if(event.key==='Escape'){close(true);}});
-    document.addEventListener('click',event=>{if(!wrapper.contains(event.target))close();});
     const refreshSize=()=>document.documentElement.style.setProperty('--algoverse-navigation-height',`${wrapper.getBoundingClientRect().height}px`);
     new ResizeObserver(refreshSize).observe(wrapper);refreshSize();
     const query=new URLSearchParams();
@@ -64,7 +49,7 @@
       const link=document.createElement('a');link.className='algoverse-context-link';
       link.textContent='学习资料';link.href=`${wrapper.dataset.mainOrigin}/api/ai/arlo/context?${query}`;
       link.title='下载后，用原生附件上传';
-      wrapper.querySelector('.editorial-header-actions')?.prepend(link);
+      wrapper.append(link);
     }
     // Read only the upstream viewport style; preserve its independently measured banner.
     let layout=null,layoutObserver=null;

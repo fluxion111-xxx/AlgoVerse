@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Header } from "@/components/Header";
 import { TutorConversation } from "@/components/experiments/TutorConversation";
 import { getExperimentEngine } from "@/lib/experimentEngines";
 import { evidenceLabels, experimentEvidence } from "@/lib/experiments/evidence";
@@ -55,7 +54,6 @@ export default async function TutorPage({ searchParams }: { searchParams: Promis
 
   return <div className="editorial-home editorial-tutor">
     <a className="editorial-skip" href="#main-content">跳到正文</a>
-    <Header action={{ href: "#tutor-question", label: "问个问题" }} />
     <main id="main-content">
       <TutorConversation key={`${initialTask?.id ?? (fresh === "1" ? "fresh" : "new")}:${run?.id ?? "general"}:${focus?.topic.id ?? ""}`}
         initialTask={initialTask}

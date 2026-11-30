@@ -163,7 +163,7 @@ test("the sorting lesson resolves only its registered engine and round-trips its
   assert.equal(entry?.chapter.id, "comparison-sorting");
   assert.equal(getExperimentTopic(entry.topic.id, "pathfinding"), undefined);
   assert.equal(getKnowledgeTopic(["sorting-comparisons"]), undefined);
-  assert.equal(knowledgeTopicRoute(entry, "run-id"), "/experiments/algorithms?view=knowledge&topic=sorting-comparisons&runId=run-id#knowledge-topic");
+  assert.equal(knowledgeTopicRoute(entry, "run-id"), "/knowledge/study?module=algorithms&course=algorithm-basics&chapter=comparison-sorting&topic=sorting-comparisons&runId=run-id#knowledge-topic");
   const result = getExperimentEngine("sorting").execute({ goalLabel: "Compare", values: [3, 1, 2] });
   assert.deepEqual(result.bubble.sorted, [1, 2, 3]);
   assert.deepEqual(result.quick.sorted, [1, 2, 3]);
@@ -188,7 +188,8 @@ test("knowledge hierarchy covers every module and links only to registered engin
           assert.ok(topic.sections.length && topic.sections.every(({ paragraphs }) => paragraphs.length));
           assert.ok(topic.sources.length && topic.sources.every(({ href }) => new URL(href).protocol === "https:"));
           const route = new URL(knowledgeTopicRoute(entry), "https://algoverse.test");
-          assert.equal(route.pathname, `/experiments/${domain.id}`);
+          assert.equal(route.pathname, "/knowledge/study");
+          assert.equal(route.searchParams.get("module"), domain.id);
           assert.equal(route.searchParams.get("topic"), topic.id);
           const links = [...(topic.prerequisiteIds ?? []), ...(topic.relatedTopicIds ?? [])];
           for (const id of links) {
@@ -243,7 +244,7 @@ test("curriculum chapter outlines preserve the teaching hierarchy and shared fou
   const { chapter } = resolveCurriculumScope({ module: "ai", course: "deep-learning", chapter: "backpropagation" });
   assert.equal(chapterPreparation(chapter.key)[0].key, "foundations/calculus/differentiation");
   assert.equal(curriculumRoute({ module: "foundations", course: "calculus", chapter: "differentiation" }),
-    "/learning-path?module=foundations&course=calculus&chapter=differentiation#knowledge-map");
+    "/knowledge/study?module=foundations&course=calculus&chapter=differentiation#knowledge-map");
   assert.equal(resolveCurriculumScope({ module: "networks", course: "calculus" }).course, undefined);
 });
 
@@ -433,7 +434,7 @@ test("core depth stays searchable and the compiler return exercise matches the r
   const engine = getExperimentEngine("memory-visualization");
   const entry = getExperimentTopic("runtime-factorial-return-stack-trace", engine.id);
   assert.equal(entry?.chapter.id, "runtime-representation");
-  assert.equal(knowledgeTopicRoute(entry), "/experiments/programming?view=knowledge&topic=runtime-factorial-return-stack-trace#knowledge-topic");
+  assert.equal(knowledgeTopicRoute(entry), "/knowledge/study?module=programming&course=compiler-basics&chapter=runtime-representation&topic=runtime-factorial-return-stack-trace#knowledge-topic");
   const result = engine.execute({ goalLabel: "观察阶乘的逐层返回", factorialInput: 3 });
   const returns = result.steps.filter(({ kind }) => kind === "return").map(({ stack, value }) => [stack.at(-1).n, value]);
   assert.deepEqual(returns, [[0, 1], [1, 1], [2, 2], [3, 6]]);
@@ -443,8 +444,8 @@ test("core depth stays searchable and the compiler return exercise matches the r
 test("applied core chapters use real lab capabilities and preserve their topic context", () => {
   const capture = getExperimentTopic("capture-model-hop-event-crosscheck", "network-transmission");
   const range = getExperimentTopic("index-range-width-visited-nodes", "b-plus-tree");
-  assert.equal(knowledgeTopicRoute(capture), "/experiments/networks?view=knowledge&topic=capture-model-hop-event-crosscheck#knowledge-topic");
-  assert.equal(knowledgeTopicRoute(range), "/experiments/databases?view=knowledge&topic=index-range-width-visited-nodes#knowledge-topic");
+  assert.equal(knowledgeTopicRoute(capture), "/knowledge/study?module=networks&course=routing-and-switching&chapter=capture-evidence&topic=capture-model-hop-event-crosscheck#knowledge-topic");
+  assert.equal(knowledgeTopicRoute(range), "/knowledge/study?module=databases&course=storage-and-query&chapter=query-plan-diagnostics&topic=index-range-width-visited-nodes#knowledge-topic");
   assert.equal(getExperimentTopic("tcp-trace-reorder-closure", "network-transmission"), undefined);
   assert.equal(getExperimentTopic("aries-case-wal-to-final-pages", "b-plus-tree"), undefined);
 
@@ -500,7 +501,7 @@ test("advanced reasoning lessons can be found without advertising unrelated labs
   }
   assert.equal(searchKnowledge("似然加权固定证据", "ai")[0]?.topic.id, "pgm-likelihood-weighting-clamp");
   assert.equal(knowledgeTopicRoute(getKnowledgeTopic("ctmc-two-state-transient-closed-form")),
-    "/learning-path?module=foundations&course=stochastic-processes&chapter=continuous-time-chains&topic=ctmc-two-state-transient-closed-form#knowledge-topic");
+    "/knowledge/study?module=foundations&course=stochastic-processes&chapter=continuous-time-chains&topic=ctmc-two-state-transient-closed-form#knowledge-topic");
 });
 
 test("measurement practice is indexed and distinguishes local exercises from platform labs", () => {
@@ -555,7 +556,7 @@ test("new core topics link across modules and open shared math through the learn
   const calculus = getKnowledgeTopic("chain-rule");
   assert.ok(backpropagation.topic.prerequisiteIds.includes(calculus.topic.id));
   assert.equal(calculus.domain.id, "foundations");
-  assert.equal(knowledgeTopicRoute(calculus), "/learning-path?module=foundations&course=calculus&chapter=differentiation&topic=chain-rule#knowledge-topic");
+  assert.equal(knowledgeTopicRoute(calculus), "/knowledge/study?module=foundations&course=calculus&chapter=differentiation&topic=chain-rule#knowledge-topic");
   assert.equal(getKnowledgeTopic("cpp-raii").course.id, "cpp");
   assert.ok(knowledgeEntries.length > 150);
   assert.ok(knowledgeEntries.every(({ topic }) => topic.sections.some(({ paragraphs }) => paragraphs.join("").length >= 15)));
@@ -1227,7 +1228,7 @@ test("each experiment engine is reachable from its matching learning-path topic"
     const curriculumLinks = entry.topic.experiments.filter(({ engineId }) => "curriculum" in getExperimentEngine(engineId));
     if (!lesson && !curriculumLinks.length) continue;
     const url = new URL(learningTopicRoute(entry, "algorithms"), "https://example.test");
-    assert.equal(url.pathname, "/learning-path");
+    assert.equal(url.pathname, "/knowledge/study");
     assert.equal(url.hash, "#knowledge-topic");
     assert.deepEqual(Object.fromEntries(url.searchParams), { goal: "algorithms", module: entry.domain.id,
       course: entry.course.id, chapter: entry.chapter.id, topic: entry.topic.id });
@@ -1881,7 +1882,7 @@ test("tutor accepts multiline code and null recommendations while preserving ver
   assert.equal(response.status, 200);
   const reply = await response.json();
   assert.deepEqual(reply, { status: "answer", answer: "逐个打印。", codeBlocks,
-    sources: [{ title: "TCP 与 UDP", href: "/experiments/networks?view=knowledge&topic=tcp-udp#knowledge-topic" }] });
+    sources: [{ title: "TCP 与 UDP", href: "/knowledge/study?module=networks&course=internet&chapter=transport-layer&topic=tcp-udp#knowledge-topic" }] });
 
   const history = [{ question: "上一段代码呢？", answer: reply.answer, codeBlocks: reply.codeBlocks }];
   upstreamOutput = { answer: "它运行三次。", citations: null };
@@ -1915,7 +1916,7 @@ test("tutor keeps verified citations and omits unregistered recommendations", as
   assert.equal(response.status, 200);
   const reply = await response.json();
   assert.deepEqual(reply.sources, [{ title: "冒泡排序与快速排序",
-    href: "/experiments/algorithms?view=knowledge&topic=sorting-comparisons#knowledge-topic" }]);
+    href: "/knowledge/study?module=algorithms&course=algorithm-basics&chapter=comparison-sorting&topic=sorting-comparisons#knowledge-topic" }]);
   assert.equal(reply.recommendation, undefined);
   recommend = "sorting";
   const registered = await ask();

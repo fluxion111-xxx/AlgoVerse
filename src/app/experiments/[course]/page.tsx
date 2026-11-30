@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NavigationLink } from "@/components/NavigationLink";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CatalogIcon } from "@/components/experiments/CatalogEffects";
 import { LabWorkspace } from "@/components/experiments/LabWorkspace";
 import { CoursePreview } from "@/components/experiments/CoursePreview";
@@ -36,11 +36,12 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
   if (view !== undefined && view !== "knowledge" && view !== "workshop" && view !== "research") notFound();
   const defaultTopic = getDefaultKnowledgeTopic(course.slug);
   const entry = topic === undefined ? defaultTopic : getKnowledgeTopic(topic);
-  const knowledge = view === "knowledge" || (view === undefined && (topic !== undefined || course.slug === "algorithms"));
+  const knowledge = view === "knowledge" || (view === undefined && (topic !== undefined));
   if ((knowledge || topic !== undefined) && entry?.domain.id !== course.slug) notFound();
   const run = runId === undefined ? null : await getExperimentRun(runId);
   if (runId !== undefined && (!run || run.topicId !== entry?.topic.id
     || !getExperimentTopic(run.topicId, run.session.engineId))) notFound();
+  if (knowledge && entry) redirect(knowledgeTopicRoute(entry, run?.id));
   const research = view === "research";
   const viewParams = new URLSearchParams();
   if (entry) viewParams.set("topic", entry.topic.id);

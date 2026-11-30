@@ -16,7 +16,7 @@ import { practiceSummary } from "@/lib/knowledgePractice";
 import { topicTouched } from "@/lib/learningPath";
 import type { LearningProgress } from "@/lib/server/experimentRecords";
 
-type MapParams = { [key in "module" | "course" | "chapter" | "q" | "status" | "page" | "topic"]?: string | string[] };
+type MapParams = { [key in "module" | "course" | "chapter" | "q" | "status" | "page" | "topic" | "runId"]?: string | string[] };
 const resultsPerPage = 12;
 function Lesson({ entry, progress, current, toTopic }: {
   entry: KnowledgeEntry; progress: LearningProgress; current: boolean; toTopic: (entry: KnowledgeEntry) => string;
@@ -89,7 +89,7 @@ export function KnowledgeMap({ progress, goal, params }: { progress: LearningPro
     <header className="study-index-head">
       <div><p className="editorial-kicker" lang="en">KNOWLEDGE INDEX</p><h2 id="knowledge-map-title"><span>知识地图</span></h2></div>
       <div className="study-search" id="knowledge-search">
-      <Form key={`${query}:${filter}`} action="/learning-path#knowledge-map" role="search" aria-label="知识搜索">
+      <Form key={`${query}:${filter}`} action="/knowledge/study#knowledge-map" role="search" aria-label="知识搜索">
         {goal && <input type="hidden" name="goal" value={goal} />}
         {Object.entries(selected).map(([name, item]) => item && <input key={name} type="hidden" name={name} value={item} />)}
         <label htmlFor="knowledge-query" className="sr-only">搜索课程、章节和知识点</label>
@@ -132,7 +132,7 @@ export function KnowledgeMap({ progress, goal, params }: { progress: LearningPro
       <StudyDirectory chapter={chapter?.title}>
       <nav className="study-domains" aria-label="专业模块">
         <h3>专业领域</h3>
-        {curriculumGroups.map((item, index) => <NavigationLink key={item.id} href={route({ module: item.id })}
+        {curriculumGroups.filter(item => item.id !== "foundations" || group.id === item.id).map((item, index) => <NavigationLink key={item.id} href={route({ module: item.id })}
           aria-current={item.id === group.id ? "location" : undefined}>
           <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
           {item.title}<CatalogIcon icon="lucide:arrow-up-right" width={15} />
@@ -157,7 +157,7 @@ export function KnowledgeMap({ progress, goal, params }: { progress: LearningPro
         {chapter && <StudyChapter chapter={chapter} previous={previous && chapterLink(previous)} next={next && chapterLink(next)}
           studied={chapter.lessons.filter(({ topic }) => topicTouched(topic.id, progress)).length} />}
         {course && <div className="study-course">
-          {activeTopic && <StudyTopicReader key={activeTopic.topic.id} entry={activeTopic} progress={progress} toTopic={toTopic} />}
+          {activeTopic && <StudyTopicReader key={activeTopic.topic.id} entry={activeTopic} runId={value("runId")} progress={progress} toTopic={toTopic} />}
           {chapter ? <section className="study-chapter" aria-labelledby="study-topic-list-title">
             <h5 id="study-topic-list-title">本章知识点</h5>
             {linkedChapters.length > 0 && <p className="study-prerequisites">相关基础{linkedChapters.map((item) =>

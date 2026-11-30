@@ -3,7 +3,6 @@ import { NavigationLink } from "@/components/NavigationLink";
 import { CatalogIcon } from "@/components/experiments/CatalogEffects";
 import { EditorialStory } from "@/components/experiments/EditorialStory";
 import { ExperimentCreator } from "@/components/experiments/ExperimentCreator";
-import { LabMasthead } from "@/components/experiments/LabMasthead";
 import { courseRoute, courses, primaryExperimentRoute, type Course } from "@/lib/courses";
 import { registeredEngines } from "@/lib/experimentEngines";
 import { creatorRoute } from "@/lib/navigation";
@@ -28,7 +27,6 @@ const photography = {
 export default function ExperimentsPage() {
   return <div className="editorial-home editorial-dynamic lab-index">
     <a className="editorial-skip" href="#main-content">跳到正文</a>
-    <LabMasthead />
     <main id="main-content">
       <section className="lab-index-hero editorial-frame" aria-labelledby="experiments-title">
         <div>

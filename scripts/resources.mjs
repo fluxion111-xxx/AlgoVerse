@@ -4,6 +4,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { prepareResource, sha256 } from "./resource-source.mjs";
+import { renderPublishedChapters } from "./resource-presentations.mjs";
+import { exportChineseInput, importChineseOutput } from "./resource-localizations.mjs";
 
 const root = new URL("../", import.meta.url);
 const configDirectory = new URL(".algoverse-dev/resources/", root);
@@ -79,7 +81,7 @@ async function writeTransaction(client, operation) {
 }
 
 async function migrate(client) {
-  const migrations = await Promise.all(["001-resources.sql", "002-notebook-kind.sql", "003-project-kind.sql"]
+  const migrations = await Promise.all(["001-resources.sql", "002-notebook-kind.sql", "003-project-kind.sql", "004-learning-content.sql", "005-chinese-editions.sql"]
     .map(file => readFile(new URL(file, integration), "utf8")));
   const { readerPassword } = await settings();
   return writeTransaction(client, async () => {
@@ -142,9 +144,9 @@ async function importBook(client, book) {
     }
     for (const chapter of chapters) {
       await client.query(
-        "INSERT INTO resources.chapters (source_id, revision, path, position, title, body, sha256, headings, images) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        "INSERT INTO resources.chapters (source_id, revision, path, position, title, body, sha256, headings, images, structure) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
         [id, revision, chapter.path, chapter.position, chapter.title, chapter.body, chapter.sha256,
-          JSON.stringify(chapter.headings), JSON.stringify(chapter.images)]);
+          JSON.stringify(chapter.headings), JSON.stringify(chapter.images), chapter.structure ? JSON.stringify(chapter.structure) : null]);
     }
     for (const file of files) {
       await client.query("INSERT INTO resources.files VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
@@ -191,6 +193,32 @@ async function compareVersions(client, id, revision, base) {
   return { id, revision, base, changes: rows };
 }
 
+async function syncCourses(client) {
+  const { courses, aliases } = JSON.parse(await readFile(new URL("courses.json", integration), "utf8"));
+  return writeTransaction(client, async () => {
+    for (const [position, course] of courses.entries()) {
+      await client.query(`INSERT INTO resources.courses VALUES ($1,$2,$3,$4)
+        ON CONFLICT(id) DO UPDATE SET title=excluded.title,position=excluded.position,engines=excluded.engines`,
+      [course.id, course.title, position, course.engines ?? []]);
+      for (const [index, source] of course.materials.entries()) {
+        if (!Object.hasOwn(manifest, source) || manifest[source].linkOnly) throw new Error("Course material needs local content: " + source);
+        await client.query(`INSERT INTO resources.course_sources VALUES ($1,$2,$3)
+          ON CONFLICT(course_id,source_id) DO UPDATE SET position=excluded.position`, [course.id, source, index]);
+      }
+      await client.query("DELETE FROM resources.course_sources WHERE course_id=$1 AND NOT (source_id=ANY($2::text[]))", [course.id, course.materials]);
+    }
+    const ids = courses.map(course => course.id);
+    await client.query("DELETE FROM resources.course_sources WHERE NOT (course_id=ANY($1::text[]))", [ids]);
+    await client.query("DELETE FROM resources.courses WHERE NOT (id=ANY($1::text[]))", [ids]);
+    for (const [previous, source] of Object.entries(aliases)) {
+      if (!manifest[previous]?.linkOnly || !Object.hasOwn(manifest, source) || manifest[source].linkOnly) throw new Error("Invalid learning alias: " + previous);
+      await client.query("INSERT INTO resources.source_aliases VALUES ($1,$2) ON CONFLICT(previous) DO UPDATE SET source_id=excluded.source_id", [previous, source]);
+    }
+    await client.query("DELETE FROM resources.source_aliases WHERE NOT (previous=ANY($1::text[]))", [Object.keys(aliases)]);
+    return { courses: ids.length, aliases: Object.keys(aliases).length };
+  });
+}
+
 const [action, id, input, expected, ...extra] = process.argv.slice(2);
 try {
   let result;
@@ -198,6 +226,14 @@ try {
     await startDatabase();
   } else if (action === "migrate" && !id) {
     await withDatabase(migrate);
+  } else if (action === "sync-courses" && !id) {
+    result = await withDatabase(syncCourses);
+  } else if (action === "render-chapters" && id && !expected && (!input || Object.hasOwn(manifest, input))) {
+    result = await withDatabase(client => renderPublishedChapters(client, id, input));
+  } else if (action === "export-chinese" && id && input && !expected) {
+    result = await withDatabase(client => exportChineseInput(client, manifest, id, input));
+  } else if (action === "import-chinese" && id && input && !expected) {
+    result = await withDatabase(client => writeTransaction(client, () => importChineseOutput(client, manifest, id, input)));
   } else if (action === "preview" && !expected) {
     result = summarize(prepare(id, input));
   } else if (action === "import" && !extra.length) {
@@ -213,7 +249,7 @@ try {
   } else if (action === "unpublish" && revisionPattern.test(input) && !expected) {
     result = await withDatabase(client => publication(client, id, null, input));
   } else {
-    throw new Error("Use db-up, migrate, preview, import, diff, publish or unpublish");
+    throw new Error("Use db-up, migrate, sync-courses, render-chapters, export-chinese, import-chinese, preview, import, diff, publish or unpublish");
   }
   if (result) console.log(JSON.stringify(result, null, 2));
 } catch (error) {

@@ -210,10 +210,10 @@ migrate 当前只建新业务表。
 重复执行会核验结构校验值。
 不会静默接受已改过的迁移文件。
 
-启动 PostgreSQL 预览：
+3500 属于历史验收环境。日常主站见 [本地启动](./DEV-ALL.md)。复现历史 PostgreSQL 验收时可运行：
 
 ```powershell
-npm run dev:all:postgres
+node scripts/business-dev.mjs
 ```
 
 它启动或复用原完整阿洛。

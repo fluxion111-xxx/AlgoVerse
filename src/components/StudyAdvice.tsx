@@ -55,7 +55,7 @@ export function StudyAdvice({ goal }: { goal?: string }) {
       {connection && <button className="editorial-button editorial-button-primary" type="button" disabled={!ready || busy} onClick={generate}>
         {busy ? "正在生成…" : error ? "重试" : advice ? "换个角度" : "生成建议"}
       </button>}
-      <Link className="study-guide-link" href={workflowAISettingsRoute(goal ? `/learning-path?goal=${goal}` : "/learning-path")}>AI 服务设置</Link>
+      <Link className="study-guide-link" href={workflowAISettingsRoute(goal ? `/knowledge/study?goal=${goal}` : "/knowledge/study")}>AI 服务设置</Link>
     </div>
     {error && <p role="alert">{error}</p>}
     {message && <p role="status">{message}</p>}

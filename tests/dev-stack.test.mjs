@@ -1,8 +1,31 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { resolve } from 'node:path';
+import { registerHooks } from 'node:module';
 import { root, project, services, images, volumes, containerName, validateOriginal,
-  validateCompose, startArgs, verifySite, site, arlo, startupSummary, siteAdapter, siteCommand } from '../scripts/dev-stack.mjs';
+  validateCompose, startArgs, verifyDevRun, verifySite, site, arlo, startupSummary, siteAdapter, siteCommand,
+  resourceContainer, resourceDatabaseState } from '../scripts/dev-stack.mjs';
+
+test('loopback canonicalization preserves the cookie-bearing Server Action result request', async (t) => {
+  const resolver = registerHooks({ resolve(id, context, next) {
+    return next(id === 'next/server' ? 'next/server.js' : id, context);
+  } });
+  t.after(() => resolver.deregister());
+  const previous = process.env.ALGOVERSE_UNIFIED_LOCAL;
+  process.env.ALGOVERSE_UNIFIED_LOCAL = 'true';
+  t.after(() => {
+    if (previous === undefined) delete process.env.ALGOVERSE_UNIFIED_LOCAL;
+    else process.env.ALGOVERSE_UNIFIED_LOCAL = previous;
+  });
+  const { NextRequest } = await import('next/server.js');
+  const { proxy } = await import('../src/proxy.ts');
+  const url = 'http://127.0.0.1:3000/experiments/databases/merge-join?runId=test';
+  const host = { host: '127.0.0.1:3000' };
+  assert.equal(proxy(new NextRequest(url, { headers: host })).headers.get('location'), url.replace('127.0.0.1', 'localhost'));
+  for (const init of [{ headers: { ...host, rsc: '1' } }, { method: 'POST', headers: host }]) {
+    assert.equal(proxy(new NextRequest(url, init)).headers.get('x-middleware-next'), '1');
+  }
+});
 
 function original() {
   return services.map(service => ({ id: service, name: '/' + containerName(service), image: images[service], project, service,
@@ -67,17 +90,44 @@ test('service start never recreates, builds or pulls images', () => {
   }
   assert.throws(() => startArgs('so-librechat'));
 });
-function responses({ tutor = '登录后聊天', identity = { enabled: true, nativeOrigin: 'http://localhost:3088' }, home = 'AlgoVerse /experiments /learning-path' } = {}) {
-  return async url => url.endsWith('/api/identity') ? Response.json(identity) : new Response(url.endsWith('/ai-tutor') ? tutor : home);
+test('the resource database must keep its original local port and volume', () => {
+  const database = {
+    project: 'algoverse-resources', service: 'postgres', state: 'exited',
+    ports: { '5432/tcp': [{ HostIp: '127.0.0.1', HostPort: '35433' }] },
+    mounts: [{ Type: 'volume', Name: 'algoverse-resources_resource-data', Destination: '/var/lib/postgresql/data' }],
+  };
+  const inspect = args => {
+    assert.equal(args[0], 'inspect');
+    assert.equal(args.at(-1), resourceContainer);
+    return JSON.stringify(database);
+  };
+  assert.equal(resourceDatabaseState(inspect), 'exited');
+  database.mounts[0].Name = 'another-volume';
+  assert.throws(() => resourceDatabaseState(inspect));
+});
+test('only the launcher run recorded in the workspace can be reused', async () => {
+  const probe = token => async () => new Response(null, { headers: { 'X-Algoverse-Local-Run': token } });
+  assert.equal(await verifyDevRun('current-run', probe('current-run')), true);
+  assert.equal(await verifyDevRun('current-run', probe('different-run')), false);
+  assert.equal(await verifyDevRun('current-run', async () => new Response()), false);
+});
+function responses({ tutor = '登录后聊天', identity = { enabled: true, nativeOrigin: 'http://localhost:3088' },
+  home = '<div data-homepage="cinema" data-site-navigation="2"><a href="/experiments">实验中心</a> <a href="/knowledge">知识中心</a></div>', catalog = { resources: [] } } = {}) {
+  const routes = { '/': new Response(home), '/api/identity': Response.json(identity),
+    '/ai-tutor': new Response(tutor), '/api/resources': Response.json(catalog) };
+  return async url => routes[new URL(url).pathname];
 }
-test('the guest tutor and original LibreChat account source must be ready', async () => {
-  await verifySite(true, responses());
-  await assert.rejects(verifySite(true, responses({ tutor: '连接暂时中断。' })));
-  await assert.rejects(verifySite(true, responses({ identity: { enabled: true, nativeOrigin: 'http://localhost:3087' } })));
+test('the guest tutor, original LibreChat account source and knowledge catalog must be ready', async () => {
+  await verifySite(responses());
+  await assert.rejects(verifySite(responses({ tutor: '连接暂时中断。' })));
+  await assert.rejects(verifySite(responses({ identity: { enabled: true, nativeOrigin: 'http://localhost:3087' } })));
+  await assert.rejects(verifySite(responses({ catalog: { error: '资源库暂不可用' } })));
 });
 test('an unrelated or legacy site occupying the port is never silently overridden', async () => {
-  await assert.rejects(verifySite(false, responses({ home: 'Another website' })));
-  await assert.rejects(verifySite(false, responses({ identity: { enabled: false } })));
+  await assert.rejects(verifySite(responses({ home: 'Another website' })));
+  await assert.rejects(verifySite(responses({ home: 'AlgoVerse <a href="/experiments">实验中心</a> <a href="/knowledge">知识中心</a>' })));
+  await assert.rejects(verifySite(responses({ home: 'AlgoVerse <a href="/experiments">实验中心</a> <a href="/learning-path">旧学习路径</a>' })));
+  await assert.rejects(verifySite(responses({ identity: { enabled: false } })));
 });
 test('the summary lists both site entry points and distinguishes each observed state', () => {
   const summary = startupSummary({
@@ -85,6 +135,7 @@ test('the summary lists both site entry points and distinguishes each observed s
     'arlo-gateway': '运行中（已复用）',
     api: '未就绪',
     mongodb: '已停止',
+    resources: '运行中（已复用）',
   });
   for (const line of [site, site + '/ai-tutor', arlo, '智算万象主站 · 运行中（本次启动）',
     '阿洛网关 · 运行中（已复用）', 'LibreChat API · 未就绪', 'MongoDB · 已停止']) {

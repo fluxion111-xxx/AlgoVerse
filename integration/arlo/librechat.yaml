@@ -5,28 +5,28 @@ interface:
   landingHeading: entity
   theme:
     version: 1
-    name: algoverse-paper
+    name: algoverse-neutral
     modes:
       light:
         colors:
-          rgb-surface-primary: '246 241 231'
-          rgb-surface-secondary: '234 231 218'
-          rgb-surface-tertiary: '224 225 209'
-          rgb-surface-submit: '42 87 72'
-          rgb-text-primary: '37 59 51'
-          rgb-text-secondary: '86 105 94'
-          rgb-border-light: '211 212 193'
+          rgb-surface-primary: '245 245 245'
+          rgb-surface-secondary: '235 235 235'
+          rgb-surface-tertiary: '224 224 224'
+          rgb-surface-submit: '28 28 28'
+          rgb-text-primary: '16 16 16'
+          rgb-text-secondary: '82 82 82'
+          rgb-border-light: '195 195 195'
         appearance:
           controlRadius: '0.25rem'
       dark:
         colors:
-          rgb-surface-primary: '28 37 32'
-          rgb-surface-secondary: '35 46 39'
-          rgb-surface-tertiary: '44 57 48'
-          rgb-surface-submit: '161 185 140'
-          rgb-text-primary: '232 233 213'
-          rgb-text-secondary: '180 193 170'
-          rgb-border-light: '72 90 76'
+          rgb-surface-primary: '16 16 16'
+          rgb-surface-secondary: '28 28 28'
+          rgb-surface-tertiary: '40 40 40'
+          rgb-surface-submit: '255 255 255'
+          rgb-text-primary: '245 245 245'
+          rgb-text-secondary: '163 163 163'
+          rgb-border-light: '51 51 51'
         appearance:
           controlRadius: '0.25rem'
 

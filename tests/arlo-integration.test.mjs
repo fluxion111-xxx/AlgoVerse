@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { arloChatLink, arloIdentityLink, getArloIntegration, isArloAvailable } from '../src/lib/arloIntegration.ts';
 
-test('development uses native Arlo; production requires explicit cutover', () => {
+test('only native Arlo is served when a chat origin is configured', () => {
   assert.equal(getArloIntegration({ NODE_ENV: 'development' }).chatUrl, 'http://localhost:3088/c/new?spec=arlo-deepseek-flash');
-  assert.deepEqual(getArloIntegration({ NODE_ENV: 'production' }), { backend: 'legacy' });
-  assert.deepEqual(getArloIntegration({ NODE_ENV: 'development', ALGOVERSE_ARLO_BACKEND: 'legacy' }), { backend: 'legacy' });
+  assert.deepEqual(getArloIntegration({ NODE_ENV: 'production' }), { backend: 'librechat', origin: null, chatUrl: null });
+  assert.deepEqual(getArloIntegration({ NODE_ENV: 'development', ALGOVERSE_ARLO_BACKEND: 'legacy' }), { backend: 'librechat', origin: null, chatUrl: null });
 });
 
 test('native production origin must be HTTPS and cannot smuggle credentials or destinations', () => {

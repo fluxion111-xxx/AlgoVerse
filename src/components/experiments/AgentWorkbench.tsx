@@ -161,6 +161,19 @@ export function AgentWorkbench({ initial, initialOperationId, initialQuestion = 
     evidence: currentEvidence?.token, hypothesis: guess,
     draftQuestion: task || referenceRun || savedPlan ? undefined : message });
 
+  useEffect(() => {
+    const nav = document.querySelector(".av-header");
+    const preserveDraft = (event: Event) => {
+      if (!(event instanceof MouseEvent) || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.origin !== location.origin || link.id === "open-search") return;
+      event.preventDefault();
+      void storage.flush().then(() => router.push(link.pathname + link.search + link.hash));
+    };
+    nav?.addEventListener("click", preserveDraft);
+    return () => nav?.removeEventListener("click", preserveDraft);
+  }, [storage, router]);
+
   async function leave(href: string) {
     await storage.flush();
     router.push(href);
@@ -691,8 +704,6 @@ export function AgentWorkbench({ initial, initialOperationId, initialQuestion = 
   }}>
     <header className="wb-top" inert={drawer}>
       <div className="wb-brand-row">
-        <Link className="wb-brand" href="/" aria-label="AlgoVerse 智算万象，首页" onNavigate={(event) => { event.preventDefault(); void leave("/"); }}><WorkbenchIcon icon="triangle" width={21} /><b>AlgoVerse</b></Link>
-        <span className="wb-brand-divider" aria-hidden="true" />
         <span className="wb-product">动态实验工作台</span>
       </div>
       <nav className="wb-top-tools" aria-label="工作台操作">

@@ -50,13 +50,16 @@ function imageMime(path, bytes) {
   if (/\.png$/i.test(path) && bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") return "image/png";
   if (/\.jpe?g$/i.test(path) && bytes.subarray(0, 3).toString("hex") === "ffd8ff") return "image/jpeg";
   if (/\.gif$/i.test(path) && /^GIF8[79]a/.test(bytes.toString("ascii", 0, 6))) return "image/gif";
+  if (/\.webp$/i.test(path) && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "image/webp";
   if (/\.ipe$/i.test(path) && /<ipe(?: |>)/.test(bytes.toString("utf8", 0, 2048))) return "application/x-ipe";
+  if (/\.drawio$/i.test(path) && /<mxfile(?:\s|>)/.test(bytes.toString("utf8", 0, 2048))) return "application/vnd.jgraph.mxfile";
   if (/\.svg$/i.test(path) && /<svg(?:\s|>)/.test(bytes.toString("utf8", 0, 2048))) return "image/svg+xml";
+  if (/\.pdf$/i.test(path) && bytes.subarray(0, 5).toString() === "%PDF-") return "application/pdf";
   throw new Error("Image type mismatch: " + path);
 }
 
 export function prepareResource(id, source, directory) {
-  if (source.kind !== "textbook" && !source.linkOnly) throw new Error("This adapter requires a complete textbook");
+  if (!source.format && !source.linkOnly && source.kind !== "textbook") throw new Error("Define an approved teaching format");
   const tree = openTree(directory, source.revision);
   const license = tree.read(source.licenseFile ?? "LICENSE");
   if (sha256(license) !== source.licenseSha256) throw new Error("Review the source license again");
@@ -129,8 +132,8 @@ function makeVersion(id, source, metadata, chapters, attachments) {
   const { repository, kind, revision, subjects } = source;
   const contentHash = sha256(JSON.stringify({
     id, repository, kind, revision, metadata, subjects,
-    chapters: chapters.map(({ path, sha256, title, headings, images }) => source.expectedSections ?
-      [path, sha256, title, headings, images] : [path, sha256]),
+    chapters: chapters.map(({ path, sha256, title, headings, images, structure }) => structure ?
+      [path, sha256, title, headings, images, structure] : source.expectedSections ? [path, sha256, title, headings, images] : [path, sha256]),
     files: attachments.map(({ path, kind, license, sha256 }) => [path, kind, license, sha256]),
   }));
   return { id, repository, kind, revision, metadata, subjects, chapters, files: attachments, contentHash };
@@ -195,9 +198,10 @@ function prepareReviewedSource(id, source, tree, licenseBytes) {
     if (!files.has(path)) throw new Error("Unused approved image: " + path);
   }
   for (const path of source.codeFiles ?? []) addAttachment(path, "code");
+  const codeExtensions = new Set(source.codeExtensions ?? [".c", ".s"]);
   for (const prefix of source.codeDirectories ?? []) {
     for (const path of tree.paths) {
-      if (path.startsWith(prefix) && /\.(?:c|s)$/i.test(path)) addAttachment(path, "code");
+      if (path.startsWith(prefix) && codeExtensions.has(posix.extname(path).toLowerCase())) addAttachment(path, "code");
     }
   }
   for (const path of source.additionalCompanions ?? []) addAttachment(path, "companion");

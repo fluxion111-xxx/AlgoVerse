@@ -8,6 +8,9 @@
 !src/**
 !public
 !public/**
+!prototype-v2
+!prototype-v2/dist
+!prototype-v2/dist/**
 !.poc
 !.poc/identity
 !.poc/identity/main

@@ -193,11 +193,7 @@ export function experimentReviewTopics(engineId: EngineId, topicId?: string) {
 }
 
 export function knowledgeTopicRoute({ domain, course, chapter, topic }: KnowledgeEntry, runId?: string) {
-  if (domain.id === "foundations") {
-    const params = new URLSearchParams({ module: domain.id, course: course.id, chapter: chapter.id, topic: topic.id });
-    return `/learning-path?${params}#knowledge-topic`;
-  }
-  const params = new URLSearchParams({ view: "knowledge", topic: topic.id });
+  const params = new URLSearchParams({ module: domain.id, course: course.id, chapter: chapter.id, topic: topic.id });
   if (runId) params.set("runId", runId);
-  return `/experiments/${domain.id}?${params}#knowledge-topic`;
+  return `/knowledge/study?${params}#knowledge-topic`;
 }

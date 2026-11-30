@@ -1,8 +1,10 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdir, open, readFile, unlink, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { root, services, serviceLabels, startupSummary, containerName, site, arlo, docker, preflight, composeArgs,
-  inspectOriginal, validateOriginal, portAvailable, verifySite, request, waitFor, startArgs, ensureDocker, siteAdapter } from './dev-stack.mjs';
+  inspectOriginal, validateOriginal, portAvailable, verifyDevRun, verifySite, request, waitFor, startArgs, ensureDocker,
+  siteAdapter, resourceContainer, resourceDatabaseState } from './dev-stack.mjs';
 
 const args = process.argv.slice(2);
 const starting = args.length === 0;
@@ -12,6 +14,7 @@ const started = '运行中（本次启动）';
 let child, lock, cancelled = false, childEnded = false;
 const stateDir = resolve(root, '.algoverse-dev');
 const lockPath = resolve(stateDir, 'launcher.lock');
+const runId = randomUUID();
 function stopChild() {
   if (!child?.pid || childEnded || child.exitCode !== null || child.signalCode !== null) return;
   if (process.platform === 'win32') spawnSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
@@ -23,19 +26,29 @@ async function acquireLock(allowReuse) {
   try { lock = await open(lockPath, 'wx'); }
   catch (error) {
     if (error.code !== 'EEXIST') throw error;
-    const pid = Number(await readFile(lockPath, 'utf8'));
+    let contents = await readFile(lockPath, 'utf8');
+    // A concurrent launcher can see the file immediately after exclusive creation.
+    if (!contents) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      contents = await readFile(lockPath, 'utf8');
+    }
+    const previous = JSON.parse(contents);
+    const pid = typeof previous === 'number' ? previous : previous?.pid;
     if (!Number.isSafeInteger(pid) || pid <= 0) throw new Error('启动锁异常。请检查 .algoverse-dev/launcher.lock。');
     try {
       process.kill(pid, 0);
-      if (allowReuse) return false;
-      throw new Error('已有一键启动在运行。');
     }
-    catch (error) { if (error.code !== 'ESRCH') throw error; }
-    await unlink(lockPath);
-    lock = await open(lockPath, 'wx');
+    catch (error) {
+      if (error.code !== 'ESRCH') throw error;
+      await unlink(lockPath);
+      return acquireLock(allowReuse);
+    }
+    if (!allowReuse) throw new Error('主站仍在运行。请先在启动它的窗口按 Ctrl+C。');
+    if (typeof previous.runId !== 'string') throw new Error('旧启动器仍在运行。请先在启动它的窗口按 Ctrl+C，再运行 npm run dev。');
+    return previous.runId;
   }
-  await lock.writeFile(String(process.pid));
-  return true;
+  await lock.writeFile(JSON.stringify({ pid: process.pid, runId }));
+  return null;
 }
 
 function observeContainers(containers) {
@@ -61,8 +74,26 @@ async function serviceReady(service) {
   return response.ok && (await response.json()).user === null;
 }
 
-async function reuseStack() {
+async function requireIPv6PortFree() {
+  if (!await portAvailable(3000, '::1')) throw new Error('IPv6 的 3000 端口已被占用。请关闭对应进程，再运行 npm run dev。');
+}
+
+async function syncNavigation() {
+  const { publicNavigation } = await import('../integration/arlo/build-navigation.mjs');
+  const served = async () => {
+    const response = await request(arlo + '/login', 15000);
+    return response.ok && (await response.text()).includes(publicNavigation);
+  };
+  if (await served()) return;
+  docker(['exec', containerName('arlo-gateway'), 'nginx', '-t']);
+  docker(['exec', containerName('arlo-gateway'), 'nginx', '-s', 'reload']);
+  await waitFor('阿洛公共导航', served, 30, () => cancelled);
+}
+
+async function reuseStack(existingRunId) {
   console.log('检测到已有启动进程，正在核对服务…');
+  await requireIPv6PortFree();
+  await waitFor('当前工作区的主站', () => verifyDevRun(existingRunId), 120, () => cancelled);
   await waitFor('已有服务', async () => {
     const containers = inspectOriginal();
     validateOriginal(containers);
@@ -80,6 +111,7 @@ async function reuseStack() {
       if (check.status === 'fulfilled' && check.value) status[service] = reused;
       else if (status[service].startsWith('运行中')) status[service] = '未就绪';
     }
+    status.resources = resourceDatabaseState() === 'running' && siteCheck.status === 'fulfilled' ? reused : '未就绪';
     return Object.values(status).every(value => value === reused);
   }, 120, () => cancelled);
 }
@@ -87,30 +119,43 @@ async function reuseStack() {
 async function main() {
   if (args.length > 1 || args.some(a => !['--check', '--stop', '--help'].includes(a))) throw new Error('支持 --check、--stop、--help。');
   if (args.includes('--help')) {
-    console.log('npm run dev:all         启动主站与原阿洛\nnpm run dev:all:check   只读预检\nnpm run dev:all:stop    停止原阿洛，保留数据\nCtrl+C 停止本次主站；Docker 服务继续运行。'); return;
+    console.log('npm run dev             启动主站、原阿洛和知识库\nnpm run dev:all:check   只读预检\nnpm run dev:all:stop    停止原阿洛，保留数据\nCtrl+C 停止本次主站，Docker 服务继续运行。'); return;
   }
   if (args.includes('--check')) {
     await preflight();
+    resourceDatabaseState();
     console.log('预检通过。未启停服务。'); return;
   }
-  if (!await acquireLock(starting)) {
-    await reuseStack();
+  const existingRunId = await acquireLock(starting);
+  if (existingRunId) {
+    await reuseStack(existingRunId);
+    await syncNavigation();
     console.log(startupSummary(status));
     return;
   }
-  if (starting) await ensureDocker(() => cancelled);
+  if (starting) {
+    console.log(`主站源码：${root}`);
+    await requireIPv6PortFree();
+    if (!await portAvailable(3000)) throw new Error('3000 端口已被其他服务占用。请在旧窗口按 Ctrl+C，或用 netstat -ano 查到占用进程后关闭它，再运行 npm run dev。');
+    await ensureDocker(() => cancelled);
+  }
   const { containers: before, env } = await preflight();
   if (args.includes('--stop')) {
     docker(composeArgs('stop', '--timeout', '30', 'arlo-gateway', 'api', 'mongodb'), env);
     console.log('原阿洛已停止。数据保留。'); return;
   }
   observeContainers(before);
-  const launchSite = await portAvailable(3000);
-  status.site = launchSite ? '未启动' : '端口已占用（待检查）';
-  if (!launchSite) {
-    await verifySite(false);
-    status.site = reused;
+  const resourcesAlreadyRunning = resourceDatabaseState() === 'running';
+  if (!resourcesAlreadyRunning) {
+    console.log('正在启动现有知识库 PostgreSQL…');
+    if (!await portAvailable(35433)) throw new Error('知识库 PostgreSQL 的 35433 端口已占用。');
+    docker(['start', resourceContainer]);
   }
+  await waitFor(serviceLabels.resources, () => {
+    docker(['exec', resourceContainer, 'pg_isready', '-q', '-h', '127.0.0.1', '-U', 'algoverse_resources_admin', '-d', 'algoverse_resources']);
+    return true;
+  }, 120, () => cancelled);
+  status.resources = resourcesAlreadyRunning ? reused : started;
   let arloChanged = false;
   for (const service of services) {
     if (cancelled) throw new Error('启动已取消。');
@@ -138,27 +183,24 @@ async function main() {
     status[service] = startsNow ? started : reused;
   }
   if (cancelled) throw new Error('启动已取消。');
-  let childExit;
-  if (launchSite) {
-    console.log('正在启动智算万象主站…');
-    status.site = '未就绪';
-    child = spawn(process.execPath, [resolve(root, 'node_modules/next/dist/bin/next'), 'dev', '--webpack', '--hostname', '127.0.0.1', '--port', '3000'], {
-      cwd: root, windowsHide: true, detached: process.platform !== 'win32', stdio: 'inherit',
-      env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1',
-        ALGOVERSE_UNIFIED_LOCAL: 'true', ALGOVERSE_IDENTITY_ENABLED: 'false', ALGOVERSE_BUSINESS_STORAGE: 'file',
-        ALGOVERSE_ARLO_BACKEND: 'librechat', LIBRECHAT_PUBLIC_URL: arlo },
-    });
-    childExit = new Promise(resolve => {
-      child.once('error', () => { childEnded = true; resolve(1); });
-      child.once('exit', code => { childEnded = true; resolve(code ?? (cancelled ? 0 : 1)); });
-    });
-    await waitFor('主站', async () => {
-      const response = await request(site + '/api/identity', 15000);
-      return [200, 401].includes(response.status);
-    }, 120, () => cancelled || childEnded);
-  }
+  console.log('正在启动智算万象主站…');
+  status.site = '未就绪';
+  child = spawn(process.execPath, [resolve(root, 'node_modules/next/dist/bin/next'), 'dev', '--webpack', '--hostname', '127.0.0.1', '--port', '3000'], {
+    cwd: root, windowsHide: true, detached: process.platform !== 'win32', stdio: 'inherit',
+    env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1',
+      ALGOVERSE_NEXT_DIST_DIR: 'main', ALGOVERSE_LOCAL_RUN_ID: runId,
+      ALGOVERSE_UNIFIED_LOCAL: 'true', ALGOVERSE_IDENTITY_ENABLED: 'false', ALGOVERSE_BUSINESS_STORAGE: 'file',
+      ALGOVERSE_ARLO_BACKEND: 'librechat', LIBRECHAT_PUBLIC_URL: arlo },
+  });
+  const childExit = new Promise(resolve => {
+    child.once('error', () => { childEnded = true; resolve(1); });
+    child.once('exit', code => { childEnded = true; resolve(code ?? (cancelled ? 0 : 1)); });
+  });
+  await waitFor('当前工作区的主站', () => verifyDevRun(runId), 120, () => cancelled || childEnded);
+  await requireIPv6PortFree();
   await verifySite();
-  status.site = launchSite ? started : reused;
+  await syncNavigation();
+  status.site = started;
   const after = inspectOriginal(); validateOriginal(after);
   observeContainers(after);
   if (after.some(container => container.state !== 'running')) throw new Error('有服务在启动期间停止。');
@@ -171,15 +213,13 @@ async function main() {
   });
   if (!stable) throw new Error('原镜像或数据挂载不匹配。');
   await writeFile(resolve(stateDir, 'startup-last.json'), JSON.stringify({ checkedAt: new Date().toISOString(),
-    project: 'algoverse-librechat-poc', site, arlo, reusedSite: !launchSite, originalDataMountsPreserved: stable,
+    project: 'algoverse-librechat-poc', source: root, site, arlo, reusedSite: false, originalDataMountsPreserved: stable,
     containers: after.map(({ id, name, image, state, mounts }) => ({ id, name, image, state, mounts })),
     modelRequests: 0, migrationsRun: false, certificateChanges: false, dependenciesInstalled: false, unifiedIdentityCutover: true }, null, 2));
   console.log(startupSummary(status));
-  if (childExit) {
-    console.log('\nCtrl+C 停止本次主站');
-    const code = await childExit;
-    if (code && !cancelled) process.exitCode = code;
-  }
+  console.log('\nCtrl+C 停止本次主站');
+  const code = await childExit;
+  if (code && !cancelled) process.exitCode = code;
 }
 try { await main(); }
 catch (error) {

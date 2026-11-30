@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { AccountEntry } from "@/components/AccountEntry";
 import Image from "next/image";
 import Link from "next/link";
-import { Header } from "@/components/Header";
 import { CatalogIcon } from "@/components/experiments/CatalogEffects";
 import { KnowledgeMap } from "@/components/KnowledgeMap";
 import { StudyAdvice } from "@/components/StudyAdvice";
@@ -35,7 +35,6 @@ export default async function LearningPathPage({ searchParams }: { searchParams:
 
   return <div className="editorial-home editorial-study">
     <a className="editorial-skip" href="#main-content">跳到正文</a>
-    <Header action={{ href: "#knowledge-map", label: "打开知识地图" }} />
     <main id="main-content">
       <section className="study-cover" aria-labelledby="study-title">
         <div className="study-cover-image" aria-hidden="true">
@@ -50,7 +49,8 @@ export default async function LearningPathPage({ searchParams }: { searchParams:
       <StudySectionNav />
       <KnowledgeMap progress={progress} goal={target?.id} params={params} />
       <section className="study-progress editorial-frame" id="study-progress" aria-labelledby="study-progress-title">
-        <h2 id="study-progress-title">学习进度</h2>
+        <h2 id="study-progress-title">个人中心 · 学习进度</h2>
+        <AccountEntry showLogout />
         <dl>
           <div><dt>已读知识点</dt><dd>{progress.readTopics.size}</dd></div>
           <div><dt>待学习</dt><dd>{knowledgeEntries.length - touched}</dd></div>
@@ -64,7 +64,7 @@ export default async function LearningPathPage({ searchParams }: { searchParams:
           <p className="editorial-kicker" lang="en">NEXT LESSON</p>
           <h2 id="study-guide-title">下一步</h2>
           <StudyGoal key={target?.id ?? "all"} goal={target?.id} step={step}
-            options={curriculumGroups.map(({ id, title }) => ({ id, title }))} />
+            options={curriculumGroups.filter(group => group.id !== "foundations" || target?.id === group.id).map(({ id, title }) => ({ id, title }))} />
           {suggestion ? <StudyRecommendation advice={{ ...suggestion,
             topic: { title: suggestion.entry.topic.title, href: suggestion.href } }} />
             : <p>这个方向可以回顾了。</p>}

@@ -6,14 +6,14 @@ import { setReadTopic, submitKnowledgeExercise } from "@/lib/server/experimentRe
 
 export async function answerKnowledgeExercise(topicId: string, exerciseId: string, _previous: PracticeResult | null, form: FormData) {
   const result = await submitKnowledgeExercise(topicId, exerciseId, form.get("choice"));
-  if (result) revalidatePath("/learning-path");
+  if (result) revalidatePath("/knowledge/study");
   return result;
 }
 
 export async function answerDeepExercise(topicId: string, exerciseId: string, _previous: PracticeResult | null, form: FormData) {
   const choices = form.getAll("choices");
   const result = await submitKnowledgeExercise(topicId, exerciseId, choices.length ? choices : form.get("choice"));
-  if (result) revalidatePath("/learning-path");
+  if (result) revalidatePath("/knowledge/study");
   return result;
 }
 
@@ -21,5 +21,5 @@ export async function updateStudyReading(topicId: string, form: FormData) {
   const choice = form.get("read");
   if (choice !== "yes" && choice !== "no") return;
   await setReadTopic(topicId, choice === "yes");
-  revalidatePath("/learning-path");
+  revalidatePath("/knowledge/study");
 }

@@ -1,47 +1,99 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Icon } from "@iconify/react";
+import { useEffect, useRef, useState } from "react";
+import { AccountEntry } from "@/components/AccountEntry";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NavigationLink } from "./NavigationLink";
-import { SiteLinks } from "./SiteLinks";
-import { AccountEntry } from "./AccountEntry";
+import { siteNavigation } from "@/lib/navigation";
+import { cinemaIcons } from "@/lib/cinemaHome";
 
-export function Header({ children, action }: { children?: ReactNode; action?: { href: string; label: string } }) {
-  const [open, setOpen] = useState(false);
+type SearchItem = { title: string; href: string; type: string };
+type Resource = { id: string; metadata: { title: string }; matches: { path: string; title: string }[] };
+
+export function CinemaIcon({ name }: { name: string }) {
+  return <svg aria-hidden="true"><use href={`${cinemaIcons}#${name}`} /></svg>;
+}
+
+export function Header({ experiments }: { experiments: SearchItem[] }) {
   const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const actionHref = action?.href ?? "#process";
-  const actionLabel = <>{action?.label ?? "发起实验"} <Icon icon="lucide:arrow-up-right" width={15} aria-hidden="true" /></>;
+  const search = useRef<HTMLDialogElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<{ query: string; items: SearchItem[]; failed?: true }>();
+  const text = query.trim();
+  const labs = text ? experiments.filter(item => item.title.toLowerCase().includes(text.toLowerCase())).slice(0, 6) : [];
 
-  return <header id="top" className="editorial-header" onKeyDown={(event) => {
-    if (open && event.key === "Escape" && !event.defaultPrevented) {
-      setOpen(false);
-      toggle.current?.focus();
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (url.searchParams.get("search") === "1") {
+      url.searchParams.delete("search");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+      search.current?.showModal();
+      searchField.current?.focus();
     }
-  }}>
-    <div className="editorial-header-inner editorial-frame">
-      <NavigationLink className="editorial-brand" href="/" aria-label="AlgoVerse 智算万象，首页"
-        onNavigate={pathname === "/" ? () => setOpen(false) : undefined}>
-        <Icon icon="lucide:triangle" width={22} aria-hidden="true" />
-        <span><b lang="en">AlgoVerse</b><small>智算万象</small></span>
-      </NavigationLink>
-      <nav className="editorial-nav" aria-label="主导航"><SiteLinks /></nav>
-      <div className="editorial-header-actions">
-        <AccountEntry highlightLogin={pathname === "/"} />
-        {children}
-        {actionHref.startsWith("#")
-          ? <a className="editorial-nav-cta" href={actionHref}>{actionLabel}</a>
-          : <NavigationLink className="editorial-nav-cta" href={actionHref}>{actionLabel}</NavigationLink>}
-        <button type="button" ref={toggle} className="editorial-nav-toggle" aria-expanded={open}
-          aria-controls="editorial-mobile-navigation" onClick={() => setOpen(!open)}>
-          {open ? "关闭" : "菜单"} <Icon icon={open ? "lucide:x" : "lucide:menu"} width={19} aria-hidden="true" />
-        </button>
+  }, []);
+
+  useEffect(() => {
+    if (!text) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/resources?${new URLSearchParams({ q: text, size: "6" })}`, { signal: controller.signal });
+        if (!response.ok) throw new Error("Knowledge search unavailable");
+        const { resources }: { resources: Resource[] } = await response.json();
+        const items = resources.map(({ id, metadata, matches }) => {
+          const [first] = matches;
+          const params = new URLSearchParams({ source: id });
+          if (first) params.set("chapter", first.path);
+          return { type: first ? "章节" : "教材", title: first ? `${first.title} · ${metadata.title}` : metadata.title,
+            href: `/knowledge?${params}` };
+        });
+        if (!controller.signal.aborted) setResults({ query: text, items });
+      } catch {
+        if (!controller.signal.aborted) setResults({ query: text, items: [], failed: true });
+      }
+    }, 170);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [text]);
+
+  const catalog = results?.query === text ? results : undefined;
+  const items = [...(catalog?.items ?? []), ...labs];
+  const catalogHref = text ? `/knowledge?${new URLSearchParams({ q: text })}` : "/knowledge";
+
+  if (pathname.startsWith("/auth/") || pathname === "/navigation/account") return null;
+  return <>
+    <header id="top" className="av-header" data-site-navigation="2">
+      <Link className="av-brand" href="/" aria-label="AlgoVerse 智算万象首页">
+        <CinemaIcon name="layers" /><span>AlgoVerse<small>智算万象</small></span>
+      </Link>
+      <nav className="av-links" aria-label="主导航">
+        {siteNavigation.map(({ href, label }) => <Link prefetch={false} key={href} href={href}
+          aria-current={(href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/")) ? "page" : undefined}>{label}</Link>)}
+      </nav>
+      <div className="av-tools">
+        <a href="/?search=1" id="open-search" aria-label="全站搜索" onClick={event => {
+          event.preventDefault(); setQuery(""); search.current?.showModal(); searchField.current?.focus();
+        }}><CinemaIcon name="search" /></a>
+        <AccountEntry />
       </div>
-    </div>
-    <nav className="editorial-mobile-nav editorial-frame" id="editorial-mobile-navigation" aria-label="主导航" hidden={!open}>
-      <SiteLinks onNavigate={() => setOpen(false)} />
-    </nav>
-  </header>;
+    </header>
+    <dialog ref={search} id="search-dialog" className="av-search" aria-labelledby="cinema-search-title">
+      <div className="dialog-header">
+        <h2 id="cinema-search-title">全站搜索</h2>
+        <button type="button" data-close className="icon-button" aria-label="关闭搜索" onClick={() => search.current?.close()}><CinemaIcon name="close" /></button>
+      </div>
+      <form action="/knowledge">
+        <label htmlFor="query">教材、概念或实验</label>
+        <input ref={searchField} id="query" name="q" type="search" placeholder="试试「归并」或「SQL」" maxLength={160}
+          value={query} onChange={event => setQuery(event.target.value)} />
+      </form>
+      <div id="search-results" aria-live="polite">
+        {items.map(({ href, title, type }) => <Link prefetch={false} key={href} href={href} onNavigate={() => search.current?.close()}><small>{type}</small><span>{title}</span></Link>)}
+        {text && !catalog && <p>正在查找教材…</p>}
+        {catalog?.failed && <p>知识库暂未连上。</p>}
+        {catalog && !catalog.failed && items.length === 0 && <p>没找到。换个词试试。</p>}
+        <a href={catalogHref}>打开知识中心</a>
+      </div>
+    </dialog>
+  </>;
 }

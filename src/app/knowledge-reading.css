@@ -9,11 +9,11 @@
 .knowledge-sidebar .knowledge-outline summary { padding-block: 5px; }
 
 :is(.lab-workspace, .editorial-study) .knowledge-reading {
-  --reading-ink: var(--work-ink, #20241c);
-  --reading-muted: var(--work-muted, #53584c);
-  --reading-rule: var(--work-line, #c5c6b7);
-  --reading-accent: var(--work-accent, #65501e);
-  --reading-paper: var(--work-paper-wash, linear-gradient(135deg, #f6f4eb, #ebe9df));
+  --reading-ink: var(--work-ink, var(--av-text));
+  --reading-muted: var(--work-muted, var(--av-muted));
+  --reading-rule: var(--work-line, var(--av-line));
+  --reading-accent: var(--work-accent, var(--av-text));
+  --reading-paper: var(--work-paper-wash, linear-gradient(135deg, var(--av-surface), var(--av-surface)));
   max-width: 920px;
   width: 100%;
   padding: clamp(14px, 3.2vw, 44px);
@@ -51,17 +51,17 @@
   align-items: center;
   min-height: 44px;
   padding: 5px 13px;
-  border: 1px solid #a78844;
+  border: 1px solid var(--av-line);
   border-radius: 0;
-  background: linear-gradient(115deg, #efd08c, #e8c577);
-  color: #201c10;
+  background: linear-gradient(115deg, var(--av-button), var(--av-button));
+  color: var(--av-on-button);
   font-size: 14px;
   font-weight: 720;
 }
-.knowledge-reading .catalog-jump:not(:disabled):hover { background: linear-gradient(115deg, #f8e2ab, #ebc777); }
+.knowledge-reading .catalog-jump:not(:disabled):hover { background: linear-gradient(115deg, var(--av-button), var(--av-button)); }
 .knowledge-reading .knowledge-copy { margin-top: clamp(16px, 2.8vw, 31px); }
 .knowledge-reading :is(.knowledge-copy h3, .knowledge-copy h5, .knowledge-sources h5) { margin-bottom: 6px; font-size: clamp(17px, 1.5vw, 21px); font-weight: 730; }
-.knowledge-reading .knowledge-reference { margin-block: 7px; padding: 12px 14px; background: linear-gradient(145deg, #293226, #182017); color: #f1f1e8; border-color: #e8c577; font-size: .88rem; overflow-x: auto; }
+.knowledge-reading .knowledge-reference { margin-block: 7px; padding: 12px 14px; background: linear-gradient(145deg, var(--av-surface), var(--av-surface)); color: var(--av-text); border-color: var(--av-line); font-size: .88rem; overflow-x: auto; }
 .knowledge-reading .knowledge-sources { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--reading-rule); }
 
 .knowledge-reading .knowledge-practice { padding-top: 15px; border-top: 2px solid var(--reading-accent); scroll-margin-top: 12px; }
@@ -76,11 +76,11 @@
   padding: 8px 11px;
   border: 1px solid var(--reading-rule);
   line-height: 1.52;
-  background: linear-gradient(115deg, #fbfaf2, #f3f2e9);
+  background: linear-gradient(115deg, var(--av-surface), var(--av-surface));
   cursor: pointer;
 }
 .knowledge-reading .knowledge-exercise label + label { margin-top: 5px; }
-.knowledge-reading .knowledge-exercise label:has(:checked) { border-color: var(--reading-accent); background: linear-gradient(115deg, #f5ead0, #eee0b9); }
+.knowledge-reading .knowledge-exercise label:has(:checked) { border-color: var(--reading-accent); background: linear-gradient(115deg, var(--av-surface), var(--av-surface)); }
 .knowledge-reading .knowledge-exercise label:hover { border-color: var(--reading-accent); }
 .knowledge-reading .knowledge-exercise input { flex: none; appearance: auto; accent-color: var(--reading-accent); }
 .knowledge-reading .knowledge-exercise button { margin-top: 9px; }
@@ -88,10 +88,10 @@
 .knowledge-reading .knowledge-exercise-result[data-answer] {
   margin-top: 9px;
   padding: 8px 12px;
-  border-inline-start: 2px solid #806123;
-  background: linear-gradient(115deg, #f6ebce, #efe8d5);
+  border-inline-start: 2px solid var(--av-line);
+  background: linear-gradient(115deg, var(--av-surface), var(--av-surface));
 }
-.knowledge-reading .knowledge-exercise-result[data-answer="correct"] { border-color: #49654a; background: linear-gradient(115deg, #e4eadb, #ecede1); }
+.knowledge-reading .knowledge-exercise-result[data-answer="correct"] { border-color: var(--av-line); background: linear-gradient(115deg, var(--av-surface), var(--av-surface)); }
 .knowledge-reading .knowledge-exercise-result strong { display: block; margin-bottom: 2px; }
 
 @media (max-width: 720px) {

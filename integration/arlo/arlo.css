@@ -1,11 +1,4 @@
-/* Native LibreChat layout, with AlgoVerse paper/forest styling.
-   Reference: One Page Love's restrained typography and clear action hierarchy.
-   No replacement renderer, transport, chat state or attachment components. */
-body { background-image: repeating-linear-gradient(101deg, #897a5410 0 1px, transparent 1px 5px); }
-.bg-surface-primary { background-image: radial-gradient(ellipse at 87% 5%, #7f9e7c17, transparent 65%), repeating-linear-gradient(101deg, #897a5408 0 1px, transparent 1px 5px); }
-textarea { letter-spacing: .01em; }
-button, input, textarea { border-radius: 4px; }
-button:focus-visible, a:focus-visible { outline-offset: 4px; }
+/* The chat follows the native LibreChat theme. Embedded forms keep their existing layout. */
 /* Native AuthLayout shares its logo with other auth screens. Hide the whole
    40px logo / 24px margin block only when a login or registration form exists. */
 #root .min-h-screen:has(> main form:is([aria-label="Login form"],[aria-label="登录表单"])) > .bg-cover:has(> img[src="assets/logo.svg"]),
@@ -34,10 +27,10 @@ html.algoverse-modal, html.algoverse-modal body {
   --field-text: 32 32 32;
   --border-light: 215 215 215;
   --border-control: 215 215 215;
-  --border-field-focus: 122 96 52;
-  --focus-control: 122 96 52;
-  --accent-primary: 115 86 43;
-  --accent-primary-hover: 87 63 27;
+  --border-field-focus: var(--text-secondary);
+  --focus-control: var(--text-secondary);
+  --accent-primary: var(--text-primary);
+  --accent-primary-hover: var(--text-secondary);
   --text-destructive: 160 46 38;
   display: flow-root;
   height: auto;
@@ -67,12 +60,13 @@ html.algoverse-modal, html.algoverse-modal body {
   background: #fff; color: #202020; font-size: 16px;
 }
 .algoverse-modal #root main .lc-field + label { background: #fff; color: #595959; }
-.algoverse-modal #root main .lc-field:focus { border-color: #7a6034; outline: 1px solid #7a6034; }
+.algoverse-modal #root main .lc-field:focus { border-color: #555555; outline: 1px solid #555555; }
 .algoverse-modal #root main .lc-field[aria-invalid="true"] { border-color: #a02e26; }
 .algoverse-modal #root main .lc-field[aria-invalid="true"]:focus { outline-color: #a02e26; }
 .algoverse-modal #root main button[type="submit"] {
   min-height: 44px; height: auto; padding: 9px 16px; border-radius: 9px;
-  background: #c6aa75; color: #211c14; font: inherit; font-weight: 650;
+  background: rgb(var(--field-fill)); color: rgb(var(--field-text));
+  border: 1px solid rgb(var(--text-primary)); font: inherit; font-weight: 650;
 }
-.algoverse-modal #root main button[type="submit"]:hover:not(:disabled) { background: #d4ba88; }
-.algoverse-modal #root main button[type="submit"]:focus-visible { outline: 2px solid #7a6034; outline-offset: 2px; }
+.algoverse-modal #root main button[type="submit"]:hover:not(:disabled) { background: rgb(var(--surface-hover)); }
+.algoverse-modal #root main button[type="submit"]:focus-visible { outline: 2px solid #555555; outline-offset: 2px; }

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { NavigationLink } from "@/components/NavigationLink";
-import { Header } from "@/components/Header";
 import { CatalogIcon } from "./CatalogEffects";
 import "@/app/home-editorial.css";
 import "@/app/story-editorial.css";
@@ -18,7 +17,6 @@ export function LabWorkspace({ children, className, back = { href: "/experiments
 }) {
   return <main className={`lab-workspace ${className}`}>
     <a className="editorial-skip" href="#lab-content">{skipLabel}</a>
-    <Header action={back} />
     <div className="lab-workspace-frame" id="lab-content" tabIndex={-1}>
       <NavigationLink className="lab-workspace-back" href={back.href}>
         <CatalogIcon icon="lucide:arrow-left" width={15} />{back.label}

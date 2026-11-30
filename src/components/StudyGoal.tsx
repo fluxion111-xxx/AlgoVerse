@@ -14,7 +14,7 @@ function UpdateSuggestion() {
 export function StudyGoal({ goal, step, options }: { goal?: string; step: number; options: { id: string; title: string }[] }) {
   const [selected, setSelected] = useState(goal ?? "");
   const nextStep = selected === (goal ?? "") ? (step + 1) % 1_000_000 : 0;
-  return <Form className="study-goal" action="/learning-path#study-guide">
+  return <Form className="study-goal" action="/knowledge/study#study-guide">
     <label htmlFor="learning-goal">学习目标</label>
     <select id="learning-goal" name="goal" value={selected} onChange={(event) => setSelected(event.target.value)}>
       <option value="">全部方向</option>

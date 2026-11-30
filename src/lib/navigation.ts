@@ -1,7 +1,7 @@
 export const siteNavigation = [
-  { label: "首页", href: "/" },
+  { label: "探索首页", href: "/" },
+  { label: "知识中心", href: "/knowledge" },
   { label: "实验中心", href: "/experiments" },
-  { label: "学习路径", href: "/learning-path" },
   { label: "AI 助教", href: "/ai-tutor" },
 ] as const;
 
