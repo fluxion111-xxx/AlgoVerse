@@ -1,0 +1,146 @@
+{
+  "bnu-python": {
+    "kind": "textbook",
+    "title": "简明 Python 教程（北师大修订版）",
+    "language": "zh-CN",
+    "repository": "https://github.com/WuShichao/a-byte-of-python-bnu",
+    "revision": "03b44fd872f5da363b52b12b07a4fd343e6fd90e",
+    "originalUrl": "https://python.swaroopch.com/",
+    "editionUrl": "https://a-byte-of-python-bnu.gitbook.io/book/",
+    "credits": ["Swaroop C H（原著）", "漠伦（译本）", "余恒、吴仕超（修订）", "沈洁元（早期译本）"],
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licenseSha256": "bae5ccc863235f984a52c07d011e48a86c0c12f923be2dedd8624c7abdc22c6c",
+    "codeLicense": "BSD-3-Clause",
+    "codeLicenseUrl": "https://opensource.org/license/bsd-3-clause",
+    "subjects": [
+      {"id": "programming", "title": "程序设计"},
+      {"id": "python", "title": "Python"}
+    ],
+    "extraChapters": [
+      "00.1.dedication.md", "00.2.preface.md", "00.3.translator_foreword.md",
+      "17.more.md", "19.floss.md", "20.colophon.md", "21.history_lesson.md",
+      "22.translation.md", "23.translate_howto.md", "24.feedback.md"
+    ],
+    "imageDirectories": [".gitbook/assets/", "pic/03.IDE/"],
+    "externalImages": ["https://i.imgur.com/gH9jzLj.png"],
+    "codeDirectory": "programs/"
+  },
+  "open-data-structures-java": {
+    "kind": "textbook",
+    "format": "latex",
+    "edition": "Java",
+    "title": "开放数据结构（Open Data Structures，Java 版）",
+    "language": "en",
+    "repository": "https://github.com/patmorin/ods",
+    "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+    "originalUrl": "https://opendatastructures.org/",
+    "editionUrl": "https://opendatastructures.org/ods-java/",
+    "credits": ["Pat Morin", "Open Data Structures Project"],
+    "license": "CC-BY-2.5-CA",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+    "codeLicense": "CC-BY-2.5-CA",
+    "codeLicenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+    "imageLicense": "CC-BY-2.5-CA",
+    "licenseFile": "COPYING",
+    "licenseSha256": "381d100a6bf229ddeb088ba7fae439493906c149e86b2abc19c393fd8c3b5863",
+    "subjects": [
+      {"id": "data-structures", "title": "数据结构"},
+      {"id": "algorithms", "title": "算法"},
+      {"id": "java", "title": "Java"}
+    ],
+    "contents": "latex/ods.tex",
+    "excludedSections": ["cpp-preface"],
+    "untitled": {"latex/ods.tex": "Open Data Structures (Java edition)"},
+    "supportFiles": ["latex/ods.sty", "latex/ods-colors.sty", "latex/ods.bib", "latex/odsproc.bib"],
+    "codeDirectory": "java/ods/",
+    "imageDirectories": ["latex/figs/", "latex/images/tree3-thick."],
+    "imageLinks": {"latex/images/cc-by.pdf": "https://creativecommons.org/licenses/by/2.5/ca/"}
+  },
+  "rcore-tutorial-book": {
+    "kind": "textbook",
+    "format": "rst",
+    "edition": "第三版",
+    "title": "rCore-Tutorial-Book 第三版",
+    "language": "zh-CN",
+    "repository": "https://github.com/rcore-os/rCore-Tutorial-Book-v3",
+    "revision": "fe16ac12feea76333a6d189bbabf09594ff94cef",
+    "originalUrl": "https://rcore-os.cn/rCore-Tutorial-Book-v3/",
+    "editionUrl": "https://rcore-os.cn/rCore-Tutorial-Book-v3/",
+    "credits": ["rCore OS 社区", "rCore-Tutorial-Book 贡献者"],
+    "license": "GPL-3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "codeLicense": "GPL-3.0",
+    "codeLicenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "imageLicense": "GPL-3.0",
+    "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "subjects": [
+      {"id": "operating-systems", "title": "操作系统"},
+      {"id": "rust", "title": "Rust"}
+    ],
+    "contents": "source/index.rst",
+    "imageDirectories": ["source/"],
+    "imageRepositories": [{
+      "prefix": "os-lectures/",
+      "baseUrl": "https://github.com/LearningOS/os-lectures/blob/214def50f38eb020685a3d4dbcdb55135e41bb0e/"
+    }],
+    "unmirroredImages": [
+      "source/appendix-b/clion_config.jpg",
+      "source/chapter2/deng-fish.png",
+      "source/chapter4/satp.png",
+      "source/chapter4/sv39-full.png",
+      "source/chapter4/sv39-pte.png",
+      "source/chapter8/station.png",
+      "source/chapter9/device-tree.png",
+      "source/chapter9/virtio-arch.png"
+    ]
+  },
+  "systems-approach-networks": {
+    "kind": "textbook",
+    "format": "rst",
+    "edition": "6th Edition, Version 6.2-dev snapshot",
+    "title": "计算机网络：系统方法（Computer Networks: A Systems Approach）",
+    "language": "en",
+    "repository": "https://github.com/SystemsApproach/book",
+    "revision": "ed40b37e5e5845ddc22671c231b57764753fb213",
+    "originalUrl": "https://book.systemsapproach.org/",
+    "editionUrl": "https://book.systemsapproach.org/",
+    "credits": ["Larry Peterson", "Bruce Davie", "Elsevier (copyright 2012)"],
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "codeLicense": "CC-BY-4.0",
+    "codeLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "imageLicense": "CC-BY-4.0",
+    "licenseSha256": "a6a672c8809583e48658ecc41ced73d29a993eba6d8bbbe103a943fa44bdac7e",
+    "subjects": [{"id": "networks", "title": "计算机网络"}],
+    "contents": "index.rst",
+    "imageDirectories": [
+      "applications/", "congestion/", "data/", "direct/", "e2e/",
+      "foundation/", "internetworking/", "scaling/", "security/"
+    ],
+    "imageLinks": {
+      "_static/SALogoBlue.png": "https://systemsapproach.org/",
+      "_static/Written-By-Humans-Not-By-AI-Badge-black.png": "https://notbyai.fyi/",
+      "https://github.com/SystemsApproach/book/actions/workflows/publish-docs.yml/badge.svg": "https://github.com/SystemsApproach/book/actions/workflows/publish-docs.yml"
+    }
+  },
+  "rcore-tutorial-lab": {
+    "kind": "lab",
+    "linkOnly": true,
+    "title": "rCore-Tutorial-v3 教学内核与实验",
+    "language": "zh-CN",
+    "repository": "https://github.com/rcore-os/rCore-Tutorial-v3",
+    "revision": "c91bd3752b53ff48555aef4e3c7b8d5ddc8ee6e1",
+    "originalUrl": "https://github.com/rcore-os/rCore-Tutorial-v3",
+    "credits": ["rCore OS 社区", "rCore-Tutorial-v3 贡献者"],
+    "license": "GPL-3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "codeLicense": "GPL-3.0",
+    "codeLicenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "subjects": [
+      {"id": "operating-systems", "title": "操作系统"},
+      {"id": "rust", "title": "Rust"}
+    ]
+  }
+}

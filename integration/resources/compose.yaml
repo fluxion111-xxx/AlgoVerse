@@ -1,0 +1,15 @@
+name: algoverse-resources
+services:
+  postgres:
+    image: docker.io/library/postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: "no"
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: algoverse_resources_admin
+      POSTGRES_DB: algoverse_resources
+      POSTGRES_PASSWORD: ${ALGOVERSE_RESOURCE_ADMIN_PASSWORD:?Run resources db-up}
+    ports: ["127.0.0.1:35433:5432"]
+    volumes:
+      - resource-data:/var/lib/postgresql/data
+volumes:
+  resource-data:
