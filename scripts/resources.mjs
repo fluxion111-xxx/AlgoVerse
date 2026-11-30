@@ -79,23 +79,29 @@ async function writeTransaction(client, operation) {
 }
 
 async function migrate(client) {
-  const sql = await readFile(new URL("001-resources.sql", integration), "utf8");
-  const checksum = sha256(sql);
+  const migrations = await Promise.all(["001-resources.sql", "002-notebook-kind.sql", "003-project-kind.sql"]
+    .map(file => readFile(new URL(file, integration), "utf8")));
   const { readerPassword } = await settings();
   return writeTransaction(client, async () => {
     const { rows: [existing] } = await client.query("SELECT to_regnamespace('resources') AS schema");
-    if (existing.schema) {
-      const { rows: [migration] } = await client.query("SELECT checksum FROM resources.schema_migrations WHERE version = 1");
-      if (migration?.checksum !== checksum) throw new Error("Resource migration checksum mismatch");
-      return;
+    if (!existing.schema) {
+      await client.query(migrations[0]);
+      await client.query("CREATE TABLE resources.schema_migrations (version integer PRIMARY KEY, checksum text NOT NULL)");
+      await client.query("INSERT INTO resources.schema_migrations VALUES (1, $1)", [sha256(migrations[0])]);
+      await client.query("CREATE ROLE " + reader + " LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '" + readerPassword + "'");
+      await client.query("GRANT CONNECT ON DATABASE " + database + " TO " + reader);
+      await client.query("GRANT USAGE ON SCHEMA resources TO " + reader);
+      await client.query("GRANT SELECT ON resources.public_catalog, resources.public_chapters, resources.public_files TO " + reader);
     }
-    await client.query(sql);
-    await client.query("CREATE TABLE resources.schema_migrations (version integer PRIMARY KEY, checksum text NOT NULL)");
-    await client.query("INSERT INTO resources.schema_migrations VALUES (1, $1)", [checksum]);
-    await client.query("CREATE ROLE " + reader + " LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '" + readerPassword + "'");
-    await client.query("GRANT CONNECT ON DATABASE " + database + " TO " + reader);
-    await client.query("GRANT USAGE ON SCHEMA resources TO " + reader);
-    await client.query("GRANT SELECT ON resources.public_catalog, resources.public_chapters, resources.public_files TO " + reader);
+    const { rows: applied } = await client.query("SELECT version, checksum FROM resources.schema_migrations ORDER BY version");
+    if (applied.length === 0 || applied.some(({ version, checksum }, index) =>
+      version !== index + 1 || !migrations[index] || checksum !== sha256(migrations[index]))) {
+      throw new Error("Resource migration checksum mismatch");
+    }
+    for (let index = applied.length; index < migrations.length; index++) {
+      await client.query(migrations[index]);
+      await client.query("INSERT INTO resources.schema_migrations VALUES ($1, $2)", [index + 1, sha256(migrations[index])]);
+    }
   });
 }
 

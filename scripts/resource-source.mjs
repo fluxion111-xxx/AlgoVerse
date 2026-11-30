@@ -2,11 +2,11 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { posix, resolve } from "node:path";
 import { fromMarkdown } from "mdast-util-from-markdown";
-import { readStructuredBook } from "./resource-formats.mjs";
+import { markdownDetails, pdfText, readStructuredBook } from "./resource-formats.mjs";
 
 export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-const safePath = /^[\p{L}\p{M}\p{N}._/-]+$/u;
+const safePath = /^[\p{L}\p{M}\p{N}._=/ ()（）、-]+$/u;
 const maximumBlobSize = 8 * 1024 * 1024;
 
 function openTree(directory, revision) {
@@ -38,16 +38,6 @@ function openTree(directory, revision) {
   };
 }
 
-function walk(node, visit) {
-  visit(node);
-  for (const child of node.children ?? []) walk(child, visit);
-}
-
-function plainText(node) {
-  if (typeof node.value === "string") return node.value;
-  return (node.children ?? []).map(plainText).join("");
-}
-
 function absoluteChapterAsset(chapter, url) {
   const path = decodeURIComponent(url);
   if (!safePath.test(path) || path.startsWith("/") || path.split("/").includes("..")) {
@@ -57,7 +47,7 @@ function absoluteChapterAsset(chapter, url) {
 }
 
 function imageMime(path, bytes) {
-  if (path.endsWith(".png") && bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") return "image/png";
+  if (/\.png$/i.test(path) && bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") return "image/png";
   if (/\.jpe?g$/i.test(path) && bytes.subarray(0, 3).toString("hex") === "ffd8ff") return "image/jpeg";
   if (/\.gif$/i.test(path) && /^GIF8[79]a/.test(bytes.toString("ascii", 0, 6))) return "image/gif";
   if (/\.ipe$/i.test(path) && /<ipe(?: |>)/.test(bytes.toString("utf8", 0, 2048))) return "application/x-ipe";
@@ -70,6 +60,9 @@ export function prepareResource(id, source, directory) {
   const tree = openTree(directory, source.revision);
   const license = tree.read(source.licenseFile ?? "LICENSE");
   if (sha256(license) !== source.licenseSha256) throw new Error("Review the source license again");
+  for (const { path, sha256: expected } of source.licenseEvidence ?? []) {
+    if (sha256(tree.read(path)) !== expected) throw new Error("Review license evidence: " + path);
+  }
   if (source.format || source.linkOnly) return prepareReviewedSource(id, source, tree, license);
   const summary = utf8.decode(tree.read("SUMMARY.md"));
   const chapterPaths = [...summary.matchAll(/^\s*\*\s+\[[^\]]+\]\(([^)]+\.md)\)\s*$/gm)].map(match => match[1]);
@@ -97,20 +90,12 @@ export function prepareResource(id, source, directory) {
   const chapters = chapterPaths.map((path, position) => {
     const bytes = tree.read(path);
     const body = utf8.decode(bytes);
-    const headings = [];
+    const { headings, images: imageReferences } = markdownDetails(body);
     const images = [];
-    const imageReferences = [];
-    const definitions = new Map();
-    walk(fromMarkdown(body), node => {
-      if (node.type === "heading") headings.push({ level: node.depth, title: plainText(node) });
-      if (node.type === "image" || node.type === "imageReference") imageReferences.push(node);
-      if (node.type === "definition" && !definitions.has(node.identifier)) definitions.set(node.identifier, node.url);
-    });
-    for (const node of imageReferences) {
-      const url = node.type === "image" ? node.url : definitions.get(node.identifier);
+    for (const { url, alt } of imageReferences) {
       if (source.externalImages.includes(url)) {
         imageExceptions.add(url);
-        images.push({ reference: url, externalUrl: url, alt: node.alt });
+        images.push({ reference: url, externalUrl: url, alt });
         continue;
       }
       const asset = absoluteChapterAsset(path, url);
@@ -118,7 +103,7 @@ export function prepareResource(id, source, directory) {
         throw new Error("Image outside reviewed paths: " + asset);
       }
       const file = addFile(asset, "image");
-      images.push({ reference: url, path: asset, sha256: file.sha256, alt: node.alt });
+      images.push({ reference: url, path: asset, sha256: file.sha256, alt });
     }
     if (!headings[0]?.title.trim() || !body.trim()) throw new Error("Incomplete chapter: " + path);
     return { path, position, title: headings[0].title, body, sha256: sha256(bytes), headings, images };
@@ -144,7 +129,8 @@ function makeVersion(id, source, metadata, chapters, attachments) {
   const { repository, kind, revision, subjects } = source;
   const contentHash = sha256(JSON.stringify({
     id, repository, kind, revision, metadata, subjects,
-    chapters: chapters.map(({ path, sha256 }) => [path, sha256]),
+    chapters: chapters.map(({ path, sha256, title, headings, images }) => source.expectedSections ?
+      [path, sha256, title, headings, images] : [path, sha256]),
     files: attachments.map(({ path, kind, license, sha256 }) => [path, kind, license, sha256]),
   }));
   return { id, repository, kind, revision, metadata, subjects, chapters, files: attachments, contentHash };
@@ -152,21 +138,42 @@ function makeVersion(id, source, metadata, chapters, attachments) {
 
 function prepareReviewedSource(id, source, tree, licenseBytes) {
   const { repository, revision, title, language, originalUrl, editionUrl, credits, license,
-    licenseUrl, codeLicense, codeLicenseUrl, format, linkOnly, edition } = source;
+    licenseUrl, codeLicense, codeLicenseUrl, format, linkOnly, edition, nonCommercial } = source;
   const files = new Map();
   const externalImages = new Map();
-  function addAttachment(path, kind) {
+  function addAttachment(path, kind, fileLicense) {
     if (!files.has(path)) {
       const bytes = tree.read(path);
+      let mediaType = "text/plain; charset=utf-8";
+      if (kind === "image") {
+        mediaType = imageMime(path, bytes);
+      } else if (kind === "companion" && path.endsWith(".csv")) {
+        mediaType = "text/csv; charset=utf-8";
+      } else if (kind === "companion" && path.endsWith(".pdf")) {
+        if (bytes.subarray(0, 5).toString() !== "%PDF-") throw new Error("Invalid PDF: " + path);
+        mediaType = "application/pdf";
+      }
       files.set(path, {
         path, kind, bytes, sha256: sha256(bytes),
-        mediaType: kind === "image" ? imageMime(path, bytes) : "text/plain; charset=utf-8",
-        license: kind === "code" ? codeLicense : kind === "image" ? source.imageLicense : license,
+        mediaType,
+        license: fileLicense ?? (kind === "code" ? codeLicense : kind === "image" ? source.imageLicense : license),
       });
     }
     return files.get(path);
   }
-  function imageReference(reference, path) {
+  function imageReference(reference, path, chapter) {
+    const approved = source.approvedImages;
+    if (approved && !Object.hasOwn(approved, path)) {
+      const exists = tree.has(path);
+      const external = /^https?:\/\//i.test(path);
+      const target = exists ? path : chapter;
+      const externalUrl = source.imageLinks?.[path] ?? (external ? path :
+        repository + "/blob/" + revision + "/" + target.split("/").map(encodeURIComponent).join("/"));
+      const entry = { externalUrl, reference, repositoryPath: path,
+        reason: exists || external ? "source-link" : "missing-in-revision" };
+      externalImages.set(path, entry);
+      return entry;
+    }
     const linkOnly = source.imageLinks?.[path] ?? (source.unmirroredImages?.includes(path) ?
       repository + "/blob/" + revision + "/" + path.split("/").map(encodeURIComponent).join("/") : null);
     const external = source.imageRepositories?.find(entry => path.startsWith(entry.prefix));
@@ -176,20 +183,44 @@ function prepareReviewedSource(id, source, tree, licenseBytes) {
       externalImages.set(path, entry);
       return entry;
     }
-    if (!source.imageDirectories.some(prefix => path.startsWith(prefix))) throw new Error("Review image path: " + path);
+    if (!approved && !source.imageDirectories.some(prefix => path.startsWith(prefix))) throw new Error("Review image path: " + path);
     if (!tree.has(path)) throw new Error("Missing reviewed image: " + path);
-    const file = addAttachment(path, "image");
+    const file = addAttachment(path, "image", approved?.[path]);
     return { reference, path, sha256: file.sha256 };
   }
   const chapters = linkOnly ? [] : readStructuredBook(source, tree, addAttachment, imageReference)
     .map(({ bytes, ...chapter }, position) => ({ ...chapter, position, sha256: sha256(bytes) }));
   if (!linkOnly && !chapters.length) throw new Error("No textbook chapters found");
+  for (const path of Object.keys(source.approvedImages ?? {})) {
+    if (!files.has(path)) throw new Error("Unused approved image: " + path);
+  }
+  for (const path of source.codeFiles ?? []) addAttachment(path, "code");
+  for (const prefix of source.codeDirectories ?? []) {
+    for (const path of tree.paths) {
+      if (path.startsWith(prefix) && /\.(?:c|s)$/i.test(path)) addAttachment(path, "code");
+    }
+  }
+  for (const path of source.additionalCompanions ?? []) addAttachment(path, "companion");
+  for (const dataset of source.datasets ?? []) {
+    for (const path of dataset.mirroredFiles ?? []) {
+      if (!dataset.license || !dataset.url || !dataset.credits) throw new Error("Review the mirrored dataset: " + path);
+      const file = addAttachment(path, "companion", dataset.license);
+      if (file.license !== dataset.license) throw new Error("Conflicting dataset license: " + path);
+    }
+  }
+  const licenseText = source.pdfLicensePage ?
+    pdfText(licenseBytes, source.pdfLicensePage, source.pdfLicensePage) : utf8.decode(licenseBytes);
   const metadata = {
     title, language, originalUrl, editionUrl, credits, license, licenseUrl,
-    licenseText: utf8.decode(licenseBytes), codeLicense, codeLicenseUrl, format, linkOnly, edition,
+    licenseText, codeLicense, codeLicenseUrl, format, linkOnly, edition, nonCommercial,
     sourceUrl: repository + "/tree/" + revision,
     imageLicense: source.imageLicense,
     imageExceptions: [...externalImages.values()],
+    originalPdf: format === "pdf" ? source.licenseFile : undefined,
+    chapterText: format === "pdf" ? "extracted-search-text" : undefined,
+    licenseEvidence: source.licenseEvidence,
+    rightsNotes: source.rightsNotes,
+    datasets: source.datasets,
   };
   return makeVersion(id, source, metadata, chapters, [...files.values()]);
 }
