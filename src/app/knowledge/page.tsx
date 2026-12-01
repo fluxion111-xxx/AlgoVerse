@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { courseMaterialsHref, courseStudyHref } from "@/lib/courseRoutes";
 import { catalogSubject, courseForSource, courseSubjects, getLearningCourse, learningCourses } from "@/lib/learningCatalog";
 import { CourseGallery } from "./CourseGallery";
+import { approvedPhotos, photoProofs } from "./coursePhotography";
 import { ResourceLibrary } from "./ResourceLibrary";
 import "katex/dist/katex.min.css";
 import "../home-editorial.css";
@@ -12,7 +13,7 @@ import "./course-gallery.css";
 
 export const metadata: Metadata = { title: "知识中心｜AlgoVerse" };
 
-type Params = Partial<Record<"source" | "course" | "chapter" | "q" | "kind" | "subject" | "page", string | string[]>>;
+type Params = Partial<Record<"source" | "course" | "chapter" | "q" | "kind" | "subject" | "page" | "coverProof", string | string[]>>;
 
 const galleryCourses = learningCourses.map(course => ({
   id: course.id,
@@ -21,10 +22,11 @@ const galleryCourses = learningCourses.map(course => ({
   description: course.description,
   chapters: course.sections.reduce((count, section) => count + section.chapters.length, 0),
   href: courseStudyHref(course.id),
+  photo: approvedPhotos[course.id],
 }));
 
 export default async function KnowledgeCenterPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const { source, course, chapter, q, kind, subject, page } = await searchParams;
+  const { source, course, chapter, q, kind, subject, page, coverProof } = await searchParams;
   if (typeof source === "string" && !Array.isArray(chapter)) {
     const owner = courseForSource(source, typeof course === "string" ? course : undefined);
     if (owner) redirect(courseMaterialsHref(owner.id, source, chapter));
@@ -33,13 +35,16 @@ export default async function KnowledgeCenterPage({ searchParams }: { searchPara
     redirect(courseMaterialsHref(course));
   }
   if (!source) {
+    const proof = process.env.NODE_ENV === "development" && typeof coverProof === "string" && Object.hasOwn(photoProofs, coverProof)
+      ? coverProof : undefined;
     const selection = typeof subject === "string" ? catalogSubject(subject) : null;
     const selectedCourse = typeof course === "string" && getLearningCourse(course) ? course :
       selection && selection.courses.length === 1 && !courseSubjects.some(item => item.id === subject) ? selection.courses[0] : "";
     return <>
       <a className="orbit-skip" href="#resource-results">跳到课程展厅</a>
       <main id="knowledge-content">
-        <CourseGallery courses={galleryCourses} subjects={courseSubjects}
+        <CourseGallery key={proof ?? "published"} initialProof={proof} subjects={courseSubjects}
+          courses={proof ? galleryCourses.map(item => ({ ...item, photo: photoProofs[item.id] })) : galleryCourses}
           initialQuery={typeof q === "string" ? q.trim().slice(0, 160) : ""}
           initialSubject={selection?.id ?? ""} initialCourse={selectedCourse}
           initialKind={typeof kind === "string" ? kind : ""}

@@ -41,6 +41,7 @@ in vec2 vUv;
 in float vRim, vDepth;
 in vec3 vNormal;
 uniform sampler2D uCover;
+uniform vec3 uSheenStart, uSheenEnd;
 uniform vec2 uPointer;
 uniform float uFocus, uTime, uMotion;
 out vec4 color;
@@ -54,7 +55,7 @@ void main() {
   float diagonal = vUv.x * .82 + vUv.y * .55;
   float sweep = exp(-pow((diagonal - (.79 + uPointer.x * .44 - uPointer.y * .19
     + sin(uTime * .62) * .10)) * 8., 2.));
-  vec3 sheen = mix(vec3(.63,.77,.73), vec3(1.,.74,.46), smoothstep(.3, 1.1, diagonal));
+  vec3 sheen = mix(uSheenStart, uSheenEnd, smoothstep(.3, 1.1, diagonal));
   float rim = (1.-smoothstep(.003,.019,edge)) * (.12 + .32 * spec + .24*uFocus);
   vec3 face = ink * (.39 + depth*.43 + uFocus*.19) +
     sheen * (sweep * spec * (.045 + uFocus*.19) + rim * .36);
@@ -142,6 +143,7 @@ function geometry(gl: GL, data: number[], attributes: number[]) {
 const halfWidth = 1.64;
 const halfHeight = 2.33;
 const tau = Math.PI * 2;
+const originalReflection = [[.63,.77,.73], [1,.74,.46]] as const;
 
 function cardGeometry() {
   const vertices: number[] = [];
@@ -184,40 +186,43 @@ function paintCover(canvas: HTMLCanvasElement, course: GalleryCourse, image?: HT
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { label, tint } = courseArt(course.id);
+  const photo = course.photo;
   ctx.fillStyle = "#181715";
   ctx.fillRect(0, 0, 384, 544);
   const light = ctx.createLinearGradient(0, 0, 384, 544);
-  light.addColorStop(0, "#27241f");
-  light.addColorStop(.62, "#141311");
-  light.addColorStop(1, "#242019");
+  light.addColorStop(0, photo?.mount[0] ?? "#27241f");
+  light.addColorStop(.62, photo?.mount[1] ?? "#141311");
+  light.addColorStop(1, photo?.mount[2] ?? "#242019");
   ctx.fillStyle = light;
   ctx.fillRect(0, 0, 384, 544);
   if (image) {
     const crop = Math.min(image.naturalWidth, image.naturalHeight);
-    ctx.drawImage(image, (image.naturalWidth - crop) / 2, (image.naturalHeight - crop) / 2, crop, crop, 5, 56, 374, 385);
+    const x = (image.naturalWidth - crop) * (photo?.crop[0] ?? .5);
+    const y = (image.naturalHeight - crop) * (photo?.crop[1] ?? .5);
+    ctx.drawImage(image, x, y, crop, crop, 5, 56, 374, 385);
   } else {
     const halo = ctx.createRadialGradient(198, 245, 5, 198, 245, 157);
-    halo.addColorStop(0, tint + "80");
-    halo.addColorStop(1, "#171612");
+    halo.addColorStop(0, (photo?.label ?? tint) + "80");
+    halo.addColorStop(1, photo?.mount[1] ?? "#171612");
     ctx.fillStyle = halo;
     ctx.fillRect(5, 56, 374, 385);
   }
   const fade = ctx.createLinearGradient(0, 321, 0, 458);
-  fade.addColorStop(0, "#14131100");
-  fade.addColorStop(.9, "#181612");
+  fade.addColorStop(0, (photo?.mount[1] ?? "#141311") + "00");
+  fade.addColorStop(.9, photo?.mount[1] ?? "#181612");
   ctx.fillStyle = fade;
   ctx.fillRect(4, 321, 376, 137);
-  ctx.strokeStyle = tint + "84";
+  ctx.strokeStyle = photo?.border ?? tint + "84";
   ctx.lineWidth = 1;
   ctx.strokeRect(5.5, 5.5, 373, 533);
   ctx.beginPath();
   ctx.moveTo(24, 53.5); ctx.lineTo(360, 53.5);
   ctx.moveTo(24, 510.5); ctx.lineTo(360, 510.5);
   ctx.stroke();
-  ctx.fillStyle = "#e6d4b6";
+  ctx.fillStyle = photo?.label ?? "#e6d4b6";
   ctx.font = '500 13px "Courier New", monospace';
   ctx.fillText(label, 24, 35, 324);
-  ctx.fillStyle = "#eee8d9";
+  ctx.fillStyle = photo?.title ?? "#eee8d9";
   ctx.font = '600 33px "Microsoft YaHei", "PingFang SC", sans-serif';
   ctx.fillText(course.title, 23, 487, 335);
 }
@@ -226,7 +231,7 @@ export function createCourseOrbit(canvas: HTMLCanvasElement, onTextureUpdate: ()
   const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || window.matchMedia("(pointer: coarse)").matches;
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: !lowPower, powerPreference: "low-power" });
   if (!gl) return null;
-  const cards = pipeline(gl, cardVertex, cardFragment, ["uView", "uCenter", "uRotation", "uPointer", "uFocus", "uTime", "uMotion", "uScale", "uCover"]);
+  const cards = pipeline(gl, cardVertex, cardFragment, ["uView", "uCenter", "uRotation", "uPointer", "uFocus", "uTime", "uMotion", "uScale", "uCover", "uSheenStart", "uSheenEnd"]);
   const card = geometry(gl, cardGeometry(), [3, 2, 1]);
   const trail = pipeline(gl, lineVertex, lineFragment, ["uView", "uCenter", "uPosition", "uMotion"]);
   const orbit: number[] = [];
@@ -265,7 +270,7 @@ export function createCourseOrbit(canvas: HTMLCanvasElement, onTextureUpdate: ()
     covers.set(course.id, { texture, image });
     upload();
     image.onload = () => { upload(image); onTextureUpdate(); };
-    image.src = coverUrl(course.id);
+    image.src = coverUrl(course);
   }
 
   return {
@@ -338,6 +343,9 @@ export function createCourseOrbit(canvas: HTMLCanvasElement, onTextureUpdate: ()
         gl.uniformMatrix3fv(u.uRotation, false, matrix);
         gl.uniform1f(u.uFocus, focus);
         gl.uniform1f(u.uScale, scale);
+        const [sheenStart, sheenEnd] = course.photo?.reflection ?? originalReflection;
+        gl.uniform3f(u.uSheenStart, sheenStart[0], sheenStart[1], sheenStart[2]);
+        gl.uniform3f(u.uSheenEnd, sheenEnd[0], sheenEnd[1], sheenEnd[2]);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.drawArrays(gl.TRIANGLES, 0, card.count);
         const points = [-1, -1, 1, -1, 1, 1, -1, 1];

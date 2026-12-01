@@ -1,3 +1,5 @@
+import type { PhotoCover } from "./coursePhotography";
+
 export type GalleryCourse = {
   id: string;
   title: string;
@@ -5,6 +7,7 @@ export type GalleryCourse = {
   subject: string;
   chapters: number;
   href: string;
+  photo?: PhotoCover;
 };
 
 // Cover order follows the two original art plates.
@@ -35,7 +38,7 @@ const art = new Map<string, { label: string; tint: string; order: number }>(
   covers.map(([id, label, tint], order) => [id, { label, tint, order }]),
 );
 
-export const coverUrl = (id: string) => `/knowledge/orbit/${id}.webp`;
+export const coverUrl = (course: GalleryCourse) => course.photo?.src ?? `/knowledge/orbit/${course.id}.webp`;
 export const courseArt = (id: string) => art.get(id) ?? { label: "", tint: "#aaa298", order: Infinity };
 export const orbitOrder = (a: GalleryCourse, b: GalleryCourse) => courseArt(a.id).order - courseArt(b.id).order;
 

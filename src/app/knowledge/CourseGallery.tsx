@@ -17,6 +17,7 @@ type GalleryProps = {
   initialKind: string;
   initialCourse: string;
   initialPage: number;
+  initialProof?: string;
 };
 
 const storageKey = "knowledge-orbit-course";
@@ -25,7 +26,7 @@ const positionState = () => ({ position: 0, target: null as number | null, speed
 const searchable = (value: string) => value.trim().toLocaleLowerCase().normalize("NFKC");
 type DragState = { id: number; start: number; last: number; time: number; speed: number; moved: boolean };
 
-export function CourseGallery({ courses, subjects, initialQuery, initialSubject, initialKind, initialCourse, initialPage }: GalleryProps) {
+export function CourseGallery({ courses, subjects, initialQuery, initialSubject, initialKind, initialCourse, initialPage, initialProof }: GalleryProps) {
   const router = useRouter();
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<HTMLElement>(null);
@@ -43,7 +44,7 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
   const redraw = useRef(false);
   const requestedFocus = useRef<string | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
-  const [active, setActive] = useState(() => [...courses].sort(orbitOrder)[0]?.id);
+  const [active, setActive] = useState(() => initialProof ?? [...courses].sort(orbitOrder)[0]?.id);
   const activeId = useRef(active);
   const [paused, setPaused] = useState(false);
   const [departing, setDeparting] = useState(false);
@@ -199,7 +200,7 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
     previousListKey.current = listKey;
     let restore = activeId.current;
     if (first) {
-      try { restore = sessionStorage.getItem(storageKey) ?? restore; } catch { /* Storage is optional. */ }
+      try { restore = initialProof ?? sessionStorage.getItem(storageKey) ?? restore; } catch { /* Storage is optional. */ }
       requestedFocus.current = restore ?? null;
     }
     if (requestedFocus.current && filtered.some(item => item.id === requestedFocus.current)) restore = requestedFocus.current;
@@ -209,7 +210,7 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
     activeId.current = filtered[index]?.id;
     setActive(activeId.current);
     redraw.current = true;
-  }, [filtered, listKey]);
+  }, [filtered, listKey, initialProof]);
 
   useEffect(() => {
     if (initialQuery || initialSubject || initialKind || initialCourse) {
@@ -361,6 +362,7 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
     setKind(nextKind);
     setCourseFilter(nextCourse);
     const params = new URLSearchParams();
+    if (initialProof) params.set("coverProof", initialProof);
     if (nextQuery.trim()) params.set("q", nextQuery.trim());
     if (nextSubject) params.set("subject", nextSubject);
     if (nextKind) params.set("kind", nextKind);
@@ -471,6 +473,6 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
       </div>
     </dialog>
     {status === "loading" && focused && <div className="orbit-loading-art" aria-hidden="true"
-      style={{ backgroundImage: `url("${coverUrl(focused.id)}")` }} />}
+      style={{ backgroundImage: `url("${coverUrl(focused)}")` }} />}
   </section>;
 }
