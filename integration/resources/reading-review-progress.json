@@ -1,0 +1,677 @@
+{
+  "chapters": [
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/integers.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "f0a8b4c022f355cfc58f265c2fe2d1f09c143f9e2a21e3d4040ae72d5dd448b7",
+      "sourceHash": "1fe845bd3264f153e65020cfab4fdd55a18493478e34d8f7195b018601ffa272",
+      "state": "source-checked",
+      "repairs": [
+        "核对三种整数结构的定义、算法、证明、练习、脚注和源代码引用",
+        "校译 88 条段落或标题记录，包括 10 条图注",
+        "恢复 10 张原书插图"
+      ]
+    },
+    {
+      "source": "aima-python-lessons",
+      "path": "notebooks/intro.ipynb",
+      "revision": "f4cac52c8d01411e4989d35c932c7e06fec684ae",
+      "sha256": "9882c51c76700bb50ca809eb04cbb455b611e828894d0086ebbab0dbb8310689",
+      "sourceHash": "9882c51c76700bb50ca809eb04cbb455b611e828894d0086ebbab0dbb8310689",
+      "state": "source-checked",
+      "repairs": [
+        "校译 5 个 Markdown 单元",
+        "清理两处仓库维护邀请",
+        "核对原作者署名、代码标识符及工具下载链接"
+      ]
+    },
+    {
+      "source": "cambridge-distributed-systems",
+      "path": "dist-sys.tex",
+      "revision": "b8167ac35e3f529b851460dfc0feacc9e2436c92",
+      "sha256": "57909595db8e9d8bc54e7eadf867466e97b965758258a4862de6d619e64cc108",
+      "sourceHash": "dcdbeb1df20822f78562b4228d263710f91329d267c6507cceff5446b5e384df",
+      "state": "partial-source-checked",
+      "repairs": [
+        "校译远程过程调用、编组、IDL、HTTP 示例等五段和一个标题",
+        "校译导论和推荐阅读的 23 个文本块，保留资料链接、术语、公式和原锚点",
+        "根据原文校订线性一致性和多核缓存边界",
+        "续校 19 个文本块，覆盖分布式系统的动机、容错、可扩展性及 HTTP/TCP 示例，恢复网络小节锚点",
+        "续校可用性、服务级别目标与协议、滚动升级、RPC 超时和 REST 的 21 个文本块，恢复两个小节锚点，保留示例交叉引用和参考文献。",
+        "后续讲次仍待逐段复核"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/ods.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "9478b6568460f9eb90737f5f3ac22b4bec068b663850d2462b513211d5a3dd86",
+      "sourceHash": "0ca01b263974506c9a494c2b9a86ea7c765d357658a066c7c4b6e7e320323984",
+      "state": "source-checked",
+      "repairs": [
+        "对照 TeX 原稿恢复正式顺序的 14 章、封面、源码与许可、参考文献及原版索引"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/intro.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "a91d11ecc6d37e0ea0a5c248da5c9160a52aa7ca401e1fbe6176182527010e7e",
+      "sourceHash": "11484282d4e28ef9e18ae3999373156b84d4769fdb36ec44b7ca44407a20f477",
+      "state": "source-checked",
+      "repairs": [
+        "逐段对照固定版 TeX 校译 174 条正文、标题、图注和脚注记录，校核大 O 记号、期望的线性性、字长随机访问机、摊还时间及原书 7 道练习",
+        "恢复 5 幅原版插图，按原书两个 Gnuplot 脚本重绘排版损坏的图 1.5，恢复 Java 例程和两张汇总表（站内分为 4 个可读表格）",
+        "在 localhost:3000 核对三种阅读模式、6 幅插图、7 道练习、公式和 23 个跨章目标，实际点击验证链表、数组和 B 树三条引用"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/linkedlists.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "448feda79da186991746bff1c5d8d0c248ac274e1e87956942b3dd6e092d2159",
+      "sourceHash": "a0f9242ae0fa3abf1e6c28b702b4d74dde47b070b7f789dc54134b859f41a08c",
+      "state": "source-checked",
+      "repairs": [
+        "对照固定版原文校译 144 个正文、标题和图注，完成单向链表、双向链表与节省空间的链表",
+        "保留原书公式和 Java 源码，校核势能法证明、19 道练习与归并排序等跨章引用",
+        "恢复 9 幅原版插图及原有 C++、Python 源码入口"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/skiplists.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "b225211127f1d56d444965da39f66d3b606d78a7c2e5dc1db64eaaa835014441",
+      "sourceHash": "f37d921c0c24510a788f7703a76572b0472c29948195eb8701cbf367068dc6d1",
+      "state": "source-checked",
+      "repairs": [
+        "逐段校订 113 个正文、标题和图注文本块，统一跳表、哨兵和秩等术语",
+        "核对概率证明、15 道练习、Java 文件、参考文献及跨章链接，恢复 8 幅原书插图"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/rbs.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "17a3340403671b4b5f6c5e6d8ef23ab7a1049fc8857d6849b89981b0b0b41b53",
+      "sourceHash": "9e40d62136861fa380240987c772caf18d9c16ba4af12b796eefded15802bef4",
+      "state": "partial-source-checked",
+      "repairs": [
+        "按原书校订章名",
+        "正文待逐段复核",
+        "补校旋转对节点深度的影响，并恢复二叉树章内对该段的引用定位"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/scapegoat.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "75090c723c10d68e32eff4fbe797164bb55367948b9dbd86eb3eab1f645f04b8",
+      "sourceHash": "1f46eb9da3b746878b3393443d5893197895e9fbce700e4b4b76874c6b8909b4",
+      "state": "source-checked",
+      "repairs": [
+        "校译 69 条正文、标题、图注和题目记录，核对局部重建、记账法和摊还上界",
+        "实测 56 组对照，恢复 3 张原书插图"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/redblack.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "55bd7701edb6e10bf55ee0bb1df6a417aea0f15db1f657a54a609f6755193bf1",
+      "sourceHash": "1ac6535076179f0a294da429da23bd578201288281255234bd188853475c2968",
+      "state": "partial-source-checked",
+      "repairs": [
+        "按原书校订章名",
+        "正文待逐段复核"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/heaps.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "5080f605525e77f5951313c99c9bfdb529723e087942d45db00616d8ab799798",
+      "sourceHash": "e18addccdd30b2ef3947592503642ae1c5e4fee39c7760a14272e1de40298d1e",
+      "state": "source-checked",
+      "repairs": [
+        "校译 75 条正文、标题、图注和题目记录，核对二叉堆与可合并堆的复杂度和证明",
+        "实测 55 组对照，恢复 10 张原书插图"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/graphs.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "71b92deebf9dcd4b6107d89487033049aac78d0b8b5c858804118cf64e54fe30",
+      "sourceHash": "ba524fd2e3189779c4197439ef59b934a4d621cd1516f5f79b70fe546e69bbf9",
+      "state": "partial-source-checked",
+      "repairs": [
+        "按原书校订章名",
+        "正文待逐段复核"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/btree.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "a64278810e3c32e2bad2ec83b70f34361a467269dd6e69ea14f28c52a13bb109",
+      "sourceHash": "16f2d14536eefbeffe8e39d8d19862cc38115c8fd6cb9a67a6df296ee4a9e426",
+      "state": "partial-source-checked",
+      "repairs": [
+        "按原书校订章名",
+        "正文待逐段复核"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/hashing.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "9a419ad48d4e6d683f64a208e66f5f738e97494bd1aa38d0f2fd7f2e8856f2ff",
+      "sourceHash": "af91aa9bc4bd5a3e9d891d00c5b902545634a1f1017f0d7f235eb91f197a0135",
+      "state": "source-checked",
+      "repairs": [
+        "新增 94 条校译记录，复校 4 条已有记录。核对链地址法、线性探测、查表哈希、哈希码证明与 11 道练习",
+        "复核原书图，恢复 6 行乘法哈希位运算表，修复查表哈希的公式标记和证明引用锚点",
+        "实测 129 组中英对照与 6 个跨章引用目标"
+      ]
+    },
+    {
+      "source": "open-data-structures-java",
+      "path": "latex/binarytrees.tex",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "sha256": "effb3ae69557d7e1ade54bd8a3a1c582bedc7ead1319ce1e478423bf078876ec",
+      "sourceHash": "9fa192be731a77b10e611218b6e694413ce6b90830e45932e3c42ff5f8798052",
+      "state": "source-checked",
+      "repairs": [
+        "本批新增 42 条校译记录，补齐图注、删除算法、遍历说明和练习",
+        "实测 67 组对照和 17 张配图，核对原始源码、文献和旋转引用"
+      ]
+    },
+    {
+      "source": "berkeley-cs188",
+      "path": "csp/index.md",
+      "revision": "601034bdb8ff393400f9ef3b54b1d26b5568d445",
+      "sha256": "8b3a0fe8699a4d216e87bc9e03ce1074940e50e6de49976b634c6a7afb1ebbad",
+      "sourceHash": "8b3a0fe8699a4d216e87bc9e03ce1074940e50e6de49976b634c6a7afb1ebbad",
+      "state": "source-checked",
+      "repairs": [
+        "按下属教学章节核对章名，恢复作者、编辑、改编来源和版本日期",
+        "本页为章节入口，教学内容位于所属小节"
+      ]
+    },
+    {
+      "source": "berkeley-cs188",
+      "path": "games/index.md",
+      "revision": "601034bdb8ff393400f9ef3b54b1d26b5568d445",
+      "sha256": "023d90fee4b094597f51065426e92bbf1989396e2b11f61c92b814125446d6b9",
+      "sourceHash": "023d90fee4b094597f51065426e92bbf1989396e2b11f61c92b814125446d6b9",
+      "state": "source-checked",
+      "repairs": [
+        "按下属教学章节核对章名，恢复作者、编辑、改编来源和版本日期",
+        "本页为章节入口，教学内容位于所属小节"
+      ]
+    },
+    {
+      "source": "berkeley-cs188",
+      "path": "mdp/index.md",
+      "revision": "601034bdb8ff393400f9ef3b54b1d26b5568d445",
+      "sha256": "6ecd123b7dc52f34461dd2d58e45347a8c8f63068f0e85b92eee4cc250b5ee3b",
+      "sourceHash": "6ecd123b7dc52f34461dd2d58e45347a8c8f63068f0e85b92eee4cc250b5ee3b",
+      "state": "source-checked",
+      "repairs": [
+        "按下属教学章节核对章名，恢复作者、编辑、改编来源和版本日期",
+        "本页为章节入口，教学内容位于所属小节"
+      ]
+    },
+    {
+      "source": "berkeley-cs188",
+      "path": "games/general.md",
+      "revision": "601034bdb8ff393400f9ef3b54b1d26b5568d445",
+      "sha256": "da0a57392d011c1a1bcccdd087f1a472292b7856dbba0b738ce3a35d5ffc2499",
+      "sourceHash": "da0a57392d011c1a1bcccdd087f1a472292b7856dbba0b738ce3a35d5ffc2499",
+      "state": "source-checked",
+      "repairs": [
+        "校译多智能体效用及一般博弈，保留效用元组与原图"
+      ]
+    },
+    {
+      "source": "berkeley-cs188",
+      "path": "csp/summary.md",
+      "revision": "601034bdb8ff393400f9ef3b54b1d26b5568d445",
+      "sha256": "1d13df98178183d67ed97fac60ed66423b29f956cca933aafe0ac139863b7e0c",
+      "sourceHash": "1d13df98178183d67ed97fac60ed66423b29f956cca933aafe0ac139863b7e0c",
+      "state": "source-checked",
+      "repairs": [
+        "消除无源财务文本，按原文校译过滤、排序和树形约束满足"
+      ]
+    },
+    {
+      "source": "berkeley-cs188",
+      "path": "logic/knowledge.md",
+      "revision": "601034bdb8ff393400f9ef3b54b1d26b5568d445",
+      "sha256": "9078823f33bae7952f775cf97df580a84396c17c0e04ede6f1979cc7075d33e6",
+      "sourceHash": "9078823f33bae7952f775cf97df580a84396c17c0e04ede6f1979cc7075d33e6",
+      "state": "source-checked",
+      "repairs": [
+        "校译强化学习示例和知识库定义，统一智能体、奖励函数和逻辑推理"
+      ]
+    },
+    {
+      "source": "berkeley-cs188",
+      "path": "logic/summary.md",
+      "revision": "601034bdb8ff393400f9ef3b54b1d26b5568d445",
+      "sha256": "876359c6dfe4fb7814d98fb7b7dfb54e7fed7a6595b003ba183de6c4640858e1",
+      "sourceHash": "876359c6dfe4fb7814d98fb7b7dfb54e7fed7a6595b003ba183de6c4640858e1",
+      "state": "source-checked",
+      "repairs": [
+        "校译命题逻辑、一阶逻辑、可满足性和 DPLL 启发式，复核末段命题化与 SAT 求解"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "errorHandling/assertions/what/text.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "d8b7985e388b9f13a8bda4ef618e183b4a380a5380f323bc9ffb803cc3a6c865",
+      "sourceHash": "d8b7985e388b9f13a8bda4ef618e183b4a380a5380f323bc9ffb803cc3a6c865",
+      "state": "source-checked",
+      "repairs": [
+        "核对断言失败、运行时及超时示例，保留 Java 代码原样"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "errorHandling/assertions/how/text.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "b7f9ca91a14022d5c05998c2c12fb3f986cbbc7a1738fcec57d76ad7c40f58f4",
+      "sourceHash": "b7f9ca91a14022d5c05998c2c12fb3f986cbbc7a1738fcec57d76ad7c40f58f4",
+      "state": "source-checked",
+      "repairs": [
+        "核对 Java 默认行为、IntelliJ 参考链接、JUnit 与 assert 用途和启动命令"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "errorHandling/designByContract/what/text.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "d0566723c42038e27456d13e19919aac580ac7088b6f44b86a89ba2bbe1d3dc1",
+      "sourceHash": "d0566723c42038e27456d13e19919aac580ac7088b6f44b86a89ba2bbe1d3dc1",
+      "state": "source-checked",
+      "repairs": [
+        "校译规约、调用方责任、前置与后置条件，保留 Eiffel 及原练习引用"
+      ]
+    },
+    {
+      "source": "aima-python-lessons",
+      "path": "notebooks/probability.ipynb",
+      "revision": "f4cac52c8d01411e4989d35c932c7e06fec684ae",
+      "sha256": "b15178a4d3f3dd56565b348236a517bef0463447e3feaa529d134223c2aeaa28",
+      "sourceHash": "b15178a4d3f3dd56565b348236a517bef0463447e3feaa529d134223c2aeaa28",
+      "state": "partial-source-checked",
+      "repairs": [
+        "校译条件概率和粒子滤波两个 Markdown 单元，保留公式及程序单元",
+        "其余 Notebook 文本待逐单元复查",
+        "逐个对照原书与固定版实现校订 8 个 Markdown 单元，覆盖贝叶斯网络近似推断、先验采样、隐马尔可夫模型与前向－后向平滑。保留公式、原图及函数标识符，其余单元继续按断点复核。"
+      ]
+    },
+    {
+      "source": "sklearn-mooc",
+      "path": "python_scripts/dev_features_importance.py",
+      "revision": "d114e31fdd6ed7d456f5f776e4c406d928e2679b",
+      "sha256": "12de0721876d3ac7df163dbd6e8cd1beeca552b57c9aa1efd6cb227af6807003",
+      "sourceHash": "cfb08db2284fa2498aae02d6e75a89a01d2d31e086dac73c84d189b2878f5db7",
+      "state": "source-checked",
+      "repairs": [
+        "对照原文复核 68 个正文或标题文本块及此前的货币单位说明",
+        "修正标准化、条件关联、置换重要性和回归目标术语，核对公式与全部代码"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "errorHandling/assertions/text.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "915e5b98296708521a7f2c6a25ee6916a9fda7c87dcb49a1ce5d01b953b900bb",
+      "sourceHash": "915e5b98296708521a7f2c6a25ee6916a9fda7c87dcb49a1ce5d01b953b900bb",
+      "state": "source-checked",
+      "repairs": [
+        "核对概念、方法、适用场景三个原书引用"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "errorHandling/assertions/when/text.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "92e4be59e54225c97fda185c5599905b5486de15d7b5d568e56313d053986d59",
+      "sourceHash": "92e4be59e54225c97fda185c5599905b5486de15d7b5d568e56313d053986d59",
+      "state": "source-checked",
+      "repairs": [
+        "核对五种不变量或条件、断言与异常的边界和 writeFile 示例"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "errorHandling/assertions/when/q-tick-calculator.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "1c60dd3aeef08924b1c1e2baab26e858e04469ca6f1f504d979d5d6c1c886dee",
+      "sourceHash": "1c60dd3aeef08924b1c1e2baab26e858e04469ca6f1f504d979d5d6c1c886dee",
+      "state": "source-checked",
+      "repairs": [
+        "对照原文校译题干、四个选项、答案和异常处理解析"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "errorHandling/assertions/when/q-tick-correctStatement.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "fb4f5bff9b39cb1d350c1b9b1164de4ff0d0bc62c2e87cd886b8ae1faeda7457",
+      "sourceHash": "fb4f5bff9b39cb1d350c1b9b1164de4ff0d0bc62c2e87cd886b8ae1faeda7457",
+      "state": "source-checked",
+      "repairs": [
+        "核对两个选项与原答案"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "errorHandling/designByContract/what/q-tick-incorrectStatement.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "afb96ad4fcb3e792cf8d6d4f4c02d8d7e148ac47c49541c790c0c241e6561661",
+      "sourceHash": "afb96ad4fcb3e792cf8d6d4f4c02d8d7e148ac47c49541c790c0c241e6561661",
+      "state": "source-checked",
+      "repairs": [
+        "核对调用方责任、三项选择、正确答案及与面向对象的关系"
+      ]
+    },
+    {
+      "source": "microsoft-web-development-zh",
+      "path": "translations/zh-CN/6-space-game/3-moving-elements-around/README.md",
+      "revision": "93b9967af14efd43246c713217dad40d7c27c2f5",
+      "sha256": "789712a252369c2bc67016684c23502aa0cc4ee9c5c758f1a60e4b0c195ffbd6",
+      "sourceHash": "789712a252369c2bc67016684c23502aa0cc4ee9c5c758f1a60e4b0c195ffbd6",
+      "state": "partial-source-checked",
+      "repairs": [
+        "核对并修复原版本中的 2 处引用",
+        "正文其余内容待复查"
+      ]
+    },
+    {
+      "source": "microsoft-web-development-zh",
+      "path": "translations/zh-CN/7-bank-project/2-forms/README.md",
+      "revision": "93b9967af14efd43246c713217dad40d7c27c2f5",
+      "sha256": "a89b693da0ac9025b132dd7c7bb8d6ce4b75ddbf0a59f8f17acbf0d8d50f4ee0",
+      "sourceHash": "a89b693da0ac9025b132dd7c7bb8d6ce4b75ddbf0a59f8f17acbf0d8d50f4ee0",
+      "state": "partial-source-checked",
+      "repairs": [
+        "核对并修复原版本中的 1 处引用",
+        "正文其余内容待复查"
+      ]
+    },
+    {
+      "source": "microsoft-web-development-zh",
+      "path": "translations/zh-CN/7-bank-project/3-data/README.md",
+      "revision": "93b9967af14efd43246c713217dad40d7c27c2f5",
+      "sha256": "205cc7a6891ffc6a1eb19c993af6de0d8b0b5db9b6c81afb817e8f4b22878de9",
+      "sourceHash": "205cc7a6891ffc6a1eb19c993af6de0d8b0b5db9b6c81afb817e8f4b22878de9",
+      "state": "partial-source-checked",
+      "repairs": [
+        "核对并修复原版本中的 1 处引用",
+        "恢复多页、单页导航图和两张原始截图，补校仪表盘图像说明",
+        "正文其余内容待复查"
+      ]
+    },
+    {
+      "source": "microsoft-web-development-zh",
+      "path": "translations/zh-CN/7-bank-project/4-state-management/README.md",
+      "revision": "93b9967af14efd43246c713217dad40d7c27c2f5",
+      "sha256": "23b8dca9ce87ffb7939a9f9196b194847e0ca58993ff661b34a289e94b7a96cc",
+      "sourceHash": "23b8dca9ce87ffb7939a9f9196b194847e0ca58993ff661b34a289e94b7a96cc",
+      "state": "partial-source-checked",
+      "repairs": [
+        "核对并修复原版本中的 1 处引用",
+        "正文其余内容待复查"
+      ]
+    },
+    {
+      "source": "microsoft-web-development-zh",
+      "path": "translations/zh-CN/7-bank-project/4-state-management/assignment.md",
+      "revision": "93b9967af14efd43246c713217dad40d7c27c2f5",
+      "sha256": "59b5008cd57f72e0a4ca0dd312faa1bf5139304f196f9a7ad78b324f061d966a",
+      "sourceHash": "59b5008cd57f72e0a4ca0dd312faa1bf5139304f196f9a7ad78b324f061d966a",
+      "state": "source-checked",
+      "repairs": [
+        "核对并修复原版本中的 2 处引用",
+        "对照英文原版核对六个步骤、预期结果、测试要求及评分表",
+        "保留原例图、API 文档和翻译出处，更新 W3C 无障碍参考",
+        "恢复固定版本的中文对话框截图"
+      ]
+    },
+    {
+      "source": "bnu-python",
+      "path": "20.colophon.md",
+      "revision": "03b44fd872f5da363b52b12b07a4fd343e6fd90e",
+      "sha256": "b704dc2019079448cdc7f5c7cee120bb5ad4b30d06d92057ae7f25c611d6e86a",
+      "sourceHash": "b704dc2019079448cdc7f5c7cee120bb5ad4b30d06d92057ae7f25c611d6e86a",
+      "state": "source-checked",
+      "repairs": [
+        "核对并修复原版本中的 2 处引用",
+        "核对全部附录正文、版本记录和出版工具说明",
+        "恢复两个未定义模板及相关学习资料，保留原版本记录与作者来源"
+      ]
+    },
+    {
+      "source": "bnu-python",
+      "path": "21.history_lesson.md",
+      "revision": "03b44fd872f5da363b52b12b07a4fd343e6fd90e",
+      "sha256": "c6fb80e4f266b66990226337a81483b976397cc6c93925081f226dff78738213",
+      "sourceHash": "c6fb80e4f266b66990226337a81483b976397cc6c93925081f226dff78738213",
+      "state": "source-checked",
+      "repairs": [
+        "对照原文逐段复核四段个人写作感想、感谢和维护邀请",
+        "保留 Python 与 Qt 的背景、官方资料及完整修订记录和署名"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "oop/introduction/what/q-tick-leastCorrect.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "058e2838935f5b8469a5951388f9323abea2d9355d3059dfcd35de59f7d61a31",
+      "sourceHash": "058e2838935f5b8469a5951388f9323abea2d9355d3059dfcd35de59f7d61a31",
+      "state": "source-checked",
+      "repairs": [
+        "复核两组选择题与原答案，修正 Java、过程式、函数式和逻辑编程术语"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "oop/more/review/q-radio-abstractionEncapsulation.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "d5be6ce139414179ff101b637bab0190e342e4ff9f9c1eb59099f8d37197b574",
+      "sourceHash": "d5be6ce139414179ff101b637bab0190e342e4ff9f9c1eb59099f8d37197b574",
+      "state": "source-checked",
+      "repairs": [
+        "校订抽象、封装和学生对象示例，核对四个选项及答案"
+      ]
+    },
+    {
+      "source": "se-edu-software-engineering",
+      "path": "integration/buildAutomation/what/text.md",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "sha256": "59ffea3bedd820f199fb14de93bb8f71adb87c0c5d286a25bb954af1dda3fb85",
+      "sourceHash": "59ffea3bedd820f199fb14de93bb8f71adb87c0c5d286a25bb954af1dda3fb85",
+      "state": "source-checked",
+      "repairs": [
+        "校译构建步骤、触发方式和依赖管理，保留 Gradle、Maven、Ant、GNU Make 官方链接与工具原名"
+      ]
+    },
+    {
+      "source": "llvm-kaleidoscope-zh",
+      "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl06.md",
+      "revision": "3d5855001cb94376fb0ad0872067a441673ca5ce",
+      "sha256": "01c4b17c9665045b8fa44f9045def247868460eca6d97adc3697c7f525e5be43",
+      "sourceHash": "01c4b17c9665045b8fa44f9045def247868460eca6d97adc3697c7f525e5be43",
+      "state": "source-checked",
+      "repairs": [
+        "对照同一发行版的英语 Markdown 与 RST，复核全部说明、运算符优先级、函数原型、JIT 和曼德布罗特示例",
+        "原样保留词法、解析器、LLVM IR 及终端示例代码，恢复第 5 章词法扩展和第 6 章完整源码"
+      ]
+    },
+    {
+      "source": "llvm-kaleidoscope-zh",
+      "path": "MyFirstLanguageFrontend/doc/zh-md/zh-LangImpl07.md",
+      "revision": "3d5855001cb94376fb0ad0872067a441673ca5ce",
+      "sha256": "cc882bf85d7c761aceb62fb4c5e10d6e283dedc6b37161f853265d1fbb401e86",
+      "sourceHash": "cc882bf85d7c761aceb62fb4c5e10d6e283dedc6b37161f853265d1fbb401e86",
+      "state": "source-checked",
+      "repairs": [
+        "对照英语 Markdown 和 RST，复核 SSA、PHI、alloca、mem2reg、循环变量、赋值与 var/in 的说明",
+        "原样保留 LLVM IR、Kaleidoscope 和 C++ 示例，修复第 5 章循环生成、完整源码、第 8 章和 LLVM 12 类型参考"
+      ]
+    },
+    {
+      "source": "linux-upskill-lessons",
+      "path": "docs/10.md",
+      "revision": "fc9ed4f08ee315541292d8f5aa9f515832668f40",
+      "sha256": "0f067813a8ec3c4b5e7d6b229db483498a81c9ab192855fbf69363f84e7ae377",
+      "sourceHash": "0f067813a8ec3c4b5e7d6b229db483498a81c9ab192855fbf69363f84e7ae377",
+      "state": "source-checked",
+      "repairs": [
+        "逐段对照原稿，校译 67 处正文、标题和表格，原样保留 24 个命令与输出区块",
+        "明确 Debian/Ubuntu 星期字段、GNU find 的 -mtime +7 边界以及 crontab -r 的删除范围",
+        "核对 3 处章内引用和第 11 天跳转，替换 cron 手册入口和 Linode 跳转地址，并固定许可证版本",
+        "维护原作者与 CC BY 4.0 署名，保留原延伸阅读，增加可访问的 systemd.timer(5) 官方手册"
+      ]
+    },
+    {
+      "source": "aima-python-lessons",
+      "path": "notebooks/logic.ipynb",
+      "revision": "f4cac52c8d01411e4989d35c932c7e06fec684ae",
+      "sha256": "021937774a2a31ae63a640de2c925db4fda1bc8af871657e21c1e5adcb74b6c4",
+      "sourceHash": "021937774a2a31ae63a640de2c925db4fda1bc8af871657e21c1e5adcb74b6c4",
+      "state": "partial-source-checked",
+      "repairs": [
+        "核对合一与代换术语，修复中文与原文模式下的跨 Notebook 单元链接",
+        "其余正文待逐段复核",
+        "逐个对照原书校订 7 个 Markdown 单元，覆盖 SAT、DPLL、一阶逻辑语法、前向与后向链推理。保留公式、表格示例、代码标识符及已校订的合一入口。",
+        "对照原笔记和固定版 aima/logic.py 续校 10 个教学单元，修正命题知识库、真值表反例、智能体和 WalkSAT 术语及行为说明，恢复运算符表格和代码围栏。"
+      ]
+    },
+    {
+      "source": "openeuler-virtualization-guide-zh",
+      "path": "docs/zh/docs/Virtualization/管理虚拟机.md",
+      "revision": "340da04d8508f0470f13ddbada77f75dc0282267",
+      "sha256": "8ad3dccf98a109eced81e2d9d18d6359d3a82e6e1ed47ebdaef4a18f0367de93",
+      "sourceHash": "8ad3dccf98a109eced81e2d9d18d6359d3a82e6e1ed47ebdaef4a18f0367de93",
+      "state": "partial-source-checked",
+      "repairs": [
+        "链接 · 中文版保留了安全启动目录，标题和正文在同版本官方英文手册"
+      ]
+    },
+    {
+      "source": "openeuler-virtualization-guide-zh",
+      "path": "docs/zh/docs/Virtualization/附录.md",
+      "revision": "340da04d8508f0470f13ddbada77f75dc0282267",
+      "sha256": "90a9b1be56015024765fc5c6f831bc88ba31edeaa5ce4bcf12d8255eda3988b8",
+      "sourceHash": "90a9b1be56015024765fc5c6f831bc88ba31edeaa5ce4bcf12d8255eda3988b8",
+      "state": "partial-source-checked",
+      "repairs": [
+        "链接 · 原书附录标题的锚点不含 .md"
+      ]
+    },
+    {
+      "source": "practical-databases-zh",
+      "path": "cn_docs/front-matter/preface.rst",
+      "revision": "fa7d8471c79e6bf911bbf174b9c0d87b5d724654",
+      "sha256": "9ee41928d0852b054714d1c76ea9aecda95ec6cc048615e1842a3649229ab321",
+      "sourceHash": "d746873b1e7338472e40b6fdf5e5fb8b4785b7e3c776e4544216aa5fec56f85c",
+      "state": "partial-source-checked",
+      "repairs": [
+        "链接 · 依据原稿参考定义恢复 UNESCO 开放教育资源建议"
+      ]
+    },
+    {
+      "source": "practical-databases-zh",
+      "path": "cn_docs/PART3_RELATIONAL_DATABASE_THEORY/01-relational-model/relational-model.rst",
+      "revision": "fa7d8471c79e6bf911bbf174b9c0d87b5d724654",
+      "sha256": "240ccb62ec2910038a49269b68ad504bf9b9349f18f525370427e3569368a7cf",
+      "sourceHash": "c554c5c317d0a5d035651aa4d89b22e0d718cc5ebe16fe19c862c4189ca72d57",
+      "state": "partial-source-checked",
+      "repairs": [
+        "链接 · 还原布尔逻辑中 NOT 的原稿脚注"
+      ]
+    },
+    {
+      "source": "practical-databases-zh",
+      "path": "cn_docs/appendix-b-reference/reference.rst",
+      "revision": "fa7d8471c79e6bf911bbf174b9c0d87b5d724654",
+      "sha256": "5438e58adb062f571a54fb2107d369f2854bc30f189ab8208d8a125329fe0a14",
+      "sourceHash": "80a2635282561eefc6e1debd53dfd2c845a4388da94362b7dfa5594ae83ae195",
+      "state": "partial-source-checked",
+      "repairs": [
+        "链接 · 采用 SQL 附录原稿标题标识",
+        "链接 · 中英文引用跳到对应的 SQL 小节",
+        "排版 · 按原表还原 TRIM 的 LEADING、TRAILING、BOTH 选项"
+      ]
+    },
+    {
+      "source": "practical-databases-zh",
+      "path": "cn_docs/PART1_SQL/07-constraints/constraints.rst",
+      "revision": "fa7d8471c79e6bf911bbf174b9c0d87b5d724654",
+      "sha256": "d76053c64ddbd5eac45b4a61e2d89a691c7b8b175042c6af8597ec61db77b216",
+      "sourceHash": "57294902129092aa9df8c3f78bdb4978e6473ec1b4c1e18cd775b61a0e365310",
+      "state": "partial-source-checked",
+      "repairs": [
+        "排版 · 按原稿恢复外键约束索引的 UPDATE、DELETE 备选项"
+      ]
+    },
+    {
+      "source": "rcore-tutorial-book",
+      "path": "source/chapter5/6answer.rst",
+      "revision": "fe16ac12feea76333a6d189bbabf09594ff94cef",
+      "sha256": "e6db1cb84089f563e408456de7e6bf8b934d89299ffed8dacffcfe573745c3df",
+      "sourceHash": "da5640deb7666b48f0cea91cd177734829d6cdfa1658fbe3c07e47cf00ff84e1",
+      "state": "partial-source-checked",
+      "repairs": [
+        "排版 · 按原稿恢复短路运算符，保留原题答案与推导"
+      ]
+    },
+    {
+      "source": "rcore-tutorial-book",
+      "path": "source/chapter4/9answer.rst",
+      "revision": "fe16ac12feea76333a6d189bbabf09594ff94cef",
+      "sha256": "f005f228796f4a2c35976a613f910190dd3fea4c8449d992d4ca4bc295a53962",
+      "sourceHash": "701bd370230c76900c047f1da105a357d979231f479b33a360d30c3d5c084cb6",
+      "state": "partial-source-checked",
+      "repairs": [
+        "排版 · 依据原稿恢复工作集大小公式"
+      ]
+    },
+    {
+      "source": "rcore-tutorial-book",
+      "path": "source/chapter7/2pipe.rst",
+      "revision": "fe16ac12feea76333a6d189bbabf09594ff94cef",
+      "sha256": "0b53165d7544c0d94d1c71ba98015cfa2bc94a7789ef97ed64445b6d8853cb23",
+      "sourceHash": "04d4fe575987db50228b337a123cde658742c70c44b55d9a8d7db55b627e6a7f",
+      "state": "partial-source-checked",
+      "repairs": [
+        "排版 · 按原稿恢复管道小结中的 |，去除转换器引入的重复内容"
+      ]
+    },
+    {
+      "source": "systems-approach-networks",
+      "path": "foundation/requirements.rst",
+      "revision": "ed40b37e5e5845ddc22671c231b57764753fb213",
+      "sha256": "1c5d2252304c870c2f2296865eb307baef8508a113913560c6f06a37644460c6",
+      "sourceHash": "da73fdf3e0cedeee68d806bc5172bcf80c2f663a136a83140c045715f156bb3d",
+      "state": "partial-source-checked",
+      "repairs": [
+        "排版 · 恢复原稿对应图像、图注和稳定锚点",
+        "链接 · 原稿图号指向对应的直连链路示意图",
+        "链接 · 将英文版的 Sphinx 图号替换为可跳转链接",
+        "译文 · 对照原稿统一点到点链路和多路接入术语",
+        "译文 · 校订分组交换、存储转发和电路交换",
+        "译文 · 对照原稿区分交换机、主机和网络示意云",
+        "译文 · 对照原稿恢复网络互连与路由器段落"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,683 @@
+[
+  {
+    "source": "se-edu-software-engineering",
+    "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+    "license": "MIT",
+    "fragments": [
+      {
+        "chapter": "refactoring/when/text.md",
+        "path": "refactoring/when/resources.md",
+        "body": "* A list of code smells, symptoms, and remedies: https://refactoring.guru/refactoring/smells\n",
+        "sha256": "6562dda54af4e14660290c26fb094a30a01279b36911041181a183adc612a43e"
+      },
+      {
+        "chapter": "specifyingRequirements/userStories/usage/text.md",
+        "path": "specifyingRequirements/userStories/usage/resources.md",
+        "body": "* [This article by Mike Cohn](https://www.mountaingoatsoftware.com/blog/non-functional-requirements-as-user-stories) from MountainGoatSoftware explains how to use user stories to capture NFRs.\n\n\n",
+        "sha256": "e2a623a29af0680289870fd6e0f1bea9d847d2734aab3217c12daa9fb9bb126a"
+      },
+      {
+        "chapter": "architecture/architecturalStyles/serviceOriented/what/text.md",
+        "path": "architecture/architecturalStyles/serviceOriented/what/resources.md",
+        "body": "* [**Microservices vs SOA Comparison**](https://www.devteam.space/blog/microservices-vs-soa-comparison/) -- an article by Jamie Maguire\n\n",
+        "sha256": "258686a166f2ef41f110a97c109426339a8e756fd879c48e94fc398b550dc489"
+      },
+      {
+        "chapter": "architecture/architecturalStyles/more/moreStyles/text.md",
+        "path": "architecture/architecturalStyles/more/moreStyles/resources.md",
+        "body": "* [**Pipes and Filters pattern**](https://docs.microsoft.com/en-us/azure/architecture/patterns/pipes-and-filters) -- an article from Microsoft about the pipes and filters architectural style\n\n* [**Broker pattern**](https://en.wikipedia.org/wiki/Broker_pattern) -- Wikipedia article on the broker architectural style\n\n* [**Peer-to-peer pattern**](https://en.wikipedia.org/wiki/Peer-to-peer) -- Wikipedia article on the P2P architectural style\n",
+        "sha256": "13f537ee94f9dc0b8073201b7fc13218d00dd24a8d32e95f093289c75e0b4f4b"
+      },
+      {
+        "chapter": "codeQuality/avoidShortcuts/intermediate/minimiseVariableScope/text.md",
+        "path": "codeQuality/avoidShortcuts/intermediate/minimiseVariableScope/resources.md",
+        "body": "* [Refactoring: Reduce Scope of Variable](https://refactoring.com/catalog/reduceScopeOfVariable.html)\n",
+        "sha256": "4c4fe53d20654adeee13ef045f3d425bb1f92d70e71920cb3215247077c3b3f5"
+      },
+      {
+        "chapter": "documentation/tools/javaDoc/how/text.md",
+        "path": "documentation/tools/javaDoc/how/resources.md",
+        "body": "* [A short tutorial on writing JavaDoc comments](https://www.tutorialspoint.com/java/java_documentation.htm) %%-- from tutorialspoint.com%%\n* [A more detailed description](https://docs.oracle.com/en/java/javase/11/tools/javadoc.html) %%-- from Oracle%%\n",
+        "sha256": "1895914c80b3e1f6c53125061ff215952ecb7c0f0612039308f639eb8c06e52e"
+      },
+      {
+        "chapter": "errorHandling/assertions/how/text.md",
+        "path": "errorHandling/assertions/how/resources.md",
+        "body": "**Tutorials**:\n\n* [**Java Assertions**](https://www.javatpoint.com/assertion-in-java) -- a simple tutorial from _javatpoint.com_\n* [**Programming with Assertions** (first half)](http://docs.oracle.com/javase/8/docs/technotes/guides/language/assert.html) -- a more detailed tutorial from _Oracle_\n\n**Best practices**:\n\n* [**Programming with Assertions** (second half)](http://docs.oracle.com/javase/8/docs/technotes/guides/language/assert.html#usage) -- _from Oracle_ (also listed above as a tutorial) contains some best practices towards the end of the article.\n",
+        "sha256": "ce9d0ba0cd7bbde9f54cb0de85fc85a961e0af82ee8cfbb2606d272e23ba75a0"
+      },
+      {
+        "chapter": "errorHandling/logging/how/text.md",
+        "path": "errorHandling/logging/how/resources.md",
+        "body": "**Tutorials**:\n\n* [**Java Logging API - Tutorial**](http://www.vogella.com/tutorials/Logging/article.html) -- A tutorial by _Lars Vogella_\n* [**Java Logging Tutorial**](http://tutorials.jenkov.com/java-logging/index.html) -- An alternative tutorial by _Jakob Jenkov_\n\n<div v-closeable alt=\"video:logging\">\n\n* A video tutorial by _SimplyCoded_:<br>\n\n@[youtube](W0_Man88Z3Q)\n\n</div>\n\n**Best Practices**:\n\n* [**10 Tips for Proper Application Logging**](https://www.javacodegeeks.com/2011/01/10-tips-proper-application-logging.html) -- by _Tomasz Nurkiewicz_\n* [**What each logging level means**](http://commons.apache.org/proper/commons-logging/guide.html#Message_PrioritiesLevels) -- conventions recommended by _Apache Project_\n",
+        "sha256": "be09564896bf1b1543f42271f4f5f3e2193e898e8d3774e56e312732570766be"
+      },
+      {
+        "chapter": "integration/buildAutomation/what/text.md",
+        "path": "integration/buildAutomation/what/resources.md",
+        "body": "* [**Gradle tutorial from se-edu/guides**](https://se-education.org/guides/tutorials/gradle.html)\n\n",
+        "sha256": "a0509b8a1ffa99856081a34ec48e242976d36a088a95bae198a65b29974e0fc2"
+      },
+      {
+        "chapter": "qualityAssurance/codeReviews/what/text.md",
+        "path": "qualityAssurance/codeReviews/what/resources.md",
+        "body": "* [**10 tips for reviewing code you don’t like**](https://developers.redhat.com/blog/2019/07/08/10-tips-for-reviewing-code-you-dont-like/) - a blog post by David Lloyd (a Red Hat developer).\n\n",
+        "sha256": "6e942c16071ac216a8071ab931721204db41ff67bce7fd7d80684a157da93398"
+      },
+      {
+        "chapter": "testing/testingTypes/unitTesting/what/text.md",
+        "path": "testing/testingTypes/unitTesting/what/resources.md",
+        "body": "* [Learning from Apple’s #gotofail Security Bug](http://avandeursen.com/2014/02/22/gotofail-security/) -\n  How unit testing (and other good coding practices) could have prevented a major security bug.\n",
+        "sha256": "9ef1dbd073ec956a486c18b5b458a063298c86eb1dace56b98129c58a0ab20d6"
+      },
+      {
+        "chapter": "testing/testingTypes/unitTesting/stubs/text.md",
+        "path": "testing/testingTypes/unitTesting/stubs/resources.md",
+        "body": "* [**Mocks Aren't Stubs**](https://martinfowler.com/articles/mocksArentStubs.html) by Martin Fowler -- An in-depth article about how Stubs differ from other types of test helpers.\n",
+        "sha256": "463beffcfd7ecedb8f752493cbe0f7a199e135ff357a19cb2de14949be3f865a"
+      },
+      {
+        "chapter": "testing/testAutomation/what/text.md",
+        "path": "testing/testAutomation/what/resources.md",
+        "body": "* [Quora post] [What is the best way to avoid bugs](http://www.quora.com/What-are-good-ways-to-avoid-bugs-while-programming/answer/Mattias-Petter-Johansson)\n* [Quora post] [Is automated testing relevant to startups?](http://www.quora.com/What-kind-of-automated-testing-should-a-startup-have-from-the-beginning-through-the-first-six-months-of-live-operation/answer/Zach-Brock)\n",
+        "sha256": "8484f1dc24a372e7f81d8ceaf9daba04aa23cbb6438eab7d22ac1be7e8a9aa21"
+      },
+      {
+        "chapter": "testing/tdd/how/text.md",
+        "path": "testing/tdd/how/resources.md",
+        "body": "* [Uncle Bob’s three rules of TDD](http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd) -\n  (Uncle Bob = Robert C. Martin, the author of Clean Code)\n* Let’s play TDD screencasts by James Shore:\n  [ [episode 1](http://jamesshore.com/Blog/Lets-Play/Lets-Play-Test-Driven-Development.html) ]\n  [ [episode 2](http://jamesshore.com/Blog/Lets-Play/Episode-2.html) ]\n  [ [the rest](http://jamesshore.com/index.index) ]\n* [TDD: Is There Really Any Debate Any Longer?](http://www.drdobbs.com/testing/tdd-is-there-really-any-debate-any-longe/240007457)\n",
+        "sha256": "cfa578a4b9fef467a3d452d32eac8729145f72fb11a2dacaf0dab883e381b44f"
+      },
+      {
+        "chapter": "revisionControl/forkingWorkflow/text.md",
+        "path": "revisionControl/forkingWorkflow/resources.md",
+        "body": "* [A detailed explanation of the Forking Workflow](https://www.atlassian.com/git/tutorials/comparing-workflows#forking-workflow) - From Atlassian\n",
+        "sha256": "baf45cbfb283db88aa3c013ef3d650be2a020c6df343f9e731edbc3a041db306"
+      },
+      {
+        "chapter": "revisionControl/featureBranchFlow/text.md",
+        "path": "revisionControl/featureBranchFlow/resources.md",
+        "body": "* [A detailed explanation of the Feature Branch Workflow](https://www.atlassian.com/git/tutorials/comparing-workflows#feature-branch-workflow) - From Atlassian\n",
+        "sha256": "bce9d97ff614aa6af74e03f2fc11385a6f1613d51353e7b251f49946d5c497f4"
+      },
+      {
+        "chapter": "revisionControl/centralizedFlow/text.md",
+        "path": "revisionControl/centralizedFlow/resources.md",
+        "body": "* [A detailed explanation of the Centralized Workflow](https://www.atlassian.com/git/tutorials/comparing-workflows#centralized-workflow) - From Atlassian\n",
+        "sha256": "83ad055f40ad0d7c928703a95c041099d69681f99b801ca3bd2d23a30e17dfb1"
+      },
+      {
+        "chapter": "intellij/debuggingBasic/text.md",
+        "path": "intellij/debuggingBasic/resources.md",
+        "body": "* [[guide@se-edu] Intellij IDEA: Using the debugger](https://se-education.org/guides/tutorials/intellijDebugger.html)\n",
+        "sha256": "17c83104ccc8a2d20fa97cbc8943a064c6bf2c90a8495936278423705292c927"
+      },
+      {
+        "chapter": "gitAndGithub/init/text.md",
+        "path": "gitAndGithub/init/sourcetree.md",
+        "inline": true,
+        "body": "* Windows: Click `File` → `Clone/New…` → Click on `+ Create` button on the top menu bar.<br>\n  <pic eager src=\"{{baseUrl}}/gitAndGithub/init/images/sourcetree_1.png\" height=\"220\" /><br>\n  Enter the location of the directory and click `Create`. {icon=\"fab-windows\"}\n\n* Mac: `New...` → `Create Local Repository` (or `Create New Repository`)  → Click `...` button to select the folder location for the repository → click the `Create` button.{icon=\"fab-apple\"}\n\nGo to the `things` folder and observe how a hidden folder `.git` has been created.\n\n:fab-windows: Windows: To see the hidden folders, you might have to [configure Windows Explorer to show hidden files](https://support.microsoft.com/en-us/windows/view-hidden-files-and-folders-in-windows-97fbc472-c603-9d90-91d0-1166d1d9f4b5) first.\n",
+        "sha256": "8cc83223f56248d308d96677b3fd34022ec77bfbf40d5d483ad9037357b450b5"
+      },
+      {
+        "chapter": "gitAndGithub/init/text.md",
+        "path": "gitAndGithub/init/cli.md",
+        "inline": true,
+        "body": "Open a Git Bash Terminal.\n\nIf you installed Sourcetree, you can click the `Terminal` button to open a GitBash terminal (on a Linux/Mac environment, even a regular terminal should do).\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/init/images/cli_1.png\" height=\"100\" />\n<p/>\n\nNavigate to the `things` directory.<br>\nUse the command `git init` which should initialize the repo.\n\n```{.no-line-numbers}\n$ cd /c/repos/things\n$ git init\n```\n{{ icon_output }}\n```{.no-line-numbers}\nInitialized empty Git repository in c:/repos/things/.git/\n```\n\nYou can use the _list all_ command `ls -a` to view all files, which should show the `.git` directory that was created by the previous command.\n\n```{.no-line-numbers}\n$ ls -a\n.  ..  .git\n```\n\nYou can also use the `git status` command to check the status of the newly-created repo. It should respond with something like the following:\n\n```{.no-line-numbers}\n$ git status\n```\n{{ icon_output }}\n```{.no-line-numbers}\n# On branch master\n#\n# No commits yet\n#\nnothing to commit (create/copy files and use \"git add\" to track)\n```\n",
+        "sha256": "992ae71186008a7f7e4619f162889b3709025c1e467d299131e53121dfe3e69d"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/sourcetree_1.md",
+        "inline": true,
+        "body": "The file is shown as ‘unstaged’.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/commit/images/sourcetree_1.png\" height=\"220\" />\n<p/>\n",
+        "sha256": "92efc13249db00d147999fb4a23203f0cc7ccbcfffabbc2f09ffdc9620987662"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/cli_1.md",
+        "inline": true,
+        "body": "You can use the `git status` command to check the status of the working directory.\n\n```{.no-line-numbers}\n$ git status\n```\n{{ icon_output }}\n```{.no-line-numbers}\n# On branch master\n#\n# No commits yet\n#\n# Untracked files:\n#   (use \"git add <file>...\" to include in what will be committed)\n#\n#   a.txt\nnothing added to commit but untracked files present (use \"git add\" to track)\n```\n",
+        "sha256": "3b575beb8cef508133a9b58e61b622badf9f7c5815340f58ae66bd89e48296cc"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/sourcetree_2.md",
+        "inline": true,
+        "body": "Select the `fruits.txt` and click on the `Stage Selected` button.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/commit/images/sourcetree_2.png\" height=\"100\" />\n<p/>\n\n`fruits.txt` should appear in the `Staged files` panel now.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/commit/images/sourcetree_3.png\" height=\"180\" />\n<p/>\n\n<box type=\"info\" seamless>\n\n**If Sourcetree shows a `\\ No newline at the end of the file` message** below the staged lines (i.e., below the `cherries` line in the above screenshot), that is because you did not hit <kbd>enter</kbd> after entering the last line of the file (hence, Git is not sure if that line is complete). To rectify, move the cursor to end of the last line in that file and hit <kbd>enter</kbd> (like you are adding a blank line below it). This new change will now appear as an 'unstaged' change. Stage it as well.\n</box>\n",
+        "sha256": "01325e564b2ec6697667af7259841dfb845a1028f800e26c16202c9707c45dec"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/cli_2.md",
+        "inline": true,
+        "body": "You can use the `stage` or the `add` command (they are synonyms, `add` is the more popular choice) to stage files.\n\n```{.no-line-numbers}\n$ git add fruits.txt\n$ git status\n```\n{{ icon_output }}\n```{.no-line-numbers}\n# On branch master\n#\n# No commits yet\n#\n# Changes to be committed:\n#   (use \"git rm --cached <file>...\" to unstage)\n#\n#       new file:   fruits.txt\n#\n```\n",
+        "sha256": "e4404ddd2146504f6b52b933d9440bfc2319ba0dc16ad45d42bffd4007615121"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/sourcetree_3.md",
+        "inline": true,
+        "body": "Click the `Commit` button, enter a commit message e.g. `add fruits.txt` into the text box, and click `Commit`.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/commit/images/sourcetree_4.png\" height=\"300\" />\n<p/>\n",
+        "sha256": "c0f6d96bfbffdc132fd97ca1eb8a0a8d3def94f8bd53adca4368e0f1d1e46c92"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/cli_3.md",
+        "inline": true,
+        "body": "Use the `commit` command to commit. The `-m` switch is used to specify the commit message.\n\n```{.no-line-numbers}\n$ git commit -m \"Add fruits.txt\"\n```\n\nYou can use the `log` command to see the commit history.\n\n```{.no-line-numbers}\n$ git log\n```\n{{ icon_output }}\n```{.no-line-numbers}\ncommit 8fd30a6910efb28bb258cd01be93e481caeab846\nAuthor: … < … @... >\nDate:   Wed Jul 5 16:06:28 2017 +0800\n\n  Add fruits.txt\n```\n",
+        "sha256": "c045c9cbd377675ffcbbad6a0c3bff5205c8779f8526f2cc624fb94f1a4fce5d"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/sourcetree_4.md",
+        "inline": true,
+        "body": "Expand the `BRANCHES` menu and click on the `master` to view the history graph, which contains only one node at the moment, representing the commit you just added. Also note a label `master` attached to the commit.\n\nThis label points to the latest commit on the `master` branch.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/commit/images/sourcetree_5.png\" height=\"180\" />\n<p/>\n",
+        "sha256": "ce005f8349782f2ea21cf18088f253f0ee52e9c167cf15cb978ae89da5e43dc7"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/cli_4.md",
+        "inline": true,
+        "body": "Run the `git status` command and note how the output contains the phrase `on branch master`.\n",
+        "sha256": "4a0e91068fccdd879bafffcbb0d50af3cc8b1ad3753ab58007abb2c7d85b50e1"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/sourcetree_5.md",
+        "inline": true,
+        "body": "To see the revision graph, click on the `History` item (listed under the `WORKSPACE` section) on the menu on the right edge of Sourcetree.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/commit/images/sourcetree_8.png\" />\n",
+        "sha256": "8d59c5afb297b3369207f2f8d336a5b8425c02856fbdddee69d01290100cc5fb"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/cli_5.md",
+        "inline": true,
+        "body": "The `gitk` command opens a rudimentary graphical view of the revision graph.\n",
+        "sha256": "2d1f29106922b872871a28ad69b2e55e662c7bad02db7a7be50ae22acc69c930"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/sourcetree_6.md",
+        "inline": true,
+        "body": "**To undo the last commit**, right-click on the commit just before it, and choose `Reset current branch to this commit`.\n\nIn the next dialog, choose the mode `Mixed - keep working copy but reset index` option. This will make the offending commit disappear but will keep the changes that you included in that commit intact.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/commit/images/sourcetree_9.png\" />\n\nIf you use the `Soft - ...` mode instead, the last commit will be undone as before, but the changes included in that commit will stay in the staging area.\n\n**To delete the last commit entirely** (i.e., undo the commit and also discard the changes included in that commit), do as above but choose the `Hard - ...` mode instead.\n\n**To undo/delete last n commits**, right-click on the commit just before the last n commits, and do as above.\n",
+        "sha256": "8d77b5a88446dbe03a99fcd8b200b4be285909651b3709844c76472c6ccbd266"
+      },
+      {
+        "chapter": "gitAndGithub/commit/text.md",
+        "path": "gitAndGithub/commit/cli_6.md",
+        "inline": true,
+        "body": "**To undo the last commit**, but keep the changes in the staging area, use the following command.\n\n```{.no-line-numbers}\n$ git reset --soft HEAD~1\n```\n\nTo undo the last commit, and remove the changes from the staging area (but not discard the changes), used `--mixed` instead of `--soft`.\n\n```{.no-line-numbers highlight-lines=\"1['--mixed']\"}\n$ git reset --mixed HEAD~1\n```\n\n**To delete the last commit entirely** (i.e., undo the commit and also discard the changes included in that commit), do as above but use the `--hard` flag instead (i.e., do a hard reset).\n\n```{.no-line-numbers highlight-lines=\"1['--hard']\"}\n$ git reset --hard HEAD~1\n```\n\n**To undo/delete last n commits**: `HEAD~1` is used to tell Git you are targeting the commit one position before the latest commit -- in this case the target commit is the one we want to reset to, not the one we want to undo (as the command used is `reset`). To undo/delete two last commits, you can use `HEAD~2`, and so on.\n",
+        "sha256": "497d897e8ea7cc138ba2e92f4869d629a0c4190222256f1da02ea745e6e8dfd2"
+      },
+      {
+        "chapter": "gitAndGithub/ignore/text.md",
+        "path": "gitAndGithub/ignore/sourcetree.md",
+        "inline": true,
+        "body": "The file should be currently listed under `Unstaged files`. Right-click it and choose `Ignore…`. Choose `Ignore exact filename(s)` and click `OK`.\n\nObserve that a file named `.gitignore` has been created in the working directory root and has the following line in it.\n\n```{heading=\".gitignore\"}\ntemp.txt\n```\n",
+        "sha256": "b4820cc46effd5e12a331c5399cf71ab3023bedbd17a43f85fd51ec3b0dd92be"
+      },
+      {
+        "chapter": "gitAndGithub/ignore/text.md",
+        "path": "gitAndGithub/ignore/cli.md",
+        "inline": true,
+        "body": "Create a file named `.gitignore` in the working directory root and add the following line in it.\n\n```{.no-line-numbers heading=\".gitignore\"}\ntemp.txt\n```\n",
+        "sha256": "7afaa909297a298f25a0884557fdc1bd72da43b7c2b135f53967120b884d7113"
+      },
+      {
+        "chapter": "gitAndGithub/tag/text.md",
+        "path": "gitAndGithub/tag/sourcetree.md",
+        "inline": true,
+        "body": "Right-click on the commit (in the graphical revision graph) you want to tag and choose `Tag…`.\n\nSpecify the tag name e.g. `v1.0` and click `Add Tag`.\n\nThe added tag will appear in the revision graph view.\n\n<pic eager src=\"images/sourcetree_1.png\" height=\"70\" />\n<p/>\n",
+        "sha256": "46b10d9375fb04bde3bf31c8e2f21e1c21e29c71b8843e6c09d34f5b935dd919"
+      },
+      {
+        "chapter": "gitAndGithub/tag/text.md",
+        "path": "gitAndGithub/tag/cli.md",
+        "inline": true,
+        "body": "To add a tag to the current commit as `v1.0`:\n\n```{.no-line-numbers}\n$ git tag v1.0\n```\n\nTo view tags:\n```{.no-line-numbers}\n$ git tag\n```\n\nTo learn how to add a tag to a past commit, go to the [‘Git Basics – Tagging’ page of the git-scm book](https://git-scm.com/book/en/v2/Git-Basics-Tagging) and refer the ‘Tagging Later’ section.\n",
+        "sha256": "8ed773835b5dda0c37f9315cc8f1219f15119dee7c50428ddc7b5702f78f3b17"
+      },
+      {
+        "chapter": "gitAndGithub/diff/text.md",
+        "path": "gitAndGithub/diff/sourcetree_1.md",
+        "inline": true,
+        "body": "To see which files changed in a commit, click on the commit. To see what changed in a specific file in that commit, click on the file name.\n\n<pic eager src=\"images/sourcetree_1.png\" height=\"220\" />\n<p/>\n",
+        "sha256": "0f0c2f226a7c28490a6de0ae0e71d56b2cab21d8e353c02c3a649aafef777b62"
+      },
+      {
+        "chapter": "gitAndGithub/diff/text.md",
+        "path": "gitAndGithub/diff/cli_1.md",
+        "inline": true,
+        "body": "```{.no-line-numbers}\n$ git show < part-of-commit-hash >\n```\nExample:\n```{.no-line-numbers}\n$ git show 5bc0e306\n```\n{{ icon_output }}\n```diff\ncommit 5bc0e30635a754908dbdd3d2d833756cc4b52ef3\nAuthor: … < … >\nDate:   Sat Jul 8 16:50:27 2017 +0800\n\n    fruits.txt: replace banana with berries\n\ndiff --git a/fruits.txt b/fruits.txt\nindex 15b57f7..17f4528 100644\n--- a/fruits.txt\n+++ b/fruits.txt\n@@ -1,3 +1,3 @@\n apples\n-bananas\n+berries\n cherries\n```\n",
+        "sha256": "b2c4ee5134d72434f3e0ee56d904f38ffe3fb4aae116061ac0e5f5f158a71785"
+      },
+      {
+        "chapter": "gitAndGithub/diff/text.md",
+        "path": "gitAndGithub/diff/sourcetree_2.md",
+        "inline": true,
+        "body": "Select the two points you want to compare using <kbd>Ctrl</kbd>+`Click`. The differences between the two selected versions will show up in the bottom half of Sourcetree, as shown in the screenshot below.\n\n<pic eager src=\"images/sourcetree_2.png\" height=\"200\" />\n<p/>\n\nThe same method can be used to compare the current state of the working directory (which might have uncommitted changes) to a point in the history.\n\n<pic eager src=\"images/sourcetree_3.png\" height=\"100\" />\n<p/>\n",
+        "sha256": "c6482d75191e7bafac03e776d242eb3925633748c703292c64a0a17073489219"
+      },
+      {
+        "chapter": "gitAndGithub/diff/text.md",
+        "path": "gitAndGithub/diff/cli_2.md",
+        "inline": true,
+        "body": "The `diff` command can be used to view the differences between two points of the history.\n\n* `git diff`: shows the changes (uncommitted) since the last commit.\n* `git diff 0023cdd..fcd6199`: shows the changes between the points indicated by commit hashes.<br>\n  {{ icon_tip }} Note that when using a commit hash in a Git command, you can use only the first few characters (e.g., first 7-10 chars) as that's usually enough for Git to locate the commit.\n* `git diff v1.0..HEAD`: shows changes that happened from the commit tagged as `v1.0` to the most recent commit.\n\n<panel header=\"{{ icon_resource }} Resources\" expanded>\n\n* [Git-Tower Tutorial: Inspecting Changes with Diffs](https://www.git-tower.com/learn/git/ebook/en/command-line/advanced-topics/diffs)\n* [How to view the next page of a `git` command result](https://stackoverflow.com/questions/8640838/how-do-i-navigate-in-the-results-of-diff)\n\n</panel>\n",
+        "sha256": "2701c107ccddf2df870f0eee1001519a066505e44f42944bc03fe22fdd7b39ad"
+      },
+      {
+        "chapter": "gitAndGithub/checkout/text.md",
+        "path": "gitAndGithub/checkout/sourcetree_1.md",
+        "inline": true,
+        "body": "Double-click the commit you want to load to the working directory, or right-click on that commit and choose `Checkout...`.\n\nClick `OK` to the warning about ‘detached HEAD’ (similar to below).\n\n<pic eager src=\"images/warning.png\" height=\"140\" />\n<p/>\n\nThe specified version is now loaded to the working folder, as indicated by the `HEAD` label. `HEAD` is a reference to the currently checked out commit.\n\n<pic eager src=\"images/sourcetree_4.png\" height=\"100\" />\n<p/>\n\n<div id=\"checkout-before-ignore\">\n\nIf you checkout a commit that comes before the commit in which you added the `.gitignore` file, Git will now show ignored files as ‘unstaged modifications’ because at <tooltip content=\"the point of time at which the currently checked out commit was created\">that point</tooltip> Git hasn’t been told to ignore those files.\n</div>\n\n<pic eager src=\"images/sourcetree_5.png\" height=\"260\" />\n<p/>\n\nTo go back to the latest commit, double-click it.\n",
+        "sha256": "85eaa0f14ebbd42e61e56f2d33ef725af01d3959125b3700ebe0f2421272da74"
+      },
+      {
+        "chapter": "gitAndGithub/checkout/text.md",
+        "path": "gitAndGithub/checkout/cli_1.md",
+        "inline": true,
+        "body": "Use the `checkout <commit-identifier>` command to change the working directory to the state it was in at a specific past commit.\n\n* `git checkout v1.0`: loads the state as at commit tagged `v1.0`\n* `git checkout 0023cdd`: loads the state as at commit with the hash `0023cdd`\n* `git checkout HEAD~2`: loads the state that is 2 commits behind the most recent commit\n\nFor now, you can ignore the warning about ‘detached HEAD’.\n\n<include src=\"sourcetree_1.md#checkout-before-ignore\" />\n",
+        "sha256": "d2b64da64967f906a36ade44695008506ec9c9d09101713fb3c8a3eb742726d0"
+      },
+      {
+        "chapter": "gitAndGithub/stash/text.md",
+        "path": "gitAndGithub/stash/sourcetree_1.md",
+        "inline": true,
+        "body": "Follow [this article from Sourcetree creators](https://confluence.atlassian.com/sourcetreekb/stash-a-file-with-sourcetree-785332122.html). %%Note that the GUI shown in the article is slightly outdated but you should be able to map it to the current GUI.%%\n",
+        "sha256": "00fbe8e3a99533abbe2670c782fc173db947d14144cad4c308b74032b6b26e71"
+      },
+      {
+        "chapter": "gitAndGithub/stash/text.md",
+        "path": "gitAndGithub/stash/cli_1.md",
+        "inline": true,
+        "body": "Follow [this article from Atlassian](https://www.atlassian.com/git/tutorials/git-stash).\n",
+        "sha256": "e2e3fc4828e03df00797a9e2abfdd181d4f577de781ff3248e375b72b3cf5a88"
+      },
+      {
+        "chapter": "gitAndGithub/clone/text.md",
+        "path": "gitAndGithub/clone/sourcetree.md",
+        "inline": true,
+        "body": "`File` → `Clone / New…` and provide the URL of the repo and the destination directory.\n\n\n",
+        "sha256": "2968004faef7d4469404c3fd18153ea05c5a189f86d98e2df3e945bd6e64ccfa"
+      },
+      {
+        "chapter": "gitAndGithub/clone/text.md",
+        "path": "gitAndGithub/clone/cli.md",
+        "inline": true,
+        "body": "You can use the `clone` command to clone a repo.\n\nFollow the instructions given [here](https://help.github.com/articles/cloning-a-repository/).\n",
+        "sha256": "ff0130f9ed1111def512777d980465b6af2133d8142a5c7706145068317892a8"
+      },
+      {
+        "chapter": "gitAndGithub/pull/text.md",
+        "path": "gitAndGithub/pull/sourcetree_1.md",
+        "inline": true,
+        "body": "Right-click the target commit (i.e. the commit that is 2 commits behind the tip) and choose `Reset current branch to this commit`.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/pull/images/rightClickOnTargetCommit.png\" height=\"100\" />\n<p/>\n\nChoose the `Hard - …` option and click `OK`.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/pull/images/sourcetree_1.png\" height=\"120\" />\n<p/>\n\nThis is what you will see.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/pull/images/sourcetree_2.png\" height=\"150\" />\n<p/>\n\nNote the following (cross-refer the screenshot above):\n\n* Arrow marked as `a`: The local repo is now at this commit, marked by the `master` label.<br>\n* Arrow marked as `b`: The `origin/master` label shows what is the latest commit in the `master` branch in the remote repo. `origin` is the default name given to the upstream repo you cloned from. You can ignore the `origin/HEAD` label for now.\n",
+        "sha256": "d684a9a017d5bbdc5ee8499c148a53e055fb78cd823b67049817e4e0249310b3"
+      },
+      {
+        "chapter": "gitAndGithub/pull/text.md",
+        "path": "gitAndGithub/pull/cli_1.md",
+        "inline": true,
+        "body": "Use the `reset` command to delete commits at the tip of the revision history.\n\n```{.no-line-numbers}\n$ git reset --hard HEAD~2\n```\n\nMore info on the `git reset` command can be found [here](https://git-scm.com/docs/git-reset).\n",
+        "sha256": "b04931b12af293a51b82d6c0c75afbecf6ff8240b7aea698043a56b9f622ef5b"
+      },
+      {
+        "chapter": "gitAndGithub/pull/text.md",
+        "path": "gitAndGithub/pull/sourcetree_2.md",
+        "inline": true,
+        "body": "Click the `Pull` button in the main menu, choose `origin` and `master` in the next dialog, and click `OK`.\n\n<pic eager src=\"images/sourcetree_3.png\" height=\"160\" />\n<p/>\n\nNow you should see something like this where `master` and `origin/master` are both pointing the same commit.\n\n<pic eager src=\"images/sourcetree_4.png\" height=\"100\" />\n<p/>\n",
+        "sha256": "44720ee3844b1801356e054e1d9ef1c8bb35632bda909c54e08db6e193538ae5"
+      },
+      {
+        "chapter": "gitAndGithub/pull/text.md",
+        "path": "gitAndGithub/pull/cli_2.md",
+        "inline": true,
+        "body": "```{.no-line-numbers}\n$ git pull origin\n```\n",
+        "sha256": "d92306c2af17cadf6009f051baa6e3926b88656d907928052a4fa3dbe90f6a00"
+      },
+      {
+        "chapter": "gitAndGithub/pull/text.md",
+        "path": "gitAndGithub/pull/sourcetree_3.md",
+        "inline": true,
+        "body": "1. Open the local repo in Sourcetree. Suggested: Use your local clone of the `samplerepo-things` repo.\n\n1. Choose `Repository` → `Repository Settings` menu option.\n\n1. Add a new _remote_ to the repo with the following values.\n\n   <pic eager src=\"images/fillRemoteInfoForSourceTree.png\" width=\"450\" />\n\n   * `Remote name`: the name you want to assign to the remote repo e.g., `upstream1`\n   * `URL/path`: the URL of your repo (ending in `.git`) that. Suggested: `https://github.com/se-edu/samplerepo-things-2.git` ([`samplerepo-things-2`](https://github.com/se-edu/samplerepo-things-2) is another repo that has a shared history with `samplerepo-things`)\n   * `Username`: your GitHub username<br><br>\n\n1. Now, you can fetch or pull (pulling will fetch the branch _and_ merge the new code to the current branch) from the added repo as you did before ==but choose the remote name of the repo you want to pull from== (instead of `origin`):<br>\n   Click the `Fetch` button or the `Pull` button first.<br>\n   <pic eager src=\"images/sourcetree_3.png\" height=\"160\" />\n   <p/>\n\n   <box type=\"tip\" seamless>\n\n   If the `Remote branch to pull` dropdown is empty, click the `Refresh` button on its right.\n   </box>\n\n1. If the pull from the `samplerepo-things-2` was successful, you should have received one more commit into your local repo.\n",
+        "sha256": "9265fa2aefe431643742ec2cc202aaaf3df60d95f79ccee2cd3ef623246b0351"
+      },
+      {
+        "chapter": "gitAndGithub/pull/text.md",
+        "path": "gitAndGithub/pull/cli_3.md",
+        "inline": true,
+        "body": "1. Navigate to the folder containing the local repo.\n\n1. Set the new remote repo as a _remote_ of the local repo.<br>\n   command: `git remote add {remote_name} {remote_repo_url}`<br>\n   e.g., `git remote add upstream1 https://github.com/johndoe/foobar.git`\n\n1. Now you can fetch or pull (pulling will fetch the branch _and_ merge the new code to the current branch) from the new remote.<br>\n   e.g., `git fetch upstream1 master` followed by `git merge upstream1/master`, or,<br>\n   `git pull upstream1 master`\n",
+        "sha256": "dcc8e3ed896c527bd5954163c1eb272ef71bd2fed591b649c269b8e443412975"
+      },
+      {
+        "chapter": "gitAndGithub/push/text.md",
+        "path": "gitAndGithub/push/sourcetree_1.md",
+        "inline": true,
+        "body": "Click the `Push` button on the main menu, ensure the settings are as follows in the next dialog, and click the `Push` button on the dialog.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/push/images/sourcetree_1.png\" height=\"150\" />\n<p/>\n",
+        "sha256": "ef404c63eb7986eb000dd3a0ac2271f6bb0a53a52e62806fb6b4e21a7a603d34"
+      },
+      {
+        "chapter": "gitAndGithub/push/text.md",
+        "path": "gitAndGithub/push/cli_1.md",
+        "inline": true,
+        "body": "Use the command `git push origin master`. Enter your Github username and password when prompted.\n\n",
+        "sha256": "bf4ffbc1266eadf7bb9a125438ac1cd8816907cd58032737a88593500b36b383"
+      },
+      {
+        "chapter": "gitAndGithub/push/text.md",
+        "path": "gitAndGithub/push/sourcetree_2.md",
+        "inline": true,
+        "body": "Push similar to before, but ensure the `[ ] Push all tags` option in the push dialog is ticked as well.\n<br>\n<pic eager src=\"images/pushTags.png\" width=\"500\" />\n",
+        "sha256": "915d74e6e0eb59c8cba4667cc6d59e679452a3548bd0699a5ab932d251e165fa"
+      },
+      {
+        "chapter": "gitAndGithub/push/text.md",
+        "path": "gitAndGithub/push/cli_2.md",
+        "inline": true,
+        "body": "A normal push does not include tags. After pushing the commits (as before), push tags to the repo as well:\n\nTo push a specific tag:\n```{.no-line-numbers}\n$ git push origin v1.0b\n```\n\nTo push all tags:\n```{.no-line-numbers}\n$ git push origin --tags\n```\n\n",
+        "sha256": "10ddfa01ad13e35b9b0df275fe7c89bda12f19a1b191a9bda3ab7a7de67c6ac9"
+      },
+      {
+        "chapter": "gitAndGithub/push/text.md",
+        "path": "gitAndGithub/push/sourcetree_3.md",
+        "inline": true,
+        "body": "Push your repo to the new remote the usual way, but select the name of target remote instead of `origin` and remember to select the `Track` checkbox.<br>\n<pic eager src=\"{{baseUrl}}/gitAndGithub/push/images/pushToRemote.png\" width=\"470\" />\n",
+        "sha256": "b0c8991eb872471dec103ea73bc0b9c541215165420607f23f1bd38c28641450"
+      },
+      {
+        "chapter": "gitAndGithub/push/text.md",
+        "path": "gitAndGithub/push/cli_3.md",
+        "inline": true,
+        "body": "Push to the new remote the usual way  e.g., `git push upstream1 master` (assuming you gave the name `upstream1` to the remote).\n",
+        "sha256": "cf25b2795fec1259e6d0fdb72d2738ac08108d4e99d6fe190977e8fbfddba3bc"
+      },
+      {
+        "chapter": "gitAndGithub/push/text.md",
+        "path": "gitAndGithub/push/sourcetree_4.md",
+        "inline": true,
+        "body": "<pic eager src=\"{{baseUrl}}/gitAndGithub/push/images/pushToRemote.png\" width=\"470\" />\n",
+        "sha256": "ad2aa15a3d3d7a7810d8382efe2af32402ca7ad95056ad9e00ffe39234a55036"
+      },
+      {
+        "chapter": "gitAndGithub/push/text.md",
+        "path": "gitAndGithub/push/cli_4.md",
+        "inline": true,
+        "body": "Push each branch to the new remote the usual way ==but use the `-u` flag== to inform Git that you wish to <tooltip content=\"i.e., remember which branch in the remote repo corresponds to which branch in the local repo\">track</tooltip> the branch.<br>\n   e.g., `git push -u origin master`\n",
+        "sha256": "dd2dbc0a1481af9d3e41fcc08906ea97a37ff8a7b06c24b37783c205ba11891d"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/sourcetree_0.md",
+        "inline": true,
+        "body": "<pic eager src=\"{{baseUrl}}/gitAndGithub/branch/images/onMasterBranch.png\" height=\"120\" />\n<p/>\n\n",
+        "sha256": "61e921f0aa85ff471ae99c67f4d08ae034e03acd1c430b3866150d6fe0d50082"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/cli_0.md",
+        "inline": true,
+        "body": "```{.no-line-numbers}\n$ git status\n```\n\n{{ icon_output }}\n\n```{.no-line-numbers}\non branch master\n```\n",
+        "sha256": "e7b16813737dad1abe149f63c1e6fe37460cc3e2368ef373ba0de97038686076"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/sourcetree_1.md",
+        "inline": true,
+        "body": "Click on the `Branch` button on the main menu. In the next dialog, enter the branch name and click `Create Branch`.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/branch/images/sourcetree_1.png\" height=\"150\" />\n<p/>\n\nNote how the `feature1` is indicated as the current branch (reason: Sourcetree automatically switches to the new branch when you create a new branch).\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/branch/images/sourcetree_2.png\" height=\"150\" />\n<p/>\n",
+        "sha256": "802bc15fd3cb657058c01c0307433b9f52367539d226ef33efee7fc713d7d8b7"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/cli_1.md",
+        "inline": true,
+        "body": "You can use the `branch` command to create a new branch and the `checkout` command to switch to a specific branch.\n\n```{.no-line-numbers}\n$ git branch feature1\n$ git checkout feature1\n```\n\nOne-step shortcut to create a branch and switch to it at the same time:\n\n```{.no-line-numbers}\n$ git checkout –b feature1\n```\n<box type=\"info\" header=\"The new `switch` command\" seamless>\n\nGit recently introduced a [`switch` command](https://git-scm.com/docs/git-switch) that you can use instead of the `checkout` command given above.\n\nTo create a new branch and switch to it:\n```{.no-line-numbers highlight-lines=\"2['switch']\"}\n$ git branch feature1\n$ git switch feature1\n```\nOne-step shortcut:\n\n```{.no-line-numbers highlight-lines=\"1['switch –c']\"}\n$ git switch –c feature1\n```\n</box>\n",
+        "sha256": "c73fc68b949da9156c369cea44f59741a7306148e1489ad0d555b0c5fa9e6659"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/sourcetree_2.md",
+        "inline": true,
+        "body": "Double-click the `master` branch.\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/branch/images/sourcetree_3.png\" height=\"150\" />\n<p/>\n\n<box type=\"info\" header=\"Revisiting `master` vs `origin/master`\" seamless>\n\nIn the screenshot above, you see a `master` label and a `origin/master` label for the same commit. The former identifies the <tooltip content=\"i.e., the most recent commit on the branch\">tip</tooltip> of the local `master` branch while the latter identifies the tip of the `master` branch at the remote repo named `origin`. The fact that both labels point to the same commit means the local `master` branch and its remote counterpart are <tooltip content=\"neither one has commits the other one doesn't\">in sync</tooltip> with each other.\nSimilarly, `origin/HEAD` label appearing against the same commit indicates that <tooltip content=\"`HEAD` label indicates the currently checked-out branch's latest commit\">the `HEAD` label</tooltip> of the remote repo is pointing to this commit as well.\n\n</box>\n",
+        "sha256": "669d9e79a1f03998010cc10b6c81532b43216a93c13106ddd6b3588df879181c"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/cli_2.md",
+        "inline": true,
+        "body": "```{.no-line-numbers}\n$ git checkout master\n```\n",
+        "sha256": "3a18c5a9dd41015c41aeda3443837d89d66cf714c3ceeb8a21ff5f1fc7131cb9"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/sourcetree_3.md",
+        "inline": true,
+        "body": "Right-click on the `master` branch and choose `merge master into the current branch`. Click `OK` in the next dialog.\n",
+        "sha256": "1a6aa7b5b0ca4fb1066a86b148610c2854ee266ad16ff3b2258ae94595d8c7bf"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/cli_3.md",
+        "inline": true,
+        "body": "```{.no-line-numbers}\n$ git merge master\n```\n",
+        "sha256": "03a9b29e6a5319869960de30f6c264d43a134ee4a397b1ec04601d04829d0761"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/sourcetree_4.md",
+        "inline": true,
+        "body": ":fab-windows: Windows: Tick the box shown below when you merge a branch:\n\n<pic eager src=\"{{baseUrl}}/gitAndGithub/branch/images/mergeBranchDialog.png\" height=\"150\" />\n<p/>\n\n:fab-apple: Mac:\n\n1. Go to Sourcetree `Settings`.\n1. Navigate to the `Git` section.\n1. Tick the box `Do not fast-forward when merging, always create commit`.\n",
+        "sha256": "eb70cd578dba970874667d040d06143d3f75a44f6477b6fcf38b343abb60d826"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/cli_4.md",
+        "inline": true,
+        "body": "Use the `--no-ff` switch (short for _no fast forward_):\n\n```{.no-line-numbers}\n$ git merge --no-ff add-countries\n```\n\n",
+        "sha256": "f4841b613bdaf4e89302e8e57d47b7a5445b33ce37abe0556a107aec6305c7f8"
+      },
+      {
+        "chapter": "gitAndGithub/remoteBranches/text.md",
+        "path": "gitAndGithub/remoteBranches/sourcetree_1.md",
+        "inline": true,
+        "body": "\n1. Click on `Push` button, which opens up the Push dialog.\n1. Choose the remote that you wish to push the branch (assuming you've added that repo to your Sourcetree already).\n1. Select the branch(es) you want to push -- in this case, `add-intro`.<br>\n   Ensure the `Track?` checkbox is ticked for the selected branch(es).\n1. Click `Push`.\n\n<pic eager src=\"images/pushBranchToFork.png\" height=\"300\" />\n<p/>\n\n\n",
+        "sha256": "df22f9d01db979cac23061da2a40cc6aa014fe0e3bb833068722c09e15ab9c78"
+      },
+      {
+        "chapter": "gitAndGithub/remoteBranches/text.md",
+        "path": "gitAndGithub/remoteBranches/cli_1.md",
+        "inline": true,
+        "body": "```{.no-line-numbers}\n$ git push -u origin add-intro\n```\n\nThe `-u` (or `--set-upstream`) flag tells Git that you wish the local branch to 'track' the remote branch that will be created as a result of this push.\n\n{{ icon_resource }} See [git-scm.com/docs/git-push](https://git-scm.com/docs/git-push) for details of the `push` command.\n",
+        "sha256": "37f11f6612cbd1bda281e4a239946200e167d54e6d5736d4f2c1d9e3314ce945"
+      },
+      {
+        "chapter": "gitAndGithub/remoteBranches/text.md",
+        "path": "gitAndGithub/remoteBranches/sourcetree_2.md",
+        "inline": true,
+        "body": "\n**1. Check the list of remote branches** by expanding the `REMOTES` menu on the left edge of Sourcetree. If the branch you expected to find is missing, you can click the `Fetch` button (in the top toolbar) to refresh the information shown under remotes.\n\n<pic eager src=\"images/listRemoteBranches.png\" />\n<p/>\n\n**2. Double-click the branch name** (e.g., `tweak-requirements` branch in the `myfork` remote), which should open the checkout dialog shown below.\n\n<pic eager src=\"images/checkoutBranchDialog.png\" />\n<p/>\n\n**3. Go with the default settings** (shown above) should be fine. Once you click `OK`, the branch will appear in your local repo. Furthermore, that repo will switch to that branch, and the local branch will <tooltip content=\"i.e., will be linked to\">track</tooltip> the remote branch as well.\n",
+        "sha256": "f9c7b6432d38258c4023c45bd9193e29d7203ce9cbfd27aaaf51e35fd3a1fc4d"
+      },
+      {
+        "chapter": "gitAndGithub/remoteBranches/text.md",
+        "path": "gitAndGithub/remoteBranches/cli_2.md",
+        "inline": true,
+        "body": "**1. Fetch details from the remote.** e.g., if the remote is named `myfork`\n\n```{.no-line-numbers}\n$ git fetch myfork\n```\n\n**2. List the branches** to see the name of the branch you want to pull.\n\n```{.no-line-numbers}\n$ git branch -a\n```\n{{ icon_output }}\n```{.no-line-numbers}\nmaster\nremotes/myfork/master\nremotes/myfork/branch1\n```\n`-a` flag tells Git to list both local and remote branches.\n\n**3. Create a matching local branch and switch to it.**\n```{.no-line-numbers}\n$ git switch -c branch1 myfork/branch1\n```\n{{ icon_output }}\n```{.no-line-numbers}\nSwitched to a new branch 'branch1'\nbranch 'branch1' set up to track 'myfork/branch1'.\n```\n`-c` flag tells Git to create a new local branch.\n",
+        "sha256": "0900efaecaa780166a32505d04b238eb58db2867f842e299da59b1fc347fab37"
+      },
+      {
+        "chapter": "gitAndGithub/remoteBranches/text.md",
+        "path": "gitAndGithub/remoteBranches/sourcetree_3.md",
+        "inline": true,
+        "body": "\nSimilar to how you pushed a new branch (in [A]):\n\n<pic eager src=\"images/pushBranchToFork.png\" height=\"300\" />\n<p/>\n\n\n",
+        "sha256": "e9261cb2257eb12489bdea825e6f0547e2d739a6b988fce28c0a65de66c9b9eb"
+      },
+      {
+        "chapter": "gitAndGithub/remoteBranches/text.md",
+        "path": "gitAndGithub/remoteBranches/cli_3.md",
+        "inline": true,
+        "body": "Similar to [A] above, but omit the `-u` flag. e.g.,\n\n```{.no-line-numbers}\n$ git push origin add-intro\n```\n",
+        "sha256": "64c92e88cead051d612552e11771eaf5ae5dc5d3f8d5b9707f527f032fc908d6"
+      },
+      {
+        "chapter": "gitAndGithub/remoteBranches/text.md",
+        "path": "gitAndGithub/remoteBranches/sourcetree_4.md",
+        "inline": true,
+        "body": "\n**1. Switch to the branch you want to update** by double-clicking the branch name. e.g.,\n\n<pic eager src=\"../branch/images/sourcetree_3.png\" />\n<p/>\n\n**2. Pull the updated in the remote branch to the local branch** by right-clicking on the branch name (in the same place as above), and choosing `Pull <remote>/<branch> (tracked)` e.g., `Pull myfork/add-intro (tracked)`.\n",
+        "sha256": "7c8ebf7fd98270064987526cf8ee84cd4514c565beb160b9ebb789ede0f1ceb5"
+      },
+      {
+        "chapter": "gitAndGithub/remoteBranches/text.md",
+        "path": "gitAndGithub/remoteBranches/cli_4.md",
+        "inline": true,
+        "body": "**1. Switch to the branch you want to update** using `git checkout <branch>` e.g.,\n\n```{.no-line-numbers}\n$ git checkout branch1\n```\n\n**2. Pull the updated in the remote branch to the local branch**, using `git pull <remote> <branch>` e.g.,\n\n```{.no-line-numbers}\n$ git pull origin branch1\n```\n",
+        "sha256": "4a2d173e6debb0b71502b1e34499daae5122504679325dc2b0dd9eebca102683"
+      },
+      {
+        "chapter": "gitAndGithub/createPRs/text.md",
+        "path": "gitAndGithub/createPRs/resources.md",
+        "body": "* [GitHub's own documentation on creating a PR](https://help.github.com/articles/creating-a-pull-request/)\n",
+        "sha256": "bd7b69e5ef92358d11971c7331090fe7167be21614854f7d8eea9b6df3ec920b"
+      },
+      {
+        "chapter": "gitAndGithub/reviewPRs/text.md",
+        "path": "gitAndGithub/reviewPRs/resources.md",
+        "body": "* [GitHub help on how to review PRs](https://help.github.com/en/articles/about-pull-request-reviews)\n* [_Best practices for reviewing PRs_ @SE-EDU/guides](https://se-education.org/guides/guidelines/PRs-reviewing.html).\n\n",
+        "sha256": "353b60bd406951b343f6598219e60d3aa796087500065f2a6c3d33657b240197"
+      },
+      {
+        "chapter": "principles/singleResponsibilityPrinciple/text.md",
+        "path": "principles/singleResponsibilityPrinciple/resources.md",
+        "body": "* [An explanation of the SRP](http://www.oodesign.com/single-responsibility-principle.html) from www.oodesign.com\n* [Another explanation (more detailed)](http://code.tutsplus.com/tutorials/solid-part-1-the-single-responsibility-principle--net-36074)\n  by Patkos Csaba\n* [A book chapter on SRP](https://drive.google.com/file/d/0ByOwmqah_nuGNHEtcU5OekdDMkk/view) written by the father of the principle itself, Robert C Martin\n\n",
+        "sha256": "09c5d64980d0ec2e1ae37fbb64c8d34df961f0649c3cdda0a98952865a650956"
+      },
+      {
+        "chapter": "principles/yagniPrinciple/text.md",
+        "path": "principles/yagniPrinciple/resources.md",
+        "body": "* [**Yagni**](https://martinfowler.com/bliki/Yagni.html) -- A detailed article explaining YAGNI, written by Martin Fowler.\n",
+        "sha256": "6ca7a189dead48a6569df9312ce4ee377a377647b0ff2c9f1b41ce890a64498c"
+      },
+      {
+        "chapter": "cppToJava/dataTypes/primitiveTypes/text.md",
+        "path": "cppToJava/dataTypes/primitiveTypes/resources.md",
+        "body": "* [Oracle's tutorial on primitive data types]({{ java_tutorial }}/java/nutsandbolts/datatypes.html)\n* [A tutorial on primitive data types](https://beginnersbook.com/2017/08/data-types-in-java/) %%by beginnersbook.com%%\n",
+        "sha256": "fba9d407c9769a66329d71eef6d7869d89ab4cf1d13f95335bd81678d60303b2"
+      },
+      {
+        "chapter": "cppToJava/dataTypes/variables/text.md",
+        "path": "cppToJava/dataTypes/variables/resources.md",
+        "body": "* [Oracle's tutorial on variables]({{ java_tutorial }}/java/nutsandbolts/variables.html)\n* [A tutorial on variables](https://www.tutorialspoint.com/java/java_variable_types.htm) %%by tutorialspoint.com%%\n",
+        "sha256": "04492326a8ded1ab68b07ae11494cd0eb5c8679dbb62f1404a5bdcab55703a89"
+      },
+      {
+        "chapter": "cppToJava/dataTypes/operators/text.md",
+        "path": "cppToJava/dataTypes/operators/resources.md",
+        "body": "* Oracle's tutorial on operators: [part 1]({{ java_tutorial }}/java/nutsandbolts/op1.html), [part 2]({{ java_tutorial }}/java/nutsandbolts/op2.html)\n* [A tutorial on operators](https://www.tutorialspoint.com/java/java_basic_operators.htm) %%by tutorialspoint.com%%\n",
+        "sha256": "362eb0e8773d5af7b38b827b219912f508eed3980d37afe8a8c9d824d0c40461"
+      },
+      {
+        "chapter": "cppToJava/dataTypes/arrays/text.md",
+        "path": "cppToJava/dataTypes/arrays/resources.md",
+        "body": "* [Oracle's tutorial on Arrays]({{ java_tutorial }}/java/nutsandbolts/arrays.html)\n* [A tutorial on Arrays](https://www.tutorialspoint.com/java/java_arrays.htm) %%by tutorialspoint.com%%\n* [:fab-youtube: A video tutorial on Arrays](https://www.youtube.com/watch?v=L06uGnF4IpY) %%by thenewboston%%\n",
+        "sha256": "8c04cdbf8d428f23afb504486aa28d1d4f2f2eb37364737f541dbecf9d548ede"
+      },
+      {
+        "chapter": "cppToJava/controlFlow/branching/text.md",
+        "path": "cppToJava/controlFlow/branching/resources.md",
+        "body": "* Oracle's tutorials on [[if-else]({{ java_tutorial }}/java/nutsandbolts/if.html)][[switch]({{ java_tutorial }}/java/nutsandbolts/switch.html)]\n",
+        "sha256": "42d934cb09459dcf6426e3ea616c400381a5228dff7322ebe4da7f0aec4df2b4"
+      },
+      {
+        "chapter": "cppToJava/controlFlow/methods/text.md",
+        "path": "cppToJava/controlFlow/methods/resources.md",
+        "body": "* Oracle's tutorials on [[methods]({{ java_tutorial }}/java/javaOO/methods.html)][[parameters]({{ java_tutorial }}/java/javaOO/arguments.html)]\n* [Method Overloading in Java](https://www.javatpoint.com/method-overloading-in-java) a tutorial from javapoint.com. Also mentions the topic of a related topic ==_type promotion_==.",
+        "sha256": "6d52554b9196717ff7b858b2eaeb2234dab00045a3b52807f5e981e42b2455bf"
+      },
+      {
+        "chapter": "cppToJava/controlFlow/loops/text.md",
+        "path": "cppToJava/controlFlow/loops/resources.md",
+        "body": "* Oracle's tutorials on [[while]({{ java_tutorial }}/java/nutsandbolts/while.html)][[for]({{ java_tutorial }}/java/nutsandbolts/for.html)][[break/continue]({{ java_tutorial }}/java/nutsandbolts/branch.html)]\n",
+        "sha256": "b49d17b7da636f36f77ec292e752a9f2c409b30476ac7f6ccb09b3338850e39e"
+      },
+      {
+        "chapter": "cppToJava/usefulClasses/stringClass/text.md",
+        "path": "cppToJava/usefulClasses/stringClass/resources.md",
+        "body": "* [`String` API]({{ java_api }}/java/lang/String.html)\n* [Oracle's tutorial on string formatting]({{ java_tutorial }}/essential/io/formatting.html)\n",
+        "sha256": "005ecc8be046f728e339d5f49cd3650fe4369185f4209a5485bbb90d076cb851"
+      },
+      {
+        "chapter": "cppToJava/inheritance/basic/text.md",
+        "path": "cppToJava/inheritance/basic/resources.md",
+        "body": "<panel type=\"seamless\" header=\"{{ icon_video }} A very beginner-friendly video about implementing Java inheritance.\">\n\n@[youtube](9JpNY-XAseg)\n\n</panel>\n\n* [Java - Overriding](https://www.tutorialspoint.com/java/java_overriding.htm) -- a tutorial by tutorialspoint.com",
+        "sha256": "c8e3b273e4017c20c4534739dc340e275e2c525092f3927fc1c66b4893848df1"
+      },
+      {
+        "chapter": "cppToJava/inheritance/polymorphism/text.md",
+        "path": "cppToJava/inheritance/polymorphism/resources.md",
+        "body": "* [Oracle’s Java Tutorials: Polymorphism]({{ java_tutorial }}/java/IandI/polymorphism.html)\n* [Java - Polymorphism](https://www.tutorialspoint.com/java/java_polymorphism.htm) -- a tutorial from tutorialspoint.com",
+        "sha256": "e5fb3fa7012aeb1c0ab61ec732e62513ab6bcb6197b343f0dc830075fc955fa4"
+      },
+      {
+        "chapter": "cppToJava/inheritance/abstractClassesAndMethods/text.md",
+        "path": "cppToJava/inheritance/abstractClassesAndMethods/resources.md",
+        "body": "* [Oracle’s Java Tutorials: Abstract Methods and Classes]({{ java_tutorial }}/java/IandI/abstract.html)",
+        "sha256": "10008555921768d16fcf538706437e4a0c8554de2b835948fcd2de2629d4a6c5"
+      },
+      {
+        "chapter": "cppToJava/inheritance/interfaces/text.md",
+        "path": "cppToJava/inheritance/interfaces/resources.md",
+        "body": "* [Oracle’s Java Tutorials: Interfaces]({{ java_tutorial }}/java/IandI/createinterface.html)\n",
+        "sha256": "ed0064f44f56d7d4a0a394439546199691a375c579be9d065cff510e490f33ee"
+      },
+      {
+        "chapter": "cppToJava/exceptions/how/text.md",
+        "path": "cppToJava/exceptions/how/resources.md",
+        "body": "* [Java Exceptions Tutorial from Oracle]({{ java_tutorial }}/essential/exceptions/)\n",
+        "sha256": "a177df52c7fce897b7e1cf76e1daa7589a2759f4acb8c1018eeaf9d83938ec45"
+      },
+      {
+        "chapter": "cppToJava/collections/arrayListClass/text.md",
+        "path": "cppToJava/collections/arrayListClass/resources.md",
+        "body": "* [`ArrayList` API]({{ java_api }}/java/util/ArrayList.html)\n* [A tutorial on ArrayLists](https://beginnersbook.com/2013/12/java-arraylist/) from beginnersbook.com",
+        "sha256": "5289114de3300dd79cf3ac96aa1fec3e5f2d22c1bc0f4ee9f56f22ea3305040c"
+      },
+      {
+        "chapter": "cppToJava/collections/hashMapClass/text.md",
+        "path": "cppToJava/collections/hashMapClass/resources.md",
+        "body": "* [`HashMap` API]({{ java_api }}/java/util/HashMap.html)\n* [A tutorial on HashMaps](https://www.journaldev.com/11560/java-hashmap) from journaldev.com",
+        "sha256": "4d19cf5906a43b010c2df46a631455c798e459d6dd1fcefc6ddd301d2ab3a41f"
+      },
+      {
+        "chapter": "cppToJava/junit/basic/text.md",
+        "path": "cppToJava/junit/basic/resources.md",
+        "body": "* **Recommended:** [JUnit tutorial @se-edu/guides](https://se-education.org/guides/tutorials/junit.html) explains how to use JUnit in your Java project.\n* [JUnit Official User Guide](https://junit.org/junit5/docs/current/user-guide/)\n* [JUnit 5 Tutorial – Common Annotations With Examples](https://devqa.io/junit-5-annotations/) - a short tutorial\n* How to test private methods in Java?\n  [ [short answer](http://stackoverflow.com/questions/34571/whats-the-proper-way-to-test-a-class-with-private-methods-using-junit) ]\n  [ [long answer](http://www.artima.com/suiterunner/private.html) ]\n\n",
+        "sha256": "9a8a580ea8a62408ae56f6b6ae9fa993d16c0156159d998ba133ddba3dc9631c"
+      },
+      {
+        "chapter": "cppToJava/misc/packages/text.md",
+        "path": "cppToJava/misc/packages/resources.md",
+        "body": "* Oracle's tutorial on packages: [[What is a Package?]({{ java_tutorial }}/java/concepts/package.html)] [[Creating and Using Packages]({{ java_tutorial }}/java/package/index.html)]\n",
+        "sha256": "e9a52f72f4b059b3e7d45820441bd68be578a388852bef58061eadadfc44ede9"
+      },
+      {
+        "chapter": "cppToJava/misc/streams/text.md",
+        "path": "cppToJava/misc/streams/resources.md",
+        "body": "**Tutorials**:\n\n<tabs>\n  <tab header=\"{{ icon_text }}\">\n\n* **Tutorials from Oracle**: [[Lambdas](http://docs.oracle.com/javase/tutorial/java/javaOO/lambdaexpressions.html)][[Streams](http://www.oracle.com/technetwork/articles/java/ma14-java-se-8-streams-2177646.html)]\n\n  </tab>\n  <tab header=\"{{ icon_video }}\" class=\"d-print-none\">\n\nA video tutorial by well-known Java coach Venkat Subramaniam\n\n@[youtube](Ee5t_EGjv0A)\n\n<panel type=\"seamless\" header=\"A a more detailed version covering similar grounds\">\n\n@[youtube](1OpAgZvYXLQ)\n\n</panel>\n  </tab>\n</tabs>\n\n",
+        "sha256": "f44a10adc8cf8c67a01ce9c67649f7ff9a8a645f3c80100225ef5619b0859ee6"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/cli_3b.md",
+        "inline": true,
+        "body": "```{.no-line-numbers}\n$ git merge feature1\n```\n",
+        "sha256": "1fd31800a41ee119ba425c29b201b5062f801b01f014264a8a060e3eb82f6887"
+      },
+      {
+        "chapter": "gitAndGithub/branch/text.md",
+        "path": "gitAndGithub/branch/sourcetree_3b.md",
+        "inline": true,
+        "body": "Right-click on the `feature1` branch and choose `Merge...`.\n",
+        "sha256": "711c24d845718591911249ff80bc2e64942e38cc63cdaf9bb1a77041bf4bc387"
+      }
+    ]
+  }
+]

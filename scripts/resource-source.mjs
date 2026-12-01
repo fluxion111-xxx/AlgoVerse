@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { posix, resolve } from "node:path";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { markdownDetails, pdfText, readStructuredBook } from "./resource-formats.mjs";
+import { markBindResourcePaths } from "../src/lib/textbookStructure.mjs";
 
 export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -130,8 +131,9 @@ export function prepareResource(id, source, directory) {
 
 function makeVersion(id, source, metadata, chapters, attachments) {
   const { repository, kind, revision, subjects } = source;
+  const { teachingExtras, ...originalMetadata } = metadata;
   const contentHash = sha256(JSON.stringify({
-    id, repository, kind, revision, metadata, subjects,
+    id, repository, kind, revision, metadata: originalMetadata, subjects,
     chapters: chapters.map(({ path, sha256, title, headings, images, structure }) => structure ?
       [path, sha256, title, headings, images, structure] : source.expectedSections ? [path, sha256, title, headings, images] : [path, sha256]),
     files: attachments.map(({ path, kind, license, sha256 }) => [path, kind, license, sha256]),
@@ -225,6 +227,12 @@ function prepareReviewedSource(id, source, tree, licenseBytes) {
     licenseEvidence: source.licenseEvidence,
     rightsNotes: source.rightsNotes,
     datasets: source.datasets,
+    teachingExtras: format === "markbind" ? markBindResourcePaths(chapters).flatMap(fragment => {
+      if (!tree.has(fragment.path)) return [];
+      const bytes = tree.read(fragment.path);
+      const body = utf8.decode(bytes);
+      return body.trim() ? [{ ...fragment, body, sha256: sha256(bytes) }] : [];
+    }) : undefined,
   };
   return makeVersion(id, source, metadata, chapters, [...files.values()]);
 }

@@ -1,0 +1,1754 @@
+[
+  {
+    "source": "archbase-zh",
+    "revision": "dfc1ea3ffc22b5f09c51cc3af80b25c3ce6ccd6c",
+    "license": "CC-BY-NC-4.0",
+    "chapters": {
+      "01-foreword-recommend.Rmd": {
+        "title": "推荐序"
+      },
+      "02-foreword-author.Rmd": {
+        "title": "作者序"
+      },
+      "40-references.Rmd": {
+        "title": "参考文献",
+        "supplementary": true
+      }
+    }
+  },
+  {
+    "source": "berkeley-cs188",
+    "revision": "601034bdb8ff393400f9ef3b54b1d26b5568d445",
+    "license": "CC-BY-SA-4.0",
+    "chapters": {
+      "index.md": {
+        "title": "人工智能导论"
+      },
+      "search/agents.md": {
+        "title": "1.1 智能体"
+      },
+      "logic/knowledge.md": {
+        "title": "10.1 基于知识的智能体"
+      },
+      "search/state.md": {
+        "title": "1.2 状态空间与搜索问题"
+      },
+      "logic/theorem.md": {
+        "title": "10.5 定理证明"
+      },
+      "ml/motivation.md": {
+        "title": "9.9 为什么需要神经网络"
+      },
+      "csp/index.md": {
+        "title": "2. 约束满足问题"
+      },
+      "games/index.md": {
+        "title": "3. 博弈"
+      },
+      "mdp/index.md": {
+        "title": "4. 马尔可夫决策过程"
+      },
+      "games/general.md": {
+        "title": "3.4 一般博弈"
+      },
+      "csp/summary.md": {
+        "title": "2.6 小结"
+      },
+      "logic/summary.md": {
+        "title": "10.10 小结"
+      },
+      "ml/logistic.md": {
+        "title": "9.7 逻辑回归"
+      },
+      "ml/multi-class-logistic.md": {
+        "title": "9.8 多分类逻辑回归"
+      }
+    }
+  },
+  {
+    "source": "bnu-python",
+    "revision": "03b44fd872f5da363b52b12b07a4fd343e6fd90e",
+    "license": "CC-BY-SA-4.0",
+    "chapters": {
+      "24.feedback.md": {
+        "supplementary": true,
+        "title": "原书反馈说明",
+        "notice": {
+          "message": "本页为原书反馈说明。原稿和版权信息见下方。"
+        }
+      },
+      "17.more.md": {
+        "title": "元组返回值与 Python 进阶技巧"
+      },
+      "19.floss.md": {
+        "title": "附录：自由与开源软件"
+      },
+      "20.colophon.md": {
+        "title": "附录：版本变迁",
+        "supplementary": true
+      },
+      "21.history_lesson.md": {
+        "title": "附录：本书由来",
+        "supplementary": true
+      },
+      "22.translation.md": {
+        "title": "附录：译者与各语种版本",
+        "supplementary": true
+      },
+      "23.translate_howto.md": {
+        "title": "附录：翻译与 GitBook 工作流",
+        "supplementary": true
+      },
+      "README.md": {
+        "title": "教材版本、版权与参考阅读"
+      },
+      "00.2.preface.md": {
+        "title": "Python 课程导读"
+      }
+    }
+  },
+  {
+    "source": "cambridge-distributed-systems",
+    "revision": "b8167ac35e3f529b851460dfc0feacc9e2436c92",
+    "license": "CC-BY-SA-4.0",
+    "chapters": {
+      "dist-sys.tex": {
+        "title": "分布式系统讲义"
+      },
+      "examples1.tex": {
+        "title": "分布式系统辅导课习题"
+      }
+    }
+  },
+  {
+    "source": "cpp-fundamentals-zh",
+    "revision": "e31d2bde4ce73278f7d7fd6e36e5d100e872bcb0",
+    "license": "MIT",
+    "chapters": {
+      "documents/vol1-fundamentals/ch00/00-preface.md": {
+        "title": "为什么学 C++"
+      },
+      "documents/vol1-fundamentals/ch10/index.md": {
+        "supplementary": true
+      },
+      "documents/vol1-fundamentals/ch11/index.md": {
+        "supplementary": true
+      },
+      "documents/vol1-fundamentals/ch12/index.md": {
+        "supplementary": true
+      }
+    }
+  },
+  {
+    "source": "d2l-zh",
+    "revision": "e6b18ccea71451a55fcd861d7b96fddf2587b09a",
+    "license": "CC-BY-SA-4.0",
+    "chapters": {
+      "chapter_appendix-tools-for-deep-learning/contributing.md": {
+        "title": "教材维护与 Git 工作流",
+        "supplementary": true
+      }
+    }
+  },
+  {
+    "source": "docker-practice-zh",
+    "revision": "1c4e0538d82b6eec25ddcd58377bb32e63141ef7",
+    "license": "CC-BY-NC-SA-4.0",
+    "chapters": {
+      "CONTRIBUTING.md": {
+        "title": "项目贡献说明",
+        "supplementary": true
+      },
+      "CHANGELOG.md": {
+        "title": "版本修订记录",
+        "supplementary": true
+      }
+    }
+  },
+  {
+    "source": "linux-upskill-lessons",
+    "revision": "fc9ed4f08ee315541292d8f5aa9f515832668f40",
+    "license": "CC-BY-4.0",
+    "chapters": {
+      "docs/how-this-works.md": {
+        "title": "Linux 实训导读"
+      },
+      "docs/00.md": {
+        "title": "第 0 天 · 准备 Linux 服务器"
+      },
+      "docs/01.md": {
+        "title": "第 1 天 · 熟悉服务器"
+      },
+      "docs/02.md": {
+        "title": "第 2 天 · 目录与文件导航"
+      },
+      "docs/03.md": {
+        "title": "第 3 天 · 管理软件包"
+      },
+      "docs/04.md": {
+        "title": "第 4 天 · 权限与管理员操作"
+      },
+      "docs/05.md": {
+        "title": "第 5 天 · 用 more 和 less 阅读文件"
+      },
+      "docs/06.md": {
+        "title": "第 6 天 · 使用 Vim 编辑"
+      },
+      "docs/07.md": {
+        "title": "第 7 天 · 管理 Web 服务器"
+      },
+      "docs/08.md": {
+        "title": "第 8 天 · 用 grep 和文本工具处理文本"
+      },
+      "docs/09.md": {
+        "title": "第 9 天 · 网络基础"
+      },
+      "docs/10.md": {
+        "title": "第 10 天 · 计划任务"
+      },
+      "docs/11.md": {
+        "title": "第 11 天 · 查找文件"
+      },
+      "docs/12.md": {
+        "title": "第 12 天 · 文件传输"
+      },
+      "docs/13.md": {
+        "title": "第 13 天 · 用户和用户组"
+      },
+      "docs/14.md": {
+        "title": "第 14 天 · 权限进阶"
+      },
+      "docs/15.md": {
+        "title": "第 15 天 · 软件源进阶"
+      },
+      "docs/16.md": {
+        "title": "第 16 天 · 归档与压缩"
+      },
+      "docs/17.md": {
+        "title": "第 17 天 · 从源码构建软件"
+      },
+      "docs/18.md": {
+        "title": "第 18 天 · 日志轮转"
+      },
+      "docs/19.md": {
+        "title": "第 19 天 · inode、符号链接与快捷方式"
+      },
+      "docs/20.md": {
+        "title": "第 20 天 · Shell 脚本"
+      },
+      "docs/21.md": {
+        "title": "第 21 天 · 后续学习与练习"
+      }
+    }
+  },
+  {
+    "source": "llvm-kaleidoscope-zh",
+    "revision": "3d5855001cb94376fb0ad0872067a441673ca5ce",
+    "license": "Apache-2.0",
+    "chapters": {
+      "MyFirstLanguageFrontend/doc/zh-md/zh-index.md": {
+        "title": "用 LLVM 实现语言前端"
+      }
+    }
+  },
+  {
+    "source": "open-data-structures-java",
+    "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+    "license": "CC-BY-2.5-CA",
+    "chapters": {
+      "latex/ack.tex": {
+        "title": "致谢",
+        "supplementary": true
+      },
+      "latex/why.tex": {
+        "title": "源码与许可",
+        "supplementary": true
+      },
+      "latex/ods.tex": {
+        "supplementary": true,
+        "title": "开放数据结构（Java 版）"
+      },
+      "latex/arrays.tex": {
+        "title": "基于数组的列表",
+        "latexLabels": [
+          "chap:arrays",
+          "eq:das-back",
+          "eq:das-front",
+          "exc:rootisharraystack-fast",
+          "fig:arraydeque",
+          "fig:arrayqueue",
+          "fig:arraystack",
+          "fig:dualarraydeque",
+          "fig:gauss",
+          "fig:rootisharraystack",
+          "lem:arraystack-amortized",
+          "lem:dualarraydeque-amortized",
+          "lem:root",
+          "sec:arraydeque",
+          "sec:arrayqueue",
+          "sec:arraystack",
+          "sec:dualarraydeque",
+          "sec:fastarraystack",
+          "sec:rootisharraystack",
+          "sec:rootishspaceusage",
+          "thm:arraydeque",
+          "thm:arraystack",
+          "thm:dualarraydeque",
+          "thm:rootisharraystack"
+        ]
+      },
+      "latex/binarytrees.tex": {
+        "title": "二叉树",
+        "latexLabels": [
+          "chap:binarytrees",
+          "exc:tree-traversal",
+          "fig:binary-tree",
+          "fig:binarytree-numbering",
+          "fig:bintree-bfs",
+          "fig:bintree-orientation",
+          "fig:bintree-traverse",
+          "fig:bst",
+          "fig:bst-insert",
+          "fig:bst-remove",
+          "fig:bst-search",
+          "fig:bst-splice",
+          "sec:binarysearchtree",
+          "sec:bintree:traversal",
+          "thm:bst"
+        ]
+      },
+      "latex/integers.tex": {
+        "title": "整数数据结构",
+        "latexLabels": [
+          "fig:binarytrie-add",
+          "fig:binarytrie-ex",
+          "fig:binarytrie-ex2",
+          "fig:binarytrie-find",
+          "fig:binarytrie-remove",
+          "fig:xfast-path",
+          "fig:yfast",
+          "fig:yfast-add",
+          "fig:yfast-remove",
+          "fig:yfast-sample",
+          "lem:yfast-subtreesize",
+          "sec:binarytrie",
+          "sec:xfast",
+          "sec:yfast"
+        ]
+      },
+      "latex/hashing.tex": {
+        "title": "哈希表",
+        "latexLabels": [
+          "chap:hashing",
+          "chap:hashtables",
+          "eq:all-ones",
+          "eq:all-zeros",
+          "eq:bighash-x",
+          "eq:bighash-xx",
+          "eq:factors",
+          "eq:strhash-eqlen",
+          "exc:hash-hack-first",
+          "exc:hash-hack-last",
+          "exc:linear-probing",
+          "fig:chainedhashtable",
+          "fig:multihashing",
+          "lem:hashing-mapping",
+          "lem:linear-probing",
+          "lem:universal-hashing",
+          "sec:hashtable",
+          "sec:linearhashtable",
+          "sec:multihash",
+          "sec:polyhash",
+          "sec:stringhash",
+          "sec:tabulation",
+          "thm:hashtable",
+          "thm:linear-probing",
+          "thm:multihash",
+          "thm:prime-polynomial",
+          "thm:stringhash",
+          "thm:stringhash-eqlen"
+        ]
+      },
+      "latex/intro.tex": {
+        "latexLabels": [
+          "fig:dependencies",
+          "fig:intro-asymptotics",
+          "fig:list",
+          "fig:prioqueue",
+          "fig:queue",
+          "fig:stack",
+          "sec:factorials",
+          "sec:interfaces",
+          "sec:model",
+          "sec:randomization",
+          "sec:sset",
+          "tab:summary-i",
+          "tab:summary-ii"
+        ],
+        "title": "导论"
+      },
+      "latex/linkedlists.tex": {
+        "latexLabels": [
+          "chap:linkedlists",
+          "exc:dllist-sort",
+          "exc:linkedlist-truncate",
+          "fig:dllist",
+          "fig:dllist-addbefore",
+          "fig:selist-add",
+          "fig:selist-remove",
+          "fig:sllist",
+          "lem:selist-amortized",
+          "sec:dllist",
+          "sec:selist",
+          "sec:sllist",
+          "thm:dllist",
+          "thm:selist",
+          "thm:sllist"
+        ],
+        "title": "链表"
+      },
+      "latex/skiplists.tex": {
+        "latexLabels": [
+          "chap:skiplists",
+          "exc:skiplist-changes",
+          "exc:skiplist-opt",
+          "exc:skiplist-opt-2",
+          "exc:skiplist-truncate",
+          "fig:skiplist",
+          "fig:skiplist-add",
+          "fig:skiplist-addix",
+          "fig:skiplist-lengths",
+          "fig:skiplist-lengths-splice",
+          "fig:skiplist-remove",
+          "fig:skiplist-removei",
+          "fig:skiplist-searchpath",
+          "lem:coin-tosses",
+          "lem:skiplist-height",
+          "lem:skiplist-searchpath",
+          "lem:skiplist-size1",
+          "lem:skiplist-size2",
+          "sec:skiplist-analysis",
+          "sec:skiplistlist",
+          "sec:skiplistset",
+          "thm:skiplist",
+          "thm:skiplistlist"
+        ],
+        "title": "跳表"
+      },
+      "latex/rbs.tex": {
+        "latexLabels": [
+          "chap:rbs",
+          "exc:treap-get",
+          "exc:treap-join",
+          "exc:treap-rotates",
+          "exc:treap-split",
+          "fig:harmonic-integral",
+          "fig:rbs-lvc",
+          "fig:rbst-probs",
+          "fig:rbst-records",
+          "fig:rotations",
+          "fig:treap",
+          "fig:treap-add",
+          "fig:treap-remove",
+          "lem:rbs",
+          "lem:rbs-treap",
+          "page:rotations",
+          "sec:rbst",
+          "sec:treap",
+          "thm:rbs"
+        ],
+        "title": "随机二叉搜索树"
+      },
+      "latex/scapegoat.tex": {
+        "latexLabels": [
+          "chap:scapegoat",
+          "eq:scapegoat",
+          "eq:scapegoat-height",
+          "exc:list-order-maintenance",
+          "exc:scapegoat-explicitsize",
+          "exc:scapegoat-nlogn",
+          "exc:scapegoat-quicksize",
+          "fig:scapegoat-example",
+          "lem:scapegoat-amortized",
+          "sec:scapegoattree",
+          "thm:scapegoat"
+        ],
+        "title": "替罪羊树"
+      },
+      "latex/redblack.tex": {
+        "latexLabels": [
+          "chap:redblack",
+          "exc:redblack-merge",
+          "fig:avl-rebalance",
+          "fig:rb-addfix",
+          "fig:rb-removefix",
+          "fig:rb-split",
+          "fig:redblack-example",
+          "fig:redblack-example2",
+          "fig:redblack-flippullpush",
+          "fig:twofour-add",
+          "fig:twofour-example",
+          "fig:twofour-redblack",
+          "fig:twofour-remove",
+          "lem:twofour-height",
+          "sec:redblack-summary",
+          "sec:redblacktree",
+          "sec:twofour",
+          "thm:redblack-amortized"
+        ],
+        "title": "红黑树"
+      },
+      "latex/heaps.tex": {
+        "latexLabels": [
+          "chap:heaps",
+          "exc:general-eytzinger",
+          "fig:eytzinger",
+          "fig:heap-insert",
+          "fig:heap-remove",
+          "fig:meldable-merge",
+          "lem:tree-random-walk",
+          "sec:binaryheap",
+          "sec:meldableheap",
+          "thm:binaryheap",
+          "thm:meldableheap"
+        ],
+        "title": "堆"
+      },
+      "latex/sorting.tex": {
+        "latexLabels": [
+          "chap:sorting",
+          "eq:log-ineq-a",
+          "eq:log-ineq-b",
+          "exc:list-merge-sort",
+          "exc:log-factorial",
+          "exc:randomized-lower-bound",
+          "fig:comparison-tree",
+          "fig:comparison-tree-2",
+          "fig:countingsort",
+          "fig:heapsort",
+          "fig:merge-sort",
+          "fig:mergesort-recursion",
+          "fig:quicksort",
+          "fig:radixsort",
+          "lem:quicksort",
+          "sec:heapsort",
+          "sec:merge-sort",
+          "thm:deterministic-sorting-lower-bound",
+          "thm:quicksort",
+          "thm:quicksort-i",
+          "thm:radix-sort",
+          "thm:randomized-sorting-lower-bound"
+        ]
+      },
+      "latex/graphs.tex": {
+        "latexLabels": [
+          "chap:graphs",
+          "fig:dfs-cycle",
+          "fig:graph",
+          "fig:graph-adj",
+          "fig:graph-adjlist",
+          "fig:graph-bfs",
+          "fig:graph-dfs",
+          "fig:graph-example2",
+          "sec:adjacency-list",
+          "sec:adjacency-matrix",
+          "thm:bfs-graph",
+          "thm:dfs-graph",
+          "thm:graph-traversal"
+        ],
+        "title": "图"
+      },
+      "latex/btree.tex": {
+        "latexLabels": [
+          "chap:btree",
+          "fig:bplustree",
+          "fig:btree",
+          "fig:btree-add",
+          "fig:btree-borrow",
+          "fig:btree-find",
+          "fig:btree-merge",
+          "fig:btree-remove",
+          "fig:btree-remove-full",
+          "fig:btree-split",
+          "fig:em",
+          "fig:findit",
+          "lem:btree-split",
+          "sec:btree",
+          "sec:btree-amortized"
+        ],
+        "title": "外存查找"
+      }
+    }
+  },
+  {
+    "source": "openeuler-virtualization-guide-zh",
+    "revision": "340da04d8508f0470f13ddbada77f75dc0282267",
+    "license": "CC-BY-SA-4.0",
+    "chapters": {
+      "docs/zh/docs/Virtualization/工具使用指南.md": {
+        "title": "虚拟化工具 · vmtop 与 LibcarePlus"
+      },
+      "docs/zh/docs/Virtualization/vmtop.md": {
+        "mergeInto": "docs/zh/docs/Virtualization/工具使用指南.md"
+      },
+      "docs/zh/docs/Virtualization/LibcarePlus.md": {
+        "mergeInto": "docs/zh/docs/Virtualization/工具使用指南.md"
+      },
+      "docs/zh/docs/Virtualization/virtualization.md": {
+        "title": "指南范围",
+        "mergeInto": "docs/zh/docs/Virtualization/认识虚拟化.md"
+      }
+    }
+  },
+  {
+    "source": "practical-databases-zh",
+    "revision": "fa7d8471c79e6bf911bbf174b9c0d87b5d724654",
+    "license": "CC-BY-SA-4.0",
+    "chapters": {
+      "cn_docs/front-matter/acknowledgments.rst": {
+        "supplementary": true
+      }
+    }
+  },
+  {
+    "source": "ray-tracing-in-one-weekend",
+    "revision": "0ab7db4c08fe23f23c0d9d30fed166c83cefed91",
+    "license": "CC0-1.0",
+    "chapters": {
+      "books/RayTracingInOneWeekend.html": {
+        "title": "一个周末学光线追踪"
+      },
+      "books/RayTracingTheNextWeek.html": {
+        "title": "光线追踪进阶"
+      },
+      "books/RayTracingTheRestOfYourLife.html": {
+        "title": "光线追踪的进阶方法"
+      },
+      "books/acknowledgments.md.html": {
+        "title": "致谢",
+        "supplementary": true
+      }
+    }
+  },
+  {
+    "source": "rcore-tutorial-book",
+    "revision": "fe16ac12feea76333a6d189bbabf09594ff94cef",
+    "license": "GPL-3.0",
+    "chapters": {
+      "source/log.rst": {
+        "supplementary": true
+      },
+      "source/chapter9/5answer.rst": {
+        "supplementary": true,
+        "notice": {
+          "message": "原书未提供本章答案。",
+          "path": "source/chapter9/4exercise.rst",
+          "label": "打开原书练习"
+        }
+      }
+    }
+  },
+  {
+    "source": "se-edu-software-engineering",
+    "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+    "license": "MIT",
+    "chapters": {
+      "index.md": {
+        "title": "SE-EDU 软件工程自学教程"
+      },
+      "about/acknowledgements.md": {
+        "title": "作者、贡献者与许可证",
+        "supplementary": true
+      },
+      "about/usage.md": {
+        "title": "阅读说明",
+        "supplementary": true
+      },
+      "common/outcomes.md": {
+        "title": "学习目标总览"
+      },
+      "common/references.md": {
+        "title": "参考文献"
+      },
+      "common/definitions.md": {
+        "title": "术语与定义"
+      },
+      "combined/exercises.md": {
+        "title": "综合练习"
+      },
+      "oop/text.md": {
+        "title": "面向对象编程"
+      },
+      "requirements/text.md": {
+        "title": "软件需求"
+      },
+      "gatheringRequirements/text.md": {
+        "title": "需求获取"
+      },
+      "specifyingRequirements/text.md": {
+        "title": "需求规格说明"
+      },
+      "specifyingRequirements/supplementaryRequirements/text.md": {
+        "title": "补充需求"
+      },
+      "architecture/text.md": {
+        "title": "软件架构"
+      },
+      "architecture/architectureDiagrams/text.md": {
+        "title": "软件架构图"
+      },
+      "architecture/architecturalStyles/nTier/text.md": {
+        "title": "多层架构"
+      },
+      "architecture/architecturalStyles/clientServer/text.md": {
+        "title": "客户端—服务器架构"
+      },
+      "architecture/architecturalStyles/transactionProcessing/text.md": {
+        "title": "事务处理架构"
+      },
+      "architecture/architecturalStyles/serviceOriented/text.md": {
+        "title": "面向服务的架构"
+      },
+      "architecture/architecturalStyles/eventDriven/text.md": {
+        "title": "事件驱动架构"
+      },
+      "designApproaches/text.md": {
+        "title": "设计方法"
+      },
+      "ides/text.md": {
+        "title": "集成开发环境（IDE）"
+      },
+      "errorHandling/text.md": {
+        "title": "错误处理"
+      },
+      "integration/text.md": {
+        "title": "软件集成"
+      },
+      "reuse/text.md": {
+        "title": "软件复用"
+      },
+      "testing/testingTypes/text.md": {
+        "title": "软件测试类型"
+      },
+      "testing/testingTypes/regressionTesting/text.md": {
+        "title": "回归测试"
+      },
+      "testCaseDesign/text.md": {
+        "title": "测试用例设计"
+      },
+      "revisionControl/text.md": {
+        "title": "版本控制"
+      },
+      "projectPlanning/workBreakdownStructure/text.md": {
+        "title": "工作分解结构（WBS）"
+      },
+      "teamwork/text.md": {
+        "title": "团队协作"
+      },
+      "processModels/text.md": {
+        "title": "软件开发过程模型"
+      },
+      "principles/text.md": {
+        "title": "软件工程原则"
+      },
+      "gitAndGithub/reviewPRs/text.md": {
+        "title": "审查 Pull Request"
+      },
+      "gitAndGithub/managePRs/text.md": {
+        "title": "合并 Pull Request"
+      },
+      "cppToJava/text.md": {
+        "title": "从 C++ 学习 Java"
+      },
+      "cppToJava/javaWorld/text.md": {
+        "title": "Java 生态"
+      },
+      "cppToJava/javaWorld/editions/text.md": {
+        "title": "Java 平台版本"
+      },
+      "modeling/modelingStructures/text.md": {
+        "title": "结构建模"
+      },
+      "modeling/modelingStructures/ooStructures/text.md": {
+        "title": "面向对象结构"
+      },
+      "codeQuality/maximizeReadability/intermediate/structureCodeLogically/text.md": {
+        "title": "按逻辑组织代码"
+      },
+      "softwareEngineering/introduction/prosAndCons/text.md": {
+        "title": "软件工程的利弊"
+      },
+      "oop/objects/abstraction/text.md": {
+        "title": "用对象进行抽象"
+      },
+      "oop/objects/encapsulation/text.md": {
+        "title": "对象封装"
+      },
+      "oop/classes/classLevelMembers/text.md": {
+        "title": "类成员"
+      },
+      "oop/classes/enumerations/text.md": {
+        "title": "枚举"
+      },
+      "oop/associations/text.md": {
+        "title": "关联"
+      },
+      "oop/associations/navigability/text.md": {
+        "title": "可导航性"
+      },
+      "oop/associations/composition/text.md": {
+        "title": "组合"
+      },
+      "oop/associations/associationClasses/text.md": {
+        "title": "关联类"
+      },
+      "oop/inheritance/overriding/text.md": {
+        "title": "方法重写"
+      },
+      "oop/inheritance/overloading/text.md": {
+        "title": "方法重载"
+      },
+      "oop/inheritance/abstractClasses/text.md": {
+        "title": "抽象类与抽象方法"
+      },
+      "oop/inheritance/dynamicAndStaticBinding/text.md": {
+        "title": "动态绑定与静态绑定"
+      },
+      "oop/polymorphism/text.md": {
+        "title": "多态"
+      },
+      "requirements/nonFunctionalRequirements/text.md": {
+        "title": "非功能需求"
+      },
+      "requirements/prioritizing/text.md": {
+        "title": "需求优先级"
+      },
+      "requirements/quality/text.md": {
+        "title": "需求质量"
+      },
+      "gatheringRequirements/brainstorming/text.md": {
+        "title": "头脑风暴"
+      },
+      "gatheringRequirements/observation/text.md": {
+        "title": "观察法"
+      },
+      "specifyingRequirements/prose/text.md": {
+        "title": "自然语言需求描述"
+      },
+      "specifyingRequirements/useCases/text.md": {
+        "title": "用例"
+      },
+      "specifyingRequirements/useCases/identifying/text.md": {
+        "title": "识别用例"
+      },
+      "specifyingRequirements/glossary/text.md": {
+        "title": "术语表"
+      },
+      "designFundamentals/abstraction/text.md": {
+        "title": "抽象"
+      },
+      "designFundamentals/coupling/text.md": {
+        "title": "耦合"
+      },
+      "designFundamentals/coupling/types/text.md": {
+        "title": "耦合类型"
+      },
+      "designFundamentals/cohesion/text.md": {
+        "title": "内聚"
+      },
+      "architecture/architectureDiagrams/reading/text.md": {
+        "title": "阅读 UML 图"
+      },
+      "modeling/introduction/umlModels/text.md": {
+        "title": "UML 模型"
+      },
+      "modeling/modelingStructures/classDiagramsBasic/text.md": {
+        "title": "类图基础"
+      },
+      "modeling/modelingStructures/classDiagramsIntermediate/text.md": {
+        "title": "类图进阶"
+      },
+      "modeling/modelingStructures/classDiagramsAdvanced/text.md": {
+        "title": "类图高级用法"
+      },
+      "modeling/modelingStructures/objectOrientedDomainModels/text.md": {
+        "title": "概念类图（OODM）"
+      },
+      "modeling/modelingStructures/packageDiagrams/text.md": {
+        "title": "包图"
+      },
+      "modeling/modelingBehaviors/text.md": {
+        "title": "行为建模"
+      },
+      "modeling/modelingBehaviors/activityDiagrams/text.md": {
+        "title": "活动图基础"
+      },
+      "modeling/modelingBehaviors/activityDiagramsIntermediate/text.md": {
+        "title": "活动图进阶"
+      },
+      "modeling/modelingBehaviors/sequenceDiagramsBasic/text.md": {
+        "title": "顺序图基础"
+      },
+      "modeling/modelingBehaviors/sequenceDiagramsIntermediate/text.md": {
+        "title": "顺序图进阶"
+      },
+      "modeling/modelingBehaviors/sequenceDiagramsAdvanced/text.md": {
+        "title": "顺序图高级用法"
+      },
+      "modeling/modelingBehaviors/useCaseDiagrams/text.md": {
+        "title": "用例图"
+      },
+      "modeling/modelingBehaviors/timingDiagrams/text.md": {
+        "title": "时序图"
+      },
+      "modeling/modelingBehaviors/interactionOverviewDiagrams/text.md": {
+        "title": "交互概览图"
+      },
+      "modeling/modelingBehaviors/stateMachineDiagrams/text.md": {
+        "title": "状态机图"
+      },
+      "modeling/modelingASolution/text.md": {
+        "title": "方案建模"
+      },
+      "architecture/architecturalStyles/text.md": {
+        "title": "架构风格"
+      },
+      "architecture/architecturalStyles/more/moreStyles/text.md": {
+        "title": "其他架构风格"
+      },
+      "architecture/architecturalStyles/more/usingStyles/text.md": {
+        "title": "选用架构风格"
+      },
+      "designPatterns/introduction/format/text.md": {
+        "title": "设计模式的描述格式"
+      },
+      "designPatterns/singleton/text.md": {
+        "title": "单例模式"
+      },
+      "designPatterns/singleton/implementation/text.md": {
+        "title": "实现"
+      },
+      "designPatterns/abstractionOccurrence/text.md": {
+        "title": "抽象—实例模式"
+      },
+      "designPatterns/facade/text.md": {
+        "title": "外观模式"
+      },
+      "designPatterns/modelViewController/text.md": {
+        "title": "模型—视图—控制器（MVC）模式"
+      },
+      "designPatterns/observer/text.md": {
+        "title": "观察者模式"
+      },
+      "designPatterns/more/otherTypesOfPatterns/text.md": {
+        "title": "其他模式类型"
+      },
+      "designApproaches/multilevelDesign/text.md": {
+        "title": "多层次设计"
+      },
+      "designApproaches/topDownBottomUp/text.md": {
+        "title": "自顶向下与自底向上设计"
+      },
+      "designApproaches/agileDesign/text.md": {
+        "title": "敏捷设计"
+      },
+      "codeQuality/maximizeReadability/text.md": {
+        "title": "提高代码可读性"
+      },
+      "codeQuality/maximizeReadability/basic/avoidLongMethods/text.md": {
+        "title": "避免过长的方法"
+      },
+      "codeQuality/maximizeReadability/basic/avoidDeepNesting/text.md": {
+        "title": "避免过深的嵌套"
+      },
+      "codeQuality/maximizeReadability/basic/avoidMagicNumbers/text.md": {
+        "title": "避免魔法数字"
+      },
+      "codeQuality/maximizeReadability/basic/makeCodeObvious/text.md": {
+        "title": "让代码意图清晰"
+      },
+      "codeQuality/maximizeReadability/intermediate/dontTripReader/text.md": {
+        "title": "避免让读者困惑"
+      },
+      "codeQuality/maximizeReadability/intermediate/practiceKISSing/text.md": {
+        "title": "保持简单（KISS）"
+      },
+      "codeQuality/maximizeReadability/intermediate/slapHard/text.md": {
+        "title": "单一抽象层级原则（SLAP）"
+      },
+      "codeQuality/maximizeReadability/advanced/makeHappyPathProminent/text.md": {
+        "title": "突出正常执行路径"
+      },
+      "codeQuality/followStandard/text.md": {
+        "title": "遵循编码规范"
+      },
+      "codeQuality/nameWell/text.md": {
+        "title": "为代码元素恰当命名"
+      },
+      "codeQuality/nameWell/basic/nounsAndVerbsAsNames/text.md": {
+        "title": "事物用名词，动作使用动词"
+      },
+      "codeQuality/nameWell/basic/useStandardWords/text.md": {
+        "title": "使用通用词汇"
+      },
+      "codeQuality/nameWell/intermediate/useNameExplain/text.md": {
+        "title": "用名称表达意图"
+      },
+      "codeQuality/nameWell/intermediate/notTooLongNorShort/text.md": {
+        "title": "控制名称长度"
+      },
+      "codeQuality/nameWell/intermediate/avoidMisleadingNames/text.md": {
+        "title": "避免误导性命名"
+      },
+      "codeQuality/avoidShortcuts/text.md": {
+        "title": "避免不安全的简化写法"
+      },
+      "codeQuality/avoidShortcuts/basic/dontRecycleVarsOrParams/text.md": {
+        "title": "避免复用变量或参数"
+      },
+      "codeQuality/avoidShortcuts/basic/avoidEmptyCatchBlocks/text.md": {
+        "title": "避免空 catch 块"
+      },
+      "codeQuality/avoidShortcuts/intermediate/minimiseVariableScope/text.md": {
+        "title": "缩小变量作用域"
+      },
+      "codeQuality/commentMinimally/text.md": {
+        "title": "写必要且充分的注释"
+      },
+      "codeQuality/commentMinimally/basic/dontRepeatObvious/text.md": {
+        "title": "避免注释显而易见的代码"
+      },
+      "codeQuality/commentMinimally/basic/writeToReader/text.md": {
+        "title": "面向代码读者写注释"
+      },
+      "codeQuality/commentMinimally/intermediate/explainWhatWhyNotHow/text.md": {
+        "title": "注释说明意图与原因"
+      },
+      "documentation/guidelines/goTopDown/text.md": {
+        "title": "文档按自顶向下的顺序组织"
+      },
+      "documentation/guidelines/aimForComprehensibility/text.md": {
+        "title": "文档应便于理解"
+      },
+      "documentation/guidelines/documentMinimally/text.md": {
+        "title": "文档应简洁且充分"
+      },
+      "documentation/tools/javaDoc/text.md": {
+        "title": "Javadoc"
+      },
+      "documentation/tools/markdown/text.md": {
+        "title": "Markdown"
+      },
+      "errorHandling/exceptions/text.md": {
+        "title": "异常"
+      },
+      "errorHandling/assertions/text.md": {
+        "title": "断言"
+      },
+      "errorHandling/logging/text.md": {
+        "title": "日志记录"
+      },
+      "errorHandling/defensiveProgramming/compulsoryAssociations/text.md": {
+        "title": "约束必选关联"
+      },
+      "errorHandling/defensiveProgramming/1to1Associations/text.md": {
+        "title": "约束一对一关联"
+      },
+      "errorHandling/defensiveProgramming/referentialIntegrity/text.md": {
+        "title": "维护引用完整性"
+      },
+      "errorHandling/designByContract/text.md": {
+        "title": "契约式设计"
+      },
+      "integration/approaches/lateVsEarly/text.md": {
+        "title": "一次性后期集成与早期持续集成"
+      },
+      "integration/approaches/bigBangVsIncremental/text.md": {
+        "title": "一次性集成与增量集成"
+      },
+      "integration/approaches/topDownVsBottomUp/text.md": {
+        "title": "自顶向下与自底向上集成"
+      },
+      "integration/buildAutomation/text.md": {
+        "title": "构建自动化"
+      },
+      "integration/buildAutomation/continuousIntegrationDeployment/text.md": {
+        "title": "持续集成与持续部署"
+      },
+      "reuse/apis/designingAPIs/text.md": {
+        "title": "API 设计"
+      },
+      "reuse/libraries/text.md": {
+        "title": "程序库"
+      },
+      "reuse/cloudComputing/services/text.md": {
+        "title": "IaaS、PaaS 与 SaaS"
+      },
+      "qualityAssurance/introduction/validationVsVerification/text.md": {
+        "title": "确认与验证（Validation 与 Verification）"
+      },
+      "qualityAssurance/formalVerification/text.md": {
+        "title": "形式化验证"
+      },
+      "testing/introduction/testability/text.md": {
+        "title": "可测试性"
+      },
+      "testing/testingTypes/unitTesting/text.md": {
+        "title": "单元测试"
+      },
+      "testing/testingTypes/unitTesting/stubs/text.md": {
+        "title": "桩对象（Stub）"
+      },
+      "testing/testingTypes/alphaBetaTesting/text.md": {
+        "title": "Alpha 测试与 Beta 测试"
+      },
+      "testing/testingTypes/dogfooding/text.md": {
+        "title": "内部使用自家产品（Dogfooding）"
+      },
+      "testing/testingTypes/exploratoryVsScriptedTesting/text.md": {
+        "title": "探索式测试与脚本化测试"
+      },
+      "testing/testingTypes/acceptanceTesting/acceptanceVsSystemTesting/text.md": {
+        "title": "验收测试与系统测试"
+      },
+      "testing/testAutomation/testingTextUis/text.md": {
+        "title": "命令行程序的自动化测试"
+      },
+      "testing/testAutomation/usingTestDrivers/text.md": {
+        "title": "使用测试驱动程序实现自动化"
+      },
+      "testing/testAutomation/testingGuis/text.md": {
+        "title": "图形界面的自动化测试"
+      },
+      "testing/dependencyInjection/text.md": {
+        "title": "依赖注入"
+      },
+      "testing/tdd/text.md": {
+        "title": "测试驱动开发（TDD）"
+      },
+      "testCaseDesign/introduction/positiveVsNegative/text.md": {
+        "title": "正向与负向测试用例"
+      },
+      "testCaseDesign/introduction/blackVsGlass/text.md": {
+        "title": "黑盒测试与白盒测试"
+      },
+      "testCaseDesign/equivalencePartitions/text.md": {
+        "title": "等价类划分"
+      },
+      "testCaseDesign/boundaryValueAnalysis/text.md": {
+        "title": "边界值分析"
+      },
+      "testCaseDesign/combiningTestInputs/text.md": {
+        "title": "测试输入组合"
+      },
+      "testCaseDesign/combiningTestInputs/combinationStrategies/text.md": {
+        "title": "组合测试输入的策略"
+      },
+      "testCaseDesign/combiningTestInputs/heuristicValid/text.md": {
+        "title": "正向用例覆盖每种有效输入"
+      },
+      "testCaseDesign/combiningTestInputs/heuristicInvalid/text.md": {
+        "title": "先单独测试无效输入，再测试组合"
+      },
+      "testCaseDesign/more/testingUseCases/text.md": {
+        "title": "基于用例的测试"
+      },
+      "revisionControl/savingHistory/text.md": {
+        "title": "保存版本历史"
+      },
+      "revisionControl/usingHistory/text.md": {
+        "title": "查看和使用版本历史"
+      },
+      "revisionControl/branching/text.md": {
+        "title": "分支管理"
+      },
+      "revisionControl/drcsVsCrcs/text.md": {
+        "title": "分布式与集中式版本控制"
+      },
+      "revisionControl/forkingWorkflow/text.md": {
+        "title": "派生仓库工作流"
+      },
+      "revisionControl/featureBranchFlow/text.md": {
+        "title": "功能分支工作流"
+      },
+      "revisionControl/centralizedFlow/text.md": {
+        "title": "集中式工作流"
+      },
+      "projectPlanning/buffers/text.md": {
+        "title": "项目缓冲"
+      },
+      "projectPlanning/pertCharts/text.md": {
+        "title": "PERT 图"
+      },
+      "processModels/introduction/sequentialModels/text.md": {
+        "title": "顺序模型"
+      },
+      "processModels/introduction/iterativeModels/text.md": {
+        "title": "迭代模型"
+      },
+      "processModels/introduction/agileModels/text.md": {
+        "title": "敏捷过程模型"
+      },
+      "processModels/exampleProcessModels/text.md": {
+        "title": "软件过程模型示例"
+      },
+      "processModels/exampleProcessModels/scrum/text.md": {
+        "title": "Scrum"
+      },
+      "processModels/exampleProcessModels/unifiedProcess/text.md": {
+        "title": "统一过程（UP）"
+      },
+      "uml/classDiagrams/associations/text.md": {
+        "title": "关联"
+      },
+      "uml/classDiagrams/associations/navigability/text.md": {
+        "title": "可导航性"
+      },
+      "uml/classDiagrams/enumerations/text.md": {
+        "title": "枚举"
+      },
+      "uml/classDiagrams/classLevelMembers/text.md": {
+        "title": "类成员"
+      },
+      "uml/classDiagrams/associationClasses/text.md": {
+        "title": "关联类"
+      },
+      "uml/classDiagrams/composition/text.md": {
+        "title": "组合"
+      },
+      "uml/classDiagrams/classInheritance/text.md": {
+        "title": "类继承"
+      },
+      "uml/classDiagrams/combine/text.md": {
+        "title": "组合类图元素"
+      },
+      "uml/sequenceDiagrams/selfInvocation/text.md": {
+        "title": "自调用"
+      },
+      "uml/sequenceDiagrams/alternativePaths/text.md": {
+        "title": "备选路径"
+      },
+      "uml/sequenceDiagrams/parallelPaths/text.md": {
+        "title": "并行路径"
+      },
+      "uml/sequenceDiagrams/referenceFrames/text.md": {
+        "title": "引用框"
+      },
+      "uml/sequenceDiagrams/minimalNotation/text.md": {
+        "title": "简化表示法"
+      },
+      "uml/objectDiagrams/associations/text.md": {
+        "title": "关联"
+      },
+      "uml/activityDiagrams/basicNotations/text.md": {
+        "title": "基本记法"
+      },
+      "uml/activityDiagrams/basicNotations/alternatePaths/text.md": {
+        "title": "备选路径"
+      },
+      "uml/activityDiagrams/basicNotations/parallelPaths/text.md": {
+        "title": "并行路径"
+      },
+      "uml/activityDiagrams/basicNotations/rakes/text.md": {
+        "title": "子活动标记"
+      },
+      "uml/activityDiagrams/basicNotations/swimlanes/text.md": {
+        "title": "泳道"
+      },
+      "uml/miscellaneous/objectVsClassDiagrams/text.md": {
+        "title": "对象图与类图对比"
+      },
+      "intellij/productivityShortcuts/text.md": {
+        "title": "提效快捷键",
+        "supplementary": true,
+        "notice": {
+          "message": "原书快捷键演示仅有站外视频。站内没有对应正文。"
+        }
+      },
+      "intellij/debuggingBasic/text.md": {
+        "title": "基础调试"
+      },
+      "gitAndGithub/init/text.md": {
+        "title": "git init：创建本地仓库"
+      },
+      "gitAndGithub/commit/text.md": {
+        "title": "git commit：提交变更"
+      },
+      "gitAndGithub/ignore/text.md": {
+        "title": "忽略文件"
+      },
+      "gitAndGithub/tag/text.md": {
+        "title": "git tag：为提交打标签"
+      },
+      "gitAndGithub/diff/text.md": {
+        "title": "git diff：比较变更"
+      },
+      "gitAndGithub/checkout/text.md": {
+        "title": "git checkout：检出指定版本"
+      },
+      "gitAndGithub/stash/text.md": {
+        "title": "git stash：暂存未提交改动"
+      },
+      "gitAndGithub/clone/text.md": {
+        "title": "git clone：克隆仓库"
+      },
+      "gitAndGithub/pull/text.md": {
+        "title": "git pull 与 git fetch：获取远程更新"
+      },
+      "gitAndGithub/push/text.md": {
+        "title": "git push：推送到远程仓库"
+      },
+      "gitAndGithub/branch/text.md": {
+        "title": "git branch：使用分支并行开发"
+      },
+      "gitAndGithub/remoteBranches/text.md": {
+        "title": "操作远程分支"
+      },
+      "gitAndGithub/createPRs/text.md": {
+        "title": "创建 Pull Request"
+      },
+      "gitAndGithub/forkingWorkflow/text.md": {
+        "title": "派生仓库工作流"
+      },
+      "gitAndGithub/fork/text.md": {
+        "title": "Fork：创建远程仓库副本"
+      },
+      "principles/singleResponsibilityPrinciple/text.md": {
+        "title": "单一职责原则"
+      },
+      "principles/openClosedPrinciple/text.md": {
+        "title": "开闭原则"
+      },
+      "principles/liskovSubstitutionPrinciple/text.md": {
+        "title": "里氏替换原则"
+      },
+      "principles/dependencyInversionPrinciple/text.md": {
+        "title": "依赖倒置原则"
+      },
+      "principles/separationOfConcernsPrinciple/text.md": {
+        "title": "关注点分离原则"
+      },
+      "principles/brooksLaw/text.md": {
+        "title": "布鲁克斯定律"
+      },
+      "cppToJava/gettingStarted/compiling/text.md": {
+        "title": "编译程序"
+      },
+      "cppToJava/dataTypes/primitiveTypes/text.md": {
+        "title": "基本数据类型"
+      },
+      "cppToJava/controlFlow/text.md": {
+        "title": "控制流"
+      },
+      "cppToJava/controlFlow/branching/text.md": {
+        "title": "分支语句"
+      },
+      "cppToJava/objects/instanceMembers/text.md": {
+        "title": "实例成员"
+      },
+      "cppToJava/objects/garbageCollection/text.md": {
+        "title": "垃圾回收"
+      },
+      "cppToJava/classes/definingClasses/text.md": {
+        "title": "定义类"
+      },
+      "cppToJava/classes/gettersAndSetters/text.md": {
+        "title": "访问器与设置器"
+      },
+      "cppToJava/classes/classLevelMembers/text.md": {
+        "title": "类成员"
+      },
+      "cppToJava/usefulClasses/text.md": {
+        "title": "实用 Java 类"
+      },
+      "cppToJava/usefulClasses/api/text.md": {
+        "title": "Java API"
+      },
+      "cppToJava/usefulClasses/stringClass/text.md": {
+        "title": "String 类"
+      },
+      "cppToJava/usefulClasses/wrapperClasses/text.md": {
+        "title": "基本类型的包装类"
+      },
+      "cppToJava/usefulClasses/arraysClass/text.md": {
+        "title": "Arrays 类"
+      },
+      "cppToJava/usefulClasses/scannerClass/text.md": {
+        "title": "Scanner 类"
+      },
+      "cppToJava/inheritance/objectClass/text.md": {
+        "title": "Object 类"
+      },
+      "cppToJava/inheritance/polymorphism/text.md": {
+        "title": "多态"
+      },
+      "cppToJava/inheritance/abstractClassesAndMethods/text.md": {
+        "title": "抽象类与抽象方法"
+      },
+      "cppToJava/misc/constants/text.md": {
+        "title": "常量"
+      },
+      "cppToJava/exceptions/text.md": {
+        "title": "异常"
+      },
+      "cppToJava/generics/text.md": {
+        "title": "泛型"
+      },
+      "cppToJava/collections/text.md": {
+        "title": "集合"
+      },
+      "cppToJava/collections/arrayListClass/text.md": {
+        "title": "ArrayList 类"
+      },
+      "cppToJava/collections/hashMapClass/text.md": {
+        "title": "HashMap 类"
+      },
+      "cppToJava/junit/text.md": {
+        "title": "JUnit"
+      },
+      "cppToJava/misc/text.md": {
+        "title": "其他 Java 主题"
+      },
+      "cppToJava/misc/enums/text.md": {
+        "title": "枚举"
+      },
+      "cppToJava/misc/packages/text.md": {
+        "title": "包"
+      },
+      "cppToJava/misc/casting/text.md": {
+        "title": "类型转换"
+      },
+      "cppToJava/misc/varargs/text.md": {
+        "title": "可变参数"
+      },
+      "cppToJava/misc/streams/text.md": {
+        "title": "流基础"
+      },
+      "common/popOvers.md": {
+        "title": "教材术语弹窗原稿",
+        "supplementary": true
+      },
+      "design/introduction/what/text.md": {
+        "title": "软件设计的基本概念"
+      },
+      "requirements/introduction/text.md": {
+        "title": "软件需求导读"
+      },
+      "oop/more/miscellaneous/text.md": {
+        "title": "面向对象编程补充主题"
+      },
+      "uml/miscellaneous/text.md": {
+        "title": "UML 图补充主题"
+      },
+      "errorHandling/assertions/what/text.md": {
+        "title": "什么是断言"
+      },
+      "errorHandling/assertions/how/text.md": {
+        "title": "如何使用断言"
+      },
+      "errorHandling/designByContract/what/text.md": {
+        "title": "契约式设计"
+      },
+      "errorHandling/assertions/when/text.md": {
+        "title": "断言的适用场景"
+      },
+      "errorHandling/assertions/when/q-tick-calculator.md": {
+        "title": "练习：计算器中的断言失败"
+      },
+      "errorHandling/assertions/when/q-tick-correctStatement.md": {
+        "title": "练习：区分异常和断言"
+      },
+      "errorHandling/designByContract/what/q-tick-incorrectStatement.md": {
+        "title": "练习：契约式设计"
+      },
+      "oop/introduction/what/q-tick-leastCorrect.md": {
+        "title": "练习：辨析面向对象"
+      },
+      "oop/more/review/q-radio-abstractionEncapsulation.md": {
+        "title": "练习：抽象和封装"
+      },
+      "integration/buildAutomation/what/text.md": {
+        "title": "构建自动化工具"
+      }
+    }
+  },
+  {
+    "source": "sklearn-mooc",
+    "revision": "d114e31fdd6ed7d456f5f776e4c406d928e2679b",
+    "license": "CC-BY-4.0",
+    "chapters": {
+      "jupyter-book/ml_concepts/slides.md": {
+        "title": "机器学习基础概念"
+      },
+      "python_scripts/dimred_components.py": {
+        "title": "无监督学习中主成分数量的选择"
+      },
+      "python_scripts/clustering_transformer.py": {
+        "title": "在监督学习流水线中使用聚类"
+      },
+      "jupyter-book/toc.md": {
+        "supplementary": true,
+        "title": "教材目录"
+      },
+      "jupyter-book/predictive_modeling_pipeline/01_tabular_data_exploration_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/predictive_modeling_pipeline/02_numerical_pipeline_index.md": {
+        "title": "用数值型数据训练 scikit-learn 模型",
+        "supplementary": true
+      },
+      "jupyter-book/predictive_modeling_pipeline/03_categorical_pipeline_index.md": {
+        "title": "处理类别型数据",
+        "supplementary": true
+      },
+      "jupyter-book/predictive_modeling_pipeline/03_categorical_pipeline_visualization_video.md": {
+        "title": "在 Jupyter 中查看 scikit-learn 流水线",
+        "supplementary": true,
+        "notice": {
+          "message": "原书本节为站外视频。站内没有对应正文。"
+        }
+      },
+      "jupyter-book/overfit/overfit_overfitting_underfitting_index.md": {
+        "title": "过拟合与欠拟合",
+        "supplementary": true
+      },
+      "slides/overfitting_vs_underfitting.md": {
+        "title": "过拟合与欠拟合"
+      },
+      "jupyter-book/overfit/overfit_validation_learning_curves_index.md": {
+        "title": "验证曲线与学习曲线",
+        "supplementary": true
+      },
+      "jupyter-book/overfit/overfit_bias_variance_index.md": {
+        "title": "偏差与方差的权衡",
+        "supplementary": true
+      },
+      "jupyter-book/overfit/bias_vs_variance_slides.md": {
+        "title": "偏差与方差（视频）",
+        "supplementary": true,
+        "notice": {
+          "message": "原书视频未收录。可读配套讲义。",
+          "path": "slides/bias_vs_variance.md",
+          "label": "打开配套讲义"
+        }
+      },
+      "slides/bias_vs_variance.md": {
+        "title": "偏差与方差"
+      },
+      "jupyter-book/tuning/parameter_tuning_manual_index.md": {
+        "title": "手动调参",
+        "supplementary": true
+      },
+      "jupyter-book/tuning/parameter_tuning_automated_index.md": {
+        "title": "自动调参",
+        "supplementary": true
+      },
+      "jupyter-book/tuning/parameter_tuning_parallel_plot_video.md": {
+        "title": "超参数搜索结果分析（视频）",
+        "supplementary": true,
+        "notice": {
+          "message": "原书本节为站外视频。站内没有对应正文。"
+        }
+      },
+      "python_scripts/parameter_tuning_nested.py": {
+        "title": "模型评估与超参数调优"
+      },
+      "jupyter-book/linear_models/linear_models_intuitions_index.md": {
+        "title": "理解线性模型",
+        "supplementary": true
+      },
+      "jupyter-book/linear_models/linear_models_non_linear_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/linear_models/linear_models_regularization_index.md": {
+        "title": "线性模型的正则化",
+        "supplementary": true
+      },
+      "python_scripts/linear_models_regularization.py": {
+        "title": "线性回归的正则化"
+      },
+      "jupyter-book/trees/trees_intuitions_index.md": {
+        "title": "理解树模型",
+        "supplementary": true
+      },
+      "jupyter-book/trees/trees_classification_index.md": {
+        "title": "分类决策树",
+        "supplementary": true
+      },
+      "jupyter-book/trees/trees_regression_index.md": {
+        "title": "回归决策树",
+        "supplementary": true
+      },
+      "jupyter-book/trees/trees_hyperparameters_index.md": {
+        "supplementary": true
+      },
+      "python_scripts/trees_hyperparameters.py": {
+        "title": "决策树超参数对泛化的影响"
+      },
+      "jupyter-book/ensemble/ensemble_bootstrap_index.md": {
+        "title": "自助采样与集成方法",
+        "supplementary": true
+      },
+      "slides/bagging.md": {
+        "title": "树模型的集成"
+      },
+      "jupyter-book/ensemble/ensemble_boosting_index.md": {
+        "title": "基于提升的集成方法",
+        "supplementary": true
+      },
+      "jupyter-book/ensemble/boosting_slides.md": {
+        "title": "提升集成的基本思路（视频）",
+        "supplementary": true,
+        "notice": {
+          "message": "原书视频未收录。可读配套讲义。",
+          "path": "slides/boosting.md",
+          "label": "打开配套讲义"
+        }
+      },
+      "slides/boosting.md": {
+        "title": "树模型的集成"
+      },
+      "jupyter-book/ensemble/ensemble_hyperparameters_index.md": {
+        "title": "集成模型的超参数调优",
+        "supplementary": true
+      },
+      "jupyter-book/evaluation/cross_validation_baseline_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/evaluation/cross_validation_choices_index.md": {
+        "supplementary": true
+      },
+      "python_scripts/cross_validation_grouping.py": {
+        "title": "样本分组"
+      },
+      "jupyter-book/evaluation/cross_validation_nested_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/evaluation/metrics_classification_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/evaluation/metrics_regression_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/appendix/datasets_intro.md": {
+        "supplementary": true
+      },
+      "jupyter-book/dimensionality/dimred_pca_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/feature_selection/feature_selection_limitation_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/clustering/clustering_kmeans_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/clustering/clustering_assumptions_index.md": {
+        "supplementary": true
+      },
+      "jupyter-book/appendix/toc_redirect.md": {
+        "supplementary": true,
+        "notice": {
+          "message": "这是原书的目录跳转页。",
+          "path": "jupyter-book/toc.md",
+          "label": "打开教材目录"
+        }
+      },
+      "jupyter-book/predictive_modeling_pipeline/02_numerical_pipeline_video_cross_validation.md": {
+        "supplementary": true,
+        "notice": {
+          "message": "原书视频未收录。可读配套讲义。",
+          "path": "slides/intro_cross_validation.md",
+          "label": "打开配套讲义"
+        }
+      },
+      "jupyter-book/overfit/overfitting_vs_under_fitting_slides.md": {
+        "supplementary": true,
+        "notice": {
+          "message": "原书视频未收录。可读配套讲义。",
+          "path": "slides/overfitting_vs_underfitting.md",
+          "label": "打开配套讲义"
+        }
+      },
+      "jupyter-book/overfit/learning_validation_curves_slides.md": {
+        "supplementary": true,
+        "notice": {
+          "message": "原书视频未收录。可读配套讲义。",
+          "path": "slides/learning_validation_curves.md",
+          "label": "打开配套讲义"
+        }
+      },
+      "jupyter-book/linear_models/linear_models_slides.md": {
+        "supplementary": true,
+        "notice": {
+          "message": "原书视频未收录。可读配套讲义。",
+          "path": "slides/linear_models.md",
+          "label": "打开配套讲义"
+        }
+      },
+      "jupyter-book/linear_models/regularized_linear_models_slides.md": {
+        "supplementary": true,
+        "notice": {
+          "message": "原书视频未收录。可读配套讲义。",
+          "path": "slides/regularized_linear_models.md",
+          "label": "打开配套讲义"
+        }
+      },
+      "jupyter-book/trees/slides.md": {
+        "supplementary": true,
+        "notice": {
+          "message": "原书视频未收录。可读配套讲义。",
+          "path": "slides/trees.md",
+          "label": "打开配套讲义"
+        }
+      },
+      "jupyter-book/ensemble/bagging_slides.md": {
+        "supplementary": true,
+        "notice": {
+          "message": "原书视频未收录。可读配套讲义。",
+          "path": "slides/bagging.md",
+          "label": "打开配套讲义"
+        }
+      },
+      "jupyter-book/concluding_remarks_video.md": {
+        "supplementary": true,
+        "notice": {
+          "message": "原书本节为站外视频。站内没有对应正文。"
+        }
+      },
+      "jupyter-book/appendix/acknowledgement.md": {
+        "title": "插图来源与许可"
+      },
+      "python_scripts/linear_models_feature_engineering_classification.py": {
+        "title": "逻辑回归的非线性特征工程"
+      }
+    }
+  },
+  {
+    "source": "systems-approach-networks",
+    "revision": "ed40b37e5e5845ddc22671c231b57764753fb213",
+    "license": "CC-BY-4.0",
+    "chapters": {
+      "index.rst": {
+        "title": "计算机网络：系统方法（第 6 版）"
+      },
+      "README.rst": {
+        "title": "教材版本、许可与维护说明",
+        "supplementary": true
+      },
+      "print.rst": {
+        "title": "原书出版信息与配套资料",
+        "supplementary": true
+      }
+    }
+  },
+  {
+    "source": "think-java-2e",
+    "revision": "da9e97f02b9bd71aaf4277dcbe6e07b06d4620f6",
+    "license": "CC-BY-NC-SA-4.0",
+    "chapters": {
+      "thinkjava2.tex": {
+        "title": "《Think Java》第二版 · 卷首"
+      }
+    }
+  }
+]

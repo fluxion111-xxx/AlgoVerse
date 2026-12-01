@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Form from "next/form";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Icon } from "@iconify/react";
-import { courseUnits, studyUnitHref } from "@/lib/courseReadings";
+import { NavigationLink } from "@/components/NavigationLink";
+import { courseMaterialsHref, courseStudyHref } from "@/lib/courseRoutes";
 import { kindLabels, knowledgeHref, languageLabel, type Catalog, type ResourceDetail, type ResourceFilters, type ResourceSummary } from "./resources";
 
 const ResourceReader = dynamic(() => import("./ResourceReader"), {
@@ -60,6 +61,7 @@ export function ResourceLibrary() {
 
   const state = result?.key === key ? result : undefined;
   const catalog = state && "payload" in state && "resources" in state.payload ? state.payload : undefined;
+  const previousCatalog = result && "payload" in result && "resources" in result.payload ? result.payload : undefined;
   const failure = state && "error" in state ? <div className="knowledge-notice" role="alert">
     <p>{state.error}</p>
     {source && <Link href={knowledgeHref(filters)}>返回目录</Link>}
@@ -75,23 +77,23 @@ export function ResourceLibrary() {
   }
 
   return <>
-    <section className="knowledge-cover" aria-labelledby="knowledge-title">
+    <section className="knowledge-cover" data-filtered={Boolean(q || subject || kind || course)} aria-labelledby="knowledge-title">
       <div className="knowledge-cover-film" aria-hidden="true">
         <Image src="/knowledge/cover.webp" alt="" fill sizes="(max-width: 640px) 76vw, 62vw" preload />
       </div>
       <div className="knowledge-frame knowledge-cover-copy">
         <h1 id="knowledge-title">知识中心</h1>
         <p>找教材、读原文、看出处。</p>
-        <nav className="av-reading" aria-label="学习入口"><Link href="/knowledge/study#knowledge-map">按课程学习 →</Link><Link href="/knowledge/study#study-progress">学习记录</Link></nav>
+        <nav className="av-reading" aria-label="学习入口"><a href="#resource-results">按课程学习 →</a><Link href="/knowledge/study#study-progress">学习记录</Link></nav>
         {catalog && <p className="knowledge-inventory"><strong>{catalog.course_total}</strong> 门课程 <span aria-hidden="true">/</span> <strong>{catalog.textbook_total}</strong> 套教材</p>}
       </div>
       <a className="knowledge-photo-credit" href="https://www.pexels.com/photo/disassembled-hard-drive-components-on-black-background-37454689/"
         target="_blank" rel="noopener noreferrer">摄影 · Star Zhang</a>
     </section>
     <section className="knowledge-frame knowledge-catalog" aria-label="资源目录">
-      <Form key={q} action="/knowledge" className="knowledge-search" role="search">
+      <Form key={q} action="/knowledge#resource-results" className="knowledge-search" role="search">
         <div className="knowledge-search-label">
-          <label htmlFor="knowledge-query">搜教材或章节</label>
+          <label htmlFor="knowledge-query">搜课程、教材或章节</label>
           <Link className="knowledge-mobile-history" href="/knowledge/study#study-progress">学习记录</Link>
         </div>
         <div className="knowledge-search-field">
@@ -103,70 +105,85 @@ export function ResourceLibrary() {
           <button type="submit">搜索</button>
         </div>
       </Form>
-      {failure ?? (catalog ? <CatalogResults catalog={catalog} filters={filters} /> :
-        <p className="knowledge-notice" role="status">正在载入资源…</p>)}
+      {failure ?? (previousCatalog ? <CatalogResults catalog={previousCatalog} filters={filters} busy={!catalog} /> :
+        <p id="resource-results" className="knowledge-notice" role="status">正在载入资源…</p>)}
     </section>
   </>;
 }
 
-function CatalogResults({ catalog, filters }: { catalog: Catalog; filters: ResourceFilters }) {
+function CatalogResults({ catalog, filters, busy }: { catalog: Catalog; filters: ResourceFilters; busy: boolean }) {
   const pages = Math.ceil(catalog.total / catalog.size);
   const hasFilters = Boolean(filters.q || filters.subject || filters.kind || filters.course);
-  const showCourses = !filters.q && !filters.kind && !filters.course;
-  const currentCourse = catalog.courses.find(course => course.id === filters.course);
-  const subjectHref = (subject: string) => knowledgeHref({ ...filters, subject, course: undefined, page: 1 });
-  const kindHref = (kind: string) => knowledgeHref({ ...filters, kind, page: 1 });
+  const showCourses = !filters.kind && !filters.course;
+  const showResources = Boolean(filters.q || filters.kind || filters.course);
+  const activeSubject = busy ? filters.subject : catalog.selectedSubject ?? filters.subject;
+  const subjectList = useRef<HTMLUListElement>(null);
+  const directoryHref = (selection: ResourceFilters) => knowledgeHref(selection) + "#resource-results";
+  const subjectHref = (subject: string) => directoryHref({ ...filters, subject, course: undefined, page: 1 });
+  const empty = (!showCourses || catalog.courses.length === 0) && (!showResources || catalog.resources.length === 0);
 
-  return <div className="knowledge-browser">
+  useEffect(() => {
+    const list = subjectList.current;
+    const active = list?.querySelector<HTMLElement>("li:has([aria-current])");
+    if (!list || !active || list.scrollWidth <= list.clientWidth) return;
+    const left = active.offsetLeft;
+    const right = left + active.offsetWidth;
+    if (left < list.scrollLeft) list.scrollLeft = left;
+    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
+  }, [activeSubject]);
+
+  return <div className="knowledge-browser" id="resource-results">
     <aside className="knowledge-subjects">
       <h2>学科</h2>
       <nav aria-label="学科筛选">
-        <ul>
-          <li><Link prefetch={false} href={subjectHref("")} aria-current={filters.subject === "" || undefined}>
-            全部学科 <span>{catalog.catalog_total}</span>
-          </Link></li>
+        <ul ref={subjectList}>
+          <li><NavigationLink prefetch={false} href={subjectHref("")} aria-current={!activeSubject ? "page" : undefined}>
+            全部学科 <span>{catalog.course_total}</span>
+          </NavigationLink></li>
           {catalog.subjects.map(subject => <li key={subject.id}>
-            <Link prefetch={false} href={subjectHref(subject.id)} aria-current={filters.subject === subject.id || undefined}>
+            <NavigationLink prefetch={false} href={subjectHref(subject.id)} aria-current={activeSubject === subject.id ? "page" : undefined}>
               {subject.title} <span>{subject.count}</span>
-            </Link>
+            </NavigationLink>
           </li>)}
         </ul>
       </nav>
     </aside>
-    <div className="knowledge-results" id="resource-results">
-      <nav className="knowledge-types" aria-label="资源类型">
-        <ul>
-          <li><Link prefetch={false} href={kindHref("")} aria-current={filters.kind === "" || undefined}>全部类型</Link></li>
-          {catalog.kinds.map(kind => <li key={kind.id}>
-            <Link prefetch={false} href={kindHref(kind.id)} aria-current={filters.kind === kind.id || undefined}>
-              {kindLabels[kind.id] ?? kind.id} <span>{kind.count}</span>
-            </Link>
-          </li>)}
-        </ul>
-      </nav>
+    <div className="knowledge-results" aria-busy={busy}>
       <header className="knowledge-results-head">
-        <h2>{filters.q ? "搜索结果" : currentCourse?.title ?? (showCourses ? "课程目录" : "站内学习资料")}</h2>
-        <p role="status">{showCourses ? `${catalog.courses.length} 门课程` : `${catalog.total} 条结果`}{hasFilters && <> <Link href={knowledgeHref(initialFilters)}>清除筛选</Link></>}</p>
+        <h2>{filters.q ? "搜索结果" : showCourses ? "课程目录" : "站内学习资料"}</h2>
+        <p role="status">{busy ? "正在加载…" : showCourses
+          ? `${catalog.courses.length} 门课程${showResources ? ` · ${catalog.total} 条资料` : ""}`
+          : `${catalog.total} 条结果`}{hasFilters && <> <Link href={directoryHref(initialFilters)}>清除筛选</Link></>}</p>
       </header>
-      {showCourses && catalog.courses.length > 0 ? <ul className="knowledge-course-list">
-        {catalog.courses.map(course => {
-          const courseFilters = { ...filters, course: course.id, page: 1 };
-          return <li key={course.id}>
-            <div><h3><Link prefetch={false} href={courseUnits[course.id] ? studyUnitHref(courseUnits[course.id]) : knowledgeHref(courseFilters)}>{course.title}</Link></h3>
-              <p>{course.textbook_count > 0 ? `${course.textbook_count} 套教材` : "站内示例与练习"}</p></div>
-            <Link prefetch={false} className="knowledge-course-materials" href={knowledgeHref(courseFilters)}>{course.material_count} 份课程资料 <Icon icon="lucide:arrow-up-right" width={16} aria-hidden="true" /></Link>
-          </li>;
-        })}
-      </ul> : catalog.resources.length ? <ul className="knowledge-resource-list">
+      {!busy && showCourses && catalog.courses.length > 0 && <ul className="knowledge-course-list">
+        {catalog.courses.map(course => <li key={course.id}>
+          <div>
+            <h3><NavigationLink prefetch={false} href={courseStudyHref(course.id)}>{course.title}</NavigationLink></h3>
+            {course.description && <p className="knowledge-course-description">{course.description}</p>}
+            <p>{course.chapter_count ? `${course.chapter_count} 章 · ` : ""}{course.material_count} 份站内资料</p>
+            {catalog.courses.length === 1 && Boolean(course.preview_chapters?.length) && <ol className="knowledge-course-preview" aria-label="课程章节预览">
+              {course.preview_chapters?.map(({ key, title }) => <li key={key}>
+                <NavigationLink prefetch={false} href={courseStudyHref(course.id, key)}>{title}</NavigationLink>
+              </li>)}
+            </ol>}
+          </div>
+          <NavigationLink prefetch={false} className="knowledge-course-materials" href={courseMaterialsHref(course.id)}>
+            教材与练习 <Icon icon="lucide:arrow-up-right" width={16} aria-hidden="true" />
+          </NavigationLink>
+        </li>)}
+      </ul>}
+      {!busy && showResources && catalog.resources.length > 0 && <>{showCourses && catalog.courses.length > 0 && <h3 className="knowledge-search-resources">匹配的教材与章节</h3>}
+        <ul className="knowledge-resource-list">
         {catalog.resources.map(resource => <li key={resource.id}><ResourceRow resource={resource} filters={filters} /></li>)}
-      </ul> : <div className="knowledge-empty">
+      </ul></>}
+      {!busy && empty && <div className="knowledge-empty">
         <p>{catalog.total ? "这一页没有资源。" : hasFilters ? "没找到匹配资源。" : "资源库还没有内容。"}</p>
         {catalog.page > 1 && <Link href={knowledgeHref({ ...filters, page: 1 })}>返回第一页</Link>}
       </div>}
-      {!showCourses && pages > 1 && <nav className="knowledge-pagination" aria-label="结果分页">
-        {catalog.page > 1 && <Link prefetch={false} href={knowledgeHref({ ...filters, page: catalog.page - 1 })}>上一页</Link>}
+      {!busy && showResources && pages > 1 && <nav className="knowledge-pagination" aria-label="结果分页">
+        {catalog.page > 1 && <Link prefetch={false} href={directoryHref({ ...filters, page: catalog.page - 1 })}>上一页</Link>}
         <span>第 {catalog.page} / {pages} 页</span>
-        {catalog.page < pages && <Link prefetch={false} href={knowledgeHref({ ...filters, page: catalog.page + 1 })}>下一页</Link>}
+        {catalog.page < pages && <Link prefetch={false} href={directoryHref({ ...filters, page: catalog.page + 1 })}>下一页</Link>}
       </nav>}
     </div>
   </div>;
@@ -177,21 +194,21 @@ function ResourceRow({ resource, filters }: { resource: ResourceSummary; filters
   return <article className="knowledge-resource">
     <p className="knowledge-resource-kind">{kindLabels[kind]}{metadata.nonCommercial && <span>本机预览</span>}</p>
     <div>
-      <h3><Link prefetch={false} href={knowledgeHref(filters, id)}>{metadata.title}
+      <h3><NavigationLink prefetch={false} href={knowledgeHref(filters, id)}>{metadata.title}
         <Icon icon="lucide:arrow-up-right" width={21} aria-hidden="true" />
-      </Link></h3>
+      </NavigationLink></h3>
       <p className="knowledge-resource-meta">
         <span>{languageLabel(metadata.language)}</span><span>{metadata.license}</span>
         {chapterCount > 0 && <span>{chapterCount} 份原文</span>}
       </p>
       <ul className="knowledge-resource-tags" aria-label="学科标签">
-        {subjects.map(subject => <li key={subject.id}>
-          <Link prefetch={false} href={knowledgeHref({ ...filters, subject: subject.id, page: 1 })}>{subject.title}</Link>
+        {(resource.catalog_subjects ?? subjects).map(subject => <li key={subject.id}>
+          <Link prefetch={false} href={knowledgeHref({ ...filters, subject: subject.id, page: 1 }) + "#resource-results"}>{subject.title}</Link>
         </li>)}
       </ul>
       {matches.length > 0 && <ul className="knowledge-matches" aria-label="匹配章节">
         {matches.map(match => <li key={match.path}>
-          <Link prefetch={false} href={knowledgeHref(filters, id, match.path)}>{match.title}</Link>
+          <NavigationLink prefetch={false} href={knowledgeHref(filters, id, match.path)}>{match.title}</NavigationLink>
         </li>)}
       </ul>}
     </div>

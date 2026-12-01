@@ -36,6 +36,8 @@ const { createAIExperimentSession, createWorkbenchSession, confirmExperimentSess
   getLearningProgress, submitKnowledgeExercise, getDiagnosis, getWorkbenchResume, getWorkbenchView } = await import("../src/lib/server/experimentRecords.ts");
 const { learningSuggestion } = await import("../src/lib/learningPath.ts");
 const { getExperimentEngine, registeredEngines } = await import("../src/lib/experimentEngines.ts");
+const { searchExperimentCatalog } = await import("../src/lib/experimentCatalog.ts");
+const { checkRunHypothesis, experimentRunComparison } = await import("../src/lib/experiments/runComparison.ts");
 const { experimentQuestions, nextExperimentQuestion } = await import("../src/lib/experimentQuestions.ts");
 const { maxCreatorHistory, maxQuestionLength } = await import("../src/lib/experimentCreator.ts");
 const { courses } = await import("../src/lib/courses.ts");
@@ -55,6 +57,31 @@ const processes = [{ arrival: 0, burst: 6 }, { arrival: 1, burst: 4 }, { arrival
 const call = (policy, quantum) => ({ tool, parameters: { goalLabel: "比较等待时间", policy, quantum, processes } });
 const compare = { from: 1, to: 2, metric: "waiting" };
 const first = { action: "run", plan: ["跑两组基线", "试新时间片"], observation: "固定进程输入。", evidence: [], calls: [call("fcfs", 2), call("rr", 2)] };
+
+test("the experiment catalog covers every registry entry and filters by linked course subject", () => {
+  const catalog = searchExperimentCatalog("", "", 1);
+  assert.equal(catalog.total, registeredEngines.length);
+  const ids = Array.from({ length: catalog.pages }, (_, index) => searchExperimentCatalog("", "", index + 1).entries).flat();
+  assert.equal(new Set(ids.map(item => item.id)).size, registeredEngines.length);
+  const sorting = searchExperimentCatalog("ＳＯＲＴＩＮＧ  快速", "", 1).entries.find(item => item.id === "sorting");
+  assert.ok(sorting?.topic.topic.experiments.some(item => item.engineId === "sorting"));
+  assert.ok(sorting.tags.length);
+  const filtered = searchExperimentCatalog("快速", sorting.tags[0].id, 1);
+  assert.ok(filtered.entries.some(item => item.id === sorting.id));
+  assert.ok(filtered.entries.every(item => item.tags.some(tag => tag.id === filtered.group)));
+});
+
+test("multi-round predictions compare real sorting metrics to the same chosen baseline", async () => {
+  const engine = getExperimentEngine("sorting");
+  const runs = await Promise.all([[1, 2, 3, 4], [4, 3, 2, 1], [1, 3, 2, 4]].map(async (values, index) => {
+    const config = engine.configure({ ...engine.preset(), values }, 0);
+    return { id: String(index), tool: engine.id, version: engine.version, config, metrics: experimentEvidence(await engine.run(config)) };
+  }));
+  assert.deepEqual(experimentRunComparison(runs, engine.id, engine.version, true).changes.map(change => change.from), [1, 1]);
+  assert.equal(checkRunHypothesis(runs[0], runs[1], "comparisons", 0, "increase").supports, true);
+  assert.equal(checkRunHypothesis(runs[0], runs[1], "comparisons", 0, "same").supports, false);
+  assert.equal(checkRunHypothesis(runs[0], { ...runs[1], version: engine.version + 1 }, "comparisons", 0, "increase"), null);
+});
 
 test("every recommended question matches its domain and produces real evidence through registered tools", () => {
   assert.deepEqual(Object.keys(experimentQuestions), courses.map(({ slug }) => slug));

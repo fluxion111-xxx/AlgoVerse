@@ -207,3 +207,23 @@ Notebook 只导入审阅通过的原始单元。源码、JSON 和测试文件由
 生成或更新译文时，先运行 `node scripts/resources.mjs migrate`，再运行 `node scripts/resources.mjs export-chinese <来源 ID> <工作目录>/<来源 ID>.input.json`。离线脚本 `scripts/resource-translate-zh.py` 接收工作目录、CTranslate2 权重目录、SentencePiece 分词模型目录及来源 ID。最后用 `node scripts/resources.mjs import-chinese <来源 ID> <工作目录>/<来源 ID>.output.json` 写入资源库。导入前可审阅生成的 JSON。浏览器和服务端读取译文无需翻译模型。
 
 本次离线生成用 CTranslate2 4.8.0、SentencePiece 0.2.1、OpenCC Python 0.1.7，以及 OPUS-MT 英译中 2020-07-17 权重。原始权重 ZIP 的 SHA-256 为 `ab90e5583fa3ec46d8c5c50f106cbd65221978cd052c7e2059981439325ae24b`。使用 `MarianConverter` 从 ZIP 中的 `.npz` 和共享 `.vocab.yml` 转为 INT8，原 ZIP 中的 `source.spm` 和 `target.spm` 用于分词。 [固定模型资料](https://huggingface.co/Helsinki-NLP/opus-mt-en-zh/blob/408d9bc410a388e1d9aef112a2daba955b945255/README.md)
+
+## 教学展示版
+
+- `teaching-catalog.json` 记录固定提交内的标题校订、目录页和附录归类。被归并的小节仍可用原地址打开。
+- `reading-edits.json` 记录原稿哈希、改动前后的对应文本和原因。段落或授权发生变化时，旧修改失效。原稿与代码单元保留。
+- `teaching-fallbacks.json` 记录语义失真的段落和 Notebook 文本单元。读取时同时校验原文与译文哈希，匹配后展示已校译的中文或对齐的原文。
+- `reading-review-progress.json` 保存人工核对记录。每条记录绑定教材版本、章节和原文指纹。源稿有变动时，扫描会将该章标回待核对。
+
+用现有教材只读账号生成逐章清单。
+
+```powershell
+node --env-file=.env.development.local scripts/audit-reading-progress.mjs
+```
+
+报告写入 `.algoverse-dev/knowledge-review/reading-progress.json`。其中记录语言候选、模板和公式问题、章节锚点、配图和附件清单。`source-checked` 表示已对照整章原文。`partial-source-checked` 表示有明确核对过的内容，其余正文仍待检查。语言自动统计用于安排校译，中文段落数量不能代替校译验收。
+- `computer-terms.json` 是离线翻译和既有中文阅读版共用的术语表。旧译名按教材范围校正，避开代码、公式和链接目标。
+- `reading-figures.json` 记录展示版配图的固定版本、原文件哈希、署名和独立许可证。图像文件随阅读器提供，教材数据库内的原始图片引用保留。
+- `teaching-references.json` 补齐旧 MarkBind 导入遗漏的原版延伸资料和操作示例。文件对应固定提交和 SHA-256。新版导入从固定 Git 快照读取这些引用。
+- 导入预览会列出主题归并、补回的引用及待审核章节。README、简短文字、技术讨论和外链需要结合用途判断。译文导出保护模板变量，模板标记和常见软件名称都属于校对范围。
+- 如需复核整库，可运行 `node --env-file=.env.development.local scripts/audit-textbook-quality.mjs <报告路径>`。审计通过只读账户校验版本、授权、逐段位置和改动涉及的链接。

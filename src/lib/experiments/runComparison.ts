@@ -67,14 +67,16 @@ const focusMetrics: Partial<Record<ComparisonRun["tool"], string>> & Record<Excl
 };
 
 const seriesLabels: Record<string, string[]> = {
+  comparisons: ["冒泡排序", "快速排序"], swaps: ["冒泡排序", "快速排序"],
   visited: ["Dijkstra", "A*"], pathLength: ["Dijkstra", "A*"], elapsedMs: ["Dijkstra", "A*"],
   hashChecks: ["链地址", "线性探测"], hashConflicts: ["链地址", "线性探测"], allocationFailures: ["首次适配", "最佳适配"],
   largestFree: ["首次适配", "最佳适配"], fragmentedFree: ["首次适配", "最佳适配"], writeConflicts: ["读已提交", "快照"],
   pageFaults: ["FIFO", "LRU", "OPT"], pageHits: ["FIFO", "LRU", "OPT"],
 };
 
+const scalar = /^(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)(?:\s*(%|ms|MSS))?$/i;
+
 function numericChange(previous: string, value: string, unit = "") {
-  const scalar = /^(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)(?:\s*(%|ms|MSS))?$/i;
   const left = previous.match(scalar);
   const right = value.match(scalar);
   if (!left || !right || (left[2] && right[2] && left[2] !== right[2])) return null;
@@ -82,6 +84,37 @@ function numericChange(previous: string, value: string, unit = "") {
   if (!Number.isFinite(delta)) return null;
   const suffix = (right[2] ?? left[2] ?? unit).replace("%", "百分点");
   return delta === 0 ? null : `${delta > 0 ? "+" : "−"}${Math.abs(delta)}${suffix ? ` ${suffix}` : ""}`;
+}
+
+export function hypothesisMetrics(run: ComparisonRun) {
+  return Object.entries(run.metrics).flatMap(([key, recorded]) => {
+    const direct = recorded.match(scalar);
+    const labels = seriesLabels[key];
+    if (direct) return [{ key, series: -1, label: evidenceLabels[key] ?? key, ...parseReading(direct) }];
+    if (!labels) return [];
+    const values = recorded.split(" / ");
+    if (values.length !== labels.length) return [];
+    return labels.flatMap((label, series) => {
+      const reading = values[series];
+      const prefix = label + " ";
+      const number = (reading.startsWith(prefix) ? reading.slice(prefix.length) : reading).match(scalar);
+      return number ? [{ key, series, label: `${evidenceLabels[key] ?? key} · ${label}`, ...parseReading(number, key === "elapsedMs" ? "ms" : "") }] : [];
+    });
+  }).filter(({ value }) => Number.isFinite(value));
+}
+
+function parseReading(match: RegExpMatchArray, unit = "") {
+  return { value: Number(match[1]), unit: match[2] ?? unit };
+}
+
+export type Direction = "increase" | "decrease" | "same";
+
+export function checkRunHypothesis(baseline: ComparisonRun, run: ComparisonRun, key: string, series: number, direction: Direction) {
+  const before = hypothesisMetrics(baseline).find(metric => metric.key === key && metric.series === series);
+  const after = hypothesisMetrics(run).find(metric => metric.key === key && metric.series === series);
+  if (baseline.tool !== run.tool || baseline.version !== run.version || !before || !after || before.unit !== after.unit) return null;
+  const observed = after.value > before.value ? "increase" : after.value < before.value ? "decrease" : "same";
+  return { before, after, supports: observed === direction, changed: changedParameters(baseline, run) };
 }
 
 export function metricDeltas(key: string, previous: string, value: string) {
@@ -135,14 +168,14 @@ function otherChanges(before: ComparisonRun, after: ComparisonRun) {
   };
 }
 
-export function experimentRunComparison(runs: readonly ComparisonRun[], tool: ComparisonRun["tool"], version: number) {
+export function experimentRunComparison(runs: readonly ComparisonRun[], tool: ComparisonRun["tool"], version: number, compareToBaseline = false) {
   const rounds = runs.map((run, index) => ({ ...run, round: run.round ?? index + 1, input: sortingSeries(run) }))
     .filter((run) => run.tool === tool && run.version === version);
   const keys = [...new Set(rounds.flatMap(({ metrics }) => Object.keys(metrics)))];
   const metrics = rounds.map((run) => run.metrics);
   const sorting = tool === "sorting" && rounds.length > 0 && rounds.every(({ input }) => input !== null);
   const changes = rounds.slice(1).map((after, index) => {
-    const before = rounds[index];
+    const before = rounds[compareToBaseline ? 0 : index];
     const notes = before.input && after.input ? {
       detail: sortingChange(before.input, after.input) + countChange(before.metrics.comparisons, after.metrics.comparisons, "比较") +
         countChange(before.metrics.swaps, after.metrics.swaps, "交换"),

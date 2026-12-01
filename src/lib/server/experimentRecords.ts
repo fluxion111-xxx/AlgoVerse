@@ -374,7 +374,7 @@ export async function getRecentExperimentRuns() {
   return owner ? collectRecentRuns(owner) : [];
 }
 
-export async function getComparableExperimentRuns(run: ExperimentRun): Promise<ComparisonRun[]> {
+export async function getComparableExperimentRuns(run: ExperimentRun, includeLater = false): Promise<ComparisonRun[]> {
   const { session, topicId } = run;
   if (session.source?.type === "agent") {
     const task = await getAgentTask(session.source.taskId);
@@ -396,8 +396,10 @@ export async function getComparableExperimentRuns(run: ExperimentRun): Promise<C
   rounds.sort((a, b) => a.completedAt.localeCompare(b.completedAt) || a.id.localeCompare(b.id));
   const current = rounds.findIndex(({ id }) => id === run.id);
   if (current < 0) return [];
-  const limit = 5;
-  const start = Math.max(0, current - limit + 1);
+  const limit = includeLater ? 12 : 5;
+  const start = includeLater
+    ? Math.min(current, Math.max(0, rounds.length - limit))
+    : Math.max(0, current - limit + 1);
   return rounds.slice(start, start + limit).map((round, index) => ({ ...round, round: start + index + 1 }));
 }
 

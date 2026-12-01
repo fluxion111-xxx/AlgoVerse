@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CatalogIcon } from "./experiments/CatalogEffects";
 
 const sections = [
-  { id: "knowledge-map", label: "知识地图" },
+  { id: "knowledge-map", label: "课程与讲义" },
   { id: "study-progress", label: "学习进度" },
   { id: "study-guide", label: "学习建议" },
   { id: "study-records", label: "实验记录" },

@@ -1,4 +1,5 @@
 import { resourceDetails, resourceFile, resourcePool, searchResources } from "@/lib/server/resourceCatalog";
+import { allowNonCommercialReading } from "@/lib/server/resourceAccess";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -6,7 +7,6 @@ export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const resourceKinds = new Set(["textbook", "code", "lab", "index", "notebook", "project"]);
-const loopbackAuthority = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
 const safePath = (value: string) => /^[\p{L}\p{M}\p{N}._=/ ()（）、-]{1,240}$/u.test(value) &&
   !value.split("/").some(part => !part || part === "." || part === "..");
 
@@ -17,11 +17,7 @@ function error(message: string, status: number) {
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const params = url.searchParams;
-  const forwardedHost = request.headers.get("x-forwarded-host");
-  const nonCommercial = process.env.NODE_ENV === "development" &&
-    process.env.ALGOVERSE_RESOURCE_NONCOMMERCIAL_PREVIEW === "true" &&
-    loopbackAuthority.test(url.host) && loopbackAuthority.test(request.headers.get("host") ?? "") &&
-    (!forwardedHost || loopbackAuthority.test(forwardedHost));
+  const nonCommercial = allowNonCommercialReading(request.headers, url.host);
   const source = params.get("source") ?? "";
   const chapter = params.get("chapter") ?? "";
   const file = params.get("file") ?? "";

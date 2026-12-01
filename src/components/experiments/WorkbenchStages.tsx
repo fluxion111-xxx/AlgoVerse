@@ -13,7 +13,7 @@ import { adaptEvidenceRun, citedRunEvidence, precedingEvidenceRound, referenceFo
 import type { EvidenceExplanation } from "@/lib/experiments/keyframeEvidence";
 import { explorationBlock, type ExplorationChange, type ExplorationSuggestion } from "@/lib/experiments/exploration";
 import { parameterLabels } from "@/lib/experiments/runComparison";
-import { runAnalysisLink } from "@/lib/navigation";
+import { experimentCompareLink, runAnalysisLink } from "@/lib/navigation";
 import type { Diagnosis } from "@/lib/quickStart";
 import { WorkbenchIcon, type WorkbenchIconName } from "./WorkbenchIcon";
 import { DiagnosisSummary } from "./QuickStartDiagnosis";
@@ -406,6 +406,7 @@ export function AnalysisStage({ run, runs, details, diagnosis, task, researchId,
         </div> : <p className="wb-muted">本轮未记录猜想。</p>}
         {current ? <RoundDifferences run={verifiedRounds[number - 1]} rounds={verifiedRounds} firstRun={firstRound} />
           : <p className="wb-muted">暂无可验证证据</p>}
+        {current && <Link className="wb-button wb-link" href={experimentCompareLink(run.id)}>选择多轮对照</Link>}
       </div>
     </section>
     <ExplorationNavigation key={JSON.stringify([run.id, task?.revision, guess])} legacySuggestion={suggestion}

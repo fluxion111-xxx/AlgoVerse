@@ -56,6 +56,23 @@
 }
 .lab-index-popover :is(a, button):hover { color: var(--signal); }
 
+.lab-index-directory { padding-block: clamp(32px, 6vw, 88px); }
+.lab-index-directory > header, .lab-index-results > li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 28px;
+}
+.lab-index-directory h1 { font-size: clamp(26px, 4vw, 48px); }
+.lab-index-search { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 24px 16px; }
+.lab-index-search input {
+  width: min(100%, 25rem); min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--av-line); color: var(--text); background: var(--av-surface); font: inherit;
+}
+.lab-index-facets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-block: 12px; }
+.lab-index-facets a { padding-block: 8px; border-bottom: 1px solid transparent; }
+.lab-index-facets a:hover, .lab-index-facets a[aria-current] { border-color: currentColor; }
+.lab-index-results > li { padding-block: 17px; border-bottom: 1px solid var(--line); }
+.lab-index-results p { color: var(--muted); }
+.lab-index-results a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
 .lab-index-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, .52fr);

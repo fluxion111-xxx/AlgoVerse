@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { KnowledgeExercise } from "@/components/KnowledgeExercise";
+import { LessonCode } from "@/app/knowledge/LessonCode";
 import type { DeepLesson, LessonBlock } from "@/content/lessons/types";
 import { getKnowledgeTopic, type KnowledgeEntry } from "@/lib/knowledge";
 import { platformAIConfigured } from "@/lib/server/aiProvider";
@@ -23,12 +24,8 @@ function Section({ block }: { block: LessonBlock }) {
     {block.kind === "steps" && <ol className="lesson-steps">{block.steps.map(({ label, text }) => <li key={label}>
       <strong>{label}</strong><p>{text}</p>
     </li>)}</ol>}
-    {block.kind === "code" && <div className="lesson-code">
-      <figure>
-        <figcaption lang="en">{block.language}</figcaption>
-        <pre tabIndex={0}><code>{block.source.split("\n").map((line, index) =>
-          <span className="lesson-code-line" key={index}><i aria-hidden="true">{index + 1}</i>{line}{"\n"}</span>)}</code></pre>
-      </figure>
+    {block.kind === "code" && <div className="study-code-example">
+      <LessonCode body={block.source} language={block.language} lineNumbers />
       <dl>{block.notes.map(({ lines, text }) => <div key={lines}><dt>第 {lines} 行</dt><dd>{text}</dd></div>)}</dl>
       <a className="catalog-direct" href="#lesson-demo">到演示区试跑</a>
     </div>}

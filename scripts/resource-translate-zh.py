@@ -10,70 +10,12 @@ import sentencepiece
 from opencc import OpenCC
 
 
-TERMS = {
-    "admissible heuristic": "可采纳启发函数",
-    "adversarial search": "对抗搜索",
-    "artificial intelligence": "人工智能",
-    "backtracking search": "回溯搜索",
-    "Bayesian network": "贝叶斯网络",
-    "Bayesian networks": "贝叶斯网络",
-    "binary search tree": "二叉搜索树",
-    "breadth-first search": "广度优先搜索",
-    "breadth first search": "广度优先搜索",
-    "conditional probability": "条件概率",
-    "constraint satisfaction problem": "约束满足问题",
-    "constraint satisfaction problems": "约束满足问题",
-    "cross-validation": "交叉验证",
-    "data structure": "数据结构",
-    "data structures": "数据结构",
-    "decision tree": "决策树",
-    "depth-first search": "深度优先搜索",
-    "depth first search": "深度优先搜索",
-    "distributed system": "分布式系统",
-    "distributed systems": "分布式系统",
-    "explored set": "已探索节点集合",
-    "first-order logic": "一阶逻辑",
-    "forward chaining": "前向链推理",
-    "frontier": "搜索前沿",
-    "genetic algorithm": "遗传算法",
-    "greedy best-first search": "贪心最佳优先搜索",
-    "hash table": "散列表",
-    "heuristic function": "启发函数",
-    "hill climbing": "爬山法",
-    "informed search": "有信息搜索",
-    "iterative deepening": "迭代加深",
-    "knowledge base": "知识库",
-    "linear regression": "线性回归",
-    "local search": "局部搜索",
-    "machine learning": "机器学习",
-    "Markov decision process": "马尔可夫决策过程",
-    "Monte Carlo": "蒙特卡洛",
-    "neural network": "神经网络",
-    "overfitting": "过拟合",
-    "packet switching": "分组交换",
-    "partially observable": "部分可观测",
-    "policy iteration": "策略迭代",
-    "priority queue": "优先队列",
-    "propositional logic": "命题逻辑",
-    "random forest": "随机森林",
-    "rational agent": "理性智能体",
-    "ray tracing": "光线追踪",
-    "reinforcement learning": "强化学习",
-    "routing table": "路由表",
-    "search problem": "搜索问题",
-    "search tree": "搜索树",
-    "simulated annealing": "模拟退火",
-    "state space": "状态空间",
-    "supervised learning": "监督学习",
-    "uniform-cost search": "一致代价搜索",
-    "uninformed search": "无信息搜索",
-    "unsupervised learning": "无监督学习",
-    "value iteration": "值迭代",
-}
+TERMS = json.loads((Path(__file__).resolve().parents[1] / "integration/resources/computer-terms.json")
+                    .read_text(encoding="utf-8"))["terms"]
 
 TERMS = {name.lower(): translation for name, translation in TERMS.items()}
 TERM_PATTERN = r"\b(?:" + "|".join(re.escape(term) for term in sorted(TERMS, key=len, reverse=True)) + r")\b"
-SOFTWARE = r"\b(?:pandas|numpy|scipy|scikit-learn|seaborn|matplotlib|jupyter|pytorch|tensorflow|python|javascript|github|java|linux)\b"
+SOFTWARE = r"\b(?:pandas|numpy|scipy|scikit-learn|seaborn|matplotlib|jupyter|pytorch|tensorflow|python|javascript|github|java|linux|vscode|intellij\s+idea|junit|markbind|asciidoc|javadoc|docker|kubernetes|vim|git)\b"
 TOKEN = re.compile(
     r"https?://[^\s<>]+|[\w.+-]+@[\w.-]+\.[A-Za-z]+|"
     r"\b(?:[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+|[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*|[A-Z][a-z]+[A-Z][A-Za-z0-9]*|[A-Z]{2,}[A-Z0-9]*|"

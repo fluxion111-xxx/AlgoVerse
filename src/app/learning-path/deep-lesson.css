@@ -19,13 +19,9 @@
 .lesson-steps li { counter-increment: lesson-steps; position: relative; margin-top: 8px; padding: 10px 10px 10px 43px; border-bottom: 1px solid var(--lesson-line); }
 .lesson-steps li::before { content: counter(lesson-steps, decimal-leading-zero); position: absolute; top: 11px; left: 3px; border-bottom: 1px solid var(--av-line); color: var(--lesson-rust); font-variant-numeric: tabular-nums; }
 .lesson-steps strong { font-weight: 730; }
-.lesson-code { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 0 12px; }
-.lesson-code figure { min-width: 0; margin: 0; color: var(--av-text); background: var(--lesson-dark); }
-.lesson-code figcaption { padding: 4px 8px; border-bottom: 1px solid var(--av-line); color: var(--av-text); font-size: 12px; }
-.lesson-code pre { padding: 9px; overflow: auto; font-size: 13px; line-height: 1.6; }
-.lesson-code-line i { display: inline-block; margin-inline-end: 10px; min-width: 2ch; color: var(--av-muted); font-style: normal; text-align: end; }
-.lesson-code dl > div { border-bottom: 1px solid var(--lesson-line); padding-block: 4px; }
-.lesson-code dt { color: var(--lesson-rust); font-size: 12px; font-weight: 700; }
+.study-code-example { min-width: 0; }
+.study-code-example dl > div { border-bottom: 1px solid var(--lesson-line); padding-block: 4px; }
+.study-code-example dt { color: var(--lesson-rust); font-size: 12px; font-weight: 700; }
 .lesson-demonstration {
   color: var(--av-text); border: 0; border-top: 2px solid var(--av-line); padding: clamp(13px, 3vw, 28px);
   background: repeating-linear-gradient(135deg,color-mix(in srgb, var(--av-surface) 3%, transparent) 0 1px,transparent 1px 7px), var(--lesson-dark);
@@ -101,8 +97,7 @@
 .lesson-turn { margin-top: 12px; }
 .lesson-turn a[aria-label^="下一节"] { grid-column: 2; justify-content: end; text-align: end; }
 @media (max-width: 720px) {
-  .lesson-lead, .lesson-code { grid-template-columns: minmax(0, 1fr); }
-  .lesson-code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .lesson-lead { grid-template-columns: minmax(0, 1fr); }
   .lesson-turn a { font-size: 13px; }
   .knowledge-reading .lesson-exercise input[type="text"] { font-size: 16px; }
   .lesson-engine-form .simulation-fields :is(select, input, textarea) { min-height: 44px; font-size: 16px; }

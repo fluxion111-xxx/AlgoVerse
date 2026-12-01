@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { learningTopicRoute } from "@/lib/curriculum";
+import { courseTopicHref } from "@/lib/learningCatalog";
 import { evidenceLabels, experimentEvidence } from "@/lib/experiments/evidence";
 import { experimentReport } from "@/lib/experiments/report";
 import { experimentRunComparison, type ComparisonRun } from "@/lib/experiments/runComparison";
 import { experimentReviewTopics } from "@/lib/knowledge";
-import { runAnalysisLink, workflowAISettingsRoute } from "@/lib/navigation";
+import { experimentCompareLink, runAnalysisLink, workflowAISettingsRoute } from "@/lib/navigation";
 import { getComparableExperimentRuns, getDiagnosis, type ExperimentRun } from "@/lib/server/experimentRecords";
 import { QuickStartDiagnosis } from "./QuickStartDiagnosis";
 
@@ -30,7 +30,7 @@ export async function ExperimentRunReports({ run, history, settingsHref, childre
   const metrics = experimentEvidence(run.results);
   const comparison = experimentRunComparison(runs, engineId, engineVersion);
   const input = engineId === "sorting" && "values" in config ? config.values : null;
-  const review = "report" in run.results ? experimentReviewTopics(engineId, run.topicId) : [];
+  const review = experimentReviewTopics(engineId, run.topicId);
   return <>
     <section className="workflow-note experiment-run-report" aria-labelledby="run-report-title">
       <h2 id="run-report-title">本轮实验报告</h2>
@@ -46,13 +46,15 @@ export async function ExperimentRunReports({ run, history, settingsHref, childre
         <div><dt>完成时间</dt><dd><time dateTime={run.completedAt}>{run.completedAt.replace("T", " ").slice(0, 16)} UTC</time></dd></div>
       </dl>
       <details><summary>本轮参数</summary><pre className="experiment-report-config">{JSON.stringify(config, null, 2)}</pre></details>
+      <div className="preset-actions"><Link className="catalog-direct" href={experimentCompareLink(run.id)}>选轮次验证猜想</Link></div>
     </section>
     <section className="workflow-note experiment-run-report" id="run-diagnosis" aria-label="本轮诊断">
       <div id="creator-diagnosis">
         <QuickStartDiagnosis diagnosis={diagnosis} runId={run.id} report={report}
           settingsHref={run.session.source ? settingsHref ?? workflowAISettingsRoute(runAnalysisLink(run.id, true)) : undefined} />
         {review.length > 0 && !children && <div className="preset-actions" aria-label="学习路径">
-          {review.map((entry) => <Link className="catalog-direct" key={entry.topic.id} href={learningTopicRoute(entry)}>
+          {review.map((entry) => <Link className="catalog-direct" key={entry.topic.id}
+            href={courseTopicHref(entry, entry.topic.id === run.topicId ? run.id : undefined)}>
             复习 · {entry.topic.title}
           </Link>)}
         </div>}

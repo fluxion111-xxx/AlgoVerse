@@ -7,7 +7,7 @@ import { containsPossibleAIKey } from "@/lib/aiSettings";
 import { getExperimentEngine, pathfindingEngine, type ExperimentConfig } from "@/lib/experimentEngines";
 import { agentWorkbenchLink, workflowRoute, withExperimentTask } from "@/lib/navigation";
 import { maxQuestionLength } from "@/lib/experimentCreator";
-import { getExperimentTopic } from "@/lib/knowledge";
+import { experimentReviewTopics, getExperimentTopic } from "@/lib/knowledge";
 import { containsSavedAIKey } from "@/lib/server/aiCredentialSession";
 import { confirmExperimentSession, createWorkbenchSession, createWorkflowDraft, getExperimentRun, getExperimentWorkflow, getQuickStart, rememberExperimentTask, runExperimentSession, saveWorkbenchView, saveWorkflowRevision } from "@/lib/server/experimentRecords";
 
@@ -83,7 +83,8 @@ export async function saveQuickComparison(form: FormData) {
   comparison.set("engineId", pathfindingEngine.id);
   comparison.set("seed", "0");
   comparison.set("parameters", form.get("parameters") ?? "");
-  return runLabExperiment(comparison);
+  const topic = experimentReviewTopics(pathfindingEngine.id)[0];
+  return topic ? runKnowledgeExperiment(topic.topic.id, comparison) : runLabExperiment(comparison);
 }
 
 function runRoute(run: NonNullable<Awaited<ReturnType<typeof getExperimentRun>>>, lab: boolean) {

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AccountEntry } from "@/components/AccountEntry";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,17 +16,34 @@ import { knowledgeEntries } from "@/lib/knowledge";
 import { learningSuggestion, suggestionStep, topicTouched } from "@/lib/learningPath";
 import { practiceSummary } from "@/lib/knowledgePractice";
 import { getLearningProgress } from "@/lib/server/experimentRecords";
+import { getLearningCourse } from "@/lib/learningCatalog";
+import { CourseDirectory, CourseStudy } from "./CourseStudy";
+import "katex/dist/katex.min.css";
 import "../home-editorial.css";
 import "../story-editorial.css";
+import "../knowledge/knowledge.css";
 import "./study-editorial.css";
 
 export const metadata: Metadata = { title: "学习路径｜AlgoVerse" };
 
-type StudyParams = { [key in "goal" | "module" | "course" | "chapter" | "q" | "status" | "page" | "topic" | "suggestion"]?: string | string[] };
+type StudyParams = { [key in "goal" | "module" | "course" | "chapter" | "q" | "status" | "page" | "topic" | "suggestion" |
+  "runId" | "program" | "unit" | "map" | "view" | "source"]?: string | string[] };
 
 export default async function LearningPathPage({ searchParams }: { searchParams: Promise<StudyParams> }) {
   const params = await searchParams;
   const { goal } = params;
+  const program = getLearningCourse(params.program);
+  const { unit, topic, runId, view, source, chapter } = params;
+  if ((params.program !== undefined && !program) || Array.isArray(unit) || Array.isArray(topic) ||
+    Array.isArray(runId) || Array.isArray(view) || Array.isArray(source)) notFound();
+  if (program) {
+    if (Array.isArray(chapter) || (view !== undefined && view !== "materials")) notFound();
+    return <Suspense fallback={<p className="knowledge-notice course-loading" role="status">正在打开课程…</p>}>
+      <CourseStudy course={program} unit={unit} topic={topic} runId={runId}
+        materialsView={view === "materials"} source={source} textbookChapter={chapter} />
+    </Suspense>;
+  }
+  const showMap = params.map === "1" || Boolean(params.module || params.course || params.chapter || params.q || params.status || topic);
   const target = curriculumGroups.find(({ id }) => id === goal);
   const progress = await getLearningProgress();
   const count = Object.values(progress.byEngine).reduce((total, entry) => total + entry.count, 0);
@@ -47,7 +66,7 @@ export default async function LearningPathPage({ searchParams }: { searchParams:
         </div>
       </section>
       <StudySectionNav />
-      <KnowledgeMap progress={progress} goal={target?.id} params={params} />
+      {showMap ? <KnowledgeMap progress={progress} goal={target?.id} params={params} /> : <CourseDirectory />}
       <section className="study-progress editorial-frame" id="study-progress" aria-labelledby="study-progress-title">
         <h2 id="study-progress-title">个人中心 · 学习进度</h2>
         <AccountEntry showLogout />

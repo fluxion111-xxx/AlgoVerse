@@ -10,6 +10,8 @@ import {
   matchesChapterFilter, matchesCurriculumScope, resolveCurriculumScope, searchCurriculum,
   type ChapterFilter, type CurriculumScope,
 } from "@/lib/curriculum";
+import { courseStudyHref } from "@/lib/courseRoutes";
+import { courseForChapter, courseForSection, courseTopicHref } from "@/lib/learningCatalog";
 import { getKnowledgeTopic, hasCompleteTeaching, type KnowledgeEntry } from "@/lib/knowledge";
 import { maxKnowledgeQueryLength, searchKnowledge } from "@/lib/knowledgeSearch";
 import { practiceSummary } from "@/lib/knowledgePractice";
@@ -18,7 +20,7 @@ import type { LearningProgress } from "@/lib/server/experimentRecords";
 
 type MapParams = { [key in "module" | "course" | "chapter" | "q" | "status" | "page" | "topic" | "runId"]?: string | string[] };
 const resultsPerPage = 12;
-function Lesson({ entry, progress, current, toTopic }: {
+export function StudyTopicLink({ entry, progress, current, toTopic }: {
   entry: KnowledgeEntry; progress: LearningProgress; current: boolean; toTopic: (entry: KnowledgeEntry) => string;
 }) {
   const { topic } = entry;
@@ -58,11 +60,12 @@ export function KnowledgeMap({ progress, goal, params }: { progress: LearningPro
   const chapters = availableChapters.filter((chapter) => chapter.course === course);
   const chapter = scope.chapter ? chapters.find((item) => item.id === scope.chapter?.id)
     : chapters.find((item) => item.lessons.length) ?? chapters[0];
+  const program = chapter ? courseForChapter(chapter.key) : course && courseForSection(group.id, course.id);
 
   function route(next: CurriculumScope, options: { q?: string; page?: number } = {}) {
     return curriculumRoute(next, goal, { ...options, status: filter });
   }
-  const toTopic = (entry: KnowledgeEntry) => learningTopicRoute(entry, goal);
+  const toTopic = (entry: KnowledgeEntry) => goal ? learningTopicRoute(entry, goal) : courseTopicHref(entry);
   function chapterLink(item: (typeof chapters)[number]) {
     return { title: item.title, href: route({ module: group.id, course: item.course.id, chapter: item.id }).replace("#knowledge-map", "#study-chapter-title") };
   }
@@ -90,6 +93,7 @@ export function KnowledgeMap({ progress, goal, params }: { progress: LearningPro
       <div><p className="editorial-kicker" lang="en">KNOWLEDGE INDEX</p><h2 id="knowledge-map-title"><span>知识地图</span></h2></div>
       <div className="study-search" id="knowledge-search">
       <Form key={`${query}:${filter}`} action="/knowledge/study#knowledge-map" role="search" aria-label="知识搜索">
+        <input type="hidden" name="map" value="1" />
         {goal && <input type="hidden" name="goal" value={goal} />}
         {Object.entries(selected).map(([name, item]) => item && <input key={name} type="hidden" name={name} value={item} />)}
         <label htmlFor="knowledge-query" className="sr-only">搜索课程、章节和知识点</label>
@@ -106,7 +110,7 @@ export function KnowledgeMap({ progress, goal, params }: { progress: LearningPro
       {(scope.group || filter !== "all" || query) && <p className="study-scope">
         {scope.chapter?.title ?? scope.course?.title ?? scope.group?.title ?? "全部课程"}
         {" · "}{chapterFilters[filter]}
-        <NavigationLink className="catalog-direct" href={curriculumRoute({}, goal)}>清除筛选</NavigationLink>
+        <NavigationLink className="catalog-direct" href={`/knowledge/study?${new URLSearchParams({ map: "1", ...(goal && { goal }) })}#knowledge-map`}>清除筛选</NavigationLink>
       </p>}
       </div>
     </header>
@@ -139,7 +143,7 @@ export function KnowledgeMap({ progress, goal, params }: { progress: LearningPro
         </NavigationLink>)}
       </nav>
         <nav className="study-course-list" aria-label="课程">
-          <h4>课程目录</h4>
+          <h4>讲义单元</h4>
           {groupCourses.map((item) => <NavigationLink key={item.id} href={route({ module: group.id, course: item.id })}
             aria-current={item === course ? "location" : undefined}>{item.title} <small>{item.chapters.length} 章</small></NavigationLink>)}
         </nav>
@@ -163,9 +167,10 @@ export function KnowledgeMap({ progress, goal, params }: { progress: LearningPro
             {linkedChapters.length > 0 && <p className="study-prerequisites">相关基础{linkedChapters.map((item) =>
               <NavigationLink className="catalog-direct" key={item.key} href={curriculumRoute({ module: item.group.id, course: item.course.id, chapter: item.id }, goal)}>{item.title}</NavigationLink>)}</p>}
             {chapter.lessons.length ? <ul className="study-topic-list">{chapter.lessons.map((entry) =>
-              <Lesson key={entry.topic.id} entry={entry} progress={progress} current={activeTopic === entry} toTopic={toTopic} />)}</ul>
+              <StudyTopicLink key={entry.topic.id} entry={entry} progress={progress} current={activeTopic === entry} toTopic={toTopic} />)}</ul>
               : <p className="study-empty">本章正文待编写。</p>}
           </section> : <p className="study-empty">这门课没有符合条件的章节。</p>}
+          {program && <NavigationLink className="catalog-direct" href={courseStudyHref(program.id, chapter?.key)}>所属课程 · {program.title}</NavigationLink>}
           <details className="study-references">
             <summary>课程参考资料</summary>
             <ul>{course.sources.map(({ title, href }) => <li key={href}><a className="catalog-direct" href={href}>{title}</a></li>)}</ul>

@@ -7,7 +7,8 @@ import { ExperimentBench } from "@/components/experiments/ExperimentBench";
 import { ExperimentRunReports } from "@/components/experiments/ExperimentRunReports";
 import { courseRoute, getCourse } from "@/lib/courses";
 import { registeredEngines } from "@/lib/experimentEngines";
-import { getExperimentTopic, knowledgeTopicRoute } from "@/lib/knowledge";
+import { experimentReviewTopics, getExperimentTopic } from "@/lib/knowledge";
+import { courseTopicHref } from "@/lib/learningCatalog";
 import { getExperimentContext, type ExperimentSearch } from "@/lib/server/experimentContext";
 import { workflowRoute } from "@/lib/navigation";
 import { runKnowledgeExperiment, runLabExperiment } from "../../actions";
@@ -43,16 +44,17 @@ export default async function ExperimentPage({ params, searchParams }: Experimen
     const { topic, ...params } = await searchParams;
     const context = await getExperimentContext(params);
     if (context.session && context.engine?.id !== engine.id) notFound();
-    const entry = getExperimentTopic(context.run?.topicId ?? topic, engine.id);
-    if (topic !== undefined && (!entry || (context.run && context.run.topicId !== topic))) notFound();
+    const linked = getExperimentTopic(context.run?.topicId ?? topic, engine.id);
+    if (topic !== undefined && (!linked || (context.run && context.run.topicId !== topic))) notFound();
+    const entry = linked ?? (!context.task ? experimentReviewTopics(engine.id)[0] : undefined);
     const action = entry ? runKnowledgeExperiment.bind(null, entry.topic.id) : runLabExperiment;
-    const back = entry ? { href: knowledgeTopicRoute(entry, context.run?.id), label: "返回知识点" }
+    const back = entry ? { href: courseTopicHref(entry, context.run?.id), label: "返回知识点" }
       : { href: courseRoute(course), label: course.title };
     return <LabWorkspace className={`catalog-page creator-studio theme-${course.slug}`} back={back}>
       <div className="creator-spread">
         <header className="workflow-title" id={entry ? "knowledge-lab" : undefined}>
           <h1>{lab.pageTitle}</h1><p>{lab.prompt}</p>
-          {entry && <p>{entry.topic.title} · {context.run ? "本轮结果已保存" : "来自知识探索"}</p>}
+          {entry && <p>{entry.topic.title} · {context.run ? "本轮结果已保存" : "关联知识点"}</p>}
           {context.run && context.workflow?.isAI && <Link className="catalog-direct" href={workflowRoute("run", context.task)}>返回本轮对比</Link>}
         </header>
         <LabReading engineId={engine.id} topicId={entry?.topic.id} />

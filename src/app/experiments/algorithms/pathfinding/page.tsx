@@ -7,7 +7,8 @@ import { LabWorkspace } from "@/components/experiments/LabWorkspace";
 import { ExperimentBench } from "@/components/experiments/ExperimentBench";
 import { ExperimentRunReports } from "@/components/experiments/ExperimentRunReports";
 import { pathfindingEngine } from "@/lib/experimentEngines";
-import { getExperimentTopic, knowledgeTopicRoute } from "@/lib/knowledge";
+import { getExperimentTopic } from "@/lib/knowledge";
+import { courseTopicHref } from "@/lib/learningCatalog";
 import { quickStartRoute, workflowRoute } from "@/lib/navigation";
 import { getExperimentContext, type ExperimentSearch } from "@/lib/server/experimentContext";
 import { runKnowledgeExperiment, runLabExperiment, saveQuickComparison } from "../../actions";
@@ -31,7 +32,7 @@ export default async function PathfindingPage({ searchParams }: {
   const algorithmBack = { href: "/experiments/algorithms", label: "返回算法目录" };
 
   if (context.session || entry) return <LabWorkspace className="catalog-page creator-studio theme-algorithms"
-    back={entry ? { href: knowledgeTopicRoute(entry, context.run?.id), label: "返回知识点" } : algorithmBack}>
+    back={entry ? { href: courseTopicHref(entry, context.run?.id), label: "返回知识点" } : algorithmBack}>
     <div className="creator-spread">
       <header className="workflow-title" id={entry ? "knowledge-lab" : undefined}>
         <h1>路径搜索实验</h1><p>在同一张图上比寻路。</p>

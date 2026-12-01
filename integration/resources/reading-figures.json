@@ -1,0 +1,768 @@
+[
+  {
+    "source": "se-edu-software-engineering",
+    "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+    "sourceLicense": "MIT",
+    "unmirrored": [
+      "specifyingRequirements/userStories/introduction/images/workingWithStories.jpg",
+      "specifyingRequirements/userStories/introduction/images/userStoriesOnTable.jpg"
+    ],
+    "figures": {
+      "oop/associations/associationClasses/images/exerciseDiagram.png": {
+        "name": "exerciseDiagram.png",
+        "alt": "关联类选择题示意图",
+        "sha256": "6f10f5bec4a405146d6fc268c529f4b18ebeeea1e59aa4d441f370ab38518e15",
+        "credit": "SE-EDU 教材项目",
+        "license": "MIT",
+        "licenseUrl": "https://opensource.org/license/mit",
+        "sourceUrl": "https://github.com/se-edu/se-book/blob/1d7cd9550bde20d2587a5541f1493bd79472dd9c/oop/associations/associationClasses/images/exerciseDiagram.png"
+      },
+      "oop/inheritance/what/images/inheritanceTreesExamples.png": {
+        "name": "inheritanceTreesExamples.png",
+        "alt": "继承树示例",
+        "sha256": "6b0e659d96b8b0bad0d4b4afa9a9a709fe106da26ca9559300986f8b5ef2fc44",
+        "credit": "SE-EDU 教材项目",
+        "license": "MIT",
+        "licenseUrl": "https://opensource.org/license/mit",
+        "sourceUrl": "https://github.com/se-edu/se-book/blob/1d7cd9550bde20d2587a5541f1493bd79472dd9c/oop/inheritance/what/images/inheritanceTreesExamples.png"
+      },
+      "oop/inheritance/what/images/multipleInheritanceExamples.png": {
+        "name": "multipleInheritanceExamples.png",
+        "alt": "多重继承示例",
+        "sha256": "bdffd2088681f76ee8716e280f7b1706581ec6eeb1d00f959d76c7704f3099e7",
+        "credit": "SE-EDU 教材项目",
+        "license": "MIT",
+        "licenseUrl": "https://opensource.org/license/mit",
+        "sourceUrl": "https://github.com/se-edu/se-book/blob/1d7cd9550bde20d2587a5541f1493bd79472dd9c/oop/inheritance/what/images/multipleInheritanceExamples.png"
+      },
+      "uml/classDiagrams/introduction/what/images/classDiagramExample1.png": {
+        "name": "classDiagramExample1.png",
+        "alt": "UML 类图示例",
+        "sha256": "0c77008f2db92565a03ca9abd2f9163f80447bd773b0adc7fb9e56b49b06d201",
+        "credit": "SE-EDU 教材项目",
+        "license": "MIT",
+        "licenseUrl": "https://opensource.org/license/mit",
+        "sourceUrl": "https://github.com/se-edu/se-book/blob/1d7cd9550bde20d2587a5541f1493bd79472dd9c/uml/classDiagrams/introduction/what/images/classDiagramExample1.png"
+      },
+      "specifyingRequirements/userStories/introduction/images/userStoriesWithSoftware.png": {
+        "name": "userStoriesWithSoftware.png",
+        "alt": "用户故事地图示例",
+        "sha256": "03ce63d026d55a37a2ea16799553518c83b28adeeef0f21b56edf281e3e3182d",
+        "credit": "User Story Map in Action · FlorianBauer79",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:User_Story_Map_in_Action.png"
+      }
+    }
+  },
+  {
+    "source": "open-data-structures-java",
+    "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+    "sourceLicense": "CC-BY-2.5-CA",
+    "figures": {
+      "figs/bintree-traverse-1": {
+        "name": "bintree-traverse-1.png",
+        "alt": "节点的父节点与左右子节点",
+        "anchor": "fig:bintree-orientation",
+        "sha256": "b7aebdc5863a1ab15a8553c395f4570f8a7a463c5698db075c4aaa93f8c43b26",
+        "originalSha256": "b3650f2c07c7cd1e42ee409a174f814196c2431854e7818a0461b022c6d0bd3e",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2593.png"
+      },
+      "figs/bintree-1": {
+        "name": "bintree-1.png",
+        "alt": "九个实际节点组成的二叉树",
+        "anchor": "fig:binary-tree",
+        "sha256": "50503af03bf0ca5f7e600458aa78dc03aab2c44d7fbad4091714707d6dd388f1",
+        "originalSha256": "6736be1b98b82ced41e5122ddc84a25fd3948f0b19f942f09f453fe2be5409ff",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2595.png"
+      },
+      "figs/bintree-2": {
+        "name": "bintree-2.png",
+        "alt": "添加十个外部节点后的二叉树",
+        "sha256": "a22d9656590f9978ebd36bf235b4a6a2e95670aed2729cef1d8dc1fac075f962",
+        "originalSha256": "6736be1b98b82ced41e5122ddc84a25fd3948f0b19f942f09f453fe2be5409ff",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2596.png"
+      },
+      "figs/bintree-traverse-2": {
+        "name": "bintree-traverse-2.png",
+        "alt": "从父节点、左子节点、右子节点进入时的遍历顺序",
+        "anchor": "fig:bintree-traverse",
+        "sha256": "d78a5018f2e82cc90c1c3da2f769e6d3b9502fd84c1587f609d69764d0972a77",
+        "originalSha256": "b3650f2c07c7cd1e42ee409a174f814196c2431854e7818a0461b022c6d0bd3e",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2639.png"
+      },
+      "figs/bintree-3": {
+        "name": "bintree-3.png",
+        "alt": "二叉树的非递归遍历示例",
+        "sha256": "2ccacd5b82f630037f26a167569b850b16b59252de49b0999710aeaae57c0228",
+        "originalSha256": "6736be1b98b82ced41e5122ddc84a25fd3948f0b19f942f09f453fe2be5409ff",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2640.png"
+      },
+      "figs/bintree-4": {
+        "name": "bintree-4.png",
+        "alt": "二叉树的广度优先遍历示例",
+        "anchor": "fig:bintree-bfs",
+        "sha256": "f4d292417327db8c8f43b5ad54134f2825d05eef2437742a024c5710d06f2415",
+        "originalSha256": "6736be1b98b82ced41e5122ddc84a25fd3948f0b19f942f09f453fe2be5409ff",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2654.png"
+      },
+      "figs/bst-example": {
+        "name": "bst-example.png",
+        "alt": "二叉搜索树示例",
+        "anchor": "fig:bst",
+        "sha256": "f682a1c96617eb7f4f9e14e09954d6aa3670cc045ae47547acd4a8302937ad7a",
+        "originalSha256": "7ce63695aebfa8d7f1f7bbf17ac1515b7d8ee6ce6d52b6bd468afc64a0d0b55f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2662.png"
+      },
+      "figs/bst-example-2": {
+        "name": "bst-example-2.png",
+        "alt": "二叉搜索树查找示例一",
+        "anchor": "fig:bst-search",
+        "sha256": "eb21158c2ae4b483789db3bf9e4c34d488ad43d64df015eb322328c33783e2f8",
+        "originalSha256": "7ce63695aebfa8d7f1f7bbf17ac1515b7d8ee6ce6d52b6bd468afc64a0d0b55f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2685.png"
+      },
+      "figs/bst-example-3": {
+        "name": "bst-example-3.png",
+        "alt": "二叉搜索树查找示例二",
+        "sha256": "60ec73cc6b556d4a47538d8f9f022970058b14fd3c50c5babd597f9b50e8aaca",
+        "originalSha256": "7ce63695aebfa8d7f1f7bbf17ac1515b7d8ee6ce6d52b6bd468afc64a0d0b55f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2686.png"
+      },
+      "figs/bst-example-4": {
+        "name": "bst-example-4.png",
+        "alt": "二叉搜索树插入示例一",
+        "anchor": "fig:bst-insert",
+        "sha256": "e976c6dcc1da17dabe19dc28fcc2f6c7027218c645f30eed65edd813e0a298fe",
+        "originalSha256": "7ce63695aebfa8d7f1f7bbf17ac1515b7d8ee6ce6d52b6bd468afc64a0d0b55f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2701.png"
+      },
+      "figs/bst-example-5": {
+        "name": "bst-example-5.png",
+        "alt": "二叉搜索树插入示例二",
+        "sha256": "3026b8334bd82acea70030fdb2d8e4b92cf3815c3c9798a5949e99cf9ede3c60",
+        "originalSha256": "7ce63695aebfa8d7f1f7bbf17ac1515b7d8ee6ce6d52b6bd468afc64a0d0b55f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2702.png"
+      },
+      "figs/bst-splice": {
+        "name": "bst-splice.png",
+        "alt": "接回唯一子节点来删除节点",
+        "anchor": "fig:bst-splice",
+        "sha256": "cb797b779f74cd8f8c28871d74f3de5c1ac34b75cd3658727a0d5a81faf40bd5",
+        "originalSha256": "092c656ec6c7716d48891ff78bb1c04106a32d2a5e66be2f36831addd6529161",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2712.png"
+      },
+      "figs/bst-delete-1": {
+        "name": "bst-delete-1.png",
+        "alt": "删除有两个子节点的节点之前",
+        "anchor": "fig:bst-remove",
+        "sha256": "c92e39fa6fbc88e6240dc785f0538cc208f3a109e92ad6f9163242f61a9daf9d",
+        "originalSha256": "1be060f5d9a6d877da17f0256e834239e9a3284af8cbb17ad70eabd1df80601a",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2728.png"
+      },
+      "figs/bst-delete-2": {
+        "name": "bst-delete-2.png",
+        "alt": "用后继替换并删除节点之后",
+        "sha256": "15958fd89cd7103d9d915b91145ddfbbe189e9d923602289dadc52112b670d15",
+        "originalSha256": "1be060f5d9a6d877da17f0256e834239e9a3284af8cbb17ad70eabd1df80601a",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2729.png"
+      },
+      "figs/binarytree-numbering-1": {
+        "name": "binarytree-numbering-1.png",
+        "alt": "先序遍历编号",
+        "anchor": "fig:binarytree-numbering",
+        "sha256": "0b4b2997d8858456a584617ff37fe19e648f6cd8d6ca576b4ef4297fa3dc164a",
+        "originalSha256": "3db420d0173129c411931aafd6229660b39bb76a275c0ea844303efc3fe8b2f4",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2791.png"
+      },
+      "figs/binarytree-numbering-2": {
+        "name": "binarytree-numbering-2.png",
+        "alt": "中序遍历编号",
+        "sha256": "a6fce0d71f246d12e1d30a1d96543e8e426cf9c388254a5281166283f983cea8",
+        "originalSha256": "3db420d0173129c411931aafd6229660b39bb76a275c0ea844303efc3fe8b2f4",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2792.png"
+      },
+      "figs/binarytree-numbering-3": {
+        "name": "binarytree-numbering-3.png",
+        "alt": "后序遍历编号",
+        "sha256": "85e4b11ee1ed452d20296a84f07e07d2d9bb98f5f27b5f080e50a0dd50e026cb",
+        "originalSha256": "3db420d0173129c411931aafd6229660b39bb76a275c0ea844303efc3fe8b2f4",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img2793.png"
+      },
+      "figs/chainedhashtable": {
+        "name": "chainedhashtable.png",
+        "alt": "含 14 个元素、16 个桶的链地址哈希表",
+        "anchor": "fig:chainedhashtable",
+        "sha256": "f620b702dd7a3b6e10a3458e520ec11bfe835305ceab0733d6041716364159d6",
+        "originalSha256": "3f8c09e3abd886fe4bb4c8fd84932bdddbe2b4a0bca348a112b2827270ba863c",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1931.png"
+      },
+      "figs/binarytrie-ex-1": {
+        "name": "binarytrie-ex-1.png",
+        "alt": "整数编码为根到叶的路径",
+        "sha256": "e5f3e485b8a4363baa32d5e440fb0a984ff2c6d2fa9b9052001d4e79a126771e",
+        "originalSha256": "b209b0d3a66377683993f1643bf0e3350b28cfe87ba14c73b3a6660ffe54316f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img4875.png"
+      },
+      "figs/binarytrie-ex-2": {
+        "name": "binarytrie-ex-2.png",
+        "alt": "二进制字典树的跳转指针",
+        "sha256": "85c9f538b11d9c6dfae389c427a60d082450ca7a249d52eaf8ffc060166af864",
+        "originalSha256": "b209b0d3a66377683993f1643bf0e3350b28cfe87ba14c73b3a6660ffe54316f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img4899.png"
+      },
+      "figs/binarytrie-ex-3": {
+        "name": "binarytrie-ex-3.png",
+        "alt": "查找 5 和 8 的路径",
+        "sha256": "7df80d7632fa279589d635081d16198e8288526d07d5e436e1bb16ee4708a7e5",
+        "originalSha256": "b209b0d3a66377683993f1643bf0e3350b28cfe87ba14c73b3a6660ffe54316f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img4912.png"
+      },
+      "figs/binarytrie-add": {
+        "name": "binarytrie-add.png",
+        "alt": "插入 2 和 15",
+        "sha256": "3cb51758bdf3b0b3beea5088ae63811eef2cde8366bda4bd7fc43a899e97a8e9",
+        "originalSha256": "266e766b806d100385157c6429c34f1f86c7483320f047b1bcad384ec1871e0e",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img4932.png"
+      },
+      "figs/binarytrie-remove": {
+        "name": "binarytrie-remove.png",
+        "alt": "移除 9",
+        "sha256": "d1d01d5fc4302e0acd2d5a46bfc2c8e451ecee1671f3b1eda3a310f4e1edd47a",
+        "originalSha256": "3fd6b55d930cb624dde936a2c3c5e9bdcf76bf628f126dd6dd932aa1b5d07142",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img4950.png"
+      },
+      "figs/xfast-path": {
+        "name": "xfast-path.png",
+        "alt": "查找 14 的最长匹配前缀",
+        "sha256": "517e426af7b3c06bd9b7844f7b6a44c6d7eee62bdadec3638cf829c2e63ea33e",
+        "originalSha256": "111f1dea9c4a3fb8223f3dd54f8ffda1d525e76a3c1dfced060bb5650db5310b",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img4992.png"
+      },
+      "figs/yfast": {
+        "name": "yfast.png",
+        "alt": "YFastTrie 的采样与树堆",
+        "sha256": "f9acebb81ddefbe3aad3efbeb4ed303f22460f064b4b88210e5633de2de1ce81",
+        "originalSha256": "ede009c2e071be699067841aafc1764b6bf1e9b16259a07ad755f95edb5d3455",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img5096.png"
+      },
+      "figs/yfast-add": {
+        "name": "yfast-add.png",
+        "alt": "插入 2 和 6 后拆分树堆",
+        "sha256": "e829f3af0cb219954139e302384d1c2ba2a14e03e1b6ea9a3de7e43cf5073732",
+        "originalSha256": "6baedad17d04f1f53ef6a01db7cc6c9c4f2beb2832e47d687b6f6054e583da78",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img5137.png"
+      },
+      "figs/yfast-remove": {
+        "name": "yfast-remove.png",
+        "alt": "删除 1 和 9 后合并树堆",
+        "sha256": "0086fe386903072f9c5074b85ffa63aa4c9824cede4c4bb733c33186fe1514df",
+        "originalSha256": "f1790d88a3b1f7359ff85beb0de5bef9a2f618318103ae1602643d2b5d18036a",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img5174.png"
+      },
+      "figs/yfast-sample": {
+        "name": "yfast-sample.png",
+        "alt": "决定树堆大小的两次试验",
+        "sha256": "d89958ff23852991e2336c2333ca5fbbbe0fc7cace33c5d64dc9a6bd3cbca5ba",
+        "originalSha256": "f2299b2df123f0136b56de0816c5038abbbe3902c19fe4ef801d73719e3b068f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img5218.png"
+      },
+      "figs/scapegoat-insert-1": {
+        "name": "scapegoat-insert-1.png",
+        "alt": "具有 10 个节点和高度 5 的替罪羊树",
+        "sha256": "504140059e99093b5411bd997f78e2a4780e6b71f41433c0548711025f23027f",
+        "originalSha256": "7e54a5202ed6ddbffd0a2971eb6bf557a56d3db8061cd0f8bb57e2ab911fc4f4",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3227.png"
+      },
+      "figs/scapegoat-insert-3": {
+        "name": "scapegoat-insert-3.png",
+        "alt": "插入 3.5 后重建前的替罪羊树",
+        "sha256": "b5ce21d7497efb899507d54dc2216c239b05ce117024a5070b088d8623aefc0f",
+        "originalSha256": "7e54a5202ed6ddbffd0a2971eb6bf557a56d3db8061cd0f8bb57e2ab911fc4f4",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3256.png"
+      },
+      "figs/scapegoat-insert-4": {
+        "name": "scapegoat-insert-4.png",
+        "alt": "插入 3.5 并重建后的替罪羊树",
+        "sha256": "9c74874c9076671744b0ba525cb0de670b1b55804ba5f1fd97f403adf00ed548",
+        "originalSha256": "7e54a5202ed6ddbffd0a2971eb6bf557a56d3db8061cd0f8bb57e2ab911fc4f4",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3257.png"
+      },
+      "figs/eytzinger": {
+        "name": "eytzinger.png",
+        "alt": "按广度优先顺序把完全二叉树存入数组",
+        "sha256": "aedbf0bceb9844b6540fad1b4509fb451ffe8c177d9b4475904d824787c95daa",
+        "originalSha256": "cd6678df5052b89f57640da80cd44913038f77b767f74fd5539ea970800cd9b2",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3839.png"
+      },
+      "figs/heap-insert-1": {
+        "name": "heap-insert-1.png",
+        "alt": "二叉堆插入第 1 步",
+        "sha256": "81e1eb42ed89f58b52ee25b458b54cd366dd81bd05bcad8560d341f8cf57e154",
+        "originalSha256": "45e4dd851204b514d99dfbaf54f814b533f0dfbe0cf69336c77a8eabe01a96eb",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3860.png"
+      },
+      "figs/heap-insert-2": {
+        "name": "heap-insert-2.png",
+        "alt": "二叉堆插入第 2 步",
+        "sha256": "f6b52d6a9d986661fd5d9987673474a48738630da79ce50f24d34148abed7013",
+        "originalSha256": "45e4dd851204b514d99dfbaf54f814b533f0dfbe0cf69336c77a8eabe01a96eb",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3861.png"
+      },
+      "figs/heap-insert-3": {
+        "name": "heap-insert-3.png",
+        "alt": "二叉堆插入第 3 步",
+        "sha256": "1e181288a28459b3c579932699c76bf63154e958bc5b0cec841521386f8f36c2",
+        "originalSha256": "45e4dd851204b514d99dfbaf54f814b533f0dfbe0cf69336c77a8eabe01a96eb",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3862.png"
+      },
+      "figs/heap-insert-4": {
+        "name": "heap-insert-4.png",
+        "alt": "二叉堆插入第 4 步",
+        "sha256": "a9ac71401b3cb027ade29e1e49dd4fba30767e5dc03e49663d16c509fead8069",
+        "originalSha256": "45e4dd851204b514d99dfbaf54f814b533f0dfbe0cf69336c77a8eabe01a96eb",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3863.png"
+      },
+      "figs/heap-remove-1": {
+        "name": "heap-remove-1.png",
+        "alt": "二叉堆删除最小值第 1 步",
+        "sha256": "cc59e7c0e171f3818803dd735f917bd4510d164c59737f2e99a604dd9abc6b5a",
+        "originalSha256": "7007fda373f721d546d938f7554c2d93aded0a6bcf81fe386d3e9581b81fc2fc",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3867.png"
+      },
+      "figs/heap-remove-2": {
+        "name": "heap-remove-2.png",
+        "alt": "二叉堆删除最小值第 2 步",
+        "sha256": "abdb18a1b057b95aeac1f6d9b358f39e7ab65a74321b7c273ab436a1b3ccb9a4",
+        "originalSha256": "7007fda373f721d546d938f7554c2d93aded0a6bcf81fe386d3e9581b81fc2fc",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3868.png"
+      },
+      "figs/heap-remove-3": {
+        "name": "heap-remove-3.png",
+        "alt": "二叉堆删除最小值第 3 步",
+        "sha256": "51822d5979e0209568c5001b20e994a711b09040a15d4b3961a34e88414112df",
+        "originalSha256": "7007fda373f721d546d938f7554c2d93aded0a6bcf81fe386d3e9581b81fc2fc",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3869.png"
+      },
+      "figs/heap-remove-4": {
+        "name": "heap-remove-4.png",
+        "alt": "二叉堆删除最小值第 4 步",
+        "sha256": "c0e428a5eb9b4b2be6fb40054751a6b6a65d1956ae90480c1df6a6f6b0645629",
+        "originalSha256": "7007fda373f721d546d938f7554c2d93aded0a6bcf81fe386d3e9581b81fc2fc",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3870.png"
+      },
+      "figs/meldable-merge": {
+        "name": "meldable-merge.png",
+        "alt": "随机可合并堆的合并过程",
+        "sha256": "d2031bfd7442c2adb4a52ab8e388e6fae0626f1cd2dc3af1e27fdaddf9d926b7",
+        "originalSha256": "3169e2c4eb5ef093c8fcf27e4b53de94a628ac91f12cf69a7a24416596f99750",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img3914.png"
+      },
+      "figs/skiplist-searchpath": {
+        "name": "skiplist-searchpath.png",
+        "alt": "查找元素 4 的路径",
+        "sha256": "e73ff1612359aaea435acfe96791cd99e981c863a767be9045b217e88e9f9d12",
+        "originalSha256": "1a46beaab967b79ece7a3133f76823b86e1fa4830380137940895036daf92476",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1641.png"
+      },
+      "figs/skiplist-lengths": {
+        "name": "skiplist-lengths.png",
+        "alt": "各层边长",
+        "sha256": "df116a8dd3ad47a5baed5758ab93b253a237ecac2c6b163e4a2497bf4ea26e27",
+        "originalSha256": "3ed85869e7d4ab316f1a3f67a7978c781fb26e0bfe7f66c4f26123bb55e877a6",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1724.png"
+      },
+      "figs/skiplist-addix": {
+        "name": "skiplist-addix.png",
+        "alt": "按下标插入元素",
+        "sha256": "b78350dce92968c6641844b5eb44e64f0ada209d2747647b5eb1e46d97537958",
+        "originalSha256": "0472f3b7920f8a1b5db409a2b3342850e82a0f3b40bb20496f7df9c51f70dd4c",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1751.png"
+      },
+      "figs/skiplist-lengths-splice": {
+        "name": "skiplist-lengths-splice.png",
+        "alt": "插入节点时更新边长",
+        "sha256": "e26cdf3a055158c83d2e6098fe51887c836ddd1988503884af96b2800a6dd38d",
+        "originalSha256": "22c7ddd6309fb4ed5e2a9823f71356f4e627670aa2d37d3ae0ce00783f629b93",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1771.png"
+      },
+      "figs/skiplist-removei": {
+        "name": "skiplist-removei.png",
+        "alt": "按下标删除元素",
+        "sha256": "d3548efed3cc6acf814ab3d72ae92614cef0c21576052a43b6c7dc2cb00b2116",
+        "originalSha256": "316edeb585e0ce3fabb45e34b934901287e505911a2c60e86f1dc4687c56a2ed",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1780.png"
+      },
+      "figs/skiplist": {
+        "name": "skiplist.png",
+        "alt": "七个元素构成的跳表",
+        "sha256": "f09fc6d6000238ef750690e61937b506cd69ce471cfeb9a1e00abef1694417d3",
+        "originalSha256": "3abe6fc4e971186d06eedd456808be8e6eddadf46cc3ba0a9cd0ea9687eb5646",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1615.png"
+      },
+      "figs/skiplist-add": {
+        "name": "skiplist-add.png",
+        "alt": "插入元素 3.5",
+        "sha256": "934f73bd060e65f4a6ccd1678d9fe4be4de0038a9ed07dff22eeb668e02bb6d9",
+        "originalSha256": "0d99a53be8e6f41615ee792a5420e3806c45a95509b2eced34f2cdc4c995c80f",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1694.png"
+      },
+      "figs/skiplist-remove": {
+        "name": "skiplist-remove.png",
+        "alt": "删除元素 3",
+        "sha256": "c64454a935e25a949d894b1005ef33ededade2d4ee65f00d24ce18f3166aa229",
+        "originalSha256": "d37cd632ce3b433dbd50431e4d22c2ee38ac46f6168c05f4f69c1a8bda49afa4",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1703.png"
+      },
+      "figs/sllist": {
+        "name": "sllist.png",
+        "alt": "单向链表的入队、出队、入栈和出栈",
+        "sha256": "f5674c72c1e2fc685a24d67a07041b618f5e3b53185d838d89caac279f597c90",
+        "originalSha256": "06c1c75b116fd8e7e21db259700a7186086b1e3c5780fdb2c8fd2ffd1401a485",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1195.png"
+      },
+      "figs/dllist2": {
+        "name": "dllist2.png",
+        "alt": "含哨兵节点的循环双向链表",
+        "sha256": "7dc9cec10c2a42ea6e2323b22ead405f1e1558d554a5204dd5437b0cc3db88b9",
+        "originalSha256": "e3d9fb66862e84aab2e46603ca49aac36f154560f423733e6b96285de66b529d",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1251.png"
+      },
+      "figs/dllist-addbefore": {
+        "name": "dllist-addbefore.png",
+        "alt": "在指定节点前插入节点",
+        "sha256": "3666b7eb60f84104439e213264cee25e7fc6014f4df734cbd9ab5ddc02865a26",
+        "originalSha256": "3406930590fae09bc9e1be8d5d3387a29b2765aac67f1a1164222628d7782c60",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1271.png"
+      },
+      "figs/selist-add-a": {
+        "name": "selist-add-a.png",
+        "alt": "向未满块转移元素后插入",
+        "sha256": "c08cae7e14f6e51656de07284041dd68a748968d18470be2f191322475fe489e",
+        "originalSha256": "41dd037173d50ec576ed33d8eb526a5a353967fe00bfdc2185007c0f65286014",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1345.png"
+      },
+      "figs/selist-add-b": {
+        "name": "selist-add-b.png",
+        "alt": "新增尾块后插入",
+        "sha256": "334060a29df57b77e8c4e8508f262ce8880c49d5b505ab31e8bad8e4032510eb",
+        "originalSha256": "04e35679d6d3a8c00c696c4fde07fe36a83e2bd7d46f8c8f101e5aa5941cbec2",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1346.png"
+      },
+      "figs/selist-add-c": {
+        "name": "selist-add-c.png",
+        "alt": "分散连续满块的元素后插入",
+        "sha256": "4555fb9f2e413fe41e264a22a8739764698cb6937504a7b315c501feab8a7b09",
+        "originalSha256": "a5f6ea52d505ff74a7c0d27e892284573383d3fc911b184daede7f564112cc8c",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1347.png"
+      },
+      "figs/selist-remove-a": {
+        "name": "selist-remove-a.png",
+        "alt": "从后续块借元素后删除",
+        "sha256": "1e8d2232fea910d7218b847529fd0c97adf883fbbdd383c527f06020783ad5aa",
+        "originalSha256": "f855827be23e0ab2259b6306f6e9861e237d8d4b9665d802c4c5e85e840ef0f7",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1390.png"
+      },
+      "figs/selist-remove-b": {
+        "name": "selist-remove-b.png",
+        "alt": "从尾块借元素后删除",
+        "sha256": "8f0ea638118def0fff1a92d8097f0943f2f0649a58ded13fed6216e0acc9e8f8",
+        "originalSha256": "10afef3403e66a77000845b43d777fe0e5ae871db73e1fc570291fafa2430986",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1391.png"
+      },
+      "figs/selist-remove-c": {
+        "name": "selist-remove-c.png",
+        "alt": "合并相邻块后删除",
+        "sha256": "f6a6b2325a18e00e169597574edfd262178e2ebf7aa63a4fd77eb9f6d582c3fb",
+        "originalSha256": "e0ec656abf9d7de38c15b546652cf2555815ec408c98dcec56318089aab2dfbe",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img1392.png"
+      },
+      "figs/queue": {
+        "name": "queue.png",
+        "alt": "先进先出队列",
+        "sha256": "7e9c8b8e3a020ded141250c1cc5cf5565980064790df653ef250701a6add4ccd",
+        "originalSha256": "aaee69426f9e7d4cba39e91419578f995d053e8cb2bb6fee068e70a26fc7ebb8",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img66.png"
+      },
+      "figs/prioqueue": {
+        "name": "prioqueue.png",
+        "alt": "优先队列",
+        "sha256": "66b074a024cbf2060f10d92ab7cc4b38e877b2fec28cfea54e19e6ca32419557",
+        "originalSha256": "748886050367164b34e69d4e2c41971108edc67e366c4d00f7d9e3f5d51f3fb6",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img69.png"
+      },
+      "figs/stack": {
+        "name": "stack.png",
+        "alt": "后进先出栈",
+        "sha256": "e5a707ab30f09b9379856c6fd281c69a9a0487c2dd49edc384ae6e8d044c7e76",
+        "originalSha256": "c569d5e440f4ebb7ecd644cb7af63b986bc8b93563a9c2acf2db10ebc3930df5",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img74.png"
+      },
+      "figs/list": {
+        "name": "list.png",
+        "alt": "列表中的下标与操作",
+        "sha256": "81a26ef7d746c53cde278f8d5bff08b73e07280cefb8f9a1d827632abb06028e",
+        "originalSha256": "cf70f35f55b5d944f7fa3fb4a9bc42523b4a8aeee451291731e1d1a66610d204",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img117.png"
+      },
+      "figs/dependencies": {
+        "name": "dependencies.png",
+        "alt": "各章之间的依赖关系",
+        "sha256": "7519a8afa51d68b55e1e87bbda1e2e605045ce2832fa595a95cb86f81a23e8c4",
+        "originalSha256": "a9f86869b8b915acaa908566e87ef8db49f5f8e16563eb115842cdd42ed4e172",
+        "credit": "Pat Morin · Open Data Structures (in Java)",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://opendatastructures.org/ods-java/img400.png"
+      },
+      "figs/intro-asymptotics-rendered.png": {
+        "name": "intro-asymptotics.png",
+        "alt": "15n 与 2n log₂ n 在 1 至 100、1 至 10000 两个区间内的增长曲线",
+        "sha256": "719703ebfd5e2d4ae46b2312350a9b55a9fe8fc7ffdcc46c7570a6d7b3ec361b",
+        "chapterPath": "latex/intro.tex",
+        "credit": "Pat Morin · Open Data Structures (in Java) · 按原书两份绘图脚本重绘",
+        "license": "CC-BY-2.5-CA",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+        "sourceUrl": "https://github.com/patmorin/ods/tree/9d22c44906dda2017b2ef0c762025bee644b58aa/latex/images"
+      }
+    }
+  },
+  {
+    "source": "microsoft-web-development-zh",
+    "revision": "93b9967af14efd43246c713217dad40d7c27c2f5",
+    "sourceLicense": "MIT",
+    "figures": {
+      "translated_images/zh-CN/dialog.93bba104afeb79f1.webp": {
+        "name": "bank-transaction-dialog-zh.webp",
+        "alt": "银行应用中的添加交易对话框",
+        "sha256": "552c4db6ea163aa2a9da9be8c998989596e755b105a7184e20687a14f0a6e3ac",
+        "credit": "Microsoft · Web Development for Beginners",
+        "license": "MIT",
+        "licenseUrl": "https://opensource.org/license/mit",
+        "sourceUrl": "https://github.com/microsoft/Web-Dev-For-Beginners/blob/93b9967af14efd43246c713217dad40d7c27c2f5/translated_images/zh-CN/dialog.93bba104afeb79f1.webp"
+      },
+      "translated_images/zh-CN/mpa.7f7375a1a2d4aa77.webp": {
+        "name": "bank-mpa-zh.webp",
+        "alt": "多页应用的页面加载流程",
+        "sha256": "119291628cc550f0dc501fb4e3986f9b569145c94a24bdbc035613d7277ba458",
+        "credit": "Microsoft · Web Development for Beginners",
+        "license": "MIT",
+        "licenseUrl": "https://opensource.org/license/mit",
+        "sourceUrl": "https://github.com/microsoft/Web-Dev-For-Beginners/blob/93b9967af14efd43246c713217dad40d7c27c2f5/translated_images/zh-CN/mpa.7f7375a1a2d4aa77.webp"
+      },
+      "translated_images/zh-CN/spa.268ec73b41f992c2.webp": {
+        "name": "bank-spa-zh.webp",
+        "alt": "单页应用的导航流程",
+        "sha256": "be6c6cf9adbaf77ef109afbea7d0fb45a016a4a33da8b918e00053df0f32cef6",
+        "credit": "Microsoft · Web Development for Beginners",
+        "license": "MIT",
+        "licenseUrl": "https://opensource.org/license/mit",
+        "sourceUrl": "https://github.com/microsoft/Web-Dev-For-Beginners/blob/93b9967af14efd43246c713217dad40d7c27c2f5/translated_images/zh-CN/spa.268ec73b41f992c2.webp"
+      },
+      "translated_images/zh-CN/login-error.416fe019b36a6327.webp": {
+        "name": "bank-login-error-zh.webp",
+        "alt": "银行示例应用的登录错误提示",
+        "sha256": "59685157e101009cf002e420c99e4154ddaaac803a6de2a1fc6bea593a2072aa",
+        "credit": "Microsoft · Web Development for Beginners",
+        "license": "MIT",
+        "licenseUrl": "https://opensource.org/license/mit",
+        "sourceUrl": "https://github.com/microsoft/Web-Dev-For-Beginners/blob/93b9967af14efd43246c713217dad40d7c27c2f5/translated_images/zh-CN/login-error.416fe019b36a6327.webp"
+      },
+      "translated_images/zh-CN/screen2.123c82a831a1d14a.webp": {
+        "name": "bank-dashboard-zh.webp",
+        "alt": "完成样式设置后的交易仪表盘示例",
+        "sha256": "ac17f5e684e953dae614c111dceb5ed2de639dba758609414231612bdf0c12a8",
+        "credit": "Microsoft · Web Development for Beginners",
+        "license": "MIT",
+        "licenseUrl": "https://opensource.org/license/mit",
+        "sourceUrl": "https://github.com/microsoft/Web-Dev-For-Beginners/blob/93b9967af14efd43246c713217dad40d7c27c2f5/translated_images/zh-CN/screen2.123c82a831a1d14a.webp"
+      }
+    }
+  }
+]

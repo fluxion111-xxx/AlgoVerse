@@ -1,6 +1,8 @@
-import { readingForUnit } from "@/lib/courseReadings";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { TopicTextbook } from "@/app/knowledge/ResourceReader";
+import { LessonCode } from "@/app/knowledge/LessonCode";
+import { knowledgeHref } from "@/app/knowledge/resources";
 import { getDeepLesson } from "@/content/lessons/index";
 import { DeepStudyLesson } from "./DeepStudyLesson";
 import { LessonTutor } from "./LessonTutor";
@@ -8,9 +10,12 @@ import { updateStudyReading } from "./actions";
 import { KnowledgeReadingActions, KnowledgeTeaching } from "@/components/KnowledgeTeaching";
 import { getKnowledgeTopic, type KnowledgeEntry } from "@/lib/knowledge";
 import { getExperimentEngine } from "@/lib/experimentEngines";
+import { courseMaterialsHref, textbookHref, topicLabHref } from "@/lib/courseRoutes";
+import { courseForTopic, readingsForTopic } from "@/lib/learningCatalog";
 import { evidenceLabels, experimentEvidence } from "@/lib/experiments/evidence";
 import { platformAIConfigured } from "@/lib/server/aiProvider";
 import { getExperimentRun, type ExperimentRun, type LearningProgress } from "@/lib/server/experimentRecords";
+import { getStudyReadings } from "@/lib/server/studyMaterials";
 
 function SortBars({ label, values }: { label: string; values: readonly number[] }) {
   const max = Math.max(1, ...values.map(Math.abs));
@@ -40,31 +45,43 @@ function RunFigure({ run }: { run: ExperimentRun }) {
   </figure>;
 }
 
-export async function StudyTopicReader({ entry, progress, toTopic, runId }: {
-  entry: KnowledgeEntry; runId?: string; progress: LearningProgress; toTopic: (entry: KnowledgeEntry) => string;
+export async function StudyTopicReader({ entry, progress, toTopic, runId, inCourse = false }: {
+  entry: KnowledgeEntry; runId?: string; progress: LearningProgress; toTopic: (entry: KnowledgeEntry) => string; inCourse?: boolean;
 }) {
-  const { domain, course, chapter, topic } = entry;
-  const reading = readingForUnit(domain.id, course.id, chapter.id);
+  const { course, chapter, topic } = entry;
+  const program = courseForTopic(entry);
   const latest = progress.byTopic[topic.id]?.latest;
   const selectedRun = runId ?? latest?.id;
-  const saved = selectedRun ? await getExperimentRun(selectedRun) : null;
+  const [saved, readings] = await Promise.all([
+    selectedRun ? getExperimentRun(selectedRun) : null,
+    getStudyReadings(readingsForTopic(topic.id), true),
+  ]);
   if (runId && saved?.topicId !== topic.id) notFound();
   const run = saved?.topicId === topic.id ? saved : null;
   const lesson = getDeepLesson(topic.id);
   const reference = topic.teaching?.reference;
   const teaching = topic.teaching && { ...topic.teaching, reference: undefined };
+  const TopicTitle = inCourse ? "h3" : "h5";
   return <article className="study-chapter knowledge-reading study-topic-reader" id="knowledge-topic" aria-labelledby="study-topic-title">
     <header className="knowledge-reading-head">
       <p className="knowledge-trail">{course.title} / {chapter.title}{topic.difficulty && ` · ${topic.difficulty}`}</p>
-      <h5 id="study-topic-title" tabIndex={-1}>{topic.title}</h5>
+      <TopicTitle id="study-topic-title" tabIndex={-1}>{topic.title}</TopicTitle>
       <p>{topic.summary}</p>
       <KnowledgeReadingActions topic={topic} read={progress.readTopics.has(topic.id)}
         updateReading={updateStudyReading.bind(null, topic.id)} />
     </header>
-    {reading && <p className="av-reading"><Link href={reading.href}>{reading.label} →</Link></p>}
+    {readings.primary ? <TopicTextbook resource={readings.primary}
+      course={program?.materials.includes(readings.primary.id) ? program.id : undefined} />
+      : <p>{readings.unavailable ? "教材暂时读不到。" : "本知识点暂无可读教材。"}</p>}
+    {readings.available.slice(readings.primary ? 1 : 0).map(reading =>
+      <p key={textbookHref(reading)} className="av-reading">
+        <Link href={textbookHref(reading, program?.materials.includes(reading.source) ? program.id : undefined)}>{reading.book} · {reading.title}</Link>
+      </p>)}
+    <p className="knowledge-trail">本站讲义与练习</p>
     {reference && !lesson && <section className="study-notation" aria-label={reference.kind === "code" ? "代码片段" : "关键公式"}>
       <h6>{reference.kind === "code" ? "代码片段" : "关键公式"}</h6>
-      <pre className="knowledge-reference" tabIndex={0}><code>{reference.text}</code></pre>
+      {reference.kind === "code" ? <LessonCode body={reference.text} language="" /> :
+        <pre className="knowledge-reference" tabIndex={0}><code>{reference.text}</code></pre>}
     </section>}
     {run && <RunFigure run={run} />}
     {lesson ? <DeepStudyLesson entry={entry} lesson={lesson} progress={progress} toTopic={toTopic} /> : <>
@@ -82,7 +99,7 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId }: {
       const engine = getExperimentEngine(engineId);
       return engine && <section className="study-topic-lab" key={engineId}>
         <p>{prompt}</p>
-        <Link className="catalog-jump" href={`${engine.route}?${new URLSearchParams({ topic: topic.id })}#knowledge-lab`}>{label}</Link>
+        <Link className="catalog-jump" href={topicLabHref(engine.route, topic.id)}>{label}</Link>
       </section>;
     })}
     {!!topic.relatedTopicIds?.length && <section className="study-topic-related">
@@ -97,7 +114,7 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId }: {
       <ul>{topic.sources.map(({ title, href }) => <li key={href}><a className="catalog-direct" href={href}>{title}</a></li>)}</ul>
       <div className="study-topic-links">
         <Link className="catalog-direct" href={`/ai-tutor?${new URLSearchParams({ topic: topic.id, ...(run && { runId: run.id }) })}`}>问 AI 助教</Link>
-        <Link className="catalog-direct" href="/knowledge">教材目录</Link>
+        <Link className="catalog-direct" href={program ? courseMaterialsHref(program.id) : knowledgeHref({ q: "", subject: "", kind: "", page: 1 })}>教材目录</Link>
       </div>
     </footer>
   </article>;

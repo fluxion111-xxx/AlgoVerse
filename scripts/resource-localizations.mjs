@@ -13,6 +13,8 @@ const adaptationLicenses = new Set(["MIT", "CC0-1.0", "CC-BY-2.5-CA", "CC-BY-4.0
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath);
 const processor = "OPUS-MT en→zh 2020-07-17";
 const han = /\p{Script=Han}/u;
+const unrelatedFinance = /财务报告|财务报表|财政报表|资产负债表|报表四\(续\)/;
+const financeContext = /\b(?:financial|fiscal|finance|accounting|audited|balance sheet|annual report|income statement)s?\b/i;
 const protectedNodes = new Set(["code", "inlineCode", "math", "inlineMath", "html", "definition", "link", "image", "footnoteReference"]);
 
 function protectedMarkdown(markdown) {
@@ -34,6 +36,8 @@ function textSpans(body) {
   const headingIds = [];
   const bareLinkEnds = new Set();
   const slugger = new GithubSlugger();
+  const templates = [...body.matchAll(/\{\{[^{}\r\n]*\}\}|\{%[^{}\r\n]*%\}/g)]
+    .map(match => [match.index, match.index + match[0].length]);
   function inspect(node, parent) {
     if (node.type === "heading") headingIds.push(slugger.slug(toString(node, { includeImageAlt: false })));
     if (node.type === "link" && node.position && /^(https?:\/\/|www\.)/i.test(body.slice(node.position.start.offset, node.position.end.offset))) {
@@ -41,8 +45,20 @@ function textSpans(body) {
     }
     if (node.type === "text" && node.position && parent?.type !== "definition" &&
         !(parent?.type === "linkReference" && parent.referenceType !== "full")) {
-      const raw = body.slice(node.position.start.offset, node.position.end.offset);
-      if (englishProse(raw)) spans.push([node.position.start.offset, node.position.end.offset, raw]);
+      let start = node.position.start.offset;
+      const end = node.position.end.offset;
+      function keepProse(to) {
+        if (to <= start) return;
+        const raw = body.slice(start, to);
+        if (englishProse(raw)) spans.push([start, to, raw]);
+      }
+      for (const [from, to] of templates) {
+        if (from >= end) break;
+        if (to <= start) continue;
+        keepProse(from);
+        start = to;
+      }
+      keepProse(end);
     }
     node.children?.forEach(child => inspect(child, node));
   }
@@ -79,7 +95,7 @@ async function inputRows(client, id, revision) {
 }
 
 function fingerprint(row) {
-  return sha256(JSON.stringify([row.sha256, row.title, row.documents.map(({ index, markdown }) => [index, markdown])]));
+  return sha256(JSON.stringify([row.sha256, row.title, row.documents.map(({ index, markdown, spans }) => [index, markdown, spans])]));
 }
 
 export async function exportChineseInput(client, manifest, id, file) {
@@ -102,7 +118,9 @@ function reconstruct(document, translated, corrections) {
     const reviewed = Object.hasOwn(corrections, original);
     const rawTex = /\\(?:[A-Za-z]+\b|[\\[\]()])/.test(original);
     const touchesBareLink = document.bareLinkEnds.has(start) && /^\S/.test(original);
-    const text = reviewed ? corrections[original] : rawTex || touchesBareLink ? null : translated[index];
+    const candidate = translated[index];
+    const unrelated = typeof candidate === "string" && unrelatedFinance.test(candidate) && !financeContext.test(original);
+    const text = reviewed ? corrections[original] : rawTex || touchesBareLink || unrelated ? null : candidate;
     if (text === null) {
       body += document.markdown.slice(cursor, end);
       if (!reviewed) fallback++;

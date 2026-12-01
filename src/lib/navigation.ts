@@ -41,6 +41,10 @@ export function runAnalysisLink(runId: string, diagnosis = false) {
   return `/experiments/runs/${encodeURIComponent(runId)}?view=analysis${diagnosis ? "#run-diagnosis" : ""}`;
 }
 
+export function experimentCompareLink(runId: string) {
+  return `/experiments/compare?${new URLSearchParams({ runId })}`;
+}
+
 export function withExperimentTask(route: string, task?: ExperimentTask | null) {
   if (!task) return route;
   const [path, query] = route.split("?", 2);

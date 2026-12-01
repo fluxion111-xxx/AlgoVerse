@@ -6,6 +6,7 @@ import pg from "pg";
 import { prepareResource, sha256 } from "./resource-source.mjs";
 import { renderPublishedChapters } from "./resource-presentations.mjs";
 import { exportChineseInput, importChineseOutput } from "./resource-localizations.mjs";
+import { textbookStructure } from "../src/lib/textbookStructure.mjs";
 
 const root = new URL("../", import.meta.url);
 const configDirectory = new URL(".algoverse-dev/resources/", root);
@@ -113,11 +114,21 @@ function prepare(id, directory) {
 }
 
 function summarize({ id, revision, metadata, chapters, files, contentHash }) {
+  const { root } = textbookStructure(metadata.format, chapters);
   return {
     id, revision, sourceUrl: metadata.sourceUrl, license: metadata.license, codeLicense: metadata.codeLicense,
     contentHash, chapters: chapters.map(({ path, title, sha256 }) => ({ path, title, sha256 })),
     files: Object.fromEntries(["image", "code", "companion"].map(kind => [kind, files.filter(file => file.kind === kind).length])),
     externalImages: metadata.imageExceptions,
+    teachingStructure: {
+      topics: chapters.length - root.size,
+      folded: Array.from(root, ([path, chapter]) => ({ path, chapter })),
+      recoveredReferences: metadata.teachingExtras?.map(({ chapter, path, sha256 }) => ({ chapter, path, sha256 })) ?? [],
+      reviewCandidates: chapters.filter(({ path, body }) =>
+        /(?:^|\/)(?:readme|contributing|changelog|acknowledgements?)\.[^.]+$/i.test(path) ||
+        !root.has(path) && body.trim().length < 160
+      ).map(({ path, title }) => ({ path, title })),
+    },
     ...(metadata.format ? { fileInventory: files.map(({ path, kind, sha256, license }) => ({ path, kind, sha256, license })) } : {}),
   };
 }

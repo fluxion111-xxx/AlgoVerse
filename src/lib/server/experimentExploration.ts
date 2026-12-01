@@ -7,7 +7,7 @@ import { explorationBlock, type ExplorationSuggestion } from "@/lib/experiments/
 import { adaptEvidenceRun, sameExperimentValue } from "@/lib/experiments/runEvidence";
 import { AIRequestError, asObject, requestAIJson, type AICredentials } from "./aiProvider";
 import { agentTools } from "./agentTools";
-import { getExperimentRun, saveAgentTask, type ExperimentRun } from "./experimentRecords";
+import { getComparableExperimentRuns, getExperimentRun, saveAgentTask, type ExperimentRun } from "./experimentRecords";
 
 function runData(run: ExperimentRun) {
   return { id: run.id, sessionId: run.session.id, tool: run.session.engineId, version: run.session.engineVersion,
@@ -23,12 +23,12 @@ export async function explorationBaseline(task: AgentTask | null, run: Experimen
   if (!baseline || !tool) throw new AIRequestError("找不到本轮实测。", 404);
   const reason = explorationBlock(task, run.id);
   if (reason) throw new AIRequestError(reason, 409);
-  const prior = await Promise.all((task?.runs.slice(task.dialogue?.focus?.firstRun ?? 0) ?? []).map(async (round) => {
+  const prior = task ? await Promise.all(task.runs.slice(task.dialogue?.focus?.firstRun ?? 0).map(async (round) => {
     if (round.id === run.id || round.tool !== data.tool || round.version !== data.version) return null;
     const record = await getExperimentRun(round.id);
     if (!record || record.session.id !== round.sessionId || record.session.engineId !== data.tool || record.session.engineVersion !== data.version) return null;
     return record.session.config;
-  }));
+  })) : (await getComparableExperimentRuns(run, true)).filter(round => round.id !== run.id).map(round => round.config);
   const fields = data.tool === "pathfinding" ? ["start", "goal", "walls"] : Object.keys(tool.inputSchema);
   const editable = fields.filter((key) => key !== "goalLabel" && key !== "seed" && Object.hasOwn(data.config, key)
     && !(key === "quantum" && "policy" in data.config && data.config.policy === "fcfs"));

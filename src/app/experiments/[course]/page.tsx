@@ -5,12 +5,12 @@ import { CatalogIcon } from "@/components/experiments/CatalogEffects";
 import { LabWorkspace } from "@/components/experiments/LabWorkspace";
 import { CoursePreview } from "@/components/experiments/CoursePreview";
 import { ExperimentCreator } from "@/components/experiments/ExperimentCreator";
-import { KnowledgeExplorer, KnowledgeOutline } from "@/components/experiments/KnowledgeExplorer";
+import { KnowledgeOutline } from "@/components/experiments/KnowledgeExplorer";
 import { courseRoute, courses, getCourse, primaryExperimentRoute } from "@/lib/courses";
 import { registeredEngines } from "@/lib/experimentEngines";
-import { getDefaultKnowledgeTopic, getExperimentTopic, getKnowledgeTopic, knowledgeTopicRoute } from "@/lib/knowledge";
-import { getExperimentRun, hasReadTopic } from "@/lib/server/experimentRecords";
-import { updateTopicReading } from "./knowledgeActions";
+import { getDefaultKnowledgeTopic, getExperimentTopic, getKnowledgeTopic } from "@/lib/knowledge";
+import { courseTopicHref } from "@/lib/learningCatalog";
+import { getExperimentRun } from "@/lib/server/experimentRecords";
 
 type CoursePageProps = {
   params: Promise<{ course: string }>;
@@ -41,20 +41,18 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
   const run = runId === undefined ? null : await getExperimentRun(runId);
   if (runId !== undefined && (!run || run.topicId !== entry?.topic.id
     || !getExperimentTopic(run.topicId, run.session.engineId))) notFound();
-  if (knowledge && entry) redirect(knowledgeTopicRoute(entry, run?.id));
+  if (knowledge && entry) redirect(courseTopicHref(entry, run?.id));
   const research = view === "research";
   const viewParams = new URLSearchParams();
   if (entry) viewParams.set("topic", entry.topic.id);
   if (run) viewParams.set("runId", run.id);
   const workshopRoute = `${courseRoute(course)}?view=workshop${viewParams.size ? `&${viewParams}` : ""}#course-experiments`;
   const researchRoute = `${courseRoute(course)}?view=research${viewParams.size ? `&${viewParams}` : ""}#course-research`;
-  const read = knowledge && entry ? await hasReadTopic(entry.topic.id) : false;
-  const preview = <div className="course-hero-paper"><CoursePreview course={course} interactive /></div>;
 
   return (
     <LabWorkspace className={`catalog-page course-page theme-${course.slug}`}>
       <div className="course-entry">
-        <header className={`course-hero${knowledge ? " course-hero-reading" : ""}`}>
+        <header className="course-hero">
           <div>
             <div className="course-index"><CatalogIcon icon={course.icon} width={23} /><span>{order}</span></div>
             <h1>{course.title}</h1>
@@ -62,16 +60,15 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
             {defaultTopic ? <NavigationLink className="catalog-jump" href={workshopRoute}>查看实验 <CatalogIcon icon="lucide:arrow-down" width={17} /></NavigationLink>
               : <a className="catalog-jump" href="#course-experiments">查看实验 <CatalogIcon icon="lucide:arrow-down" width={17} /></a>}
           </div>
-          {!knowledge && preview}
+          <div className="course-hero-paper"><CoursePreview course={course} interactive /></div>
         </header>
 
         {defaultTopic && entry && <nav className="knowledge-views" aria-label="模块视图">
-          <NavigationLink href={knowledgeTopicRoute(entry, run?.id)} aria-current={knowledge ? "page" : undefined}>知识探索</NavigationLink>
-          <NavigationLink href={workshopRoute} aria-current={!knowledge && !research ? "page" : undefined}>实验工坊</NavigationLink>
+          <NavigationLink href={courseTopicHref(entry, run?.id)}>知识探索</NavigationLink>
+          <NavigationLink href={workshopRoute} aria-current={!research ? "page" : undefined}>实验工坊</NavigationLink>
           <NavigationLink href={researchRoute} aria-current={research ? "page" : undefined}>AI 研究</NavigationLink>
         </nav>}
-        {knowledge && entry ? <KnowledgeExplorer key={entry.topic.id} entry={entry} run={run} read={read} preview={preview}
-          updateReading={updateTopicReading.bind(null, entry.topic.id)} /> : research && entry ? <div className="course-body">
+        {research && entry ? <div className="course-body">
           <KnowledgeOutline entry={entry} runId={run?.id} />
           <section className="knowledge-sheet" id="course-research" aria-labelledby="course-research-title">
             <p className="knowledge-trail">{course.title} / {entry.topic.title}</p>
