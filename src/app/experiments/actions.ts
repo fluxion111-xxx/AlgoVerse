@@ -1,4 +1,5 @@
 "use server";
+import { labDirectory, labHref } from "@/lib/experimentCatalog";
 
 import { isRuntimeTrial, runtimeLabs, type RuntimeTrial } from "@/lib/runtimeTrial";
 import { isLabPublished } from "@/lib/labQuality";
@@ -105,7 +106,8 @@ export async function saveQuickComparison(form: FormData) {
 function runRoute(run: NonNullable<Awaited<ReturnType<typeof getExperimentRun>>>, lab: boolean) {
   const engine = getExperimentEngine(run.session.engineId, run.session.engineVersion);
   const task = { sessionId: run.session.id, runId: run.id };
-  const route = lab && engine ? withExperimentTask("/experiments/lab/"+engine.id, task) : workflowRoute("run", task);
+  const topic=labDirectory.find(entry=>entry.id===engine?.id)?.topics.find(entry=>entry.topic.id===run.topicId);
+  const route = lab && engine ? withExperimentTask(labHref(engine.id,topic?.topic.id), task) : workflowRoute("run", task);
   return route + "#run-results";
 }
 

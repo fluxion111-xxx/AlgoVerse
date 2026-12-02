@@ -1,0 +1,3 @@
+https://github.com/pcottle/learnGitBranching.git
+816ba628bab481b3f73c5c3b28aaf44575ed445a 2026-11-30
+Local integration: sandboxed offline copy. See notices alongside the application.

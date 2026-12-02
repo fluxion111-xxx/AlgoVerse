@@ -1,8 +1,12 @@
+import { getKnowledgeTopic } from "@/lib/knowledge";
+import { courseForTopic } from "@/lib/learningCatalog";
+import {isRoomObservation} from "@/lib/experiments/roomObservation";
+import {environments} from "@/app/experiments/professional";
 import { containsPossibleAIKey } from "@/lib/aiSettings";
 import { labFrames } from "@/lib/experiments/labFrames";
 import { labDirectory } from "@/lib/experimentCatalog";
 import { getStudioTask } from "@/lib/labTasks/index";
-import { canProposeSource, draftInstructions } from "@/lib/labDraft";
+import { canDraftStudioTask, studioDraftInstructions } from "@/lib/labDraft";
 import { comparableLabInput, validatedLabSource } from "@/lib/server/labDraft";
 import { experimentEvidence, evidenceLabels } from "@/lib/experiments/evidence";
 import { AIRequestError, aiErrorResponse, aiJson, asObject, assertAIRequestOrigin } from "@/lib/server/aiProvider";
@@ -62,19 +66,56 @@ export async function POST(request: Request) {
       return aiJson({ message: "请求格式有误。" }, 415);
     }
     const body = asObject(await request.json().catch(() => null));
-    if (!body || !["suggest", "draft", "diagnose", "compare", "frame"].includes(String(body.action))) {
+    if (!body || !["suggest", "draft", "diagnose", "compare", "frame", "room"].includes(String(body.action))) {
       return aiJson({ message: "请选择实验操作。" }, 400);
     }
+    if (body.language !== undefined && body.language !== "zh" && body.language !== "en") {
+      return aiJson({ message: "请选择实验语言。" }, 400);
+    }
+    const replyLanguage = body.language === "en" ? " Answer in English." : " 使用简体中文。";
     const question = brief(body.question, 300);
     const suppliedHypothesis = brief(body.hypothesis, 300);
     if ((!question && body.question) || (!suppliedHypothesis && body.hypothesis)) {
       return aiJson({ message: "请用短句并移除密钥。" }, 400);
     }
     await requireLibreChatTaskUser();
+    if (body.action === "room") {
+      const room = body.room;
+      const lab = typeof body.task==="string" ? labDirectory.find(lab=>lab.id===body.task && lab.space===room) : undefined;
+      const guided = Boolean(lab) && body.native !== true;
+      if(typeof room!=="string" || !Object.hasOwn(environments,room) || (body.task!==undefined&&!lab) ||
+        (body.native!==undefined && body.native!==true) ||
+        !isRoomObservation(body.observation,room,guided) ||
+        (body.baseline!=null && !isRoomObservation(body.baseline,room,guided)) ||
+        !["guide","hint","debug","hypothesis","compare","analyze","diagnose"].includes(String(body.intent)) ||
+        !["zh","en"].includes(String(body.language))) return aiJson({message:"实验上下文无效。"},400);
+      const env=environments[room];
+      const task = lab ? getStudioTask(lab.id) : undefined;
+      const topics=lab?.topics;
+      const selected = topics?.find(e=>e.topic.id===body.topic) ?? topics?.[0] ?? getKnowledgeTopic(env.topic);
+      if (body.topic!==undefined && body.topic!==(lab?selected?.topic.id:env.topic)) {
+        return aiJson({message:"知识点与实验不匹配。"},409);
+      }
+      const input={
+        environment:env.name, topic:selected?.topic.id??env.topic, intent:body.intent, question,
+        experiment:lab&&{id:lab.id,title:lab.title,goal:task?.goal??lab.description,steps:task?.steps,
+          topics:lab.topics.map(e=>({id:e.topic.id,title:e.topic.title,chapter:e.chapter.title,course:courseForTopic(e)?.title ?? e.course.title}))},
+        lesson:selected&&{title:selected.topic.title,summary:selected.topic.summary,objectives:selected.topic.teaching?.objectives},
+        current:body.observation.fields,
+        baseline:body.baseline==null?null:body.baseline.fields
+      };
+      if(containsPossibleAIKey(JSON.stringify(input)))return aiJson({message:"输入含疑似密钥。"},400);
+      const completion=await requestLibreChatTaskJson({
+        task:"experiment_diagnosis",signal:request.signal,maxTokens:640,input,
+        instructions:common+(room==="networks"?"在模拟拓扑中指导协议观察、故障诊断与防护。":"")+"这些是浏览器原生实验的现场观测。指出引用的实际字段及数值。区分编辑中输入、已运行结果和错误；缺少观测时说明。按 intent 回答。hint 每次只给下一步，debug 定位实际错误和检查方法，compare 结合基线列出差异，假设缺少基线时提出对照方案，诊断需给出区分误解的追问。只返回 JSON {\"answer\":\"解释\",\"next\":\"下一步\"}。"+(body.language==="en"?"Answer in English.":"使用简体中文。"),
+        validate(value){const v=asObject(value);const answer=brief(v?.answer,1600),next=brief(v?.next,420);return answer&&next?{answer,next}:null;}
+      });
+      return aiJson({...completion.result,model:completion.model.label});
+    }
     if (body.action === "draft") {
       const task = typeof body.engineId === "string" ? getStudioTask(body.engineId) : undefined;
       const lab = labDirectory.find(entry => entry.id === body.engineId);
-      if (!lab || !task || !canProposeSource(task.space)) return aiJson({ message: "这个实验暂不支持生成。" }, 404);
+      if (!lab || !task || !canDraftStudioTask(task)) return aiJson({ message: "这个实验暂不支持生成。" }, 404);
       if (body.topicId !== undefined && !lab.topics.some(entry => entry.topic.id === body.topicId)) {
         return aiJson({ message: "知识点与实验不匹配。" }, 409);
       }
@@ -91,8 +132,8 @@ export async function POST(request: Request) {
       if (containsPossibleAIKey(serialized) || serialized.length > 48000) return aiJson({ message: "请检查要共享的输入。" }, 400);
       const completion = await requestLibreChatTaskJson({
         task: "experiment_generation", signal: request.signal, maxTokens: 2000, input,
-        instructions: common + draftInstructions[task.space] +
-          ' 在 current 基础上设计可检验的草稿。只生成输入。idea 写待验证的猜想，next 写学习者需要检查的现象。不得报告尚未运行的结果。仅返回 {"id":"原实验ID","source":"完整输入字符串","idea":"猜想","next":"观察方法"}。',
+        instructions: common + studioDraftInstructions(task) +
+          ' 在 current 基础上设计可检验的草稿。只生成输入。idea 写待验证的猜想，next 写学习者需要检查的现象。不得报告尚未运行的结果。仅返回 {"id":"原实验ID","source":"完整输入字符串","idea":"猜想","next":"观察方法"}。' + replyLanguage,
         validate(value) {
           const object = asObject(value);
           if (!object || Object.keys(object).length !== 4 || object.id !== task.id) return null;
@@ -131,7 +172,7 @@ export async function POST(request: Request) {
       if (inputText.length > 48000) return aiJson({ message: "本轮数据过长。" }, 413);
       const completion = await requestLibreChatTaskJson({
         task: "experiment_generation", signal: request.signal, maxTokens: 480,
-        instructions: common + '从给定目录选一个能检验问题的实验。给出待验证的猜想和可操作的单变量测试。禁止编造运行结果。格式 {"id":"候选ID","idea":"猜想","next":"如何验证"}。',
+        instructions: common + '从给定目录选一个能检验问题的实验。给出待验证的猜想和可操作的单变量测试。禁止编造运行结果。格式 {"id":"候选ID","idea":"猜想","next":"如何验证"}。' + replyLanguage,
         input,
         validate(value) {
           const object = asObject(value);
@@ -158,7 +199,7 @@ export async function POST(request: Request) {
       if (serialized.length > 48000 || containsPossibleAIKey(serialized)) return aiJson({ message: "该步数据无法发送。" }, 400);
       const answer = await requestLibreChatTaskJson({
         task: "experiment_diagnosis", signal: request.signal, maxTokens: 420, input,
-        instructions: common + '只解释所选步骤的实际变化。引用输入中的帧 ID。格式 {"frameId":"原ID","idea":"本步含义","next":"下一步观察"}。',
+        instructions: common + '只解释所选步骤的实际变化。引用输入中的帧 ID。格式 {"frameId":"原ID","idea":"本步含义","next":"下一步观察"}。' + replyLanguage,
         validate(value) {
           const response = asObject(value);
           const idea = brief(response?.idea, 380), next = brief(response?.next, 220);
@@ -178,14 +219,14 @@ export async function POST(request: Request) {
     const inputText = JSON.stringify(input);
     if (containsPossibleAIKey(inputText)) return aiJson({ message: "输入含疑似密钥。" }, 400);
     if (inputText.length > 48000) return aiJson({ message: "本轮数据过长。" }, 413);
-    const saved = !baseline && await getDiagnosis(run.id);
+    const saved = !baseline && body.language !== "en" && await getDiagnosis(run.id);
     if (saved && saved.hypothesis === hypothesis && saved.question === question) {
       return aiJson({ idea: saved.conclusion, next: saved.suggestion, model: saved.model,
         evidence: evidence.filter(item => saved.evidence.includes(item.id.slice(2))) });
     }
     const completion = await requestLibreChatTaskJson({
       task: baseline ? "experiment_comparison" : "experiment_diagnosis", signal: request.signal, maxTokens: 700,
-      instructions: common + '针对猜想分析实测结果。指出支持、冲突或尚缺什么证据；一次实验不足以判断学生是否掌握知识。比较时引用两轮实测，并说明改变的参数。解释中区分客户端观测与服务端计算。仅引用输入中存在的指标 ID。返回 {"idea":"判断及证据局限","next":"下一步如何验证","evidence":["B.指标ID"]}。',
+      instructions: common + '针对猜想分析实测结果。指出支持、冲突或尚缺什么证据；一次实验不足以判断学生是否掌握知识。比较时引用两轮实测，并说明改变的参数。解释中区分客户端观测与服务端计算。仅引用输入中存在的指标 ID。返回 {"idea":"判断及证据局限","next":"下一步如何验证","evidence":["B.指标ID"]}。' + replyLanguage,
       input,
       validate(value) {
         const object = asObject(value);
@@ -198,7 +239,7 @@ export async function POST(request: Request) {
         return { idea, next, evidence: cited };
       },
     });
-    if (!baseline && !saved) {
+    if (!baseline && !saved && body.language !== "en") {
       const diagnosis = { runId: run.id, model: completion.model.label, createdAt: new Date().toISOString(),
         promptVersion: 5 as const, conclusion: completion.result.idea, explanation: completion.result.evidence
           .map(item => item.label + " · " + item.value).join("。"), suggestion: completion.result.next,

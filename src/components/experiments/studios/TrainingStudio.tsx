@@ -1,4 +1,5 @@
 "use client";
+import { useTaskObservation } from "@/lib/experiments/taskObservation";
 
 import { useState,useEffect } from "react";
 import type { StudioProps } from "@/lib/labTasks/types";
@@ -55,6 +56,7 @@ export function TrainingStudio({ task, initial, onSourceChange, onResult, onCont
   const [trial, setTrial] = useState(initial);
   const [previous, setPrevious] = useState<RuntimeTrial>();
   const [error, setError] = useState("");
+  useTaskObservation({source,parameters:{prediction,curve},status:error?"error":trial?"completed":"ready",error:error||undefined,trial});
   let input: TrainingInput | undefined;
   try { input = parseTrainingSource(source); } catch { /* Keep partial edits in the source field. */ }
   function edit(text: string) {

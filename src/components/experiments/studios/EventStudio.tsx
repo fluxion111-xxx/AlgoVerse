@@ -1,4 +1,5 @@
 "use client";
+import { useTaskObservation } from "@/lib/experiments/taskObservation";
 import { useEffect, useMemo, useState } from "react";
 import { clockRelation, simulateEvents, eventTrial, type EventAction } from "@/lib/studios/events";
 import type { StudioProps } from "@/lib/labTasks/types";
@@ -28,6 +29,7 @@ export function EventStudio({ task, initial, onResult, onSourceChange }: StudioP
   const a = trace[Math.min(left, trace.length - 1)],
     b = trace[Math.min(right, trace.length - 1)];
   const trial = eventTrial(JSON.stringify(ops), model);
+  useTaskObservation({source:JSON.stringify(ops),parameters:{from,to,left,right},status:trial?"completed":"ready",trial});
   return (
     <section className="studio">
       <div className="clock-lanes">

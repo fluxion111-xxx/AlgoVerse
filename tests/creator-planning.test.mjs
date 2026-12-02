@@ -14,7 +14,7 @@ const hooks = registerHooks({
       url: "data:text/javascript,export const cookies = () => globalThis[Symbol.for('algoverse.test.creatorCookies')]; export const headers = () => new Headers()" };
     if (specifier === "next/navigation") return nextResolve("next/navigation.js", context);
     if (specifier.startsWith("@/")) return nextResolve(new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url).href, context);
-    if (specifier.startsWith("./") && !/\.[cm]?[jt]s$/.test(specifier) && context.parentURL?.includes("/src/")) {
+    if (specifier.startsWith(".") && !/\.\w+$/.test(specifier) && context.parentURL?.includes("/src/")) {
       return nextResolve(new URL(`${specifier}.ts`, context.parentURL).href, context);
     }
     return nextResolve(specifier, context);
@@ -33,7 +33,62 @@ const { experimentRunComparison } = await import("../src/lib/experiments/runComp
 const { getCourse } = await import("../src/lib/courses.ts");
 const { isLabPublished } = await import("../src/lib/labQuality.ts");
 const { getExperimentTopic } = await import("../src/lib/knowledge.ts");
+const { canDraftStudioTask, studioDraftInstructions } = await import("../src/lib/labDraft.ts");
+const { comparableLabInput, validatedLabSource } = await import("../src/lib/server/labDraft.ts");
+const { circuitTasks } = await import("../src/lib/labTasks/circuits.ts");
+const { cykTask } = await import("../src/lib/labTasks/compiler.ts");
+const { xorTask } = await import("../src/lib/labTasks/learning.ts");
+const { parseCyk } = await import("../src/lib/studios/cyk.ts");
+const { trainXor } = await import("../src/lib/studios/xor.ts");
+const { runCircuit } = await import("../src/components/experiments/studios/runCircuit.ts");
 hooks.deregister();
+
+test("validated full-adder proposals preserve named ports and verify all eight rows against the arithmetic reference", () => {
+  const task = circuitTasks.find(({ id }) => id === "digital-full-adder");
+  const baseline = runCircuit(validatedLabSource(task, task.starter, true), "111", task.id);
+  assert.equal(baseline.steps.length, 8);
+  assert.equal(baseline.metrics["真值表匹配"], "8/8");
+  assert.deepEqual([baseline.metrics.sum, baseline.metrics.carry], [1, 1]);
+  const wrongGate = task.starter.replace('"id":"x2","type":"Xor"', '"id":"x2","type":"Or"');
+  assert.ok(validatedLabSource(task, wrongGate, true));
+  assert.notEqual(runCircuit(wrongGate, "111", task.id).metrics["真值表匹配"], "8/8");
+  const renamed = task.starter.replaceAll('"carry"', '"cout"');
+  assert.ok(validatedLabSource(task, renamed));
+  assert.equal(validatedLabSource(task, renamed, true), null);
+});
+
+test("training draft validation preserves experimental controls and compares loss measured on the same holdout", () => {
+  assert.ok(canDraftStudioTask(xorTask));
+  assert.match(studioDraftInstructions(xorTask), /比较学习率时只改 rate/);
+  const setup = { activation: "tanh", width: 4, epochs: 15, rate: 0.01 };
+  const slow = JSON.stringify(setup);
+  const fast = JSON.stringify({ ...setup, rate: 0.1 });
+  assert.ok(validatedLabSource(xorTask, slow, true));
+  assert.ok(validatedLabSource(xorTask, fast, true));
+  assert.equal(validatedLabSource(xorTask, JSON.stringify({ ...setup, result: "fabricated" }), true), null);
+  const reordered = JSON.stringify({ rate: setup.rate, epochs: setup.epochs, width: setup.width, activation: setup.activation });
+  assert.equal(comparableLabInput(xorTask, reordered), comparableLabInput(xorTask, slow));
+  assert.notEqual(comparableLabInput(xorTask, fast), comparableLabInput(xorTask, slow));
+  const baseline = trainXor(slow).trial;
+  const variant = trainXor(fast).trial;
+  assert.equal(variant.metrics["Held-out size"], baseline.metrics["Held-out size"]);
+  assert.notEqual(variant.metrics["Held-out loss"], baseline.metrics["Held-out loss"]);
+});
+
+test("CYK drafts use grammar and input, ignoring formatting changes without ignoring real changes", () => {
+  assert.ok(canDraftStudioTask(cykTask));
+  assert.match(studioDraftInstructions(cykTask), /首条左侧为开始变量/);
+  const setup = JSON.parse(cykTask.starter);
+  const reformatted = JSON.stringify({ grammar: setup.grammar.replaceAll(" -> ", "→"), input: setup.input });
+  const variant = JSON.stringify({ ...setup, input: "abab" });
+  assert.ok(validatedLabSource(cykTask, cykTask.starter, true));
+  assert.ok(validatedLabSource(cykTask, variant, true));
+  assert.equal(validatedLabSource(cykTask, JSON.stringify({ ...setup, grammar: "S -> aB" }), true), null);
+  assert.equal(comparableLabInput(cykTask, cykTask.starter), comparableLabInput(cykTask, reformatted));
+  assert.notEqual(comparableLabInput(cykTask, cykTask.starter), comparableLabInput(cykTask, variant));
+  assert.equal(parseCyk(cykTask.starter).accepted, true);
+  assert.equal(parseCyk(variant).accepted, false);
+});
 
 test("manual experiment parameters cannot persist a pasted API key in a Run", async (t) => {
   await setup(t, () => assert.fail("Unexpected model request"));
@@ -570,7 +625,9 @@ test("all 144 curriculum labs run and retest from their learning-path entries", 
           route = new URL(error.digest.split(";")[2], "https://algoverse.test");
           return true;
         });
-        assert.equal(route.pathname, "/experiments/lab/" + lab.id);
+        assert.match(route.pathname, /^\/experiments\/room\/[^/]+\//);
+        assert.equal(route.pathname.split("/").at(-1), lab.id);
+        assert.equal(route.searchParams.get("topic"), topic);
         assert.equal(route.hash, "#run-results");
         assert.equal(route.searchParams.get("runId"), runId);
         const saved = await getExperimentRun(runId);

@@ -1,0 +1,25 @@
+diff --git a/src/js/app/index.js b/src/js/app/index.js
+index 2b0e56f..f6281ea 100644
+--- a/src/js/app/index.js
++++ b/src/js/app/index.js
+@@ -91,6 +91,7 @@ var init = function() {
+   initRootEvents(eventBaton);
+   initDemo(sandbox);
+   // unfortunate global export for casper tests
++  window.avGitTree = () => sandbox.mainVis.gitEngine.exportTree();
+   window.LocaleStore = LocaleStore;
+   window.LocaleActions = LocaleActions;
+   window.intl = intl;
+diff --git a/src/js/stores/LocaleStore.js b/src/js/stores/LocaleStore.js
+index 059ce0d..db2bce9 100644
+--- a/src/js/stores/LocaleStore.js
++++ b/src/js/stores/LocaleStore.js
+@@ -181,7 +181,7 @@ AppConstants.StoreSubscribePrototype,
+       }
+       var url = new URL(document.location.href);
+       url.searchParams.set('locale', _locale);
+-      window.history.replaceState({}, '', url.href);
++      if (window.origin !== 'null') window.history.replaceState({}, '', url.href);
+     }
+ 
+     if (shouldInform) {

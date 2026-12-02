@@ -1,0 +1,4 @@
+TensorFlow Playground
+https://github.com/tensorflow/playground/tree/37634de552d8771a9df7c12645a6f6b012a2b103
+Apache-2.0. Upstream author credits and dependency licenses are retained.
+Local changes: removed the site footer and outbound links, retained the interactive training environment, initialize the XOR exercise, and expose bounded classroom settings and observations.

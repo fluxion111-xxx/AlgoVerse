@@ -25,7 +25,7 @@ function editable(config: Exclude<ExperimentConfig, { walls: readonly number[] }
   return { ...config };
 }
 
-export function SimulationWorkbench({ engineId, initial, results, action, sessionId, revision, nextRunId, runButton, onEdited, presentation, notebook }:  {
+export function SimulationWorkbench({ engineId, initial, results, action, sessionId, revision, nextRunId, runButton, onEdited, onParameters, presentation, notebook }:  {
   engineId: Exclude<EngineId, "pathfinding">;
   initial: Exclude<ExperimentConfig, { walls: readonly number[] }>;
   results?: ExperimentResults;
@@ -35,6 +35,7 @@ export function SimulationWorkbench({ engineId, initial, results, action, sessio
   nextRunId: string;
   runButton: (hasRun: boolean) => ReactNode;
   onEdited: (edited: boolean) => void;
+  onParameters?: (parameters: Parameters) => void;
   notebook?: boolean;
   presentation?: "plan" | "result";
 }) {
@@ -52,6 +53,7 @@ export function SimulationWorkbench({ engineId, initial, results, action, sessio
   const visibleResults = changed ? undefined : results;
   function setParameters(next: Parameters) {
     setParametersState(next);
+    onParameters?.(next);
     onEdited(JSON.stringify(next) !== JSON.stringify(editable(initial)));
   }
 

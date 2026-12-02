@@ -21,18 +21,34 @@ export async function verifyStudioTrial(
     if (task.id === "postgres-query-plan" && typeof trial.parameters["查询上界"] === "number") return;
     throw Error("缺少实验输入。");
   }
+  return verifyStudioSource(task, source, typeof trial.parameters.bits === "string" ? trial.parameters.bits : undefined);
+}
+
+export async function verifyStudioSource(
+  task: StudioTask,
+  source: string,
+  bits?: string,
+): Promise<RuntimeTrial | undefined> {
   switch (task.space) {
     case "circuits": {
       const { runCircuit } = await import("../../components/experiments/studios/runCircuit");
-      return runCircuit(source, String(trial.parameters.bits), task.id);
+      return runCircuit(source, bits ?? "", task.id);
     }
     case "git": {
       const { runGit } = await import("../studios/git");
       return (await runGit(source)).trial;
     }
     case "learning":
+      if (task.id === "train-xor-activation") {
+        const {trainXor} = await import("../studios/xor");
+        return trainXor(source).trial;
+      }
       return trainRegression(source);
     case "compiler":
+      if (task.id === "syntax-cyk-membership") {
+        const {parseCyk} = await import("../studios/cyk");
+        return parseCyk(source).trial;
+      }
       return syntaxTrial(source);
     case "events":
       return eventTrial(source);

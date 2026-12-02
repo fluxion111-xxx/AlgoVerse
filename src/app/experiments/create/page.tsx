@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { LabAssistant } from "@/components/experiments/LabAssistant";
+import { currentLocalUser, localIdentityEnabled } from "@/lib/auth/local";
 import { labDirectory, labHref } from "@/lib/experimentCatalog";
 import { getExperimentEngine } from "@/lib/experimentEngines";
 import { getExperimentContext, type ExperimentSearch } from "@/lib/server/experimentContext";
 import { getAgentTask, getQuickStart, getRuntimeRun, getWorkbenchResume, getWorkbenchView } from "@/lib/server/experimentRecords";
+import { researchWorkspace } from "@/lib/server/researchWorkbench";
+import { ResearchWorkbench } from "./ResearchWorkbench";
+import "./research.css";
 
 export const metadata = { title: "问阿洛 · 实验中心" };
-type Search = ExperimentSearch & { agentId?: string; mode?: string; guide?: string; engine?: string; step?: string; focus?: string; diagnose?: string };
+type Search = ExperimentSearch & { agentId?: string; research?: string; mode?: string; guide?: string; engine?: string; step?: string; focus?: string; diagnose?: string };
 export default async function AskPage({ searchParams }: { searchParams: Promise<Search> }) {
   const query = await searchParams;
   const analysis = query.step === "diagnosis" || query.focus === "analysis" || query.diagnose === "1";
@@ -35,15 +38,19 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
   if (query.agentId && (!task || (context.run && !task.runs.some(run => run.id === context.run!.id)) ||
     (query.sessionId && query.sessionId !== task.id && ![...task.pending,...task.runs].some(call => call.sessionId === query.sessionId)))) notFound();
   if (context.run) redirect("/experiments/runs/" + context.run.id + (analysis ? "?view=analysis" : ""));
+  if (task?.researchStudio) redirect("/experiments/create?" + new URLSearchParams({ research: task.id }));
   const plan = context.session;
   if (plan && !task && query.step !== "question" && query.focus !== "idea" && labDirectory.some(lab => lab.id === plan.engineId))
     redirect(labHref(plan.engineId) + "?sessionId=" + plan.id);
   const view = await getWorkbenchView(task?.id ?? context.workflow?.id);
+  const owner = query.research && localIdentityEnabled() ? await currentLocalUser() : null;
+  const research = owner ? await getAgentTask(query.research) : null;
+  if (owner && !research?.researchStudio) notFound();
   const question = view?.draftQuestion || task?.experimentGoal || task?.goal || context.workflow?.question ||
     (query.guide === "1" || query.mode === "quick-start" ? "输入相同，冒泡和快排各比较几次？" : "");
   return <main className="lab-frame"><nav className="lab-crumb"><Link href="/experiments">← 实验目录</Link><Link href="/experiments/compare">我的记录 ↗</Link></nav>
-    <header className="lab-intro"><p className="lab-overline">AlgoVerse / Arlo</p><h1 className="lab-title">实验提问</h1><p>想验证哪个现象？</p></header>
-    <section className="lab-analysis">{view?.hypothesis && <blockquote>已存猜想 · {view.hypothesis}</blockquote>}<LabAssistant initialQuestion={question} hypothesis={view?.hypothesis}/></section>
+    <ResearchWorkbench initialQuestion={question} initialHypothesis={view?.hypothesis}
+      initialResearch={research ? researchWorkspace(research) : undefined} initialResearchOwner={owner?.id} />
     {task && <section className="lab-block"><h2>已保存的研究</h2><p>{task.goal}</p>
       {task.plan.map((step,i) => <p key={i}>{step}</p>)}
       {task.dialogue?.turns.map((turn,i) => <details key={i}><summary>{turn.message}</summary><p>{turn.reply}</p></details>)}

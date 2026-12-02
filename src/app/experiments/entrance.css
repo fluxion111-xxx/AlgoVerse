@@ -100,6 +100,15 @@
   right: clamp(20px, 4.6vw, 90px);
   transition: opacity 0.28s;
 }
+.spatial-research {
+  pointer-events: auto;
+  padding: 7px 0;
+  color: #f0f0f0;
+  text-decoration: underline;
+  text-decoration-color: #ffffff60;
+  text-underline-offset: 4px;
+}
+.spatial-research:hover { text-decoration-color: currentColor; }
 .spatial-heading {
   top: clamp(20px, 5.6vh, 74px);
 }
@@ -116,24 +125,18 @@
 .spatial-instruments {
   bottom: max(20px, env(safe-area-inset-bottom), 4.5vh);
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   align-items: center;
   color: #d0d0d0;
   font-size: 12px;
   letter-spacing: 0.08em;
 }
-.spatial-instruments p,
 .spatial-instruments label {
   display: flex;
   align-items: center;
   gap: 0.8rem;
   margin: 0;
-}
-.spatial-instruments i {
-  width: 28px;
-  height: 1px;
-  background: #989898;
 }
 .spatial-instruments label {
   pointer-events: auto;
@@ -170,9 +173,6 @@
   border: 0;
   border-radius: 0;
 }
-.spatial-instruments .touch-hint {
-  display: none;
-}
 .lab-immersive:has([data-travelling="true"]) :is(.spatial-heading, .spatial-instruments) {
   opacity: 0;
   pointer-events: none;
@@ -197,14 +197,6 @@
   }
   .spatial-instruments label span {
     display: none;
-  }
-}
-@media (pointer: coarse) {
-  .spatial-instruments .mouse-hint {
-    display: none;
-  }
-  .spatial-instruments .touch-hint {
-    display: inline;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -5,8 +5,13 @@ import { getLabSpace } from "./labSpaces";
 import { isLabPublished, nativeSpaces } from "./labQuality";
 import { runtimeLabs } from "./runtimeTrial";
 
-export const labHref = (id: string, topic?: string) => "/experiments/lab/" + encodeURIComponent(id) +
-  (topic ? "?" + new URLSearchParams({ topic }) : "");
+export function labHref(id: string, topic?: string) {
+  const space = runtimeLabs.find(lab => lab.id === id)?.space ?? nativeSpaces[id];
+  const path = space && isLabPublished(id)
+    ? "/experiments/room/" + encodeURIComponent(space) + "/" + encodeURIComponent(id)
+    : "/experiments/lab/" + encodeURIComponent(id);
+  return path + (topic ? "?" + new URLSearchParams({ topic }) : "");
+}
 export const unitOf = ({ domain, course, chapter }: KnowledgeEntry) => [domain.id, course.id, chapter.id].join("/");
 const topicsByEngine = new Map<string, KnowledgeEntry[]>();
 for (const entry of knowledgeEntries) {

@@ -1,0 +1,4 @@
+WebGL2 Fundamentals: 3D Camera
+https://github.com/gfxfundamentals/webgl2-fundamentals/tree/7ec06c8997c998439c1c1eb3a366aabb1455255a
+BSD-3-Clause: see LICENSE.
+Local changes: bilingual instructions, viewport resize, and bounded classroom camera controls and telemetry. Shader, geometry and matrix implementation are upstream.

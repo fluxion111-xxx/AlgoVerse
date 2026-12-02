@@ -12,3 +12,18 @@ export const draftInstructions: Readonly<Record<string, string>> = {
 export function canProposeSource(space: string) {
   return Object.hasOwn(draftInstructions, space);
 }
+
+
+export function canDraftStudioTask(task: {id:string;space:string}) {
+  return canProposeSource(task.space);
+}
+
+const taskInstructions: Readonly<Record<string, string>> = {
+  "digital-full-adder": "返回完整连线表 JSON 字符串。保留输入 a、b、cin 和输出 sum、carry，参考 starter 中的端口和坐标。只用 Input、Output、And、Or、Not、Xor，接满每个输入端口并避免有向环。",
+  "train-xor-activation": '返回 JSON 字符串，只用 activation（"linear" 或 "tanh"）、width（2–8 的整数）、epochs（1–240 的整数）、rate（0.005–0.25）。比较学习率时只改 rate，保持其他参数。',
+  "syntax-cyk-membership": '返回 JSON 字符串，只用 grammar 和 input。每行一个大写变量的产生式，如 S -> AB | a。首条左侧为开始变量；仅开始变量可生成 λ。输入串最多 24 字。',
+};
+
+export function studioDraftInstructions(task: { id: string; space: string }) {
+  return taskInstructions[task.id] ?? draftInstructions[task.space];
+}

@@ -1,0 +1,11 @@
+JupyterLite 0.8.7 and Pyodide Kernel 0.8.7 (BSD-3-Clause)
+https://github.com/jupyterlite/jupyterlite/releases/tag/v0.8.7
+https://github.com/jupyterlite/pyodide-kernel/releases/tag/v0.8.7
+
+Pyodide 314.0.6 (MPL-2.0) with CPython 3.14.2 (PSF license)
+https://github.com/pyodide/pyodide/tree/314.0.6
+https://github.com/python/cpython/tree/v3.14.2
+
+See LICENSE-*.txt, build/third-party-licenses.json, the extension notices and the wheel metadata.
+The browser runtime is local. The classroom config uses volatile notebook storage and disables the external package index and service worker. Download a notebook to keep your edits.
+AlgoVerse added the bilingual recursion exercise, a browser-isolation adapter in classroom.js, and a call to that adapter in the pinned kernel extension.

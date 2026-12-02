@@ -82,3 +82,28 @@ test("regression rejects malformed or degenerate data and always leaves a holdou
     assert.throws(() => trainRegression(JSON.stringify({ samples:[[0,1],[1,2],[2,3]], trainCount:2, predictAt:0, ...change })));
   }
 });
+
+test("the extracted Playground engine learns XOR with a nonlinear hidden layer", async () => {
+  const {xorTask}=await import("../src/lib/labTasks/learning.ts");
+  const {trainXor}=await import("../src/lib/studios/xor.ts");
+  const linear=trainXor(xorTask.starter).trial;
+  const nonlinear=trainXor(xorTask.starter.replace('"linear"','"tanh"')).trial;
+  assert.equal(isRuntimeTrial(nonlinear),true);
+  assert.equal(linear.metrics["Held-out size"],16);
+  assert.ok(nonlinear.metrics["Held-out loss"]<linear.metrics["Held-out loss"]);
+  assert.equal(nonlinear.metrics["Held-out correct"],16);
+  assert.throws(()=>trainXor(xorTask.starter.replace('120','250')));
+});
+
+test("OpenFLAP computes variable sets and a derivation from the supplied productions", async () => {
+  const {cykTask}=await import("../src/lib/labTasks/compiler.ts");
+  const {parseCyk}=await import("../src/lib/studios/cyk.ts");
+  const input=JSON.parse(cykTask.starter);
+  const accepted=parseCyk(cykTask.starter);
+  assert.equal(accepted.accepted,true);
+  assert.ok(accepted.table.at(-1)[0].includes("S"));
+  assert.equal(accepted.tree.symbol,"S");
+  assert.equal(parseCyk(JSON.stringify({...input,input:"abab"})).accepted,false);
+  assert.equal(parseCyk(JSON.stringify({grammar:"S -> λ",input:""})).accepted,true);
+  assert.throws(()=>parseCyk(JSON.stringify({...input,grammar:"S -> aB"})),/CNF/);
+});

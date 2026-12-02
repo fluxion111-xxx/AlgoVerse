@@ -1,0 +1,420 @@
+diff --git a/v1/src/components/Navbar/Hamburger/Hamburger2.vue b/v1/src/components/Navbar/Hamburger/Hamburger2.vue
+index fdeeb52..e7d4ae3 100644
+--- a/v1/src/components/Navbar/Hamburger/Hamburger2.vue
++++ b/v1/src/components/Navbar/Hamburger/Hamburger2.vue
+@@ -1,5 +1,5 @@
+ <template v-else>
+-  <UserMenu :style="{width: 0}" class="userMenuHamBurger" v-bind="userMenuState" />
++  
+   <v-card id="toolbar" color="transparent" variant="outlined">
+       <v-layout>
+           <v-navigation-drawer
+diff --git a/v1/src/components/Navbar/Navbar.vue b/v1/src/components/Navbar/Navbar.vue
+index 92acb91..9dc43b1 100644
+--- a/v1/src/components/Navbar/Navbar.vue
++++ b/v1/src/components/Navbar/Navbar.vue
+@@ -15,7 +15,7 @@
+             >
+                 {{ projectStore.getProjectName }}
+             </span>
+-            <UserMenu class="useMenuBtn" />
++            
+         </div>
+     </nav>
+     <QuickButton v-if="!simulatorMobileStore.showMobileView" />
+diff --git a/v1/src/locales/i18n.ts b/v1/src/locales/i18n.ts
+index 485c590..2c2ee68 100644
+--- a/v1/src/locales/i18n.ts
++++ b/v1/src/locales/i18n.ts
+@@ -1,16 +1,17 @@
+ import { createI18n } from "vue-i18n";
+ import en from "./en.json";
++import zh from "./zh.json";
+ import hi from "./hi.json";
+ import bn from "./bn.json";
+ 
+ export const i18n = createI18n({
+   legacy: false,
+-  locale: "en",
++  locale: new URLSearchParams(location.search).get("avlang") === "en" ? "en" : "zh",
+   fallbackLocale: "en",
+   globalInjection: true,
+   // messages
+   messages: {
+-    en,
++    en, zh,
+     hi,
+     bn,
+   },
+@@ -26,3 +27,5 @@ export const availableLocale: Array<{
+ ];
+ 
+ export default i18n;
++
++window.addEventListener("av-language", (event) => { i18n.global.locale.value = (event as CustomEvent).detail === "en" ? "en" : "zh"; });
+diff --git a/v1/src/main.ts b/v1/src/main.ts
+index 3d7d8ee..ec5d511 100644
+--- a/v1/src/main.ts
++++ b/v1/src/main.ts
+@@ -19,7 +19,7 @@ import "@fortawesome/fontawesome-free/css/fontawesome.css";
+ import "@fortawesome/fontawesome-free/css/solid.css";
+ import "@fortawesome/fontawesome-free/css/v4-shims.css";
+ 
+-loadFonts();
++
+ 
+ const app = createApp(App);
+ 
+diff --git a/v1/src/pages/simulatorHandler.vue b/v1/src/pages/simulatorHandler.vue
+index 22a6120..081e1db 100644
+--- a/v1/src/pages/simulatorHandler.vue
++++ b/v1/src/pages/simulatorHandler.vue
+@@ -56,6 +56,7 @@ async function checkEditAccess() {
+ 
+ // get logged in user information when blank simulator is opened
+ async function getLoginData() {
++    return; // The parent application owns the login.
+     try {
+         const response = await fetch('/api/v1/me', {
+             method: 'GET',
+diff --git a/v1/src/simulator/src/Verilog2CV.js b/v1/src/simulator/src/Verilog2CV.js
+index b440bb9..1719c25 100644
+--- a/v1/src/simulator/src/Verilog2CV.js
++++ b/v1/src/simulator/src/Verilog2CV.js
+@@ -3,7 +3,7 @@ import {
+     switchCircuit,
+     changeCircuitName,
+ } from './circuit'
+-import { synthesizeVerilog } from './synthesis/clientSynthesis.js'
++async function synthesizeVerilog() { throw new Error('HDL synthesis is unavailable in this local classroom.'); }
+ import { computeLayout, computePortLayout } from './synthesis/circuitLayout.js';
+ import { isTauri } from '@tauri-apps/api/core'
+ import SubCircuit from './subcircuit'
+@@ -43,23 +43,7 @@ var editor
+ var verilogMode = false
+ 
+ export async function createVerilogCircuit() {
+-    const returned = await createNewCircuitScope(
+-        undefined,
+-        undefined,
+-        true,
+-        true
+-    )
+-
+-    if (returned) {
+-        verilogModeSet(true)
+-
+-        try {
+-            const simulatorMobileStore = toRefs(useSimulatorMobileStore())
+-            simulatorMobileStore.isVerilog.value = true
+-        } catch (error) {
+-            console.error('Failed to update simulatorMobileStore:', error)
+-        }
+-    }
++    showError('HDL synthesis is unavailable in this local classroom.');
+ }
+ 
+ export function saveVerilogCode() {
+diff --git a/v1/src/styles/css/main.stylesheet.css b/v1/src/styles/css/main.stylesheet.css
+index 4aca403..ecb79da 100644
+--- a/v1/src/styles/css/main.stylesheet.css
++++ b/v1/src/styles/css/main.stylesheet.css
+@@ -16,7 +16,7 @@
+ /* typography */
+ @font-face {
+     font-family: Raleway;
+-    src: url('https://fonts.gstatic.com/s/raleway/v18/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVvaorCIPrcVIT9d0c8.woff');
++    src: local('Arial');
+ }
+ 
+ /* typography */
+@@ -1961,3 +1961,5 @@ canvas {
+     height: 5px;
+ }
+ /* STYLE ENDS */
++
++.quick-btn-save-online { display:none!important; }
+diff --git a/v1/src/locales/zh.json b/v1/src/locales/zh.json
+new file mode 100644
+--- /dev/null
++++ b/v1/src/locales/zh.json
+@@ -0,0 +1,267 @@
++{
++  "simulator": {
++    "save_online": "在线保存",
++    "save_offline": "保存到本机",
++    "preview_circuit": "预览电路",
++    "export_verilog": "导出 Verilog",
++    "insert_subcircuit": "插入子电路",
++    "undo": "撤销",
++    "report_issue": "报告问题",
++    "restricted_elements_used": "使用了受限元件：",
++    "made_with_circuitverse": "使用 CircuitVerse 制作",
++    "layout": {
++      "layout_elements": "布局元素",
++      "no_elements_available": "没有可用的布局元素"
++    },
++    "export": {
++      "download_btn": "下载电路",
++      "copy_btn": "复制到剪贴板",
++      "copy_success": "项目数据复制到剪贴板",
++      "generate_error": "生成导出失败。 请检查您的电路并再次尝试。",
++      "generate_error_prefix": "生成导出失败"
++    },
++    "import": {
++      "file_label": "单击此处选择或拖放文件",
++      "format_error": "无效的文件格式。 仅接受 .cv 文件。 请再试一次。",
++      "parse_error": "无效的文件——无法解析。",
++      "import_failed": "导入失败：",
++      "import_error": "导入错误：",
++      "backup_failed_error": "无法为回滚创建当前电路的备份。 请再试一次。",
++      "restore_failed_error": "导入失败, 原电路无法恢复。",
++      "cancel_btn": "取消",
++      "import_btn": "导入"
++    },
++    "unlabeled": "无标签",
++    "nav": {
++      "untitled_project": "无标题",
++      "sign_out": "退出登录",
++      "sign_in": "登录",
++      "user_dropdown": {
++        "dashboard": "控制面板",
++        "my_groups": "我的小组",
++        "notifications": "通知"
++      },
++      "project": {
++        "heading": "项目",
++        "project_page": "项目页",
++        "new_project": "新项目",
++        "open_offline": "打开本地工程",
++        "export_as_file": "导出为文件",
++        "import_project": "导入项目",
++        "save_online": "在线保存",
++        "save_offline": "保存到本机",
++        "preview_circuit": "预览电路",
++        "clear_project": "清除工程",
++        "recover_project": "恢复工程"
++      },
++      "circuit": {
++        "heading": "电路",
++        "new_circuit": "新电路+",
++        "insert_subcircuit": "插入子电路",
++        "new_verilog_module_html": "新建 Verilog 模块"
++      },
++      "tools": {
++        "heading": "工具",
++        "combinational_analysis_html": "组合逻辑分析",
++        "hex_bin_dec_converter_html": "进制转换",
++        "download_image": "下载图像",
++        "themes": "主题",
++        "export_verilog": "导出 Verilog",
++        "custom_shortcut": "自定义快捷键"
++      },
++      "help": {
++        "heading": "帮助",
++        "tutorial_guide": "教学指南",
++        "user_manual": "用户手册",
++        "learn_digital_logic": "学习数字逻辑",
++        "discussion_forum": "讨论论坛"
++      }
++    },
++    "panel_header": {
++      "circuit_elements": "电路元件",
++      "layout_elements": "布局元素",
++      "timing_diagram": "时序图",
++      "verilog_module": "Verilog 模块",
++      "properties": "属性",
++      "layout": "版式",
++      "keybinding_preference": "快捷键设置",
++      "render_image": "渲染图像",
++      "select_theme": "选择主题",
++      "boolean_logic_table": "布尔逻辑表",
++      "open_project": "打开工程",
++      "bit_converter": "进制转换",
++      "testbench": "测试台"
++    },
++    "panel_body": {
++      "circuit_elements": {
++        "search": "搜索…",
++        "search_result": "没有找到元素...",
++        "expansion_panel_title": {
++          "Input": "输入",
++          "Output": "输出",
++          "Gates": "逻辑门",
++          "Decoders & Plexers": "译码器与选择器",
++          "Sequential Elements": "时序元件",
++          "Annotation": "注释",
++          "Misc": "杂项"
++        }
++      },
++      "timing_diagram": {
++        "one_cycle": "1个周期=",
++        "units": "单位"
++      },
++      "verilog_module": {
++        "reset_code": "重置代码",
++        "save_code": "保存代码",
++        "hide_terminal": "隐藏终端",
++        "show_terminal": "显示终端",
++        "module_in_experiment_notice": "这是一个实验模块。 除非点击“ 保存代码” 按钮, 代码不会被保存。",
++        "apply_themes": "应用主题",
++        "select_theme": "选择主题 :"
++      },
++      "project_property": {
++        "project": "项目:",
++        "circuit": "电路 :",
++        "clock_time": "时钟周期（毫秒）：",
++        "clock_enabled": "已启用时钟 :",
++        "lite_mode": "精简模式：",
++        "edit_layout": "编辑版式",
++        "delete_circuit": "删除电路"
++      },
++      "element_property": {
++        "bit_width": "位宽 :",
++        "input_size": "输入大小 :",
++        "delay": "延迟：",
++        "label": "标签：",
++        "label_direction": "标签方向 :",
++        "direction": "方向 :",
++        "orientation": "方向 :",
++        "label_directions": {
++          "up": "上",
++          "down": "下",
++          "left": "左",
++          "right": "右"
++        }
++      },
++      "layout": {
++        "width": "宽度",
++        "height": "高度",
++        "reset_all_nodes": "重置所有节点 :",
++        "title": "标题",
++        "title_enabled": "已启用标题 :",
++        "save": "保存",
++        "cancel": "取消"
++      },
++      "render_image": {
++        "full_circuit_view": "完整电路视图",
++        "current_view": "当前视图",
++        "transparent_background": "透明背景",
++        "resolution": "决议:"
++      },
++      "context_menu": {
++        "paste": "粘贴",
++        "copy": "复制",
++        "cut": "剪切",
++        "delete": "删除",
++        "undo": "撤销",
++        "new_circuit": "新建电路",
++        "insert_subcircuit": "插入子电路",
++        "center_focus": "中心焦点"
++      },
++      "bit_converter": {
++        "decimal_value": "十进制值",
++        "binary_value": "二进制值",
++        "binary_coded_decimal_value": "二进制编码十进制数（BCD）",
++        "octal_value": "八进制值",
++        "hexadecimal_value": "十六进制值"
++      },
++      "custom_shortcut": {
++        "esc_cancel": "按下组合键，再按 Enter。",
++        "command": "命令",
++        "keymapping": "键盘映射",
++        "reset_to_default": "重置为默认值",
++        "save": "保存"
++      },
++      "report_issue": {
++        "forum_message": "如需反馈，请联系 support{'@'}circuitverse.org 或在论坛发帖。",
++        "forum_btn": "跳转到论坛",
++        "close_btn": "关闭"
++      },
++      "testbench": {
++        "test": "测试 :",
++        "untitled": "无标题",
++        "type": "类型 :",
++        "combinational": "组合",
++        "sequential": "顺序",
++        "edit": "编辑",
++        "remove": "移除",
++        "group": "组 :",
++        "case": "案例 :",
++        "labels": "标签",
++        "bitwidth": "位宽",
++        "current_case": "当前用例",
++        "result": "结果",
++        "validate": "校验",
++        "run_all": "全部运行",
++        "out_of": " / ",
++        "tests_passed": "测试通过",
++        "view_detailed": "查看细节",
++        "no_test_attached": "电路没有附加测试",
++        "attach_test": "附加测试"
++      },
++      "testbench_validator": {
++        "title": "测试台校验器",
++        "all_good": "很好,没有校验错误",
++        "fix_errors": "请修复这些错误以运行测试",
++        "identifier": "标识符",
++        "error": "错误",
++        "ok": "确定",
++        "auto_fix": "自动修正",
++        "auto_fixed_message": "测试台已修复 {count} 个错误"
++      },
++      "testbench_creator": {
++        "create_test": "创建测试",
++        "enter_test_title": "输入测试标题",
++        "untitled": "无标题",
++        "sequential_test": "时序测试",
++        "combinational_test": "组合测试",
++        "no_groups": "尚未添加测试组。 点击“ + 新建组” 开始创建您的测试。",
++        "inputs": "输入",
++        "outputs": "输出",
++        "label": "标签",
++        "bitwidth": "位宽",
++        "decrease_bitwidth": "减少位宽",
++        "increase_bitwidth": "增加位宽",
++        "add_test": "添加测试",
++        "delete_group": "删除组",
++        "input": "输入",
++        "output": "输出",
++        "results": "结果",
++        "new_group": "新组",
++        "reset": "重置",
++        "import_csv": "导入 CSV",
++        "export_csv": "导出 CSV",
++        "attach": "附加"
++      }
++    },
++    "tooltip": {
++      "delete_selected": "删除所选元件",
++      "download_as_image": "导出为图片",
++      "fit_to_screen": "适应画布",
++      "redo": "重做",
++      "decrease_size": "减小大小",
++      "increase_size": "增加大小",
++      "decrease_height": "降低高度",
++      "increase_height": "增加高度",
++      "reset_timing_diagram": "重置时序图",
++      "autocalibrate_cycle_units": "自动校准周期单位",
++      "zoom_in": "放大",
++      "zoom_out": "缩小",
++      "resume_timing_diagram": "恢复时序图",
++      "pause_timing_diagram": "暂停时序图",
++      "decrease_width": "减少宽度",
++      "increase_width": "增加宽度",
++      "reset": "重置"
++    }
++  }
++}
+diff --git a/v1/src/simulator/src/setup.js b/v1/src/simulator/src/setup.js
+--- a/v1/src/simulator/src/setup.js
++++ b/v1/src/simulator/src/setup.js
+@@ -235,7 +235,7 @@
+  * @category setup
+  */
+ function showTour() {
+-    if (!localStorage.tutorials_tour_done && !embed) {
++    if (window.parent === window && !localStorage.tutorials_tour_done && !embed) {
+         setTimeout(() => {
+             showTourGuide()
+         }, 2000)

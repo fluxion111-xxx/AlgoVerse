@@ -1,4 +1,6 @@
 "use client";
+import { experimentEvidence } from "@/lib/experiments/evidence";
+import { useTaskObservation } from "@/lib/experiments/taskObservation";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { SimulationWorkbench, SimulationResultReplay } from "@/components/experiments/SimulationParameters";
@@ -16,7 +18,11 @@ export function EngineStation({engineId,initial,run,sessionId,revision,runId,act
   action:(form:FormData)=>Promise<void>;archived:boolean;
 }) {
   const [map,setMap]=useState("walls" in initial ? {start:initial.start,goal:initial.goal,walls:initial.walls} : null);
-  if ("walls" in initial && map) {
+  const [parameters,setParameters]=useState<unknown>(initial);
+  useTaskObservation({parameters:map?{...initial,...map}:parameters,
+    status:archived?"archived":run?"previous run available":"ready",
+    result:run&&{parameters:run.session.config,metrics:experimentEvidence(run.results),hypothesis:run.hypothesis}});
+  if ("walls" in initial && map && !archived) {
     const valid=pathfindingEngine.validate({...initial,...map});
     return <div className="lab-console"><aside className="creator-parameters"><h2>地图参数</h2>
       <form action={action}><input type="hidden" name="engineId" value={engineId}/><input type="hidden" name="runId" value={runId}/>
@@ -27,9 +33,10 @@ export function EngineStation({engineId,initial,run,sessionId,revision,runId,act
       <div><h2>编辑地图</h2><PathfindingMapEditor map={map} onChange={setMap}/>
       {run && "dijkstra" in run.results && <SavedPathfindingReplay map={initial} results={run.results} studio/>}</div></div>;
   }
+  if (archived && "walls" in initial && run && "dijkstra" in run.results) return <SavedPathfindingReplay map={initial} results={run.results} studio/>;
   if ("walls" in initial || engineId==="pathfinding") return null;
   if (archived) return <><p>此实验已归档。</p><SimulationResultReplay engineId={engineId} config={initial} results={run?.results}/></>;
   return <SimulationWorkbench engineId={engineId} initial={initial} results={run?.results} action={action}
-    sessionId={sessionId} revision={revision} nextRunId={runId} onEdited={()=>{}} notebook
+    sessionId={sessionId} revision={revision} nextRunId={runId} onParameters={setParameters} onEdited={()=>{}} notebook
     runButton={()=> <RunControl prediction={run?.hypothesis}/>}/>;
 }

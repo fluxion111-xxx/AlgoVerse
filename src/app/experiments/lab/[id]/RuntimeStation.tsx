@@ -6,7 +6,11 @@ import { saveBrowserTrial } from "../../actions";
 import type { RuntimeTrial } from "@/lib/runtimeTrial";
 import type { StudioTask, StudioProps } from "@/lib/labTasks/types";
 import { LabAssistant } from "@/components/experiments/LabAssistant";
-import { canProposeSource } from "@/lib/labDraft";
+import { canDraftStudioTask, type StudioDraft } from "@/lib/labDraft";
+import { canExecuteStudioDraft } from "@/lib/experiments/studioExecution";
+import { parseNetlist } from "@/lib/labTasks/netlist";
+const XorStudio = dynamic(() => import("@/components/experiments/studios/XorStudio").then(m=>m.XorStudio),{ssr:false});
+const CykStudio = dynamic(() => import("@/components/experiments/studios/CykStudio").then(m=>m.CykStudio),{ssr:false});
 const studios: Record<string, ComponentType<StudioProps>> = {
   database: dynamic(() => import("@/components/experiments/studios/SqlStudio").then((m) => m.SqlStudio), {
     ssr: false,
@@ -50,6 +54,7 @@ export function RuntimeStation({
 }) {
   const router = useRouter(),
     pending = useRef<{ input: string; key: string } | null>(null);
+  const draftRun = useRef<{ input: string; id: string } | null>(null);
   const [source, setSource] = useState(String(initial?.parameters.source ?? task.starter)),
     [applied, setApplied] = useState<{ source: string; revision: number }>();
   const [controls,setControls]=useState<Parameters<NonNullable<StudioProps["onControlsChange"]>>[0]>({});
@@ -60,7 +65,27 @@ export function RuntimeStation({
     pending.current = null;
     router.push("/experiments/runs/" + run);
   }
-  const Studio = studios[task.space];
+  async function executeDraft(draft: StudioDraft, signal: AbortSignal) {
+    let bits = controls.bits;
+    if (task.space === "circuits" && bits) {
+      const previousInputs = parseNetlist(source).nodes.filter(node => node.type === "Input");
+      const settings = new Map(previousInputs.map(({ id }, index) => [id, bits?.[index]]));
+      const nextInputs = parseNetlist(draft.source).nodes.filter(node => node.type === "Input");
+      if (nextInputs.some(({ id }) => !settings.get(id))) throw new Error("请先载入草稿，再核对输入开关。");
+      bits = nextInputs.map(({ id }) => settings.get(id)).join("");
+    }
+    const payload = { ...draft, topicId: topic, controls: { bits }, hypothesis: controls.hypothesis?.trim() || undefined };
+    const input = JSON.stringify(payload);
+    if (draftRun.current?.input !== input) draftRun.current = { input, id: crypto.randomUUID() };
+    const response = await fetch("/api/experiments/execute-draft", {
+      method: "POST", signal, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, confirmed: true, runId: draftRun.current.id }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message ?? "运行失败，请重试。");
+    router.push("/experiments/runs/" + encodeURIComponent(result.runId));
+  }
+  const Studio = task.id==="train-xor-activation" ? XorStudio : task.id==="syntax-cyk-membership" ? CykStudio : studios[task.space];
   const notices: Record<string, string[]> = {
     graphics: ["three"],
     compiler: ["acorn"],
@@ -91,13 +116,14 @@ export function RuntimeStation({
           {lib} 许可证 ↗　
         </a>
       ))}
-      <section className="lab-analysis" id="run-diagnosis">
-        <h2>AI 探究</h2>
+      {canDraftStudioTask(task) && <details className="lab-analysis" id="run-diagnosis">
+        <summary>AI 草拟输入</summary>
         <LabAssistant
           {...assistant}
           liveSource={source}
           controls={controls}
-          draft={canProposeSource(task.space) ? { experimentId: task.id, source } : undefined}
+          draft={{ experimentId: task.id, source }}
+          onRunDraft={canExecuteStudioDraft(task.space) ? executeDraft : undefined}
           onApply={(d) => {
             if (d.experimentId === task.id) {
               setSource(d.source);
@@ -105,7 +131,7 @@ export function RuntimeStation({
             }
           }}
         />
-      </section>
+      </details>}
     </>
   );
 }

@@ -1,0 +1,4 @@
+https://github.com/ShowMeTheStack/netsim.git
+6e1c6fef036a0b4cca865e5511f43e6a1749919d 2026-09-13
+Local integration: sandboxed offline copy. See notices alongside the application.
+GPL-3.0, see LICENSE and COPYRIGHT. UI layout modules drawn from upstream 30aacc1. Classroom build. Native protocol simulator and foundations/routing/transport lessons. Source and build files in corresponding-source.zip. Build with npm ci and npx vite build --base=./.

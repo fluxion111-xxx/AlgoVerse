@@ -1,0 +1,3 @@
+https://github.com/lakshan-mendis/cpu-scheduler-simulator.git
+08ff2f8dcc8f75e3dea9f8de446dcef49ede7307 2026-07-06
+Local integration: sandboxed offline copy. See notices alongside the application.

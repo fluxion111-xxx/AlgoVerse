@@ -1,0 +1,3 @@
+https://github.com/ongardie/raftscope.git
+5b0c10ab51f873721895e7470b49e04c94bf826f 2015-07-07
+Local integration: sandboxed offline copy. See notices alongside the application.

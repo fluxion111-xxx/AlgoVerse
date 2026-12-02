@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { GalleryRoom } from "./galleryScene";
 import "./entrance.css";
@@ -48,19 +49,14 @@ export function DepthGallery({ rooms, emptyFilter }: { rooms: GalleryRoom[]; emp
         tabIndex={0}
         role="region"
         aria-label="三维实验空间"
-        aria-describedby="spatial-hint"
+        aria-description="滚轮或方向键移动镜头，选择照片进入实验室"
       />
       <header className="spatial-heading">
         <h1>实验中心</h1>
         {emptyFilter && <p>暂无匹配实验。可浏览全部空间。</p>}
       </header>
       <footer className="spatial-instruments">
-        <p id="spatial-hint">
-          <span className="mouse-hint">滚动穿行</span>
-          <span className="touch-hint">滑动穿行</span>
-          <i aria-hidden="true" />
-          点击照片进入
-        </p>
+        <Link className="spatial-research" href="/experiments/create">用 AI 设计实验 ↗</Link>
         <label>
           <span>镜头位置</span>
           <input aria-label="镜头位置" ref={rail} type="range" min="0" max="1000" step="1" defaultValue="0" />

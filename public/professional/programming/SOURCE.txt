@@ -1,0 +1,3 @@
+Blockly Games, Chinese offline distribution (Maze). https://github.com/blockly-games/blockly-games/tree/offline
+archive sha256 23209482da90c9ba07ee610ed36da62bd2757f8d40befbebd39bffcd625a2cd2
+English Maze bundle: Blockly Games official English offline distribution, archive SHA-256 5c9edec523162c5b0392a897dccbdaa39e15cdf2c495900932477a569ac66940. The original language bundles are unmodified. The classroom bootloader selects the site language.

@@ -1,4 +1,5 @@
 "use client";
+import { useTaskObservation } from "@/lib/experiments/taskObservation";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { StudioProps } from "@/lib/labTasks/types";
@@ -124,6 +125,7 @@ export function CircuitStudio(props:StudioProps) {
   const measured=trial ?? initial;
   const currentBits=inputs.map(n=>values[n.id]?"1":"0").join("");
   useEffect(()=>{props.onControlsChange?.({bits:currentBits,hypothesis});},[props.onControlsChange,currentBits,hypothesis]);
+  useTaskObservation({source,parameters:{bits:currentBits,selected,hypothesis},status:busy?"running":error?"error":trial?"completed":"ready",error:error||undefined,trial});
   const state=measured?.parameters.source===source ? measured.steps.find(row=>row.slice(0,inputs.length).join("")===currentBits) : undefined;
   const level=(id:string)=>state?.[measured?.columns.indexOf(id) ?? -1];
   return <section className={styles.studio} aria-label="数字电路工作台">

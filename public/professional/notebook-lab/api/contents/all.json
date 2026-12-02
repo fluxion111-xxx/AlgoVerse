@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-02T10:59:37.906687Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-02T10:57:43.743432Z",
+      "mimetype": null,
+      "name": "recursion.ipynb",
+      "path": "recursion.ipynb",
+      "size": 1582,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-02T10:59:37.905686Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-02T10:59:37.906687Z",
+  "mimetype": null,
+  "name": "",
+  "path": "",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

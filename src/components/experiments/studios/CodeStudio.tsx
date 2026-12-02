@@ -1,4 +1,5 @@
 "use client";
+import { useTaskObservation } from "@/lib/experiments/taskObservation";
 
 import { useEffect, useRef, useState } from "react";
 import type { StudioProps } from "@/lib/labTasks/types";
@@ -18,6 +19,7 @@ export function CodeStudio({ task, initial, onSourceChange, onResult, onControls
   const worker = useRef<Worker | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const row = rows[frame];
+  useTaskObservation({source,parameters:{prediction},status:busy?"running":trial?"completed":rows.length?"paused":"ready",error:error||undefined,trial,frame:row&&{index:frame+1,total:rows.length,row}});
   useEffect(()=>{onControlsChange?.({step:rows.length ? frame+1 : 0,hypothesis:prediction});},[onControlsChange,frame,rows.length,prediction]);
   function stop() {
     clearTimeout(timer.current);

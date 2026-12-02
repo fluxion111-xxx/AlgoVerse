@@ -1,0 +1,4 @@
+https://github.com/CircuitVerse/cv-frontend-vue.git
+c2e75f757107206178b13a52160cc0e305dcf64e 2026-11-26
+Local integration: sandboxed offline copy. See notices alongside the application.
+Standalone v1 build. Apply classroom.patch to the revision above. Install the locked npm dependencies, set VITE_SIM_VERSION=v1 and VITE_BASE=/professional/circuits/, then run vite build. The HTML shell loads ../session.js. Removed hosted account menus, remote fonts and HDL synthesis.

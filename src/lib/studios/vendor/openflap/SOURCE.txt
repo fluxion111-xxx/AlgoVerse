@@ -1,0 +1,3 @@
+https://github.com/OpenDSA/OpenDSA/blob/cdb454059702851bfd4cec060243ea1daf4b3cd9/AV/OpenFLAP/CYK.js
+OpenDSA / OpenFLAP upstream algorithm. MIT, see public/lab-runtime/licenses/opendsa.txt.
+Byte-identical upstream source under the .cjs extension.

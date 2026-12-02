@@ -32,3 +32,143 @@
 .room-tools details a:hover {
   background: #363636;
 }
+
+.professional-room {
+  background: linear-gradient(115deg, #161616, #090909);
+  color: #eee;
+}
+.professional-room .room-tools {
+  justify-content: flex-start;
+  min-height: 48px;
+  flex-wrap: wrap;
+  padding-block: 0.55rem;
+}
+.professional-room .room-tools strong {
+  margin-right: auto;
+}
+.professional-room iframe {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 122px);
+  min-height: 420px;
+  border: 0;
+  background: #191919;
+}
+.classroom-repl {
+  min-height: 70vh;
+  padding: 1rem clamp(16px, 4vw, 80px);
+}
+.classroom-repl header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+@media (max-width: 680px) {
+  .professional-room iframe {
+    height: calc(100dvh - 158px);
+  }
+}
+
+.room-surface {
+  position: relative;
+}
+.room-tools select,
+.room-tools button,
+#room-tutor :is(button, select, textarea) {
+  font: inherit;
+  color: inherit;
+  background: #202020;
+  border: 1px solid #575757;
+  padding: 0.35rem 0.55rem;
+}
+#room-tutor {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  top: 0;
+  width: min(23rem, 100%);
+  max-height: min(80dvh, 52rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(130deg, #242424, #111);
+  color: #eee;
+  border: 1px solid #555;
+  padding: 1rem;
+  display: grid;
+  gap: 0.8rem;
+  box-shadow: 0 6px 30px #0008;
+}
+#room-tutor header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#room-tutor label {
+  display: grid;
+  gap: 0.35rem;
+}
+#room-tutor textarea {
+  min-height: 4rem;
+}
+#room-tutor pre {
+  font-size: 0.76rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 12rem;
+  overflow: auto;
+}
+#room-tutor p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#room-tutor button:focus-visible,
+.room-tools :focus-visible {
+  outline: 2px solid #eee;
+}
+
+.course-task .lab-intro {
+  max-width: 66rem;
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+.guided-experiment {
+  display: grid;
+  grid-template-columns: minmax(14rem, 5fr) minmax(0, 9fr);
+  gap: clamp(1rem, 4vw, 4rem);
+  border-block: 1px solid #555;
+  padding-block: 1.2rem;
+}
+.guided-experiment form,
+.guided-experiment label {
+  display: grid;
+  gap: 0.5rem;
+}
+.guided-experiment form {
+  align-content: start;
+}
+.guided-experiment :is(input, select, button) {
+  background: #1d1d1d;
+  color: #eee;
+  border: 1px solid #666;
+  padding: 0.55rem;
+  font: inherit;
+}
+.guided-experiment canvas {
+  width: min(100%, 320px);
+  height: auto;
+  display: block;
+  margin-block: 0.7rem;
+}
+@media (max-width: 680px) {
+  .guided-experiment {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cyk-lab td button {
+  min-width: 2.5rem;
+}
+.cyk-lab button[aria-pressed="true"] {
+  background: #e4e4e4;
+  color: #101010;
+}

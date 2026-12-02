@@ -1,0 +1,3 @@
+https://github.com/tensorflow/playground/tree/02469bd3751764b20486015d4202b792af5362a6
+src/nn.ts (copied; TypeScript checking disabled for the upstream file only).
+Apache-2.0, see public/lab-runtime/licenses/tensorflow-playground.txt.

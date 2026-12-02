@@ -1,0 +1,22 @@
+{
+  "含有不支持的 SQL 符号。": "Unsupported SQL symbol.",
+  "SQL 最多 2048 字符。": "SQL is limited to 2,048 characters.",
+  "请移除空语句。": "Remove the empty statement.",
+  "查询前可建一个索引。": "Create at most one index before the query.",
+  "请写一条单层查询。": "Use a single SELECT without subqueries.",
+  "仅支持本课的表和函数。": "Use a table or function from this lab.",
+  "请选择课内数据表。": "Choose a course table.",
+  "请用 JOIN 写连接。": "Use JOIN to join tables.",
+  "仅支持表名加字段名。": "Use a table name followed by a column name.",
+  "该函数未开放。": "This function is unavailable in this lab.",
+  "括号层级过多。": "Too many nested parentheses.",
+  "括号不匹配。": "Unmatched parentheses.",
+  "请按客户编号连接两表。": "Join customers and orders on the customer ID.",
+  "样本行数超出范围。": "Sample size is outside the supported range.",
+  "列数或列名超限。": "The column count or column name is too long.",
+  "数据库已关闭": "Database session closed.",
+  "执行超时，请重开会话。": "Query timed out. Restart the session.",
+  "数据库加载失败": "Could not start PostgreSQL.",
+  "保存失败": "Could not save the record.",
+  "本实验支持 \\dt、\\d orders 和 \\d customers。": "Supported commands: \\dt, \\d orders, and \\d customers."
+}

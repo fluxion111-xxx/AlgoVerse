@@ -1,4 +1,5 @@
 "use client";
+import { useTaskObservation } from "@/lib/experiments/taskObservation";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { SVGRenderer } from "three/examples/jsm/renderers/SVGRenderer.js";
@@ -133,6 +134,7 @@ export function GraphicsStudio({ task, initial, onResult, onSourceChange }: Stud
     ["zoom", "缩放", 0.5, 3, 0.1],
     ["x", "水平位移", -3, 3, 0.1],
   ] as const;
+  useTaskObservation({source:JSON.stringify(config),status:trial?"completed":"ready",trial});
   return (
     <section className="studio">
       <div className="render-grid">

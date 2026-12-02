@@ -1,4 +1,5 @@
 "use client";
+import { useTaskObservation } from "@/lib/experiments/taskObservation";
 
 import { useEffect, useRef, useState } from "react";
 import type { StudioProps } from "@/lib/labTasks/types";
@@ -59,6 +60,7 @@ export function SqlStudio(props: StudioProps) {
     } catch { fail("引擎未能启动。"); }
   }
   const trial = results.at(-1);
+  useTaskObservation({source:sql,parameters:{rows,hypothesis},status:busy?"running":message?"error":trial?"completed":"ready",error:message||undefined,trial});
   return <section className={styles.studio} aria-label="SQL 工作台">
     <form onSubmit={e=>{e.preventDefault();run();}}>
       <fieldset disabled={busy} className={styles.form}>

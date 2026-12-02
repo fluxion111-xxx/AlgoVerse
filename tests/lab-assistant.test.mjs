@@ -17,6 +17,7 @@ registerHooks({
   },
 });
 const { POST } = await import("../src/app/api/experiments/assistant/route.ts");
+const { POST: executeDraft } = await import("../src/app/api/experiments/execute-draft/route.ts");
 const { GET: contextGET } = await import("../src/app/api/ai/arlo/context/route.ts");
 const { POST: oldCreator } = await import("../src/app/api/experiments/creator/route.ts");
 const { POST: oldAgent } = await import("../src/app/api/experiments/agent/route.ts");
@@ -26,7 +27,7 @@ const { getExperimentEngine } = await import("../src/lib/experimentEngines.ts");
 const { labDirectory } = await import("../src/lib/experimentCatalog.ts");
 const { getStudioTask, studioTasks } = await import("../src/lib/labTasks/index.ts");
 const { validatedLabSource } = await import("../src/lib/server/labDraft.ts");
-const { canProposeSource } = await import("../src/lib/labDraft.ts");
+const { canDraftStudioTask } = await import("../src/lib/labDraft.ts");
 const { experimentReviewTopics } = await import("../src/lib/knowledge.ts");
 const { experimentEvidence } = await import("../src/lib/experiments/evidence.ts");
 
@@ -65,6 +66,10 @@ function setup(t) {
     }
     assert.equal(body.owner, "user." + bridge.userId);
     const key = [body.owner, body.namespace, body.key].join("/");
+    if (body.action === "replace") {
+      records.set(key, body.payload);
+      return new Response(null, { status: 204 });
+    }
     if (body.action === "once" && !records.has(key)) records.set(key, body.payload);
     else assert.equal(body.action, "read");
     return Response.json(records.get(key) ?? null);
@@ -78,6 +83,33 @@ function setup(t) {
   }
   return { calls, cookies, bridge, records, addRun };
 }
+
+test("approved circuit drafts save actual signals without a second model call", async t => {
+  const { calls, records, cookies } = setup(t);
+  const task = getStudioTask("digital-full-adder");
+  const runId = randomUUID();
+  const payload = { experimentId: task.id, topicId: task.topicIds[0], runId,
+    source: task.starter, confirmed: true, controls: { bits: "111" } };
+  const execute = (body) => executeDraft(new Request("https://algoverse.test/api/experiments/execute-draft", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }));
+  assert.equal((await execute({ ...payload, confirmed: false })).status, 400);
+  assert.equal((await execute({ ...payload, controls: { bits: "10" } })).status, 422);
+  const executed = await execute(payload);
+  assert.equal(executed.status, 200);
+  assert.deepEqual(await executed.json(), { runId });
+  assert.equal((await execute(payload)).status, 200);
+  assert.equal((await execute({ ...payload, controls: { bits: "110" } })).status, 409);
+  const run = JSON.parse(records.get(["user." + userId, "runs", runId].join("/")));
+  assert.equal(run.verified, true);
+  assert.equal(run.trial.steps.length, 8);
+  assert.equal(run.trial.metrics.sum, 1);
+  assert.equal(run.trial.metrics.carry, 1);
+  assert.equal(run.trial.metrics["真值表匹配"], "8/8");
+  assert.equal(calls.length, 0);
+  cookies.clear();
+  assert.equal((await execute(payload)).status, 401);
+});
 
 test("recommendations honor published candidates and the original knowledge point", async t => {
   const { calls, bridge, cookies } = setup(t);
@@ -97,6 +129,50 @@ test("recommendations honor published candidates and the original knowledge poin
   cookies.clear();
   assert.equal((await ask(body)).status, 401);
   assert.equal(calls.length, 2);
+});
+
+test("room observations and baselines use the signed-in LibreChat identity and configured model", async t => {
+  const {calls, bridge, cookies}=setup(t);
+  bridge.result={answer:"Compare both observations.",next:"Change one input and run again."};
+  const samples={programming:["level","2"],circuits:["signals","[1]"],database:["returnedRows","3"],
+    learning:["lossTrain","0.12"],graphics:["objects","BoxGeometry"],git:["graph","C2"],
+    events:["time","120"],compiler:["code","const x = 5"],structures:["tree","[42]"],
+    systems:["quantum","3"],networks:["links","2"]};
+  for (const [room,[key,value]] of Object.entries(samples)) {
+    const observation={room,fields:{[key]:value}};
+    const body={action:"room",intent:"hypothesis",room,observation,baseline:observation,language:"en",question:"Which value changed?"};
+    const response=await ask(body);
+    assert.equal(response.status,200,room);
+    assert.deepEqual(await response.json(),{...bridge.result,model:"本地测试模型"});
+    const forwarded=calls.at(-1);
+    assert.deepEqual(forwarded.input.current,observation.fields);
+    assert.deepEqual(forwarded.input.baseline,observation.fields);
+    assert.equal(forwarded.input.intent,"hypothesis");
+    assert.match(forwarded.instructions,/English/);
+    assert.ok(forwarded.input.topic);
+    assert.equal((await ask({...body,baseline:{room:"other",fields:observation.fields}})).status,400);
+    assert.equal((await ask({...body,observation:{room,fields:{unrelated:"untrusted"}}})).status,400);
+  }
+  assert.equal(calls.length,11);
+  cookies.clear();
+  assert.equal((await ask({action:"room",room:"events"})).status,401);
+});
+
+test("guided tutor binds the task, syllabus and captured trace to the correct room", async t => {
+  const {calls,bridge} = setup(t);
+  bridge.result={answer:"The base case returned 1.",next:"Check the preceding frame."};
+  const fields={source:"var result = factorial(4);",status:"completed",result:'{"result":24}'};
+  const body={action:"room",room:"programming",task:"code-recursive-stack",intent:"hint",
+    language:"en",observation:{room:"programming",fields}};
+  const response=await ask(body);
+  assert.equal(response.status,200);
+  assert.equal(calls[0].input.experiment.id,"code-recursive-stack");
+  assert.ok(calls[0].input.experiment.goal);
+  assert.ok(calls[0].input.lesson.summary);
+  assert.deepEqual(calls[0].input.current,fields);
+  assert.equal((await ask({...body,topic:"unrelated-topic"})).status,409);
+  assert.equal((await ask({...body,task:"sql-null-workshop"})).status,400);
+  assert.equal(calls.length,1);
 });
 
 test("a draft passes an independent editor validation without executing or saving a run", async t => {
@@ -142,7 +218,7 @@ test("a draft passes an independent editor validation without executing or savin
 });
 
 test("generated programs, netlists, queries and training inputs use their actual editors' grammars", () => {
-  for (const task of studioTasks.filter(task => canProposeSource(task.space))) {
+  for (const task of studioTasks.filter(canDraftStudioTask)) {
     assert.equal(validatedLabSource(task, task.starter, true), task.starter.trim(), task.id);
   }
   const invalid = [

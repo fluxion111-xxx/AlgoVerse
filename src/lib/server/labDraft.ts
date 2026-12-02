@@ -5,6 +5,8 @@ import type { StudioTask } from "@/lib/labTasks/types";
 import { parseNetlist } from "@/lib/labTasks/netlist";
 import { parseTrainingSource, validateProgramSource } from "@/lib/labTasks/studioInputs";
 import { parseSyntax } from "@/lib/studios/syntax";
+import { parseCykInput } from "@/lib/studios/cyk";
+import { parseXorInput } from "@/lib/studios/xor";
 import { validateStudioSql } from "../../../public/lab-runtime/sql-studio.mjs";
 
 import {readCamera} from "../labTasks/graphics";
@@ -31,15 +33,27 @@ export function validatedLabSource(task: StudioTask, value: unknown, proposal = 
         break;
       }
       case "circuits": {
-        parseNetlist(value);
+        const net = parseNetlist(value);
         const data = JSON.parse(value);
         if (Object.keys(data).sort().join() !== "nodes,wires" ||
             !data.nodes.every((node: object) => Object.keys(node).sort().join() === "id,type,x,y")) return null;
+        if (proposal && task.id === "digital-full-adder") {
+          const inputs = net.nodes.filter(node => node.type === "Input").map(node => node.id).sort();
+          const outputs = net.nodes.filter(node => node.type === "Output").map(node => node.id).sort();
+          if (inputs.join(",") !== "a,b,cin" || outputs.join(",") !== "carry,sum") return null;
+        }
         break;
       }
       case "programming": validateProgramSource(value); break;
-      case "learning": parseTrainingSource(value); break;
+      case "learning":
+        if (task.id === "train-xor-activation") parseXorInput(value);
+        else parseTrainingSource(value);
+        break;
       case "compiler": {
+        if (task.id === "syntax-cyk-membership") {
+          parseCykInput(value);
+          break;
+        }
         const { nodes } = parseSyntax(value);
         if (proposal && nodes.some(node => !syntaxDraftNodes.has(node.kind))) return null;
         break;
@@ -64,14 +78,25 @@ export function comparableLabInput(task: StudioTask, source: string) {
   switch (task.space) {
     case "database": return JSON.stringify(validateStudioSql(source));
     case "learning": {
+      if (task.id === "train-xor-activation") return JSON.stringify(parseXorInput(source));
       const { samples, trainCount, predictAt } = parseTrainingSource(source);
       return JSON.stringify([samples, trainCount, predictAt]);
     }
+    case "compiler":
+      if (task.id === "syntax-cyk-membership") {
+        const { input, rules } = parseCykInput(source);
+        const productions = rules.map(([left, , right]) => left + "→" + (right || "λ"));
+        return JSON.stringify([input, rules[0][0], [...new Set(productions)].sort()]);
+      }
+      return comparableCode(source);
     case "circuits": {
       const net = parseNetlist(source);
       return JSON.stringify([net.nodes.map(n => [n.id, n.type]).sort(), net.wires.map(w => w.join(":")).sort()]);
     }
-    default: return JSON.stringify(Array.from(tokenizer(source, { ecmaVersion: 2022 }),
-      token => source.slice(token.start, token.end)));
+    default: return comparableCode(source);
   }
+}
+
+function comparableCode(source: string) {
+  return JSON.stringify(Array.from(tokenizer(source, { ecmaVersion: 2022 }), token => source.slice(token.start, token.end)));
 }

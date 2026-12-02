@@ -1,4 +1,5 @@
 "use client";
+import { useTaskObservation } from "@/lib/experiments/taskObservation";
 import { useRef, useState } from "react";
 import { parseSyntax, syntaxTrial } from "@/lib/studios/syntax";
 import type { StudioProps } from "@/lib/labTasks/types";
@@ -22,6 +23,7 @@ export function CompilerStudio({ task, initial, onResult, onSourceChange }: Stud
     editor.current?.setSelectionRange(start, end);
   }
   const trial = parsed && syntaxTrial(source, parsed);
+  useTaskObservation({source,status:err?"error":parsed?"parsed":"ready",error:err||undefined,trial,frame:parsed&&{tokens:parsed.tokens.slice(0,8),nodes:parsed.nodes.slice(0,8)}});
   return (
     <section className="studio">
       <div className="studio-split">

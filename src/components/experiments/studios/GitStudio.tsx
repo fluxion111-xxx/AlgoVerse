@@ -1,4 +1,5 @@
 "use client";
+import { useTaskObservation } from "@/lib/experiments/taskObservation";
 import { useState } from "react";
 import type { StudioProps } from "@/lib/labTasks/types";
 import type { runGit } from "@/lib/studios/git";
@@ -35,6 +36,7 @@ export function GitStudio({ task, initial, onResult, onSourceChange }: StudioPro
   }
   const append = (...op: string[]) => apply([...ops, op]);
   const head = result?.trial.steps.at(-1);
+  useTaskObservation({parameters:{file,message,branch},status:busy?"running":error?"error":result?"completed":"ready",error:error||undefined,trial:result?.trial});
   return (
     <section className="studio">
       <fieldset disabled={busy}>

@@ -703,7 +703,9 @@ async function rememberAgentTask(task: AgentTask) {
 }
 
 export async function createAgentTask(goal: string, reference?: ExperimentSession, run?: ExperimentRun,
-  { importPlan = false, tutorContext, researchId }: { importPlan?: boolean; tutorContext?: TutorContext; researchId?: string } = {}) {
+  { importPlan = false, tutorContext, researchId, researchSeed }: {
+    importPlan?: boolean; tutorContext?: TutorContext; researchId?: string; researchSeed?: number;
+  } = {}) {
   const owner = await ensureVisitor();
   const id = researchId ?? randomUUID();
   if (researchId) {
@@ -713,8 +715,9 @@ export async function createAgentTask(goal: string, reference?: ExperimentSessio
   const pending = importPlan && reference ? [{ id: randomUUID(), sessionId: randomUUID(), tool: reference.engineId,
     version: reference.engineVersion, config: reference.config }] : [];
   const task = await writeOnce<AgentTask>(agentRevisionPath(owner, id, 0), {
-    id, revision: 0, goal, seed: randomBytes(4).readUInt32BE(0), phase: pending.length ? "confirm" : "draft",
+    id, revision: 0, goal, seed: researchSeed ?? randomBytes(4).readUInt32BE(0), phase: pending.length ? "confirm" : "draft",
     plan: [], pending, decisions: [], clarifications: [], requests: 0, steps: 0,
+    ...(researchSeed !== undefined && { researchStudio: true as const }),
     runs: run ? [{ id: run.id, sessionId: run.session.id, tool: run.session.engineId, version: run.session.engineVersion,
       config: run.session.config, completedAt: run.completedAt, metrics: experimentEvidence(run.results) }] : [],
     ...(reference && { referenceConfig: { tool: reference.engineId, version: reference.engineVersion, config: reference.config } }),
@@ -726,9 +729,9 @@ export async function createAgentTask(goal: string, reference?: ExperimentSessio
 export async function saveAgentTask(current: AgentTask, changes: Partial<Omit<AgentTask, "id" | "revision" | "goal" | "seed">>) {
   const owner = await visitor();
   if (!owner || (await getAgentTask(current.id))?.revision !== current.revision) return null;
-  const next = { ...current, ...changes, revision: current.revision + 1 };
+  const next = { ...current, ...changes, revision: current.revision + 1, writeId: randomUUID() };
   const saved = await writeOnce(agentRevisionPath(owner, current.id, next.revision), next);
-  if (saved !== next) return null;
+  if (saved.writeId !== next.writeId) return null;
   return !next.tutorContext || next.decisions.some(({ calls }) => calls?.length) ? rememberAgentTask(next) : next;
 }
 

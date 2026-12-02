@@ -60,6 +60,7 @@ export type AgentDialogue = {
 export type AgentTask = {
   id: string;
   revision: number;
+  researchStudio?: true;
   goal: string;
   seed: number;
   phase: "draft" | "deciding" | "confirm" | "running" | "observe" | "clarify" | "finished"

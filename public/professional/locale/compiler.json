@@ -1,0 +1,21 @@
+{
+  "produces the (beautiful) syntax tree": "生成语法树",
+  "Parser": "解析器",
+  "No error.": "无语法错误。",
+  "Index-based node location": "记录字符索引",
+  "Line and column-based node location": "记录行号与列号",
+  "Attach comments": "关联注释",
+  "Tree": "树视图",
+  "Syntax": "语法树 JSON",
+  "Tokens": "词元",
+  "URL for this code:": "源码链接：",
+  "Unexpected end of input": "输入意外结束",
+  "Unexpected identifier": "出现意外标识符",
+  "Unexpected number": "出现意外数字",
+  "Unexpected string": "出现意外字符串",
+  "Invalid or unexpected token": "无效或意外的词元",
+  "Illegal return statement": "此处不能使用 return",
+  "Unexpected token ILLEGAL": "出现非法词元",
+  "Invalid left-hand side in assignment": "赋值左侧无效",
+  "Ready.": "就绪。"
+}

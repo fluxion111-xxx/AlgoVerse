@@ -169,7 +169,7 @@ try {
   const sample = `(()=>{
     const link=document.querySelector('.spatial-print');
     const matrix=link.parentElement.style.transform.match(/matrix3d\\(([^)]+)\\)/)[1].split(',').map(Number);
-    return {z:matrix[14],near:link.getBoundingClientRect().width,far:document.querySelector('[data-room=database]').getBoundingClientRect().width};
+    return {z:matrix[14],near:link.getBoundingClientRect().width,far:document.querySelector('[data-room=database]')?.getBoundingClientRect().width??0};
   })()`;
   async function wheel(delta) {
     await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 420, y: 395, deltaX: 0, deltaY: delta });
@@ -199,7 +199,7 @@ try {
           "照片定位",
           room,
           await evaluate(
-            `(()=>{const a=document.querySelector('[data-room="${room}"]');const r=a.getBoundingClientRect();return {bounds:r.toJSON(),rail:document.querySelector("input[type=range]").value,center:[...document.elementsFromPoint(r.x+r.width/2,r.y+r.height/2)].map(e=>e.dataset.room||e.tagName),matrix:a.parentElement.style.transform};})()`,
+            `(()=>{const a=document.querySelector('[data-room="${room}"]');if(!a)return {path:location.pathname,rooms:[...document.querySelectorAll('[data-room]')].map(e=>e.dataset.room)};const r=a.getBoundingClientRect();return {bounds:r.toJSON(),rail:document.querySelector("input[type=range]").value,center:[...document.elementsFromPoint(r.x+r.width/2,r.y+r.height/2)].map(e=>e.dataset.room||e.tagName),matrix:a.parentElement.style.transform};})()`,
           ),
         );
         throw error;
@@ -251,14 +251,15 @@ try {
       if (index === Math.floor(order.length / 2) || index === order.length - 1) {
         await capture("gallery-" + backend + "-" + room);
       }
-      await enterRoom(room, ".room-tools a[aria-current=page]");
+      await enterRoom(room, ".room-tools");
       const ids = await evaluate(
-        "[...document.querySelectorAll('.room-tools a')].map(a=>new URL(a.href).searchParams.get('task'))",
+        "[...document.querySelectorAll('.room-tools details a[data-task]')].map(a=>new URL(a.href).pathname.split('/').pop())",
       );
       assert.ok(ids.length && ids.every((id) => id && !tasks.has(id)));
       ids.forEach((id) => tasks.add(id));
       console.log("通过 · 点选照片进入", room, "室内任务", ids.length);
     }
+    assert.equal(tasks.size, 41);
     console.log("通过 ·", backend, order.length, "个实验室，共", tasks.size, "个独立任务");
   } else {
     if (!process.argv.includes("--touch")) {
@@ -304,13 +305,13 @@ try {
       await enterRoom(overlap.front, ".room-tools", { x: overlap.x, y: overlap.y });
       console.log("通过 · 在重叠像素选中", overlap.front, "后方为", overlap.back);
       await entrance();
-      await enterRoom("database", 'textarea[aria-label="SQL 编辑器"]');
+      await enterRoom("database", ".room-tools");
       await click(".room-tools summary");
-      await click('.room-tools a[href*="task=sql-null-workshop"]');
+      await click('.room-tools a[href*="/room/database/sql-null-workshop"]');
       await until(
         () =>
           evaluate(
-            `new URL(location.href).searchParams.get("task")==="sql-null-workshop" && document.querySelector(".lab-title")?.textContent==="NULL 与三值逻辑" && document.querySelector('textarea[aria-label="SQL 编辑器"]')?.value.includes("discount")`,
+            `location.pathname==="/experiments/room/database/sql-null-workshop" && document.querySelector(".lab-title")?.textContent==="NULL 与三值逻辑" && document.querySelector('textarea[aria-label="SQL 编辑器"]')?.value.includes("discount")`,
           ),
         "在室内更换实际工作台",
       );
@@ -321,7 +322,10 @@ try {
       await button("运行查询");
       await textSeen("2400");
       await entrance();
-      await enterRoom("programming", 'textarea[aria-label="程序源码"]');
+      await enterRoom("programming", ".room-tools");
+      await click(".room-tools summary");
+      await click('.room-tools a[href*="/room/programming/code-loop-invariant"]');
+      await has('textarea[aria-label="程序源码"]');
       await button("运行到结束");
       await textSeen("结果 result");
       assert.ok(
@@ -330,10 +334,10 @@ try {
         ),
       );
       console.log("通过 · 点击前后景照片，镜头推进后直接运行 SQL 与程序");
-      await navigate("/experiments/lab/sorting", ".lab-return a");
+      await navigate("/experiments/room/structures/sorting", ".lab-return a");
       const knowledge = await evaluate("document.querySelector('.lab-return a').href");
       await navigate(knowledge, "#knowledge-topic");
-      await click('a[href*="/experiments/lab/sorting?"]');
+      await click('a[href*="/experiments/room/structures/sorting?"]');
       await has("#simulation-values");
       await set("#simulation-values", "3, 2, 1");
       await set("textarea[name=hypothesis]", "倒序需要三次交换");
@@ -359,7 +363,7 @@ try {
       await saved(first);
       await has(".experiment-report-table tbody tr:nth-child(2)");
       console.log("通过 · 知识点往返、两轮排序、轨迹与历史基线");
-      await navigate("/experiments/lab/syntax-operator-tree", ".studio textarea");
+      await navigate("/experiments/room/compiler/syntax-operator-tree", ".studio textarea");
       await set(".studio textarea", "let sum = (2+3)*4;");
       await button("解析源码");
       await has(".syntax-tree li:nth-child(7)");
@@ -373,11 +377,11 @@ try {
       await set(".studio textarea", "let =");
       await button("解析源码");
       await has(".studio [role=alert]");
-      await navigate("/experiments/lab/message-lamport", ".event-list li");
+      await navigate("/experiments/room/events/message-lamport", ".event-list li");
       await button("投递 #1 · A → B");
       await textSeen("收信 #1");
       assert.equal(await evaluate("document.querySelectorAll('.clock-lanes strong')[1].textContent"), "3");
-      await navigate("/experiments/lab/git-index-worktree", ".studio fieldset");
+      await navigate("/experiments/room/git/git-index-worktree", ".studio fieldset");
       await button("重放当前操作");
       await has(".git-files dd");
       assert.deepEqual(
@@ -393,7 +397,7 @@ try {
       await button("保存本轮");
       const gitId = await saved();
       await textSeen("引擎实测");
-      await navigate("/experiments/lab/camera-projection", ".render-viewport");
+      await navigate("/experiments/room/graphics/camera-projection", ".render-viewport");
       await until(() => evaluate("!!document.querySelector('.live-measure b')?.textContent"), "实际投影");
       const width = () => evaluate("Number(document.querySelectorAll('.live-measure b')[1].textContent)");
       const nearWidth = await width();
@@ -412,9 +416,10 @@ try {
       await has('a[href="/experiments/runs/' + gitId + '"]');
       console.log("通过 · 源码定位、消息因果、真实 Git 暂存、三维投影与记录");
       for (const [old, destination] of [
-        ["/experiments/algorithms/sorting", "/experiments/lab/sorting"],
+        ["/experiments/algorithms/sorting", "/experiments/room/structures/sorting"],
         ["/experiments/catalog", "/experiments"],
-        ["/experiments/programming/variable-scope", "/experiments/lab/variable-scope"],
+        ["/experiments/lab/code-recursive-stack", "/experiments/room/programming/code-recursive-stack"],
+        ["/professional/programming/maze.html", "/experiments/room/programming"],
       ]) {
         await send("Page.navigate", { url: origin + old });
         await until(
@@ -425,10 +430,9 @@ try {
           old,
         );
       }
-      await textSeen("此实验已归档");
       assert.equal(
-        await evaluate('!!document.querySelector(".creator-parameters button[type=submit]")'),
-        false,
+        await evaluate("fetch('/experiments/lab/variable-scope').then(r=>r.status)"),
+        404,
       );
       console.log("通过 · 原首页、阿洛入口、旧书签与归档页");
     }
@@ -470,18 +474,18 @@ try {
       );
       throw error;
     });
-    await has('textarea[aria-label="SQL 编辑器"]');
-    for (const [id, selector] of [
-      ["code-loop-invariant", "textarea[aria-label='程序源码']"],
-      ["sql-group-workshop", "textarea[aria-label='SQL 编辑器']"],
-      ["digital-mux", "svg[aria-label],svg[role=img]"],
-      ["train-holdout", "textarea"],
-      ["camera-clip", ".render-viewport"],
-      ["syntax-token-spans", ".studio textarea"],
-      ["git-fast-forward", ".studio fieldset"],
-      ["message-concurrency", ".clock-lanes"],
+    await has("#knowledge-lab");
+    for (const [space, id, selector] of [
+      ["programming", "code-loop-invariant", "textarea[aria-label='程序源码']"],
+      ["database", "sql-group-workshop", "textarea[aria-label='SQL 编辑器']"],
+      ["circuits", "digital-mux", "svg[aria-label],svg[role=img]"],
+      ["learning", "train-holdout", "textarea"],
+      ["graphics", "camera-clip", ".render-viewport"],
+      ["compiler", "syntax-token-spans", ".studio textarea"],
+      ["git", "git-fast-forward", ".studio fieldset"],
+      ["events", "message-concurrency", ".clock-lanes"],
     ]) {
-      await navigate("/experiments/lab/" + id, selector);
+      await navigate("/experiments/room/" + space + "/" + id, selector);
       assert.ok(await evaluate("document.documentElement.scrollWidth<=391"), "手机工作台溢出 " + id);
     }
     console.log("通过 · 手机全屏、滑动、触摸照片直达工作台和八类工作台布局");
