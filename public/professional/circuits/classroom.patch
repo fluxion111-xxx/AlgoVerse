@@ -418,3 +418,36 @@ diff --git a/v1/src/simulator/src/setup.js b/v1/src/simulator/src/setup.js
          setTimeout(() => {
              showTourGuide()
          }, 2000)
+diff --git a/v1/src/simulator/src/engine.ts b/v1/src/simulator/src/engine.ts
+--- a/v1/src/simulator/src/engine.ts
++++ b/v1/src/simulator/src/engine.ts
+@@ -15,3 +15,5 @@
+ import { verilogModeGet } from "./Verilog2CV";
+ import { renderOrder, updateOrder } from "./metadata";
++import Input from "./modules/Input";
++import Output from "./modules/Output";
+ import ContentionPendingData from "./contention";
+@@ -584,2 +586,23 @@ export function update(scope: Scope | any = globalScope, updateEverything: boolean = false) {
+   updatePositionSet(false);
+ }
++
++// Run the visible simulator using the same update path as the canvas controls.
++Object.assign(window, {
++  avCircuitRun() {
++    if (!globalScope || loading || layoutModeGet() || errorDetected) return false;
++    updateSimulationSet(true);
++    updateCanvasSet(true);
++    update(globalScope);
++    return !errorDetected;
++  },
++  avGuideCircuitCreate(part: string, x: number, y: number) {
++    if (!globalScope || loading || layoutModeGet() || !Number.isFinite(x) || !Number.isFinite(y)) return false;
++    const Component = part === "input" ? Input : part === "output" ? Output : null;
++    if (!Component) return false;
++    const element = new Component(x, y, globalScope);
++    element.newElement = false;
++    element.hover = false;
++    this.avCircuitRun();
++    return true;
++  },
++});

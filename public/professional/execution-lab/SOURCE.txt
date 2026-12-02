@@ -1,0 +1,4 @@
+Python Tutor C Web Component, version 827c6c00c549f47ac72875b70de8498c9ee78f4e
+https://github.com/JinningL/pythontutor-c-webcomponent/tree/827c6c00c549f47ac72875b70de8498c9ee78f4e
+MIT, copyright Jinning Liu and Philip J. Guo. See LICENSE and dependency notices in the original bundle.
+The original execution visualizer renders the source, step controls, stack, variables, pointer arrows and memory. Local C examples are recorded with GCC 8.1.0 and GDB 8.1. Reproduce with scripts/record-c-lessons.py. The closure lesson uses scoped JS-Interpreter execution, recorded with scripts/record-js-closure.mjs. Replay accepts two measured fixture inputs. It never compiles browser submissions or calls the upstream service.

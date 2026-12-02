@@ -252,8 +252,9 @@ try {
         await capture("gallery-" + backend + "-" + room);
       }
       await enterRoom(room, ".room-tools");
+      await click(".room-tools [data-workspace-switch]");
       const ids = await evaluate(
-        "[...document.querySelectorAll('.room-tools details a[data-task]')].map(a=>new URL(a.href).pathname.split('/').pop())",
+        "[...document.querySelectorAll('.room-tools a[data-task]')].map(a=>new URL(a.href).pathname.split('/').pop())",
       );
       assert.ok(ids.length && ids.every((id) => id && !tasks.has(id)));
       ids.forEach((id) => tasks.add(id));
@@ -306,7 +307,7 @@ try {
       console.log("通过 · 在重叠像素选中", overlap.front, "后方为", overlap.back);
       await entrance();
       await enterRoom("database", ".room-tools");
-      await click(".room-tools summary");
+      await click(".room-tools [data-workspace-switch]");
       await click('.room-tools a[href*="/room/database/sql-null-workshop"]');
       await until(
         () =>
@@ -323,7 +324,7 @@ try {
       await textSeen("2400");
       await entrance();
       await enterRoom("programming", ".room-tools");
-      await click(".room-tools summary");
+      await click(".room-tools [data-workspace-switch]");
       await click('.room-tools a[href*="/room/programming/code-loop-invariant"]');
       await has('textarea[aria-label="程序源码"]');
       await button("运行到结束");

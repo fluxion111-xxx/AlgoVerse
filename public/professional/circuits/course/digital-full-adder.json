@@ -1,0 +1,485 @@
+{
+  "formatVersion": "v1",
+  "canonicalHash": "c7c786ae28cdafdeda8191b48681d700db3af7272778e3070dadd36961e0f2a4",
+  "projectMetadata": {
+    "name": "Untitled",
+    "timePeriod": 500,
+    "clockEnabled": true,
+    "focussedCircuit": "1",
+    "orderedTabs": [
+      "1"
+    ]
+  },
+  "circuits": {
+    "1": {
+      "canonicalHash": "e583e77a7cb2288e374f6a7318ed2002b33ff59fdb49fd8acb3813032b718e17",
+      "projectMetadata": {
+        "name": "digital-full-adder",
+        "restrictedElementsUsed": []
+      },
+      "netlist": {
+        "components": [
+          {
+            "id": "Input_0",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 20,
+                  "id": "FccEf3N6u8KkN8J28Mm1"
+                }
+              ]
+            },
+            "label": "A",
+            "defaultState": 0
+          },
+          {
+            "id": "Input_1",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 40,
+                  "id": "pANlZRcqeYUBMIun2UwP"
+                }
+              ]
+            },
+            "label": "B",
+            "defaultState": 0
+          },
+          {
+            "id": "Input_2",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 60,
+                  "id": "FdewDNDTVMQsY1O302MS"
+                }
+              ]
+            },
+            "label": "Cin",
+            "defaultState": 0
+          },
+          {
+            "id": "Output_0",
+            "type": "Output",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "LEFT",
+                1,
+                {
+                  "x": 100,
+                  "y": 20,
+                  "id": "HUwtC1S2khCelzDl1sLs"
+                }
+              ]
+            },
+            "label": "S"
+          },
+          {
+            "id": "Output_1",
+            "type": "Output",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "LEFT",
+                1,
+                {
+                  "x": 100,
+                  "y": 40,
+                  "id": "KFcXJKLv77FUQIB23Abr"
+                }
+              ]
+            },
+            "label": "Cout"
+          },
+          {
+            "id": "AndGate_0",
+            "type": "AndGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": "A AND B"
+          },
+          {
+            "id": "AndGate_1",
+            "type": "AndGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": "Carry with Cin"
+          },
+          {
+            "id": "OrGate_0",
+            "type": "OrGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": "Carry"
+          },
+          {
+            "id": "XorGate_0",
+            "type": "XorGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": "A XOR B"
+          },
+          {
+            "id": "XorGate_1",
+            "type": "XorGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": "Sum"
+          }
+        ],
+        "nets": [
+          {
+            "id": "net_0",
+            "bitWidth": 1,
+            "connections": [
+              "Input_0.output1",
+              "AndGate_0.inp_0",
+              "XorGate_0.inp_0"
+            ]
+          },
+          {
+            "id": "net_1",
+            "bitWidth": 1,
+            "connections": [
+              "Input_1.output1",
+              "AndGate_0.inp_1",
+              "XorGate_0.inp_1"
+            ]
+          },
+          {
+            "id": "net_2",
+            "bitWidth": 1,
+            "connections": [
+              "Input_2.output1",
+              "AndGate_1.inp_1",
+              "XorGate_1.inp_1"
+            ]
+          },
+          {
+            "id": "net_3",
+            "bitWidth": 1,
+            "connections": [
+              "Output_0.inp1",
+              "XorGate_1.output1"
+            ]
+          },
+          {
+            "id": "net_4",
+            "bitWidth": 1,
+            "connections": [
+              "Output_1.inp1",
+              "OrGate_0.output1"
+            ]
+          },
+          {
+            "id": "net_5",
+            "bitWidth": 1,
+            "connections": [
+              "AndGate_0.output1",
+              "OrGate_0.inp_0"
+            ]
+          },
+          {
+            "id": "net_6",
+            "bitWidth": 1,
+            "connections": [
+              "AndGate_1.inp_0",
+              "XorGate_0.output1",
+              "XorGate_1.inp_0"
+            ]
+          },
+          {
+            "id": "net_7",
+            "bitWidth": 1,
+            "connections": [
+              "AndGate_1.output1",
+              "OrGate_0.inp_1"
+            ]
+          }
+        ]
+      },
+      "layout": {
+        "subcircuitSymbol": {
+          "width": 50,
+          "height": 60,
+          "titleX": 0,
+          "titleY": 0,
+          "titleEnabled": false
+        },
+        "intermediateNodes": {
+          "net_0": {
+            "nodes": [],
+            "connections": [
+              [
+                "Input_0.output1",
+                "XorGate_0.inp_0"
+              ],
+              [
+                "AndGate_0.inp_0",
+                "XorGate_0.inp_0"
+              ]
+            ]
+          },
+          "net_1": {
+            "nodes": [],
+            "connections": [
+              [
+                "Input_1.output1",
+                "XorGate_0.inp_1"
+              ],
+              [
+                "AndGate_0.inp_1",
+                "XorGate_0.inp_1"
+              ]
+            ]
+          },
+          "net_2": {
+            "nodes": [],
+            "connections": [
+              [
+                "Input_2.output1",
+                "XorGate_1.inp_1"
+              ],
+              [
+                "AndGate_1.inp_1",
+                "XorGate_1.inp_1"
+              ]
+            ]
+          },
+          "net_6": {
+            "nodes": [],
+            "connections": [
+              [
+                "XorGate_0.output1",
+                "XorGate_1.inp_0"
+              ],
+              [
+                "AndGate_1.inp_0",
+                "XorGate_1.inp_0"
+              ]
+            ]
+          }
+        },
+        "Input_0": {
+          "x": 260,
+          "y": 240,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "output1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "Input_1": {
+          "x": 260,
+          "y": 340,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "output1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "Input_2": {
+          "x": 260,
+          "y": 440,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "output1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "Output_0": {
+          "x": 875,
+          "y": 230,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "inp1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "Output_1": {
+          "x": 875,
+          "y": 365,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "inp1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "AndGate_0": {
+          "x": 440,
+          "y": 330,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "inp_0": {
+              "x": -10,
+              "y": -10
+            },
+            "inp_1": {
+              "x": -10,
+              "y": 10
+            },
+            "output1": {
+              "x": 20,
+              "y": 0
+            }
+          }
+        },
+        "AndGate_1": {
+          "x": 610,
+          "y": 420,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "inp_0": {
+              "x": -10,
+              "y": -10
+            },
+            "inp_1": {
+              "x": -10,
+              "y": 10
+            },
+            "output1": {
+              "x": 20,
+              "y": 0
+            }
+          }
+        },
+        "OrGate_0": {
+          "x": 760,
+          "y": 365,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "inp_0": {
+              "x": -10,
+              "y": -10
+            },
+            "inp_1": {
+              "x": -10,
+              "y": 10
+            },
+            "output1": {
+              "x": 20,
+              "y": 0
+            }
+          }
+        },
+        "XorGate_0": {
+          "x": 440,
+          "y": 250,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "inp_0": {
+              "x": -20,
+              "y": -10
+            },
+            "inp_1": {
+              "x": -20,
+              "y": 10
+            },
+            "output1": {
+              "x": 20,
+              "y": 0
+            }
+          }
+        },
+        "XorGate_1": {
+          "x": 630,
+          "y": 230,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "inp_0": {
+              "x": -20,
+              "y": -10
+            },
+            "inp_1": {
+              "x": -20,
+              "y": 10
+            },
+            "output1": {
+              "x": 20,
+              "y": 0
+            }
+          }
+        }
+      },
+      "visual": {
+        "canvas": {
+          "scale": 1,
+          "ox": 157.5,
+          "oy": 25
+        }
+      },
+      "verilogMetadata": {
+        "isVerilogCircuit": false,
+        "isMainCircuit": false,
+        "code": "",
+        "subCircuitScopeIds": []
+      }
+    }
+  }
+}

@@ -34,24 +34,40 @@ Algorithm.Tree.BST = class BST extends Algorithm.Tree {
     INSERT_TOPDOWN = false;
     DELETE_TOPDOWN = false;
 
+    addControls() {
+        super.addControls();
+        if (new URLSearchParams(location.search).get("lesson") === "traversal") {
+            this.printOrder = this.addSelectToAlgorithmBar(
+                ["in", "pre", "post"], ["Inorder", "Preorder", "Postorder"],
+                {"aria-label": "Traversal order"},
+            );
+        }
+    }
+
     ///////////////////////////////////////////////////////////////////////////////
     // Print the values in the tree
 
     doPrint(node) {
+        const order = this.printOrder?.value ?? "in";
+        const print = () => {
+            this.printOneLabel(node.data, node.graphicID);
+            this.cmd("Step");
+        };
         this.cmd("Move", this.highlightID, node.x, node.y);
         this.cmd("Step");
+        if (order === "pre") print();
         if (this.isTreeNode(node.left)) {
             this.doPrint(node.left);
             this.cmd("Move", this.highlightID, node.x, node.y);
             this.cmd("Step");
         }
-        this.printOneLabel(node.data, node.graphicID);
-        this.cmd("Step");
+        if (order === "in") print();
         if (this.isTreeNode(node.right)) {
             this.doPrint(node.right);
             this.cmd("Move", this.highlightID, node.x, node.y);
             this.cmd("Step");
         }
+        if (order === "post") print();
     }
 
     ///////////////////////////////////////////////////////////////////////////////

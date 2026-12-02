@@ -4,6 +4,8 @@ const words = new Set(("SELECT DISTINCT AS FROM WHERE AND OR NOT BETWEEN IN IS N
 const functions = new Set(["COUNT","SUM","MIN","MAX","AVG","COALESCE","ROUND"]);
 const tokenPattern = /\s+|'(?:[^'\\\r\n]|'')*'|[A-Za-z_][A-Za-z_0-9]*|\d+(?:\.\d+)?|<>|!=|<=|>=|[(),.;=*<>+\-\/]/gy;
 const indexPattern = /^CREATE INDEX (?:[A-Za-z][A-Za-z0-9_]{0,31}) ON orders \( (bucket|amount|status|customer_id|discount) \)$/i;
+export const guideSelect = "SELECT id FROM orders WHERE bucket = 3;";
+export const guidePlan = "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + guideSelect;
 
 function tokens(source) {
   tokenPattern.lastIndex = 0;
@@ -14,6 +16,33 @@ function tokens(source) {
     if (!/^\s+$/.test(match[0])) result.push(match[0]);
   }
   return result;
+}
+
+// Only the assistant uses this grammar. Manual work stays in the isolated PGlite session.
+export function validateLiveReadSql(source) {
+  if (typeof source !== "string" || source.length > 2048) throw Error("Query exceeds 2048 characters");
+  const query = tokens(source);
+  if (query.at(-1) === ";") query.pop();
+  let explain = false, analyze = false;
+  if (query[0]?.toUpperCase() === "EXPLAIN") {
+    explain = true;
+    query.shift();
+    if (query[0]?.toUpperCase() === "ANALYZE") { analyze = true; query.shift(); }
+  }
+  const upper = query.map((word) => word.toUpperCase());
+  const prohibited = new Set("INTO FOR COPY INSERT UPDATE DELETE TRUNCATE DROP ALTER CREATE EXECUTE CALL SET RESET GRANT REVOKE LOCK VACUUM DO".split(" "));
+  if (upper[0] !== "SELECT" || upper.includes(";") || upper.some((word) => prohibited.has(word)) || /--|\/\*/.test(source)) throw Error("Use one read-only SELECT or EXPLAIN");
+  let depth = 0;
+  for (let i = 0; i < upper.length; i++) {
+    if (upper[i] === "(") {
+      const previous = upper[i - 1];
+      if (/^[A-Z_]/.test(previous || "") && !functions.has(previous) && !["SELECT", "WHERE", "IN", "ON", "AND", "OR", "NOT", "HAVING", "FROM", "JOIN", "AS"].includes(previous)) throw Error("Unsupported query function");
+      if (++depth > 12) throw Error("Query nesting is too deep");
+    }
+    if (upper[i] === ")" && --depth < 0) throw Error("Unbalanced SQL parentheses");
+  }
+  if (depth) throw Error("Unbalanced SQL parentheses");
+  return { sql: query.join(" "), explain, analyze };
 }
 
 export function validateStudioSql(source) {

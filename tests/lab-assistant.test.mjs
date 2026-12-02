@@ -84,6 +84,29 @@ function setup(t) {
   return { calls, cookies, bridge, records, addRun };
 }
 
+test("native experiment planning authenticates and validates LibreChat's proposal before execution", async (t) => {
+  const { calls, bridge, cookies } = setup(t);
+  const observation = { room: "database", fields: { revision: "r1", controls: '[{"table":"measurements","columns":["amount"]}]', rows: "[[11]]" } };
+  const body = { action: "room-plan", room: "database", observation, language: "zh", intent: "guide", question: "只统计金额至少为 5 的记录。" };
+  const proposal = { purpose: "用条件查询比较总额。", command: { kind: "database-run", sql: "SELECT SUM(amount) FROM measurements WHERE amount >= 5" } };
+  bridge.result = proposal;
+  const proposed = await ask(body);
+  assert.equal(proposed.status, 200);
+  assert.deepEqual(await proposed.json(), proposal);
+  assert.equal(calls.at(-1).task, "experiment_generation");
+  assert.equal(calls.at(-1).input.current.rows, "[[11]]");
+  bridge.result = { ...proposal, command: { ...proposal.command, sql: "SELECT pg_read_file('/tmp/x')" } };
+  assert.equal((await ask(body)).status, 502);
+  bridge.result = { answer: "实测总额由 11 变为 7。", next: "固定数据，再调整门槛。" };
+  const current = { ...observation, fields: { ...observation.fields, revision: "r2", rows: "[[7]]", runId: "r2" } };
+  assert.equal((await ask({ ...body, action: "room", intent: "compare", baseline: observation, observation: current })).status, 200);
+  assert.equal(calls.at(-1).task, "experiment_comparison");
+  assert.equal(calls.at(-1).input.current.rows, "[[7]]");
+  assert.equal(calls.at(-1).input.baseline.rows, "[[11]]");
+  cookies.clear();
+  assert.equal((await ask(body)).status, 401);
+});
+
 test("approved circuit drafts save actual signals without a second model call", async t => {
   const { calls, records, cookies } = setup(t);
   const task = getStudioTask("digital-full-adder");
@@ -134,8 +157,8 @@ test("recommendations honor published candidates and the original knowledge poin
 test("room observations and baselines use the signed-in LibreChat identity and configured model", async t => {
   const {calls, bridge, cookies}=setup(t);
   bridge.result={answer:"Compare both observations.",next:"Change one input and run again."};
-  const samples={programming:["level","2"],circuits:["signals","[1]"],database:["returnedRows","3"],
-    learning:["lossTrain","0.12"],graphics:["objects","BoxGeometry"],git:["graph","C2"],
+  const samples={programming:["step","2"],circuits:["signals","[1]"],database:["returnedRows","3"],
+    learning:["lossTrain","0.12"],graphics:["angle","75"],git:["graph","C2"],
     events:["time","120"],compiler:["code","const x = 5"],structures:["tree","[42]"],
     systems:["quantum","3"],networks:["links","2"]};
   for (const [room,[key,value]] of Object.entries(samples)) {

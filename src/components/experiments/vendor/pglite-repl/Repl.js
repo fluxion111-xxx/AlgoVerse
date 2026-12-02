@@ -517,6 +517,13 @@ const defaultDarkThemeInit = githubDarkInit;
 const defaultDarkTheme = githubDark;
 function Repl({
   language="en", pg: pgProp,
+  initialQuery = "",
+  registerRun,
+  assistantExec,
+  onDraft,
+  onResponse,
+  busy = false,
+  loadedExample,
   border = false,
   lightTheme = defaultLightTheme,
   darkTheme = defaultDarkTheme,
@@ -524,8 +531,8 @@ function Repl({
   showTime = false,
   disableUpdateSchema = false
 }) {
-  const [value, setValue] = useState("");
-  const valueNoHistory = useRef("");
+  const [value, setValue] = useState(initialQuery);
+  const valueNoHistory = useRef(initialQuery);
   const [loading, setLoading] = useState(true);
   const [output, setOutput] = useState([]);
   const outputRef = useRef(null);
@@ -537,6 +544,13 @@ function Repl({
   );
   const [styles, setStyles] = useState({});
   const pg = usePGlite(pgProp);
+  useEffect(() => {
+    if (!loadedExample) return;
+    historyPos.current = -1;
+    valueNoHistory.current = loadedExample.sql;
+    setValue(loadedExample.sql);
+    onDraft?.(loadedExample.sql);
+  }, [loadedExample, onDraft]);
   useEffect(() => {
     let ignore = false;
     const init = async () => {
@@ -574,10 +588,39 @@ function Repl({
   }, [theme, lightTheme, darkTheme]);
   const onChange = useCallback((val, _viewUpdate) => {
     setValue(val);
+    onDraft?.(val);
     if (historyPos.current === -1) {
       valueNoHistory.current = val;
     }
-  }, []);
+  }, [onDraft]);
+  const submit = useCallback(async (source, assistant = false) => {
+    const connection = assistant ? { ...pg, exec: assistantExec } : pg;
+    const response = await runQuery(source, connection);
+    setOutput((prev) => [...prev.slice(-19), response]);
+    onResponse?.(response);
+    const view = liveView.current;
+    if (outputRef.current) requestAnimationFrame(() => {
+      if (outputRef.current) outputRef.current.scrollTop = outputRef.current.scrollHeight;
+    });
+    if (!disableUpdateSchema) getSchema(pg).then((next) => {
+      if (view && liveView.current === view) setSchema(next);
+    }, (error) => {
+      if (view && liveView.current === view) setOutput(prev => [...prev, { query: "", time: 0, error: error.message }]);
+    });
+    return response;
+  }, [pg, assistantExec, disableUpdateSchema, onResponse]);
+  useEffect(() => {
+    if (loading || !registerRun || !assistantExec) return;
+    registerRun(async (source) => {
+      historyPos.current = -1;
+      valueNoHistory.current = source;
+      setValue(source);
+      onDraft?.(source);
+      const response = await submit(source, true);
+      if (response.error) throw Error(response.error);
+    });
+    return () => registerRun(null);
+  }, [loading, registerRun, assistantExec, submit, onDraft]);
   const extensions = useMemo(
     () => [
       keymap.of([
@@ -586,22 +629,7 @@ function Repl({
           preventDefault: true,
           run: () => {
             if (value.trim() === "") return false;
-            runQuery(value, pg).then((response) => {
-              setOutput((prev) => [...prev, response]);
-              if (outputRef.current) {
-                setTimeout(() => {
-                  if (outputRef.current) outputRef.current.scrollTop = outputRef.current.scrollHeight;
-                }, 0);
-              }
-              if (!disableUpdateSchema) {
-                const view = liveView.current;
-                getSchema(pg).then(value => {
-                  if (view && liveView.current === view) setSchema(value);
-                }, error => {
-                  if (view && liveView.current === view) setOutput(prev => [...prev,{query:"",time:0,error:error.message}]);
-                });
-              }
-            });
+            void submit(value);
             historyPos.current = -1;
             valueNoHistory.current = "";
             setValue("");
@@ -677,7 +705,7 @@ function Repl({
         defaultSchema: "public"
       })
     ],
-    [pg, schema, value, output, disableUpdateSchema]
+    [schema, value, output, submit]
   );
   function measureStyles(view) {
     view.requestMeasure({key: liveView, read: () => {
@@ -713,9 +741,12 @@ function Repl({
     `,
       style: styles,
       children: [
-        /* @__PURE__ */ jsxs("div", { className: "PGliteRepl-output", ref: outputRef, children: [
-          loading && /* @__PURE__ */ jsx("div", { className: "PGliteRepl-loading-msg", children: language==="zh"?"加载中…":"Loading..." }),
-          output.map((response) => /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(ReplResponse, { response: response || [], showTime,language }) }, `${response.query}-${response.time}`))
+        /* @__PURE__ */ jsxs("div", { className: "PGliteRepl-toolbar", children: [
+          jsx("button", { type: "button", "data-guide-control": "run-query", disabled: loading || busy || !value.trim(), onClick: () => void submit(value), children: language === "zh" ? "运行 SQL" : "Run SQL" }),
+          jsx("button", { type: "button", "data-guide-control": "explain-query", disabled: loading || busy || !/^\s*(?:(?:EXPLAIN\s+(?:ANALYZE\s+)?)?SELECT|WITH)\b/i.test(value), onClick: () => {
+            const analyze = /^\s*EXPLAIN\s+ANALYZE\s+/i.test(value);
+            void submit(`EXPLAIN (${analyze ? "ANALYZE, BUFFERS, " : ""}FORMAT JSON) ` + value.replace(/^\s*EXPLAIN\s+(?:ANALYZE\s+)?/i, "").trim());
+          }, children: language === "zh" ? "查看执行计划" : "Explain plan" }),
         ] }),
         /* @__PURE__ */ jsx(
           CodeMirror,
@@ -736,7 +767,11 @@ function Repl({
               measureStyles(view);
             }
           }
-        )
+        ),
+        /* @__PURE__ */ jsxs("div", { className: "PGliteRepl-output", ref: outputRef, children: [
+          loading && jsx("div", { className: "PGliteRepl-loading-msg", children: language === "zh" ? "加载中…" : "Loading..." }),
+          output.map((response) => jsx("div", { children: jsx(ReplResponse, { response, showTime, language }) }, `${response.query}-${response.time}`))
+        ] })
       ]
     }
   );

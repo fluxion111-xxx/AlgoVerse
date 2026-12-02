@@ -1,0 +1,105 @@
+/* Workbench presentation only. Canvas, editors and engine state stay upstream. */
+html[data-workbench-engine] :is(button, summary, [role="button"], a, input[type="button"]):focus-visible {
+  outline: 2px solid #aaa;
+  outline-offset: 2px;
+}
+
+[data-workbench-engine="networks"] .topbar { gap: 5px; padding-inline: 9px; }
+[data-workbench-engine="networks"] .topbar .brand { display: none; }
+[data-workbench-engine="networks"] .topbar .time { min-width: 0; white-space: nowrap; }
+[data-workbench-engine="networks"] :is(.topbar, .pal-list, .sniffer-tabs) button {
+  border-color: transparent;
+  background: transparent;
+}
+[data-workbench-engine="networks"] :is(.topbar, .pal-list, .sniffer-tabs) button:enabled:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+[data-workbench-engine="networks"] .topbar :is([data-testid="btn-play"], [data-testid="btn-pause"]).primary {
+  background: var(--fg);
+  color: var(--bg);
+}
+[data-workbench-engine="networks"] .topbar:has(.av-native-more) :is([data-testid="btn-save"], [data-testid="btn-load"], [data-testid="btn-restart"]) {
+  display: none;
+}
+.av-native-more { position: relative; flex: none; }
+.av-native-more summary {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.av-native-more summary::-webkit-details-marker { display: none; }
+.av-native-more summary:hover, .av-native-more[open] summary { background: color-mix(in srgb, currentColor 12%, transparent); }
+.av-native-more > div {
+  position: absolute;
+  z-index: 45;
+  inset-inline-end: 0;
+  min-width: 10rem;
+  display: grid;
+  padding: 4px;
+  background: linear-gradient(145deg, var(--bg3), var(--bg2));
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 10px 22px #0005;
+}
+.av-native-more button { text-align: start; white-space: nowrap; }
+
+[data-workbench-engine="circuits"] .toolbar :is(button, .v-btn) {
+  box-shadow: none;
+  border-color: transparent;
+  text-transform: none;
+  letter-spacing: normal;
+}
+[data-workbench-engine="circuits"] :is(button[id^="quick-btn-"], button[id^="zoom-slider-"]) { box-shadow: none; border-color: transparent; }
+
+[data-workbench-engine="systems"] header.top { display: none; }
+[data-workbench-engine="systems"] .app { padding-top: 12px; }
+[data-workbench-engine="systems"] #algoTabs { gap: 3px; border-bottom: 1px solid var(--border); }
+[data-workbench-engine="systems"] #algoTabs .tab {
+  border-width: 0 0 2px;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 8px;
+}
+[data-workbench-engine="systems"] #algoTabs .active { color: #eee; border-color: #d5d5d5; }
+[data-workbench-engine="systems"] :is(#addRowBtn, .icon-btn) { border-color: transparent; background: transparent; }
+[data-workbench-engine="systems"] #runBtn { width: auto; color: #181818; background: #ededed; border-color: transparent; }
+
+[data-workbench-engine="structures"] body > header { display: none; }
+[data-workbench-engine="structures"] :is(#selectorWrapper, #about summary h2) { margin-block: .35rem; }
+[data-workbench-engine="structures"] :is(#generalAnimationControls, #algorithmSpecificControls) { border: 0; padding-inline: 0; }
+[data-workbench-engine="structures"] :is(#generalAnimationControls, #algorithmSpecificControls) :is(button, input[type="button"]) {
+  border: 0;
+  background: #8882;
+  color: inherit;
+  padding: .27rem .5rem;
+}
+[data-workbench-engine="structures"] :is(#generalAnimationControls, #algorithmSpecificControls) :is(button, input[type="button"]):enabled:hover { background: #8884; }
+
+[data-workbench-engine="training-lab"] body > header:has(> h1) { display: none; }
+[data-workbench-engine="training-lab"] #top-controls { padding-top: .35rem; }
+[data-workbench-engine="training-lab"] :is(#reset-button, #next-step-button, #data-regen-button) { box-shadow: none; border-color: transparent; }
+[data-workbench-engine="training-lab"] #play-pause-button { background: #e4e4e4; color: #181818; box-shadow: none; }
+
+[data-workbench-engine="execution-lab"] body > header { padding-block: .5rem; gap: .55rem; }
+[data-workbench-engine="execution-lab"] .ExecutionVisualizer #vcrControls button {
+  border-color: transparent !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  padding-inline: .5rem !important;
+}
+[data-workbench-engine="execution-lab"] .ExecutionVisualizer #vcrControls button:enabled:hover { background: #8882 !important; }
+
+[data-workbench-engine="parser-lab"] .tabs { border-bottom: 1px solid #8885; }
+[data-workbench-engine="parser-lab"] .tabs dd a { background: transparent; border: 0; }
+[data-workbench-engine="parser-lab"] .tabs dd.active a { border-bottom: 2px solid currentColor; }
+
+[data-workbench-engine="camera-lab"] .description { font-size: .83rem; padding: .55rem .75rem; }
+[data-workbench-engine="camera-lab"] #projectionMode { gap: .45rem; }
+[data-workbench-engine="events"] .container > .row:has(#time, #speed) { margin-top: 8px !important; }
+[data-workbench-engine="events"] #time-button { color: #333; }
+[data-workbench-engine="git"] .terminal-window-holder .toolbar { box-shadow: none; border-radius: 4px 4px 0 0; }
+[data-workbench-engine="notebook-lab"] :is(.jp-NotebookPanel-toolbar, .jp-FileBrowser-toolbar) { box-shadow: none; }

@@ -141,7 +141,8 @@ const checks = {
       () => window.__netsim.get().st.scenario.id !== "gs-first-ping",
     );
     const download = p.waitForEvent("download");
-    await f.getByTestId("btn-save").click();
+    await f.locator(".av-native-more summary").click();
+    await f.locator('[data-workbench-action="btn-save"]').click();
     const file = await (await download).path();
     const session = JSON.parse(await readFile(file, "utf8"));
     assert.equal(session.format, "netsim-session");
@@ -175,28 +176,36 @@ const checks = {
     await p.getByText("保存最近的查询计划").waitFor();
     await tutor(p, f, "database");
     await p.getByText("保存最近的查询计划").click();
+    const workbench = p.url();
     await p.getByRole("link", { name: "查看记录与诊断" }).click();
-    await p.waitForURL(/runId=/);
-    await p.getByText("保存的输入与轨迹").click();
-    await p
+    const evidence = p.frameLocator(".workbench-panel iframe");
+    await evidence.getByText("保存的输入与轨迹").click();
+    await evidence
       .locator("#run-results td")
       .filter({ hasText: /Seq Scan/ })
       .first()
       .waitFor();
+    assert.equal(p.url(), workbench);
     return "PostgreSQL 返回 2400，执行 EXPLAIN 后保存并回读真实执行计划";
   },
 };
 const probes = {
   circuits: ["#Input", "", ""],
-  database: [".classroom-repl header button", "重开会话", "Restart session"],
+  database: ['[data-testid="reset-repl"]', "重开会话", "Restart session"],
   git: ["html", "zh", "en"],
   events: ["#modal-help h4", "快捷键", "Keyboard shortcuts"],
   structures: ["header h1", "数据结构可视化", "Data Structure Visualizations"],
   systems: ["#runBtn", "运行调度", "Run Simulation"],
   networks: ["[data-testid=labs]", "实验课程", "Labs"],
 };
+async function languagePicker(page) {
+  const picker = page.getByLabel("Language / 语言");
+  if (!(await picker.isVisible())) await page.locator("[data-workbench-active] [data-room-settings]").click();
+  return picker;
+}
 async function language(page, frame, name, lang) {
-  await page.getByLabel("Language / 语言").selectOption(lang);
+  await (await languagePicker(page)).selectOption(lang);
+  await page.keyboard.press("Escape");
   const [selector, zh, en] = probes[name];
   if (name === "circuits") {
     await frame.waitForFunction(
@@ -295,7 +304,9 @@ async function checkCourseLanguages() {
     const courses = new Map();
     for (const name of ["programming","learning","compiler","graphics",...Object.keys(checks)]) {
       await page.goto(origin + "/experiments/room/" + name);
-      await page.getByLabel("Language / 语言").selectOption("en");
+      await (await languagePicker(page)).selectOption("en");
+      await page.keyboard.press("Escape");
+      await page.locator("[data-workspace-switch]").click();
       for (const item of await page
         .locator("a[data-task]")
         .evaluateAll((links) => links.map((a) => [a.dataset.task, a.href])))
@@ -304,7 +315,7 @@ async function checkCourseLanguages() {
     assert.equal(courses.size, 41);
     for (const [id, href] of courses) {
       await page.goto(href);
-      const picker = page.getByLabel("Language / 语言");
+      const picker = await languagePicker(page);
       await page.waitForFunction(
         () =>
           document.querySelector("#knowledge-lab")?.lang === "en" &&
@@ -370,11 +381,7 @@ try {
       const reader = await page.request.get(new URL(topic, origin).href);
       assert.ok(
         reader.ok() &&
-          (await reader.text()).includes(
-            'href="/experiments/room/' +
-              name +
-              (name === "database" ? "/" : '?mode=explore"'),
-          ),
+          new RegExp('href="/experiments/room/' + name + '[/\\?]').test(await reader.text()),
         "阅读页应有对应实验入口",
       );
       let frame = page.mainFrame();
@@ -397,18 +404,20 @@ try {
       if (name === "database") {
         await page.goto(origin + "/experiments/room/database?mode=explore");
         await page.locator(".cm-content").waitFor();
+        await page.locator(".db-more summary").click();
         await page.getByText("重开会话").click();
         await page.locator(".cm-content").waitFor();
       }
-      await page.getByLabel("Language / 语言").selectOption("en");
+      await (await languagePicker(page)).selectOption("en");
+      await page.keyboard.press("Escape");
       await page.reload();
-      assert.equal(await page.getByLabel("Language / 语言").inputValue(), "en");
+      assert.equal(await (await languagePicker(page)).inputValue(), "en");
       await page.goto(
         origin +
           "/experiments/room/" +
           (name === "systems" ? "events" : "systems"),
       );
-      assert.equal(await page.getByLabel("Language / 语言").inputValue(), "en");
+      assert.equal(await (await languagePicker(page)).inputValue(), "en");
       assert.deepEqual(runtimeErrors, []);
       assert.deepEqual([...missingAssets], []);
       console.log(

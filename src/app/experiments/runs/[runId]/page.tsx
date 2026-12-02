@@ -9,7 +9,7 @@ export default async function Replay({
   searchParams,
 }: {
   params: Promise<{ runId: string }>;
-  searchParams: Promise<{ view?: string; step?: string }>;
+  searchParams: Promise<{ view?: string; step?: string; roomBody?: string }>;
 }) {
   const { runId } = await params;
   const run = await getExperimentRun(runId);
@@ -19,6 +19,7 @@ export default async function Replay({
   const q = await searchParams;
   const topic = run?.topicId ?? external?.topicId;
   const query = new URLSearchParams({ runId });
+  if (q.roomBody === "1") query.set("roomBody", "1");
   if (
     topic &&
     labDirectory.some(

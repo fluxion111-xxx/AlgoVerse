@@ -15,6 +15,13 @@ export interface ClassroomDatabase {
     query(sql: string): Promise<unknown>;
 }
 export interface ReplProps {
+    initialQuery?: string;
+    registerRun?: (run: ((sql: string) => Promise<void>) | null) => void;
+    assistantExec?: (sql: string) => Promise<unknown>;
+    onDraft?: (sql: string) => void;
+    onResponse?: (response: {query: string; time: number; error?: string; results?: {fields: {name: string}[]; rows: unknown[][]}[]}) => void;
+    busy?: boolean;
+    loadedExample?: {sql: string; key: string};
     language?: "zh"|"en";
     pg?: PGliteInterface | ClassroomDatabase;
     border?: boolean;

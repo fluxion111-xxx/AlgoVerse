@@ -1,8 +1,8 @@
 export type RoomObservation = { room: string; fields: Record<string, string> };
 const allowed: Record<string, string> = {
-  programming: "status notebook cellCount lastOutput",
-  circuits: "circuit components signals wires message",
-  database: "draft lastSql columns rows returnedRows error plan state",
+  programming: "status notebook cellCount lastOutput lesson input step line globals frames",
+  circuits: "circuit components signals wires message controls revision runId outputs",
+  database: "draft lastSql columns rows returnedRows error plan state algorithm tree array inputs commands animation controls revision runId affectedRows",
   learning:
     "epoch lossTrain lossTest learningRate activation problem regularization layers batchSize noise trainingShare settings",
   graphics: "status angle camera projection viewport draws",
@@ -11,7 +11,7 @@ const allowed: Record<string, string> = {
   compiler: "code status tokens syntax options",
   structures: "algorithm tree array inputs commands animation",
   systems: "algorithm processes quantum lastRun error stats averages playback",
-  networks: "scenario checks time mode nodes links queued error selectedPacket",
+  networks: "scenario checks time mode nodes links queued error selectedPacket controls revision runId probes counters wireLosses",
 };
 export function isRoomObservation(
   value: unknown,

@@ -8,11 +8,8 @@ const browser = await chromium.launch({
 });
 
 async function openPractice(page, room, task) {
-  await page.goto(`${origin}/experiments/room/${room}/${task}`);
-  const link = page.getByRole("link", { name: "自由练习", exact: true });
-  await link.click();
-  await page.waitForURL((url) => url.pathname.endsWith(`/${room}/${task}`) &&
-    url.searchParams.get("mode") === "explore" && Boolean(url.searchParams.get("topic")));
+  const path = room === "programming" ? `${room}?mode=notebook` : `${room}/${task}`;
+  await page.goto(`${origin}/experiments/room/${path}`);
   const reading = await page.getByRole("link", { name: "相关知识点" }).getAttribute("href");
   assert.match(reading, /^\/knowledge\//);
   const iframe = page.locator(".room-surface iframe");
@@ -76,12 +73,18 @@ const checks = {
     assert.equal(Math.round(Number(result.observation.fields.angle)), 75);
     assert.equal(result.observation.fields.draws, "5");
     assert.notDeepEqual(await canvas.screenshot(), initialImage);
+    await page.locator("[data-room-settings]").click();
     await page.getByRole("combobox", { name: "Language / 语言" }).selectOption("en");
+    await page.keyboard.press("Escape");
     await frame.getByRole("slider", { name: "Camera angle" }).focus();
     await page.keyboard.press("ArrowRight");
     assert.equal(Math.round(Number((await action(page)).fields.angle)), 76);
+    await page.locator("[data-workbench-active] [data-workspace-switch]").click();
+    await page.getByRole("link", { name: "Free practice" }).click();
+    await page.waitForURL("**?mode=explore");
+    await page.locator("[data-workbench-active] [data-workspace-switch]").click();
     await page.getByRole("link", { name: "Back to course task" }).click();
-    await page.locator('[data-course-task="camera-projection"]').waitFor();
+    await page.locator('[data-lesson="camera-projection"]').waitFor();
     console.log("PASS graphics: actual WebGL2 redraw, camera telemetry, language and course-task return");
   },
   async learning(page) {

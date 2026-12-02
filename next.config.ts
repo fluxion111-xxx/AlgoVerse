@@ -25,6 +25,14 @@ const nextConfig = (phase: string): NextConfig => ({
     return [
       { source: "/professional/:path*", headers: headersFor(isolated) },
       {
+        source: "/professional/execution-lab/:path*",
+        headers: headersFor(isolated.replace("'unsafe-inline' blob:", "'unsafe-inline' 'unsafe-eval' blob:")),
+      },
+      {
+        source: "/professional/parser-lab/:path*",
+        headers: headersFor(isolated.replace("'unsafe-inline' blob:", "'unsafe-inline' 'unsafe-eval' blob:")),
+      },
+      {
         source: "/professional/notebook-lab/:path*",
         headers: headersFor(notebookPolicy),
       },

@@ -13,6 +13,33 @@ export function createExecution(Interpreter, source) {
   let operations = 0;
   let deepest = 0;
   let finished = false;
+  const scopeIds = new WeakMap();
+  let nextScope = 1;
+  function scopeId(scope) {
+    if (!scopeIds.has(scope)) scopeIds.set(scope, nextScope++);
+    return scopeIds.get(scope);
+  }
+  function values(scope) {
+    return Object.fromEntries(Object.entries(scope.object.properties).filter(([name, value]) =>
+      name !== "arguments" && (Number.isFinite(value) || typeof value === "boolean")));
+  }
+  function frame() {
+    const stack = vm.getStateStack();
+    const current = stack.at(-1);
+    const active = new Set(stack.map((entry) => entry.scope));
+    for (const scope of [...active]) {
+      for (let parent = scope?.parentScope; parent; parent = parent.parentScope) active.add(parent);
+    }
+    active.delete(globalScope);
+    active.delete(undefined);
+    return {
+      line: current?.node?.loc?.start?.line,
+      globals: values(globalScope),
+      scopes: [...active].map((scope) => ({ id: scopeId(scope),
+        parent: scope.parentScope && scope.parentScope !== globalScope ? scopeId(scope.parentScope) : null,
+        selected: scope === current?.scope, values: values(scope) })),
+    };
+  }
 
   function bindings(scope) {
     const parts = [];
@@ -55,5 +82,5 @@ export function createExecution(Interpreter, source) {
     return { parameters: { source }, metrics: { "结果 result": typeof answer === "number" || typeof answer === "boolean" ? String(answer) : "未赋值",
       "解释器步数": operations, "最深调用层": deepest }, steps, columns: ["下一行", "调用层", "可见变量", "源码"], runtimeVersion: "JS-Interpreter 6.0.2" };
   }
-  return { advance, trial, steps, get finished() { return finished; } };
+  return { advance, trial, steps, frame, get finished() { return finished; } };
 }

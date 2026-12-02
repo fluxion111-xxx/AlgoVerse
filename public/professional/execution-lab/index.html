@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python Tutor · C</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #visualizer span:has(> #ytLinkInVisualizer) { display: none; }
+    @media (min-width: 860px) {
+      #visualizer > .ExecutionVisualizer > table > tbody {
+        display: grid;
+        grid-template-columns: minmax(330px, 0.84fr) minmax(0, 1.16fr);
+        gap: 1.25rem;
+      }
+      #visualizer > .ExecutionVisualizer > table > tbody > tr { display: block; min-width: 0; }
+      #visualizer #dataViz { margin-top: 0 !important; }
+    }
+  </style>
+  <script>window.gtag = () => {};</script>
+  <script src="improved-visualize.js" defer></script>
+  <script src="fold.js" defer></script>
+  <script src="annotation.js" defer></script>
+  <script src="/professional/bridge.js" defer></script>
+  <script src="classroom.js" defer></script>
+</head>
+<body>
+  <header>
+    <label><span data-copy="lesson">实验</span>
+      <select id="lesson"><option value="recursion" data-copy="recursion">递归调用</option><option value="loop" data-copy="loop">循环累加</option><option value="memory" data-copy="memory">栈与指针</option><option value="closure" data-copy="closure">闭包读写</option></select>
+    </label>
+    <label><span data-copy="input">输入</span>
+      <select id="input"><option>3</option><option>5</option></select>
+    </label>
+    <p id="status" role="status"></p>
+  </header>
+  <main id="visualizer"></main>
+</body>
+</html>

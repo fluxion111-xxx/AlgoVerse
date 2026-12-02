@@ -60,7 +60,7 @@ await checkBatches(labDirectory, async (l) => {
   assert.equal(r.status, 200, l.id);
   assert.ok(
     (await r.text()).includes(
-      'class="lab-title">' + l.title.replaceAll("&", "&amp;").replaceAll("<", "&lt;") + "</h1>",
+      `data-lesson="${l.id}"`,
     ),
     l.id,
   );

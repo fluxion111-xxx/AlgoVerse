@@ -1,4 +1,6 @@
 import { isRoomObservation, type RoomObservation } from "./roomObservation";
+import { parseLiveRoomCommand, type LiveRoomCommand } from "./liveRoom";
+import type { GuideTarget, NativeGuideSample } from "./onboarding";
 
 export type NativeRoomCommand =
   | { kind: "camera-angle"; degrees: number }
@@ -13,13 +15,13 @@ const commandRoom: Record<NativeRoomCommand["kind"], string> = {
   "training-step": "learning",
 };
 
-function request(target: Window, message: object, accept: (value: unknown) => RoomObservation | undefined) {
-  return new Promise<RoomObservation>((resolve, reject) => {
+function request<T>(target: Window, message: object, accept: (value: unknown) => T | undefined, timeoutMs = "revision" in message ? 13000 : 3500) {
+  return new Promise<T>((resolve, reject) => {
     const channel = new MessageChannel();
     const timeout = setTimeout(() => {
       channel.port1.close();
       reject(new Error("Experiment environment did not respond"));
-    }, 3500);
+    }, timeoutMs);
     channel.port1.onmessage = ({ data }) => {
       clearTimeout(timeout);
       channel.port1.close();
@@ -28,6 +30,35 @@ function request(target: Window, message: object, accept: (value: unknown) => Ro
       else reject(new Error("Experiment environment rejected the request"));
     };
     target.postMessage({ ...message, channel: "algoverse-room/1" }, "*", [channel.port2]);
+  });
+}
+
+export function readNativeGuide(target: Window, room: NativeGuideSample["room"], step: GuideTarget) {
+  return request<NativeGuideSample>(target, { op: "guide", target: step }, (value) => {
+    const sample = value as NativeGuideSample | null;
+    if (!sample || typeof sample !== "object" || sample.room !== room || typeof sample.ready !== "boolean") return;
+    if (sample.room === "circuits" && (!Array.isArray(sample.inputs) || !Array.isArray(sample.outputs))) return;
+    if (sample.room === "networks" && !Array.isArray(sample.nodes)) return;
+    return sample;
+  }, 850);
+}
+
+export function clearNativeGuide(target: Window) {
+  target.postMessage({ channel: "algoverse-room/1", op: "guide-clear" }, "*");
+}
+
+export function runNativeGuide(target: Window, room: NativeGuideSample["room"], step: GuideTarget, revision: string) {
+  return request(target, { op: "guide-run", target: step, revision }, (value) => {
+    const response = value as { accepted?: unknown; observation?: unknown } | null;
+    return response?.accepted === true && isRoomObservation(response.observation, room) ? response.observation : undefined;
+  });
+}
+
+export function runLiveRoom(target: Window, room: string, command: LiveRoomCommand, revision: string) {
+  if (!parseLiveRoomCommand(room, command)) return Promise.reject(Error("Unsupported experiment action"));
+  return request(target, { op: "run", command, revision }, (value) => {
+    const response = value as { accepted?: unknown; observation?: unknown } | null;
+    return response?.accepted === true && isRoomObservation(response.observation, room) ? response.observation : undefined;
   });
 }
 

@@ -1,7 +1,19 @@
 // The embedding site requests observations or a bounded, room-specific operation.
 (() => {
   const path = location.pathname.split("/")[2];
-  const room = { "camera-lab": "graphics", "training-lab": "learning", "notebook-lab": "programming" }[path] ?? path;
+  const params = new URLSearchParams(location.search);
+  if (params.has("avlang")) {
+    document.documentElement.dataset.workbenchEngine = path;
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "/professional/workbench-ui.css";
+    document.head.append(stylesheet);
+    const controls = document.createElement("script");
+    controls.src = "/professional/workbench-ui.js";
+    document.head.append(controls);
+  }
+  const treeForDatabase = path === "structures" && params.get("avroom") === "database" && params.get("algorithm") === "Tree.BPlusTree";
+  const room = treeForDatabase ? "database" : ({ "camera-lab": "graphics", "training-lab": "learning", "notebook-lab": "programming", "execution-lab": "programming", "parser-lab": "compiler" }[path] ?? path);
   const host = new URL(location.href).origin;
   const id = (key) => document.getElementById(key);
   const text = (selector) =>
@@ -9,6 +21,81 @@
   const value = (key) => id(key)?.value;
   const shown = (element) => !!element?.getClientRects().length;
   const latestErrors = [];
+  let liveRunId;
+  let liveRunRevision;
+  let liveBusy = false;
+  function stamp(value) {
+    const source = JSON.stringify(value);
+    let hash = 2166136261;
+    for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
+    return (hash >>> 0).toString(16);
+  }
+  const scopeIds = new WeakMap();
+  function circuitConfig(scope) {
+    if (!scopeIds.has(scope)) scopeIds.set(scope, crypto.randomUUID());
+    const inputs = (scope.Input ?? []).map((node, index) => ({ index, label: node.label, value: node.state, bits: node.bitWidth }));
+    const nodes = scope.allNodes ?? [];
+    const indices = new Map(nodes.map((node, index) => [node, index]));
+    const topology = nodes.map((node) => [node.parent?.objectType, node.bitWidth, node.connections?.map((other) => indices.get(other))]);
+    return { controls: inputs.slice(0, 40), revision: stamp([scopeIds.get(scope), inputs, topology, (scope.Output ?? []).map((pin) => pin.state)]) };
+  }
+  function networkConfig(st) {
+    const nodes = Object.values(st.nodes).map((node) => ({ id: node.id, name: node.name, type: node.type, interfaces: node.ifaces?.map((i) => [i.ip, i.up, i.linkId]) }));
+    const links = Object.values(st.links).map((link) => ({ id: link.id, ends: [link.a, link.b], delayMs: link.delayUs / 1000, lossPercent: link.lossPct, bandwidthBps: link.bandwidthBps }));
+    return { controls: { nodes: nodes.slice(0, 16), links: links.slice(0, 16) }, revision: stamp([st.seed, st.scenario?.id, st.seq, st.time, st.mode, nodes, links]) };
+  }
+  function latestPing(node) {
+    const lines = node.terminal;
+    if (!lines?.length) return null;
+    const header = lines.findLastIndex((line) => /^--- [\d.]+ ping statistics ---$/.test(line));
+    // A new probe may already be running. Do not reuse the previous probe's result.
+    if (header < 0 || lines.findLastIndex((line) => line.startsWith("PING ")) > header) return null;
+    const packets = /^(\d+) packets transmitted, (\d+) received, (?:\+\d+ errors, )?(\d+)% packet loss$/.exec(lines[header + 1]);
+    if (!packets) return null;
+    const rtt = /^rtt min\/avg\/max = ([\d.]+)\/([\d.]+)\/([\d.]+) ms$/.exec(lines[header + 2]);
+    return { node: node.id, target: lines[header].split(" ")[1], sent: Number(packets[1]), received: Number(packets[2]),
+      lossPercent: Number(packets[3]), averageRttMs: rtt ? Number(rtt[2]) : null };
+  }
+  const circuitLesson = params.get("activity");
+  if (room === "circuits" && ["digital-full-adder", "digital-mux", "digital-demorgan"].includes(circuitLesson)) {
+    const deadline = Date.now() + 12000;
+    const loadProject = setInterval(async () => {
+      if (Date.now() >= deadline) clearInterval(loadProject);
+      if (!window.importCanonical || !window.globalScope || !id("simulationArea")) return;
+      clearInterval(loadProject);
+      try {
+        const file = await fetch(`course/${circuitLesson}.json`, { credentials: "omit" });
+        if (!file.ok) throw new Error("CircuitVerse course project is unavailable");
+        const result = await window.importCanonical(await file.json());
+        if (!result.success) throw new Error("CircuitVerse course project failed validation");
+        document.body.dataset.courseProject = circuitLesson;
+      } catch (error) {
+        const message = document.createElement("p");
+        message.setAttribute("role", "alert");
+        message.textContent = "课程工程加载失败 / Could not load the course circuit.";
+        document.body.prepend(message);
+        console.error(error);
+      }
+    }, 80);
+  }
+  const networkLesson = params.get("activity");
+  if (room === "networks" && ["gs-first-ping", "tcp-congestion", "ospf-reroute"].includes(networkLesson)) {
+    const deadline = Date.now() + 10000;
+    const openLesson = setInterval(() => {
+      if (Date.now() >= deadline) clearInterval(openLesson);
+      const simulator = window.__netsim?.get();
+      if (!simulator?.st || !window.__labs) return;
+      clearInterval(openLesson);
+      simulator.loadScenario(window.__labs.build(networkLesson));
+      if (networkLesson === "gs-first-ping") {
+        const collapse = setInterval(() => {
+          const current = window.__netsim?.get();
+          if (current?.st?.scenario?.id === networkLesson) { current.setLabOpen(false); clearInterval(collapse); }
+          else if (Date.now() >= deadline) clearInterval(collapse);
+        }, 50);
+      }
+    }, 50);
+  }
   window.addEventListener("error", (e) => {
     if (e.message) {
       latestErrors.push(e.message.slice(0, 300));
@@ -16,8 +103,9 @@
     }
   });
   const readers = {
+    compiler() { return window.avParserState?.() ?? { status: "loading" }; },
     programming() {
-      return window.avNotebookState?.() ?? { status: "loading" };
+      return window.avExecutionState?.() ?? window.avNotebookState?.() ?? { status: "loading" };
     },
     circuits() {
       const scope = window.globalScope;
@@ -26,7 +114,11 @@
         ([key, items]) =>
           /^[A-Z]/.test(key) && Array.isArray(items) && items.length,
       );
+      const config = circuitConfig(scope);
       return {
+        ...config,
+        runId: config.revision === liveRunRevision ? liveRunId : undefined,
+        outputs: (scope.Output ?? []).slice(0, 32).map((item) => ({ label: item.label, value: item.state })),
         circuit: scope.name,
         components: elements.map(([k, v]) => [k, v.length]),
         signals: elements
@@ -113,7 +205,13 @@
       if (!a) return { algorithm: value("algorithmSelector") };
       const nodes = [];
       const visit = (n) => {
-        if (!n || nodes.length >= 40 || n.data == null) return;
+        if (!n || nodes.length >= 40) return;
+        if (Array.isArray(n.keys) && Array.isArray(n.children)) {
+          nodes.push(n.keys.slice(0, n.numKeys));
+          n.children.slice(0, n.numKeys + 1).forEach(visit);
+          return;
+        }
+        if (n.data == null) return;
         nodes.push([n.data, n.left?.data, n.right?.data]);
         visit(n.left);
         visit(n.right);
@@ -161,12 +259,19 @@
       const s = window.__netsim?.get();
       if (!s?.st) return {};
       const st = s.st;
+      const config = networkConfig(st);
+      const nodes = Object.values(st.nodes);
       return {
+        ...config,
+        runId: config.revision === liveRunRevision ? liveRunId : undefined,
+        probes: nodes.filter((node) => node.type === "host").map(latestPing).filter(Boolean).slice(0, 12),
+        counters: Object.values(st.links).slice(0, 16).map((link) => ({ id: link.id, ...link.stats })),
+        wireLosses: st.log.filter(({ text }) => /^link \d+: frame \d+ lost on the wire$/.test(text)).slice(-8),
         scenario: st.scenario?.id,
         checks: st.scenario?.results,
         time: st.time,
         mode: st.mode,
-        nodes: Object.values(st.nodes)
+        nodes: nodes
           .slice(0, 16)
           .map((n) => ({
             name: n.name,
@@ -183,6 +288,70 @@
       };
     },
   };
+  async function waitForEngine(ready) {
+    const deadline = performance.now() + 4500;
+    while (performance.now() < deadline) {
+      const value = ready();
+      if (value) return value;
+      await new Promise((next) => setTimeout(next, 35));
+    }
+    throw Error("Engine did not confirm the operation");
+  }
+  function runCircuit(command, revision) {
+    const scope = window.globalScope;
+    if (!scope || !window.avCircuitRun || circuitConfig(scope).revision !== revision || !Array.isArray(command.inputs) || command.inputs.length > 16) return false;
+    const before = new Map();
+    for (const { index, value } of command.inputs) {
+      const pin = Number.isInteger(index) && index >= 0 && index < 40 && scope.Input?.[index];
+      if (!pin || before.has(pin) || !Number.isSafeInteger(value) || value < 0 || value >= 2 ** Math.min(pin.bitWidth, 32)) return false;
+      before.set(pin, pin.state);
+    }
+    command.inputs.forEach(({ index, value }) => { scope.Input[index].state = value; });
+    if (window.avCircuitRun()) return true;
+    for (const [pin, value] of before) pin.state = value;
+    return false;
+  }
+  async function runNetwork(command, revision) {
+    const get = window.__netsim?.get;
+    const st = get?.().st;
+    const link = st?.links[command.linkId];
+    if (!link || st.mode !== "paused" || networkConfig(st).revision !== revision ||
+      !Number.isSafeInteger(command.linkId) || !Number.isFinite(command.delayMs) || command.delayMs < 0 || command.delayMs > 2000 ||
+      !Number.isFinite(command.lossPercent) || command.lossPercent < 0 || command.lossPercent > 100) return false;
+    let probe, probePid;
+    if (command.probe) {
+      const { from, to } = command.probe;
+      const source = st.nodes[from], target = st.nodes[to];
+      const ip = target?.ifaces?.find((iface) => iface.up && Number.isInteger(iface.ip) && iface.ip > 0)?.ip;
+      if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from === to || source?.type !== "host" || target?.type !== "host" || ip === undefined) return false;
+      if (Object.values(source.procs).some((process) => process.kind === "ping")) return false;
+      const address = [24, 16, 8, 0].map((offset) => (ip >>> offset) & 255).join(".");
+      probe = { type: "runCmd", node: from, line: `ping -c 2 ${address}` };
+      probePid = source.nextPid;
+    } else if (!st.queued) return false;
+    const delayUs = Math.round(command.delayMs * 1000);
+    get().send({ type: "setLink", id: command.linkId, props: { delayUs, lossPct: command.lossPercent } });
+    await waitForEngine(() => {
+      const current = get().st.links[command.linkId];
+      return current?.delayUs === delayUs && current.lossPct === command.lossPercent;
+    });
+    if (probe) get().send(probe);
+    const before = get().st;
+    get().send({ type: "turbo" });
+    try {
+      await waitForEngine(() => {
+        const current = get().st;
+        if (current === before || current.mode !== "paused" || (current.time === before.time && current.seq === before.seq)) return false;
+        if (!probe) return true;
+        const source = current.nodes[probe.node];
+        return source?.nextPid > probePid && !source.procs[probePid];
+      });
+    } catch (error) {
+      get().send({ type: "pause" });
+      throw error;
+    }
+    return true;
+  }
   function execute(command) {
     if (room === "graphics" && command?.kind === "camera-angle" &&
         Number.isInteger(command.degrees) && Math.abs(command.degrees) <= 360 &&
@@ -204,7 +373,7 @@
     return true;
   }
   function capture() {
-    const values = readers[room]?.() || {};
+    const values = readers[treeForDatabase ? "structures" : room]?.() || {};
     if (latestErrors.length) values.runtimeErrors = latestErrors;
     // Keep the combined observation within the host limit, even for large scenes.
     // A clipped field explicitly identifies the omitted tail in both languages.
@@ -230,6 +399,39 @@
     )
       return;
     const m = event.data;
+    if (m.op === "guide-clear") { window.avGuideClear?.(); return; }
+    if (m.op === "guide" && event.ports.length === 1) {
+      const port = event.ports[0];
+      try { port.postMessage(window.avGuideRead?.(room, m.target, latestPing) ?? null); }
+      catch { port.postMessage(null); }
+      finally { port.close(); }
+      return;
+    }
+    if ((m.op === "run" || m.op === "guide-run") && event.ports.length === 1) {
+      const port = event.ports[0];
+      if (liveBusy) { port.postMessage({ accepted: false }); port.close(); return; }
+      liveBusy = true;
+      void (async () => {
+        try {
+          const accepted = m.op === "guide-run" ? readers[room]?.().revision === m.revision && Boolean(m.revision) &&
+            (room === "circuits" ? window.avGuideCircuitAct?.(m.target) : room === "networks" && await window.avGuideNetworkAct?.(m.target, latestPing, waitForEngine))
+            : room === "circuits" && m.command?.kind === "circuit-run"
+            ? runCircuit(m.command, m.revision)
+            : room === "networks" && m.command?.kind === "network-run" && await runNetwork(m.command, m.revision);
+          if (accepted) {
+            liveRunId = crypto.randomUUID();
+            liveRunRevision = readers[room]().revision;
+          }
+          port.postMessage({ accepted, observation: { room, fields: capture() } });
+        } catch {
+          port.postMessage({ accepted: false });
+        } finally {
+          liveBusy = false;
+          port.close();
+        }
+      })();
+      return;
+    }
     if (["snapshot", "control"].includes(m.op) && event.ports.length === 1) {
       const port = event.ports[0];
       try {

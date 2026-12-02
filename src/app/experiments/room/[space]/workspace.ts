@@ -1,0 +1,79 @@
+import { cookies } from "next/headers";
+import { labDirectory } from "@/lib/experimentCatalog";
+import { getLabSpace } from "@/lib/labSpaces";
+import { getKnowledgeTopic } from "@/lib/knowledge";
+import { courseTopicHref } from "@/lib/learningCatalog";
+import { environments, nativeLessons } from "../../professional";
+import { getStudioTask } from "@/lib/labTasks";
+import { currentLocalUser, localIdentityEnabled } from "@/lib/auth/local";
+import { isLiveRoom } from "@/lib/experiments/liveRoom";
+import { roomHref } from "../../roomHref";
+import type { CourseTaskSearch } from "./CourseTask";
+import type { RoomShellProps } from "./RoomShell";
+
+export type WorkspaceSearch = CourseTaskSearch & { mode?: string; roomBody?: string; guide?: string };
+
+export async function getRoomWorkspace({
+  space,
+  task,
+  query,
+}: {
+  space: string;
+  task?: string;
+  query: WorkspaceSearch;
+}) {
+  const room = getLabSpace(space);
+  const environment = environments[space];
+  if (!room || !environment) return;
+  const tasks = labDirectory.filter((lab) => lab.space === space);
+  const hasNativeEnvironment = Boolean(environment.path || space === "database");
+  const selected = tasks.find(
+    (lab) => lab.id === (task ?? environment.defaultTask ?? tasks[0]?.id),
+  );
+  if (!selected) return;
+  if (query.topic !== undefined && !selected.topics.some(({ topic }) => topic.id === query.topic)) return;
+  const lesson = nativeLessons[selected.id];
+  const professionalRoom = isLiveRoom(space);
+  const legacy = (!professionalRoom && query.mode === "legacy") || Boolean(query.runId || query.sessionId || query.proposal || query.research);
+  const notebook = space === "programming" && !task && query.mode === "notebook" && !legacy;
+  const free = notebook || (query.mode === "explore" && !task && hasNativeEnvironment && !legacy);
+  const freePath = notebook ? "notebook-lab/lab/index.html?path=recursion.ipynb" : environment.path;
+  const native = !legacy && (free || !!lesson || professionalRoom);
+  const context = free ? undefined : selected;
+  const entry =
+    context?.topics.find((e) => e.topic.id === query.topic) ??
+    context?.topics[0] ??
+    getKnowledgeTopic(environment.topic);
+  const taskHref = roomHref(space, selected.id, context ? entry?.topic.id : undefined);
+  const bPlusTree = !legacy && !free && space === "database" && selected.id === "b-plus-tree";
+  const showTree = bPlusTree && query.mode === "tree";
+  const treeHref = bPlusTree ? showTree ? taskHref : `${taskHref}${taskHref.includes("?") ? "&" : "?"}mode=tree` : undefined;
+  const legacyHref = `${taskHref}${taskHref.includes("?") ? "&" : "?"}mode=legacy`;
+  const guide = context && getStudioTask(context.id);
+  const initialLanguage =
+    (await cookies()).get("av-room-language")?.value === "en" ? "en" : "zh";
+  const descriptor: RoomShellProps = {
+    room: space,
+    name: room.name,
+    kind: legacy ? "archive" : showTree ? "tree" : notebook ? "notebook" : free ? "free" : "course",
+    selectedTask: context?.id,
+    task: legacy ? selected.id : undefined,
+    topic: entry?.topic.id,
+    path: native ? showTree ? "structures/index.html?algorithm=Tree.BPlusTree" : free || !lesson ? freePath : lesson.path : undefined,
+    nativeName: notebook ? "JupyterLite · Python" : (!free && lesson?.title) || environment.name,
+    native,
+    openGuideOnMount: query.guide === "1",
+    sql: !free ? lesson?.sql : undefined,
+    databaseOwner: space === "database" && !legacy && localIdentityEnabled() ? (await currentLocalUser().catch(() => null))?.id : undefined,
+    databaseSupplement: treeHref ? { href: treeHref, tree: !showTree } : undefined,
+    lesson: context && { id: context.id, title: context.title, description: context.description, steps: lesson?.steps ?? guide?.steps,
+      limited: professionalRoom && (!lesson || context.id === "transaction-concurrency") },
+    exploreHref: hasNativeEnvironment ? roomHref(space) + "?mode=explore" : undefined,
+    guidedHref: free || legacy ? taskHref : undefined,
+    legacyHref: !legacy && !native ? legacyHref : undefined,
+    reading: !legacy && entry ? courseTopicHref(entry) : undefined,
+    initialLanguage,
+    tasks: tasks.map((t) => ({ id: t.id, title: t.title, href: t.route })),
+  };
+  return { descriptor, task: selected.id, legacy };
+}

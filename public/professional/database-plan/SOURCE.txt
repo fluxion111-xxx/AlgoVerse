@@ -1,0 +1,12 @@
+Dalibo PostgreSQL Explain Visualizer 2 (PEV2) v1.25.0
+https://github.com/dalibo/pev2/releases/tag/v1.25.0
+Original standalone release: https://github.com/dalibo/pev2/releases/download/v1.25.0/pev2.html
+Original SHA-256: a9c992a85aa111b4442ece08b1f1abcd92f5a651cb41fc9510a74ad4b3bba99f
+PostgreSQL License (see LICENSE). Original compiled Plan component and embedded assets preserved.
+AlgoVerse replaces the standalone app navigation with a plan-only parent message adapter. The iframe blocks external requests and uses a neutral theme.
+View preferences use frame-local memory to keep storage access disabled in the sandbox.
+
+Database workbench components
+- React Data Grid v7.0.0-beta.64, MIT. https://github.com/Comcast/react-data-grid (see REACT-DATA-GRID-LICENSE)
+- PGlite REPL v0.5.1, Apache-2.0. https://github.com/electric-sql/pglite (see src/components/experiments/vendor/pglite-repl/LICENSE in the AlgoVerse source tree).
+The integration sets the dark theme and localizes the plan tabs and timing labels. Execution operator names remain the original PostgreSQL names.
