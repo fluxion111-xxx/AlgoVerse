@@ -48,7 +48,7 @@ export function LabMasthead() {
       <div className="lab-index-popover" id="lab-profile" popover="auto" ref={profile} onKeyDown={dismissOnEscape}>
         <p>访客模式</p>
         <ul>
-          <li><Link href="/knowledge/study" onClick={() => profile.current?.hidePopover()}>学习路径</Link></li>
+          <li><Link href="/knowledge" onClick={() => profile.current?.hidePopover()}>学习路径</Link></li>
           <li>
             <button type="button" onClick={() => {
               profile.current?.hidePopover();

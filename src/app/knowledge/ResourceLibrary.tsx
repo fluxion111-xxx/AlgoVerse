@@ -9,6 +9,7 @@ import { useSearchParams } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { NavigationLink } from "@/components/NavigationLink";
 import { courseMaterialsHref, courseStudyHref } from "@/lib/courseRoutes";
+import { learningRecordsHref } from "@/lib/learningRecords";
 import { kindLabels, knowledgeHref, languageLabel, type Catalog, type ResourceDetail, type ResourceFilters, type ResourceSummary } from "./resources";
 
 const ResourceReader = dynamic(() => import("./ResourceReader"), {
@@ -84,7 +85,7 @@ export function ResourceLibrary() {
       <div className="knowledge-frame knowledge-cover-copy">
         <h1 id="knowledge-title">知识中心</h1>
         <p>找教材、读原文、看出处。</p>
-        <nav className="av-reading" aria-label="学习入口"><a href="#resource-results">按课程学习 →</a><Link href="/knowledge/study#study-progress">学习记录</Link></nav>
+        <nav className="av-reading" aria-label="学习入口"><a href="#resource-results">按课程学习 →</a><Link href={learningRecordsHref}>学习记录</Link></nav>
         {catalog && <p className="knowledge-inventory"><strong>{catalog.course_total}</strong> 门课程 <span aria-hidden="true">/</span> <strong>{catalog.textbook_total}</strong> 套教材</p>}
       </div>
       <a className="knowledge-photo-credit" href="https://www.pexels.com/photo/disassembled-hard-drive-components-on-black-background-37454689/"
@@ -94,7 +95,7 @@ export function ResourceLibrary() {
       <Form key={q} action="/knowledge#resource-results" className="knowledge-search" role="search">
         <div className="knowledge-search-label">
           <label htmlFor="knowledge-query">搜课程、教材或章节</label>
-          <Link className="knowledge-mobile-history" href="/knowledge/study#study-progress">学习记录</Link>
+          <Link className="knowledge-mobile-history" href={learningRecordsHref}>学习记录</Link>
         </div>
         <div className="knowledge-search-field">
           <Icon icon="lucide:search" width={20} aria-hidden="true" />

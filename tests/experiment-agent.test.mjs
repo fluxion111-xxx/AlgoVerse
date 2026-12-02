@@ -4,7 +4,9 @@ import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
+import { EventEmitter } from "node:events";
 import { test } from "node:test";
+import arloSite from "../integration/arlo/site.cjs";
 
 const scope = Symbol.for("algoverse.test.agentCookies");
 registerHooks({
@@ -30,10 +32,11 @@ const connectionAPI = await import("../src/app/api/ai/connection/route.ts");
 const { recentAgentTurns } = await import("../src/lib/server/experimentAgent.ts");
 const { agentOperationProgress } = await import("../src/lib/experimentAgent.ts");
 const { POST: learningPOST } = await import("../src/app/api/ai/learning/route.ts");
+const { GET: learningRecordsGET } = await import("../src/app/api/knowledge/learning-records/route.ts");
 const { agentPlanningTools, agentTools, compactAgentCatalog, prepareToolCall, recognizeAgentPlan } = await import("../src/lib/server/agentTools.ts");
 const { createAIExperimentSession, createWorkbenchSession, confirmExperimentSession, runExperimentSession, getComparableExperimentRuns,
   getActiveAgentTask, getExperimentRun, getExperimentSession, runConfirmedAgentCall, getAgentTask, getTutorHistory, saveAgentTask, saveDiagnosis,
-  getLearningProgress, submitKnowledgeExercise, getDiagnosis, getWorkbenchResume, getWorkbenchView } = await import("../src/lib/server/experimentRecords.ts");
+  getLearningProgress, setReadTopic, submitKnowledgeExercise, getDiagnosis, getWorkbenchResume, getWorkbenchView } = await import("../src/lib/server/experimentRecords.ts");
 const { learningSuggestion } = await import("../src/lib/learningPath.ts");
 const { getExperimentEngine, registeredEngines } = await import("../src/lib/experimentEngines.ts");
 const { searchExperimentCatalog } = await import("../src/lib/experimentCatalog.ts");
@@ -139,7 +142,7 @@ async function setup(t, ip, respond) {
   delete globalThis.algoVersePlatformQuota;
   t.after(() => { globalThis.algoVersePlatformQuota = previousQuota; });
   const values = new Map();
-  globalThis[scope] = { get: (name) => values.get(name), set: (name, value) => values.set(name, { value }) };
+  globalThis[scope] = { get: (name) => values.get(name), has: (name) => values.has(name), set: (name, value) => values.set(name, { value }) };
   const dir = await mkdtemp(join(tmpdir(), "algoverse-agent-test-"));
   const environment = { ALGOVERSE_DATA_DIR: dir, PLATFORM_AI_ENABLED: "1", SILICONFLOW_API_KEY: key, NODE_ENV: "test" };
   for (const [name, value] of Object.entries(environment)) {
@@ -934,6 +937,106 @@ test("learning advice uses the saved wrong choice and varies even when the model
 
   assert.equal((await submitKnowledgeExercise(topic, "deep-theta", ["0", "1"])).correct, true);
   assert.equal(learningSuggestion(await getLearningProgress(), "algorithms", 0)?.mistake, undefined);
+});
+
+test("learning drawer uses existing records, current courses and private course advice", async (t) => {
+  const ip = "192.0.2.47";
+  const { values, upstreamFetch } = await setup(t, ip, () => assert.fail("The old model service must not be called"));
+  const { knowledgeEntries } = await import("../src/lib/knowledge.ts");
+  const { courseForTopic } = await import("../src/lib/learningCatalog.ts");
+  const unlisted = knowledgeEntries.find(entry => !courseForTopic(entry)).topic.id;
+  await setReadTopic(unlisted, true);
+  await setReadTopic("asymptotic-bounds", true);
+  await submitKnowledgeExercise("asymptotic-bounds", "deep-theta", ["2"]);
+  const response = await learningRecordsGET();
+  assert.match(response.headers.get("cache-control"), /private.*no-store/);
+  const records = await response.json();
+  assert.equal(records.courseCount, 20);
+  assert.equal(records.progress.length, 1);
+  assert.equal(records.progress[0].studied, 1);
+  assert.equal(records.recent.length, 1);
+  assert.ok(records.recent[0].at);
+  assert.match(records.recent[0].href, /program=data-structures-algorithms/);
+  assert.equal(records.resume.program, "data-structures-algorithms");
+  assert.match(records.mistakes[0].href, /#lesson-exercise-deep-theta$/);
+  assert.equal(Object.hasOwn(records, "byEngine"), false);
+  await submitKnowledgeExercise("asymptotic-bounds", "deep-theta", ["0", "1"]);
+  assert.equal((await (await learningRecordsGET()).json()).mistakeCount, 0);
+  assert.ok((await getLearningProgress()).readTopics.has(unlisted));
+  values.clear();
+  assert.deepEqual((await (await learningRecordsGET()).json()).recent, []);
+
+  const user = { id: "91".repeat(12) };
+  const configuredModel = "deepseek-flash";
+  const nativeKey = "test-only-native-librechat-key";
+  const provider = { apiKey: "user_provided", baseURL: "https://api.deepseek.com/v1", models: { default: [configuredModel] } };
+  let completions = 0;
+  upstreamFetch.mock.mockImplementation(async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (url === "https://api.deepseek.com/v1/chat/completions") {
+      completions += 1;
+      assert.equal(init.headers.Authorization, "Bearer " + nativeKey);
+      assert.equal(body.model, configuredModel);
+      const input = JSON.parse(body.messages[1].content);
+      assert.equal(body.messages.length, 2);
+      assert.equal(input.goal, "数据结构与算法");
+      assert.ok(input.mistake.prompt);
+      assert.equal(Object.hasOwn(input.topic, "runs"), false);
+      return modelReply(JSON.stringify({ reason: "先核对常数。", practice: "换一组输入。", check: "核对两条界。" }));
+    }
+    assert.equal(url, "http://127.0.0.1:3087/api/auth/algoverse");
+    assert.match(init.headers.Cookie, /^refreshToken=test-native-session$/);
+    if (body.action === "session") return Response.json({ user });
+    if (body.action !== "ai-complete") {
+      assert.equal(body.owner, "user." + user.id);
+      switch (body.action) {
+        case "list": return Response.json(body.namespace === "practice" ? ["asymptotic-bounds.deep-theta.json"] : []);
+        case "read": return Response.json(JSON.stringify({ correct: false, selectedOptions: ["2"] }));
+        default: assert.fail("Unexpected record operation");
+      }
+    }
+    assert.equal(body.task, "learning_advice");
+    assert.equal(body.expectedUserId, user.id);
+    assert.ok(!init.body.includes(nativeKey));
+    const res = Object.assign(new EventEmitter(), {
+      status(code) { this.statusCode = code; return this; },
+      json(data) { return Response.json(data, { status: this.statusCode ?? 200 }); },
+    });
+    return arloSite.handleTaskAI({ body, user }, res, {
+      models: {
+        async getUserKeyExpiry({ userId, name }) {
+          assert.deepEqual({ userId, name }, { userId: user.id, name: "DeepSeek" });
+          return { expiresAt: "never" };
+        },
+        async getUserKeyValues() { return { apiKey: nativeKey }; },
+      },
+      getAppConfig: async () => ({}),
+      getAppConfigOptionsFromUser: () => ({}),
+      getCustomEndpointConfig: ({ endpoint }) => endpoint === "DeepSeek" ? provider : undefined,
+      extractEnvVariable: value => value,
+      isUserProvided: value => value === "user_provided",
+    });
+  });
+  const local = process.env.ALGOVERSE_UNIFIED_LOCAL;
+  process.env.ALGOVERSE_UNIFIED_LOCAL = "true";
+  t.after(() => {
+    if (local === undefined) delete process.env.ALGOVERSE_UNIFIED_LOCAL;
+    else process.env.ALGOVERSE_UNIFIED_LOCAL = local;
+  });
+  const generate = () => learningPOST(new Request("https://algoverse.test/api/ai/learning", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ catalog: "courses", program: "data-structures-algorithms", includeProgress: true }),
+  }));
+  assert.equal((await generate()).status, 401);
+  assert.equal(completions, 0);
+  values.set("refreshToken", { value: "test-native-session" });
+  const advice = await generate();
+  assert.equal(advice.status, 200);
+  const payload = await advice.json();
+  assert.match(payload.topic.href, /program=data-structures-algorithms/);
+  assert.equal(payload.model.model, configuredModel);
+  assert.ok(!JSON.stringify(payload).includes(nativeKey));
+  assert.equal(completions, 1);
 });
 
 test("tutor history lists saved conversations for the current visitor", async (t) => {

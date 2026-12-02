@@ -3,10 +3,11 @@
 import { Icon } from "@iconify/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { courseArt, nearestStop, orbitOrder, wrapIndex, type GalleryCourse } from "./courseGalleryData";
 import { createCourseOrbit } from "./courseOrbitRenderer";
 import { kindLabels, knowledgeHref, type Catalog } from "./resources";
+import { LearningDrawer } from "./LearningDrawer";
 
 type Subject = { id: string; title: string };
 type GalleryProps = {
@@ -18,6 +19,7 @@ type GalleryProps = {
   initialCourse: string;
   initialPage: number;
   initialFocus?: string;
+  initialLearningRecords: boolean;
 };
 
 const storageKey = "knowledge-orbit-course";
@@ -26,7 +28,7 @@ const positionState = () => ({ position: 0, target: null as number | null, speed
 const searchable = (value: string) => value.trim().toLocaleLowerCase().normalize("NFKC");
 type DragState = { id: number; start: number; last: number; time: number; speed: number; moved: boolean };
 
-export function CourseGallery({ courses, subjects, initialQuery, initialSubject, initialKind, initialCourse, initialPage, initialFocus }: GalleryProps) {
+export function CourseGallery({ courses, subjects, initialQuery, initialSubject, initialKind, initialCourse, initialPage, initialFocus, initialLearningRecords }: GalleryProps) {
   const router = useRouter();
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<HTMLElement>(null);
@@ -213,12 +215,18 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
   }, [filtered, listKey, initialFocus]);
 
   useEffect(() => {
-    if (initialQuery || initialSubject || initialKind || initialCourse) {
+    if (!initialLearningRecords && (initialQuery || initialSubject || initialKind || initialCourse)) {
       dialog.current?.showModal();
       modalOpen.current = true;
       setOpen(true);
     }
-  }, [initialQuery, initialSubject, initialKind, initialCourse]);
+  }, [initialQuery, initialSubject, initialKind, initialCourse, initialLearningRecords]);
+
+  // A new learner's suggested course stays put while the gallery keeps moving.
+  const getSelectedCourse = useCallback(() => {
+    const list = filteredRef.current;
+    return list.find(course => course.id === activeId.current) ?? list[0];
+  }, []);
 
   function snap(index: number, projected = motion.current.position) {
     const count = filteredRef.current.length;
@@ -409,7 +417,6 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
       </Link></li>)}</ul>
     </div>}
     <footer className="orbit-footer">
-      <Link prefetch={false} href="/knowledge/study#study-progress">学习记录 <Icon icon="lucide:arrow-up-right" width={14} aria-hidden="true" /></Link>
       {status === "ready" && <div className="orbit-transport" aria-label="卡牌旋转控制">
         <button type="button" aria-label="上一门课程" disabled={filtered.length < 2} onClick={() => step(-1)}><Icon icon="lucide:arrow-left" width={17} /></button>
         <button type="button" className="orbit-play-control" aria-label={paused ? "继续旋转" : "暂停旋转"} aria-pressed={paused} onClick={togglePause}>
@@ -472,6 +479,7 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
           onClick={() => updateFilters("", "", 1, "", "")}>清除筛选</button>}
       </div>
     </dialog>
+    <LearningDrawer getSelectedCourse={getSelectedCourse} initialOpen={initialLearningRecords} />
     {status === "loading" && focused?.photo && <div className="orbit-loading-art" aria-hidden="true"
       style={{ backgroundImage: `url("${focused.photo.src}")` }} />}
   </section>;

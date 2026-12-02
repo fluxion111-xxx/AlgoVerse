@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AccountEntry } from "@/components/AccountEntry";
 import { cinemaIcons } from "@/lib/cinemaHome";
+import { learningRecordsHref } from "@/lib/learningRecords";
 
 type SearchItem = { title: string; href: string; type: string };
 type Resource = { id: string; metadata: { title: string }; matches: { path: string; title: string }[] };
@@ -99,7 +100,7 @@ export function CinemaNav({ experiments }: { experiments: SearchItem[] }) {
       <nav>
         <a href="/">探索首页</a><a href="/knowledge">知识中心</a><a href="/experiments">实验中心</a>
         <a href="/ai-tutor" target="_blank" rel="noopener">AI 助教 Arlo</a>
-        <a href="/knowledge/study#study-progress">学习记录</a>
+        <a href={learningRecordsHref}>学习记录</a>
         <div onClickCapture={event => { if ((event.target as HTMLElement).closest("button")) menu.current?.close(); }}><AccountEntry /></div>
       </nav>
     </dialog>

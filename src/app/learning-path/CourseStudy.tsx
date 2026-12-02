@@ -1,11 +1,10 @@
-import Link from "next/link";
 import ResourceReader from "@/app/knowledge/ResourceReader";
 import { kindLabels } from "@/app/knowledge/resources";
 import { NavigationLink } from "@/components/NavigationLink";
 import { courseMaterialsHref, courseStudyHref, textbookHref } from "@/lib/courseRoutes";
 import { courseTopicHref, learningCourses, readingsForChapter } from "@/lib/learningCatalog";
 import { topicTouched } from "@/lib/learningPath";
-import { knowledgeDomains } from "@/lib/knowledge";
+import { learningRecordsHref } from "@/lib/learningRecords";
 import { getLearningProgress } from "@/lib/server/experimentRecords";
 import { getCourseMaterial, getCourseMaterials, getStudyReadings } from "@/lib/server/studyMaterials";
 import { CoursePanelError } from "./CoursePanelError";
@@ -16,27 +15,6 @@ import "./course-study.css";
 
 type Course = typeof learningCourses[number];
 type Progress = Awaited<ReturnType<typeof getLearningProgress>>;
-
-export function CourseDirectory() {
-  const groups = [
-    ...knowledgeDomains.map(({ id, title }) => ({
-      id, title, courses: learningCourses.filter(course => !course.independent && course.syllabus[0]?.startsWith(id + "/")),
-    })),
-    { id: "independent", title: "独立专业课", courses: learningCourses.filter(course => course.independent) },
-  ];
-  return <section className="study-map editorial-frame" id="knowledge-map" aria-labelledby="knowledge-map-title">
-    <header className="study-index-head">
-      <h2 id="knowledge-map-title">课程目录</h2>
-      <Link className="catalog-direct" href="/knowledge/study?map=1#knowledge-map">按领域找讲义</Link>
-    </header>
-    {groups.map(group => <section className="study-chapter" key={group.id}>
-      <h3>{group.title}</h3>
-      <ul className="study-topic-list">{group.courses.map(course => <li className="study-topic" key={course.id}>
-        <Link href={courseStudyHref(course.id)}>{course.title}</Link>
-      </li>)}</ul>
-    </section>)}
-  </section>;
-}
 
 function CourseOverview({ course, progress }: { course: Course; progress: Progress }) {
   const chapters = course.sections.flatMap(section => section.chapters);
@@ -57,7 +35,7 @@ function CourseOverview({ course, progress }: { course: Course; progress: Progre
         <h3>课程进度</h3>
         <label htmlFor="course-progress-meter">已学习 {studied} / {topics.length} 个知识点</label>
         <progress id="course-progress-meter" value={studied} max={topics.length || 1} />
-        <NavigationLink href="/knowledge/study#study-progress">查看学习记录</NavigationLink>
+        <NavigationLink href={learningRecordsHref}>查看学习记录</NavigationLink>
       </section>
     </div>
     <section className="course-structure">

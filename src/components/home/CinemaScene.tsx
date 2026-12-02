@@ -30,7 +30,7 @@ export function CinemaScene({ children }: { children: React.ReactNode }) {
     let frame = 0;
     let visible = true;
     let ready = false;
-    const interval = 5600;
+    const interval = 3000;
 
     function selectScene(next: number) {
       const scene = cinemaScenes[next];

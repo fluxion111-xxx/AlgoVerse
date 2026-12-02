@@ -10,10 +10,11 @@ import "katex/dist/katex.min.css";
 import "../home-editorial.css";
 import "./knowledge.css";
 import "./course-gallery.css";
+import "./learning-drawer.css";
 
 export const metadata: Metadata = { title: "知识中心｜AlgoVerse" };
 
-type Params = Partial<Record<"source" | "course" | "chapter" | "q" | "kind" | "subject" | "page" | "coverProof", string | string[]>>;
+type Params = Partial<Record<"source" | "course" | "chapter" | "q" | "kind" | "subject" | "page" | "coverProof" | "panel", string | string[]>>;
 
 const galleryCourses = learningCourses.map(course => ({
   id: course.id,
@@ -26,7 +27,7 @@ const galleryCourses = learningCourses.map(course => ({
 }));
 
 export default async function KnowledgeCenterPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const { source, course, chapter, q, kind, subject, page, coverProof } = await searchParams;
+  const { source, course, chapter, q, kind, subject, page, coverProof, panel } = await searchParams;
   if (typeof source === "string" && !Array.isArray(chapter)) {
     const owner = courseForSource(source, typeof course === "string" ? course : undefined);
     if (owner) redirect(courseMaterialsHref(owner.id, source, chapter));
@@ -45,7 +46,7 @@ export default async function KnowledgeCenterPage({ searchParams }: { searchPara
       <a className="orbit-skip" href="#resource-results">跳到课程展厅</a>
       <main id="knowledge-content">
         <CourseGallery key={initialFocus ?? "published"} initialFocus={initialFocus} subjects={courseSubjects}
-          courses={galleryCourses}
+          courses={galleryCourses} initialLearningRecords={panel === "learning"}
           initialQuery={typeof q === "string" ? q.trim().slice(0, 160) : ""}
           initialSubject={selection?.id ?? ""} initialCourse={selectedCourse}
           initialKind={typeof kind === "string" ? kind : ""}

@@ -1,10 +1,8 @@
-import Image from "next/image";
 import { NavigationLink } from "@/components/NavigationLink";
 import { CatalogIcon } from "@/components/experiments/CatalogEffects";
-import { chapterFilters, type curriculumChapters, type CurriculumGroup } from "@/lib/curriculum";
+import { chapterFilters, type curriculumChapters } from "@/lib/curriculum";
 
 type Chapter = (typeof curriculumChapters)[number];
-type Course = CurriculumGroup["courses"][number];
 type Diagram = { caption: string; nodes: readonly string[]; flow?: boolean };
 
 const diagrams: Record<string, Diagram> = {
@@ -27,40 +25,6 @@ const diagrams: Record<string, Diagram> = {
   "foundations/linear-algebra/eigenvalues": { caption: "特征向量经变换仍共线。", nodes: ["输入向量 v ≠ 0", "施加变换 A", "Av = λv"], flow: true },
   "foundations/probability-and-statistics/conditional-probability": { caption: "已知 B，再问 A。", nodes: ["限定在 B", "找交集 A ∩ B", "P(A|B) = P(A ∩ B) / P(B)"], flow: true },
 };
-
-const photos = {
-  board: { src: "/phase-two/board.webp", alt: "主板与芯片" },
-  cpu: { src: "/phase-two/processor.webp", alt: "计算机处理器" },
-  network: { src: "/phase-two/switch.webp", alt: "连接网线的网络设备" },
-  code: { src: "/lab/laptop.jpg", alt: "工作台上打开代码的笔记本" },
-  disk: { src: "/phase-two/storage.webp", alt: "拆开的机械硬盘" },
-  gpu: { src: "/phase-two/gpu.webp", alt: "图形处理器" },
-  server: { src: "/phase-one/server-workbench.webp", alt: "机房里的服务器机柜" },
-};
-
-const groupPhotos: Record<CurriculumGroup["id"], keyof typeof photos> = {
-  algorithms: "board", "operating-systems": "cpu", networks: "network", programming: "code",
-  databases: "disk", ai: "gpu", foundations: "board",
-};
-
-const coursePhotos: Partial<Record<string, keyof typeof photos>> = {
-  "digital-logic": "board", "computer-organization": "board", "file-systems": "disk",
-  "distributed-systems": "server", "parallel-computing": "server", "network-programming": "code",
-  "computer-graphics": "gpu", "distributed-databases": "server",
-};
-
-export function CourseCover({ group, course }: { group: CurriculumGroup; course: Course }) {
-  const photo = photos[coursePhotos[course.id] ?? groupPhotos[group.id]];
-  return <div className="study-course-cover">
-    <div className="study-course-cover-copy">
-      <p>{group.title} <span aria-hidden="true">/</span> {course.chapters.length} 章</p>
-      <h3>{course.title}</h3>
-    </div>
-    <div className="study-course-photo">
-      <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 760px) 32vw, 260px" />
-    </div>
-  </div>;
-}
 
 export function StudyChapter({ chapter, previous, next, studied }: {
   chapter: Chapter; previous?: { href: string; title: string }; next?: { href: string; title: string }; studied: number;

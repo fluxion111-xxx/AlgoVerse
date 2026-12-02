@@ -2,6 +2,7 @@ import { getDeepLesson } from "@/content/lessons/index";
 import { learningTopicRoute } from "./curriculum";
 import { getKnowledgeTopic, knowledgeEntries, type KnowledgeEntry } from "./knowledge";
 import { getPracticeExercise, practiceSummary, type PracticeAttempts, type PracticeDetails } from "./knowledgePractice";
+import { courseForTopic, courseTopicHref, learningCourses } from "./learningCatalog";
 
 type TopicProgress = {
   readTopics: ReadonlySet<string>;
@@ -30,10 +31,10 @@ export function topicTouched(id: string, progress: TopicProgress) {
   return progress.readTopics.has(id) || Boolean(progress.byTopic[id]) || practiceSummary(progress.practice?.[id]).answered > 0;
 }
 
-function collectMistakes(progress: TopicProgress, domainId?: StudyGoal) {
+export function collectLearningMistakes(progress: TopicProgress, includes: (entry: KnowledgeEntry) => boolean) {
   return Object.entries(progress.practice ?? {}).flatMap(([topicId, attempts]) => {
     const entry = getKnowledgeTopic(topicId);
-    if (!entry || (domainId && entry.domain.id !== domainId)) return [];
+    if (!entry || !includes(entry)) return [];
     return Object.entries(attempts).flatMap(([exerciseId, correct]) => {
       const question = correct === false ? getPracticeExercise(topicId, exerciseId) : undefined;
       if (!question) return [];
@@ -48,7 +49,8 @@ function collectMistakes(progress: TopicProgress, domainId?: StudyGoal) {
     || a.question.exercise.id.localeCompare(b.question.exercise.id));
 }
 
-function mistakeSuggestion(mistakes: ReturnType<typeof collectMistakes>, progress: TopicProgress, domainId: StudyGoal | undefined, step: number): Suggestion {
+function mistakeSuggestion(mistakes: ReturnType<typeof collectLearningMistakes>, progress: TopicProgress, step: number,
+  toTopic: (entry: KnowledgeEntry) => string, includes: (entry: KnowledgeEntry) => boolean): Suggestion {
   const { entry: original, question, selected } = mistakes[step % mistakes.length];
   const { exercise, interactive } = question;
   const mistake = {
@@ -56,14 +58,14 @@ function mistakeSuggestion(mistakes: ReturnType<typeof collectMistakes>, progres
     hint: "wrong" in exercise ? exercise.wrong : undefined,
   };
   const reason = mistake.explanation;
-  const href = learningTopicRoute(original, domainId);
+  const href = toTopic(original);
   const retry = href.replace("#knowledge-topic", interactive ? `#lesson-exercise-${exercise.id}` : "#knowledge-practice");
 
   switch (Math.floor(step / mistakes.length) % 3) {
     case 0: {
-      const entry = firstPrerequisite(original, progress);
+      const entry = firstPrerequisite(original, progress, includes);
       return entry !== original
-        ? { entry, href: learningTopicRoute(entry, domainId), angle: "补上基础", mistake, reason,
+        ? { entry, href: toTopic(entry), angle: "补上基础", mistake, reason,
           practice: "先看先修例子。再回到错题。", check: "说出这题用到了哪条规则。" }
         : { entry, href: retry, angle: "找出错点", mistake, reason,
           practice: mistake.hint || "圈出会改变答案的条件。", check: "说出原答案错在哪一步。" };
@@ -78,33 +80,54 @@ function mistakeSuggestion(mistakes: ReturnType<typeof collectMistakes>, progres
 }
 
 export function learningSuggestion(progress: TopicProgress, domainId?: StudyGoal, step = 0): Suggestion | null {
-  const position = suggestionStep(step);
-  const mistakes = collectMistakes(progress, domainId);
-  if (mistakes.length) return mistakeSuggestion(mistakes, progress, domainId, position);
+  const includes = (entry: KnowledgeEntry) => !domainId || entry.domain.id === domainId;
+  return suggest(progress, knowledgeEntries.filter(includes), includes, entry => learningTopicRoute(entry, domainId), step, {
+    allowPrerequisite: () => true,
+    suggestExperiments: true,
+  });
+}
 
-  const entries = domainId ? knowledgeEntries.filter(({ domain }) => domain.id === domainId) : knowledgeEntries;
+export function courseLearningSuggestion(progress: TopicProgress, program?: string, step = 0) {
+  const includes = (entry: KnowledgeEntry) => {
+    const course = courseForTopic(entry);
+    return Boolean(course && (!program || course.id === program));
+  };
+  const entries = learningCourses.filter(course => !program || course.id === program)
+    .flatMap(course => course.sections.flatMap(section => section.chapters.flatMap(chapter => chapter.lessons)));
+  return suggest(progress, entries, includes, entry => courseTopicHref(entry), step);
+}
+
+function suggest(progress: TopicProgress, entries: readonly KnowledgeEntry[], includes: (entry: KnowledgeEntry) => boolean,
+  toTopic: (entry: KnowledgeEntry) => string, step: number,
+  { allowPrerequisite = includes, suggestExperiments = false }: {
+    allowPrerequisite?: (entry: KnowledgeEntry) => boolean; suggestExperiments?: boolean;
+  } = {}): Suggestion | null {
+  const position = suggestionStep(step);
+  const mistakes = collectLearningMistakes(progress, includes);
+  if (mistakes.length) return mistakeSuggestion(mistakes, progress, position, toTopic, allowPrerequisite);
+
   const candidates: Suggestion[] = [];
   const seen = new Set<string>();
   for (const target of entries) {
     if (candidates.length >= 8) break;
     if (topicTouched(target.topic.id, progress)) continue;
-    const entry = firstPrerequisite(target, progress);
+    const entry = firstPrerequisite(target, progress, allowPrerequisite);
     if (seen.has(entry.topic.id)) continue;
     seen.add(entry.topic.id);
     candidates.push({
-      entry, href: learningTopicRoute(entry, domainId), angle: entry === target ? "先猜再读" : "补上基础",
+      entry, href: toTopic(entry), angle: entry === target ? "先猜再读" : "补上基础",
       reason: entry.topic.summary,
       practice: "先猜例子的结果。再翻开讲解。",
       check: "换个输入，看看能否说对。",
     });
   }
-  for (const entry of entries) {
+  for (const entry of suggestExperiments ? entries : []) {
     if (candidates.length >= 12) break;
     if (progress.byTopic[entry.topic.id] || seen.has(entry.topic.id)) continue;
     const experiment = entry.topic.experiments[0];
     if (!experiment) continue;
     candidates.push({
-      entry, href: learningTopicRoute(entry, domainId).replace("#knowledge-topic", getDeepLesson(entry.topic.id) ? "#lesson-demo" : "#knowledge-topic"),
+      entry, href: toTopic(entry).replace("#knowledge-topic", getDeepLesson(entry.topic.id) ? "#lesson-demo" : "#knowledge-topic"),
       angle: "动手验证", reason: "这节还没留下实验记录。",
       practice: experiment.prompt, check: "只改一项，比较前后结果。",
     });
@@ -121,14 +144,14 @@ export function learningSuggestion(progress: TopicProgress, domainId?: StudyGoal
   }
 }
 
-function firstPrerequisite(next: KnowledgeEntry, progress: TopicProgress) {
+function firstPrerequisite(next: KnowledgeEntry, progress: TopicProgress, includes: (entry: KnowledgeEntry) => boolean) {
   const visited = new Set<string>();
   function first(entry: KnowledgeEntry): KnowledgeEntry {
     visited.add(entry.topic.id);
     for (const id of entry.topic.prerequisiteIds ?? []) {
       const prerequisite = getKnowledgeTopic(id);
       const { answered, correct } = practiceSummary(progress.practice?.[id]);
-      if (prerequisite && !visited.has(id) && (!topicTouched(id, progress) || correct < answered)) return first(prerequisite);
+      if (prerequisite && includes(prerequisite) && !visited.has(id) && (!topicTouched(id, progress) || correct < answered)) return first(prerequisite);
     }
     return entry;
   }

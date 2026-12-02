@@ -407,20 +407,51 @@ export async function getLearningProgress(): Promise<LearningProgress> {
   const owner = await visitor();
   const progress: LearningProgress = { byEngine: {}, byTopic: {}, readTopics: new Set(), practice: {}, practiceDetails: {}, recent: [] };
   if (!owner) return progress;
-  const { getExperimentTopic, getKnowledgeTopic } = await import("@/lib/knowledge");
-  const [recent, readings, practiceFiles] = await Promise.all([
+  const { getExperimentTopic } = await import("@/lib/knowledge");
+  const [recent, activity] = await Promise.all([
     collectRecentRuns(owner, (run, topicId) => {
       const { engineId } = run;
       progress.byEngine[engineId] = countRun(progress.byEngine[engineId], run);
       const topic = getExperimentTopic(topicId, engineId)?.topic;
       if (topic) progress.byTopic[topic.id] = countRun(progress.byTopic[topic.id], run);
     }),
-    collectionFiles(owner, "read-topics"),
-    collectionFiles(owner, "practice"),
+    collectLearningActivity(owner, false),
   ]);
-  progress.recent = recent;
-  progress.readTopics = new Set(readings.filter((file) => file.endsWith(".json"))
-    .map((file) => file.slice(0, -5)).filter((id) => getKnowledgeTopic(id)));
+  return { ...progress, recent, readTopics: activity.readTopics, practice: activity.practice, practiceDetails: activity.practiceDetails };
+}
+
+type LearningActivity = Pick<LearningProgress, "readTopics" | "practice" | "practiceDetails"> & {
+  byTopic: Record<string, never>;
+  activityAt: Map<string, string>;
+};
+
+export async function getLearningActivity(includeRecency = true) {
+  return collectLearningActivity(await visitor(), includeRecency);
+}
+
+async function collectLearningActivity(owner: string | null, includeRecency: boolean): Promise<LearningActivity> {
+  const activity: LearningActivity = { readTopics: new Set(), practice: {}, practiceDetails: {}, byTopic: {}, activityAt: new Map() };
+  if (!owner) return activity;
+  const { getKnowledgeTopic } = await import("@/lib/knowledge");
+  const [readings, practiceFiles] = await Promise.all([collectionFiles(owner, "read-topics"), collectionFiles(owner, "practice")]);
+  const readTopics = readings.filter((file) => file.endsWith(".json"))
+    .map((file) => file.slice(0, -5)).filter((id) => getKnowledgeTopic(id));
+  activity.readTopics = new Set(readTopics);
+  function remember(id: string, date?: string) {
+    if (!includeRecency || typeof date !== "string") return;
+    const time = Date.parse(date);
+    if (!Number.isFinite(time)) return;
+    const normalized = new Date(time).toISOString();
+    if (normalized > (activity.activityAt.get(id) ?? "")) activity.activityAt.set(id, normalized);
+  }
+  if (includeRecency) {
+    for (let offset = 0; offset < readTopics.length; offset += 16) {
+      await Promise.all(readTopics.slice(offset, offset + 16).map(async (id) => {
+        const record = await readRecord<{ readAt?: string }>(recordPath(owner, "read-topics", id));
+        remember(id, record?.readAt);
+      }));
+    }
+  }
   if (practiceFiles.length) {
     const { hasPracticeExercise } = await import("@/lib/knowledgePractice");
     for (let offset = 0; offset < practiceFiles.length; offset += 16) {
@@ -431,16 +462,17 @@ export async function getLearningProgress(): Promise<LearningProgress> {
         if (!hasPracticeExercise(topicId, exerciseId)) return;
         const attempt = await readRecord<PracticeDetail & { correct: boolean }>(recordPath(owner, "practice", `${topicId}.${exerciseId}`));
         if (typeof attempt?.correct !== "boolean") return;
-        (progress.practice[topicId] ??= {})[exerciseId] = attempt.correct;
+        (activity.practice[topicId] ??= {})[exerciseId] = attempt.correct;
+        remember(topicId, attempt.attemptedAt);
         if (!attempt.correct && (attempt.attemptedAt || attempt.selectedOptions)) {
-          (progress.practiceDetails[topicId] ??= {})[exerciseId] = {
+          (activity.practiceDetails[topicId] ??= {})[exerciseId] = {
             attemptedAt: attempt.attemptedAt, selectedOptions: attempt.selectedOptions,
           };
         }
       }));
     }
   }
-  return progress;
+  return activity;
 }
 
 async function createSession(question: string, engineId: EngineId, engineVersion: number, config: ExperimentConfig, source?: ExperimentSession["source"]) {

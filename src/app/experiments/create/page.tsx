@@ -214,7 +214,7 @@ export default async function CreatorPage({ searchParams }: { searchParams: Prom
           <div className="creator-run-strip">
             <strong>本轮已保存</strong>
             {!currentRun && <span>正在查看历史轮次。</span>}
-            <Link className="catalog-direct" href="/knowledge/study#study-records">查看实验记录</Link>
+            <Link className="catalog-direct" href={agentWorkbenchLink()}>查看实验记录</Link>
             <Link className="catalog-direct" href={withExperimentTask(engine.route, task)}>打开专业实验</Link>
           </div>
           <div className="creator-result-body">
