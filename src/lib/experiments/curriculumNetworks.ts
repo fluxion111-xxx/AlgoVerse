@@ -331,7 +331,7 @@ export const tcpHalfCloseLab = defineCurriculumLab({
 
 export const corsReadLab = defineCurriculumLab({
   id: "cors-read", domain: "networks", title: "同源检查与 CORS 读权限",
-  description: "比较服务端返回和脚本能否读取。",
+  description: "给定响应头，推算读取权限。",
   topics: ["cors-origin-boundary"],
   input: {
     corsSourcePort: { kind: "integer", min: 1, max: 65535, label: "页面端口", hint: "同一 HTTPS 主机，只改端口。" },
@@ -343,7 +343,7 @@ export const corsReadLab = defineCurriculumLab({
   defaults: { goalLabel: "核对星号响应头在 include 模式下的行为", corsSourcePort: 3000, corsTargetPort: 4000,
     corsOriginRule: 2, corsCredentialsMode: 1, corsCredentialsHeader: 1 },
   columns: ["检查点", "输入或响应", "结果"],
-  metricLabels: { corsOriginMatch: "请求是否同源", corsServerStatus: "服务器返回状态", corsReadable: "脚本能否读取响应", corsOriginHeader: "允许来源响应头" },
+  metricLabels: { corsOriginMatch: "请求是否同源", corsServerStatus: "题设响应状态", corsReadable: "脚本能否读取响应", corsOriginHeader: "允许来源响应头" },
   focusMetric: "corsReadable", alternateTrial: "关闭 include 模式，其他响应头不变。",
   run({ corsSourcePort, corsTargetPort, corsOriginRule, corsCredentialsMode, corsCredentialsHeader }) {
     const origin = new URL(`https://lab.test:${corsSourcePort}`).origin;
@@ -353,14 +353,14 @@ export const corsReadLab = defineCurriculumLab({
     const allowed = same || (corsCredentialsMode ? corsOriginRule === 1 && corsCredentialsHeader === 1 : corsOriginRule > 0);
     const steps = [
       ["比较来源", `${origin} → ${target}`, same ? "同源" : "跨源"],
-      ["收到响应", "状态 200", "服务器已返回"],
+      ["题设响应", "状态 200", "固定输入条件"],
       ["核对允许来源", header, same ? "同源无需 CORS" : corsOriginRule === 0 ? "缺少允许来源" :
         corsOriginRule === 2 && corsCredentialsMode ? "include 模式不接受星号" : "来源检查通过"],
       ["核对脚本读取", corsCredentialsMode ? "include 模式" : "无跨源凭据", allowed ? "可读取" : "阻止读取"],
     ] as const;
     return { steps, metrics: { corsOriginMatch: same ? "是" : "否", corsServerStatus: 200, corsReadable: allowed ? "是" : "否",
       corsOriginHeader: header }, report: {
-      conclusion: `服务器返回 200。脚本${allowed ? "可以" : "无法"}读取响应。`,
+      conclusion: `假定响应状态为 200。脚本${allowed ? "可以" : "无法"}读取响应。`,
       detail: `来源端口 ${corsSourcePort}。目标端口 ${corsTargetPort}。本轮为${same ? "同源" : "跨源"}。允许凭据响应头${corsCredentialsHeader ? "存在" : "缺失"}。回放列出每项检查。`,
       explanation: "协议、主机、端口都参与同源比较。跨源读取要过 CORS 检查。include 要求显式允许来源。还需允许凭据。本实验固定简单 GET。",
       suggestion: "先只切换 include 模式。再把星号改成明确来源。对比读取权限。",

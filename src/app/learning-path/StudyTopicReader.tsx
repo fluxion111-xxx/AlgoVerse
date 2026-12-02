@@ -9,12 +9,12 @@ import { LessonTutor } from "./LessonTutor";
 import { updateStudyReading } from "./actions";
 import { KnowledgeReadingActions, KnowledgeTeaching } from "@/components/KnowledgeTeaching";
 import { getKnowledgeTopic, type KnowledgeEntry } from "@/lib/knowledge";
-import { getExperimentEngine } from "@/lib/experimentEngines";
+import { labsForTopic } from "@/lib/experimentCatalog";
 import { courseMaterialsHref, textbookHref, topicLabHref } from "@/lib/courseRoutes";
 import { courseForTopic, readingsForTopic } from "@/lib/learningCatalog";
 import { evidenceLabels, experimentEvidence } from "@/lib/experiments/evidence";
 import { platformAIConfigured } from "@/lib/server/aiProvider";
-import { getExperimentRun, type ExperimentRun, type LearningProgress } from "@/lib/server/experimentRecords";
+import { getRuntimeRun, getExperimentRun, type ExperimentRun, type LearningProgress } from "@/lib/server/experimentRecords";
 import { getStudyReadings } from "@/lib/server/studyMaterials";
 
 function SortBars({ label, values }: { label: string; values: readonly number[] }) {
@@ -56,7 +56,8 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId, inCour
     selectedRun ? getExperimentRun(selectedRun) : null,
     getStudyReadings(readingsForTopic(topic.id), true),
   ]);
-  if (runId && saved?.topicId !== topic.id) notFound();
+  const observed = selectedRun && !saved ? await getRuntimeRun(selectedRun) : null;
+  if (runId && (saved ?? observed)?.topicId !== topic.id) notFound();
   const run = saved?.topicId === topic.id ? saved : null;
   const lesson = getDeepLesson(topic.id);
   const reference = topic.teaching?.reference;
@@ -84,6 +85,7 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId, inCour
         <pre className="knowledge-reference" tabIndex={0}><code>{reference.text}</code></pre>}
     </section>}
     {run && <RunFigure run={run} />}
+    {observed?.topicId === topic.id && <Link className="catalog-direct" href={"/experiments/runs/"+observed.id}>回看本轮观测</Link>}
     {lesson ? <DeepStudyLesson entry={entry} lesson={lesson} progress={progress} toTopic={toTopic} /> : <>
     {topic.sections.map(({ title, paragraphs }) => <section className="knowledge-copy" key={title}>
       <h6>{title}</h6>
@@ -95,11 +97,11 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId, inCour
       hasCode={reference?.kind === "code"} platformConfigured={platformAIConfigured()}
       attempts={Object.values(progress.practice[topic.id] ?? {})} /></div>
     </>}
-    {topic.experiments.map(({ engineId, label, prompt }) => {
-      const engine = getExperimentEngine(engineId);
-      return engine && <section className="study-topic-lab" key={engineId}>
-        <p>{prompt}</p>
-        <Link className="catalog-jump" href={topicLabHref(engine.route, topic.id)}>{label}</Link>
+    {labsForTopic(topic.id).map(lab => {
+      const link = topic.experiments.find(x => x.engineId === lab.id);
+      return <section className="study-topic-lab" key={lab.id}>
+        <p>{link?.prompt ?? lab.description}</p>
+        <Link className="catalog-jump" href={topicLabHref(lab.route, topic.id)}>{link?.label ?? "进入"+lab.title}</Link>
       </section>;
     })}
     {!!topic.relatedTopicIds?.length && <section className="study-topic-related">
@@ -113,7 +115,7 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId, inCour
       <h6>参考资料</h6>
       <ul>{topic.sources.map(({ title, href }) => <li key={href}><a className="catalog-direct" href={href}>{title}</a></li>)}</ul>
       <div className="study-topic-links">
-        <Link className="catalog-direct" href={`/ai-tutor?${new URLSearchParams({ topic: topic.id, ...(run && { runId: run.id }) })}`}>问 AI 助教</Link>
+        <Link className="catalog-direct" href={`/ai-tutor?${new URLSearchParams({ topic: topic.id, ...((run || observed) && { runId: (run || observed)!.id }) })}`}>问 AI 助教</Link>
         <Link className="catalog-direct" href={program ? courseMaterialsHref(program.id) : knowledgeHref({ q: "", subject: "", kind: "", page: 1 })}>教材目录</Link>
       </div>
     </footer>

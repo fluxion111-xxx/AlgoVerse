@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { evidenceLabels } from "@/lib/experiments/evidence";
 import { checkRunHypothesis, experimentRunComparison, hypothesisMetrics, type ComparisonRun, type Direction } from "@/lib/experiments/runComparison";
-import { agentWorkbenchLink, runAnalysisLink } from "@/lib/navigation";
+import { runAnalysisLink } from "@/lib/navigation";
 
 const directions: Record<Direction, string> = { increase: "增加", decrease: "减少", same: "相同" };
 
@@ -90,7 +90,7 @@ export function RunComparison({ rounds, current, engineRoute, sessionId, topicId
     </>}
     <div className="preset-actions">
       <Link className="catalog-direct" href={next}>再跑一轮</Link>
-      <Link className="catalog-direct" href={agentWorkbenchLink({ sessionId, runId: current, focus: "analysis" })}>带本轮证据去探究</Link>
+      <Link className="catalog-direct" href={runAnalysisLink(current,true)}>带本轮证据去探究</Link>
     </div>
   </section>;
 }

@@ -6,11 +6,17 @@ import { CinemaScene } from "@/components/home/CinemaScene";
 import { cinemaRoot, cinemaVisuals } from "@/lib/cinemaHome";
 import { agentWorkbenchLink } from "@/lib/navigation";
 import { getWorkbenchResume } from "@/lib/server/experimentRecords";
+import { labDirectory } from "@/lib/experimentCatalog";
+import { getStudioTask } from "@/lib/labTasks/index";
 
 export const metadata: Metadata = { title: "智算万象 · 探索首页" };
 
 const sortingChapter = `/knowledge?${new URLSearchParams({ source: "open-data-structures-java", chapter: "latex/sorting.tex" })}`;
 const sqlChapter = `/knowledge?${new URLSearchParams({ source: "practical-databases-zh", chapter: "cn_docs/PART1_SQL/04-multiple-tables/multiple-tables.rst" })}`;
+const ideas = labDirectory.flatMap(lab => {
+  const task = getStudioTask(lab.id);
+  return task ? [task.title + "：" + task.challenge] : [];
+});
 
 async function ResumeExperiment() {
   const resume = await getWorkbenchResume().catch(() => null);
@@ -80,8 +86,8 @@ export default function Home() {
         <div className="idea-copy">
           <p className="cinema-eyebrow">自由探索</p>
           <h2><span className="reveal-line"><span>你的问题，</span></span><br /><span className="reveal-line"><span>从这里开始。</span></span></h2>
-          <CinemaIdea />
-          <a href="/experiments/databases/outer-join-filter" className="idea-sql">
+          <CinemaIdea ideas={ideas} />
+          <a href="/experiments/lab/sql-join-workshop" className="idea-sql">
             <span>也可直接开始</span><strong>左连接，谁留下？</strong><small>SQL / 查看真实对照</small>
           </a>
           <Suspense fallback={null}><ResumeExperiment /></Suspense>

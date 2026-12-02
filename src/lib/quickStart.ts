@@ -22,6 +22,8 @@ export type Diagnosis = {
   explanation: string;
   suggestion: string;
   evidence: string[];
+  hypothesis?: string | null;
+  question?: string | null;
 };
 
 export type QuickStartResponse =

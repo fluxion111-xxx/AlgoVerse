@@ -3,7 +3,8 @@ import { randomBytes } from "node:crypto";
 import { creatorAnswerIntents, maxCreatorReplyLength, type CreatorAnswerIntent, type CreatorPlanIntent, type CreatorRequest } from "@/lib/experimentCreator";
 import { creatorCapabilities, creatorObservations } from "@/lib/creatorCapabilities";
 import { getExperimentEngine, type EngineId, type ExperimentConfig, type ExperimentEngine } from "@/lib/experimentEngines";
-import { experimentDomains, goalLabel } from "@/lib/experiments/engine";
+import { goalLabel } from "@/lib/experiments/engine";
+import { isLabPublished } from "@/lib/labQuality";
 import { asObject, requestAIJson, type AICredentials } from "./aiProvider";
 
 type CreatorContext = { engine: EngineId; version: number; question: string; config: ExperimentConfig; metrics?: Record<string, string> };
@@ -48,7 +49,7 @@ export async function interpretCreatorRequest({ question, history }: CreatorRequ
   return requestAIJson<CreatorDecision>(credentials, {
     operation: "experiment_creator",
     instructions,
-    input: { domains: experimentDomains, capabilities: creatorCapabilities, currentExperiment: current, conversation: history ?? [], question },
+    input: { capabilities: creatorCapabilities, currentExperiment: current, conversation: history ?? [], question },
     maxTokens: 1200,
     validate(value) {
       const object = asObject(value);
@@ -58,7 +59,7 @@ export async function interpretCreatorRequest({ question, history }: CreatorRequ
       const answerIntent = creatorAnswerIntents.find((allowed) => allowed === intent);
       const recommendation = getExperimentEngine(recommend);
       if (answerIntent === "analyze" && !current?.metrics) return null;
-      const validRecommendation = (intent === "knowledge" || intent === "unsupported") && (recommend === null || !!recommendation);
+      const validRecommendation = (intent === "knowledge" || intent === "unsupported") && (recommend === null || (!!recommendation && isLabPublished(recommendation.id)));
       if (answerIntent && (recommend === undefined ? Object.keys(object).length === 2 : validRecommendation && Object.keys(object).length === 3) && typeof answer === "string"
         && answer.trim() && answer.length <= maxCreatorReplyLength) {
         return { intent: answerIntent, answer: answer.trim(), ...(recommendation && { recommend: recommendation.id }) };
@@ -66,7 +67,7 @@ export async function interpretCreatorRequest({ question, history }: CreatorRequ
       if ((intent !== "create" && intent !== "modify" && intent !== "compare") || Object.keys(object).length !== 4 || typeof version !== "number") return null;
       const engine = getExperimentEngine(id, version);
       const input = asObject(parameters);
-      if (!engine || !input || (intent === "compare" && !creatorObservations[engine.id].comparison)) return null;
+      if (!engine || !isLabPublished(engine.id) || !input || (intent === "compare" && !creatorObservations[engine.id].comparison)) return null;
       const config = intent === "modify"
         ? current && current.engine === id && current.version === version && configureRevision(engine, current.config, input)
         : engine.configure(input, randomBytes(4).readUInt32BE(0));

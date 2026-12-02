@@ -1,7 +1,11 @@
 "use server";
 
+import { isRuntimeTrial, runtimeLabs, type RuntimeTrial } from "@/lib/runtimeTrial";
+import { isLabPublished } from "@/lib/labQuality";
+import { rememberLabRun, saveRuntimeRun } from "@/lib/server/experimentRecords";
 import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { isDeepStrictEqual } from "node:util";
 import { randomBytes, randomUUID } from "node:crypto";
 import { containsPossibleAIKey } from "@/lib/aiSettings";
 import { getExperimentEngine, pathfindingEngine, type ExperimentConfig } from "@/lib/experimentEngines";
@@ -15,6 +19,17 @@ async function containsExperimentKey(value: string) {
   const platformKey = process.env.SILICONFLOW_API_KEY?.trim();
   return containsPossibleAIKey(value) || (!!platformKey && value.includes(platformKey))
     || containsSavedAIKey({ headers: await headers() }, value);
+}
+
+export async function saveBrowserTrial(id: string, experimentId: string, topicId: string | undefined, trial: RuntimeTrial) {
+  const lab = runtimeLabs.find(entry => entry.id === experimentId);
+  if (!lab || !isLabPublished(lab.id) || (topicId !== undefined && !lab.topicIds.some(t => t === topicId)) || !isRuntimeTrial(trial)) throw new Error("运行记录无效");
+  const text = JSON.stringify(trial);
+  if (text.length > 64000 || await containsExperimentKey(text)) throw new Error("请检查记录内容");
+  const {verifyStudioTrial}=await import("@/lib/server/verifyStudioTrial");
+  const verified=await verifyStudioTrial(lab,trial);
+  if(verified && trial.hypothesis!==undefined) verified.hypothesis=trial.hypothesis;
+  return (await saveRuntimeRun(id,experimentId,topicId,verified??trial,verified?true:undefined)).id;
 }
 
 export async function saveExperimentQuestion(form: FormData): Promise<{ sessionId: string; revision: number } | { error: string }> {
@@ -90,8 +105,8 @@ export async function saveQuickComparison(form: FormData) {
 function runRoute(run: NonNullable<Awaited<ReturnType<typeof getExperimentRun>>>, lab: boolean) {
   const engine = getExperimentEngine(run.session.engineId, run.session.engineVersion);
   const task = { sessionId: run.session.id, runId: run.id };
-  const route = lab && engine ? withExperimentTask(engine.route, task) : workflowRoute("run", task);
-  return `${route}${lab && run.topicId ? "#knowledge-lab" : "#creator-workbench"}`;
+  const route = lab && engine ? withExperimentTask("/experiments/lab/"+engine.id, task) : workflowRoute("run", task);
+  return route + "#run-results";
 }
 
 async function runConfiguredExperiment(form: FormData, lab = false, topicId?: string) {
@@ -102,8 +117,20 @@ async function runConfiguredExperiment(form: FormData, lab = false, topicId?: st
 
   const existing = await getExperimentRun(runId);
   if (existing) {
-    if ((sessionId && existing.session.id !== sessionId) || (topicId && existing.topicId !== topicId)) notFound();
+    if ((form.has("engineId") && existing.session.engineId !== form.get("engineId")) || (sessionId && existing.session.id !== sessionId) || (topicId && existing.topicId !== topicId)) notFound();
+    if (form.has("hypothesis") && String(form.get("hypothesis")).trim() !== (existing.hypothesis ?? "")) notFound();
+    const raw = form.get("parameters");
+    if (raw !== null) {
+      if (typeof raw !== "string" || raw.length > 4096) notFound();
+      const config = existing.session.config;
+      const engine = getExperimentEngine(existing.session.engineId, existing.session.engineVersion);
+      let parsed: unknown;
+      try { parsed = JSON.parse(raw); } catch { notFound(); }
+      const retry = engine?.configure(parsed, "seed" in config ? config.seed : 0);
+      if (!isDeepStrictEqual(retry, config)) notFound();
+    }
     await rememberExperimentTask(existing.session.id, existing.id);
+    if (lab) await rememberLabRun(existing.session.id, existing.id);
     redirect(runRoute(existing, lab));
   }
 
@@ -117,7 +144,9 @@ async function runConfiguredExperiment(form: FormData, lab = false, topicId?: st
   let updatedConfig: ExperimentConfig | undefined;
   const engineId = session?.engineId ?? form.get("engineId") ?? pathfindingEngine.id;
   const engine = getExperimentEngine(engineId, session?.engineVersion);
-  if (!engine) notFound();
+  if (!engine || !isLabPublished(engine.id)) notFound();
+  const hypothesis = form.get("hypothesis");
+  if (hypothesis !== null && (typeof hypothesis !== "string" || hypothesis.length > 300 || await containsExperimentKey(hypothesis))) notFound();
   if (topicId !== undefined && !getExperimentTopic(topicId, engine.id)) notFound();
   const parameters = form.get("parameters");
   const difficulty = form.get("difficulty");
@@ -131,7 +160,7 @@ async function runConfiguredExperiment(form: FormData, lab = false, topicId?: st
     if (await containsExperimentKey(JSON.stringify(input))) notFound();
     const original = session?.config;
     const seed = engine.id === pathfindingEngine.id ? mapSeed
-      : original && "seed" in original ? original.seed : randomBytes(4).readUInt32BE(0);
+      : original && "seed" in original ? original.seed : validMapSeed ? mapSeed : randomBytes(4).readUInt32BE(0);
     const config = engine.configure(input, seed);
     if (!config) notFound();
     updatedConfig = config;
@@ -145,7 +174,10 @@ async function runConfiguredExperiment(form: FormData, lab = false, topicId?: st
     updatedConfig = config;
   }
   let nextRevision = revision;
-  if (updatedConfig && session) {
+  if (lab && session && record && revision !== record.revision) {
+    session = await createWorkbenchSession(session.question, engine.id, engine.version, updatedConfig ?? session.config);
+    nextRevision = 0;
+  } else if (updatedConfig && session) {
     const saved = await saveWorkflowRevision(session.id, revision ?? 0, session.question, {
       engineId: engine.id, engineVersion: engine.version, config: updatedConfig, source: session.source,
     });
@@ -155,9 +187,10 @@ async function runConfiguredExperiment(form: FormData, lab = false, topicId?: st
     session = await createWorkbenchSession(engine.creator.title, engine.id, engine.version, updatedConfig);
   }
   if (!session || !await confirmExperimentSession(session.id, nextRevision)) notFound();
-  const run = await runExperimentSession(session.id, runId, nextRevision, topicId);
+  const run = await runExperimentSession(session.id, runId, nextRevision, topicId, hypothesis?.trim());
   if (!run) notFound();
   await rememberExperimentTask(session.id, run.id);
+  if (lab) await rememberLabRun(run.session.id, run.id);
   redirect(runRoute(run, lab));
 }
 

@@ -11,6 +11,7 @@ import { RoutingMemoryTransactionFields } from "./RoutingMemoryTransactionFields
 import { DynamicRoutingReplay, HeapReplay, TransactionReplay } from "./RoutingMemoryTransactionReplay";
 import { NetworkReplay, SchedulingReplay, SortingReplay } from "./SimulationReplay";
 import { FactorialFields, KnnFields, NetworkFields, numberValue, SchedulingFields } from "./SimulationFields";
+import { TraceReader } from "./TraceReader";
 import { CurriculumFields, CurriculumReplay } from "./CurriculumLab";
 
 type Parameters = Record<string, unknown>;
@@ -24,7 +25,7 @@ function editable(config: Exclude<ExperimentConfig, { walls: readonly number[] }
   return { ...config };
 }
 
-export function SimulationWorkbench({ engineId, initial, results, action, sessionId, revision, nextRunId, runButton, onEdited, presentation }: {
+export function SimulationWorkbench({ engineId, initial, results, action, sessionId, revision, nextRunId, runButton, onEdited, presentation, notebook }:  {
   engineId: Exclude<EngineId, "pathfinding">;
   initial: Exclude<ExperimentConfig, { walls: readonly number[] }>;
   results?: ExperimentResults;
@@ -34,6 +35,7 @@ export function SimulationWorkbench({ engineId, initial, results, action, sessio
   nextRunId: string;
   runButton: (hasRun: boolean) => ReactNode;
   onEdited: (edited: boolean) => void;
+  notebook?: boolean;
   presentation?: "plan" | "result";
 }) {
   const [parameters, setParametersState] = useState(() => editable(initial));
@@ -58,6 +60,7 @@ export function SimulationWorkbench({ engineId, initial, results, action, sessio
       <h3 id="creator-parameters-title" tabIndex={-1}>{presentation === "plan" ? "推荐参数" : "实验参数"}</h3>
       <form action={action}>
         {sessionId && <><input type="hidden" name="sessionId" value={sessionId} /><input type="hidden" name="revision" value={revision} /></>}
+        {"seed" in initial && <input type="hidden" name="seed" value={initial.seed} />}
         <input type="hidden" name="engineId" value={engineId} />
         <input type="hidden" name="runId" value={nextRunId} />
         {(!sessionId || changed) && <input type="hidden" name="parameters" value={JSON.stringify(parameters)} />}
@@ -108,7 +111,9 @@ export function SimulationWorkbench({ engineId, initial, results, action, sessio
       </form>
     </aside>}
     <div className="creator-stage" id="experiment-replay" tabIndex={-1}>
-      <SimulationResultReplay engineId={engineId} config={config} results={visibleResults} />
+      {notebook && curriculum ? <TraceReader lab={curriculum.curriculum} parameters={parameters}
+        result={visibleResults && "report" in visibleResults && visibleResults.kind === engineId ? visibleResults : undefined} /> :
+        <SimulationResultReplay engineId={engineId} config={config} results={visibleResults} />}
     </div>
   </div>;
 }

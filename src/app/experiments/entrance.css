@@ -1,0 +1,216 @@
+.lab-notebook:has(> .lab-immersive) {
+  min-height: 0;
+}
+.lab-immersive {
+  --entrance-nav: 68px;
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - var(--entrance-nav));
+  overflow: hidden;
+  color: var(--av-text);
+  background: radial-gradient(ellipse at 51% 47%, #323232 0, #181818 35%, #0a0a0a 81%);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+.spatial-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  overscroll-behavior: contain;
+  outline-offset: -3px !important;
+}
+.spatial-stage > canvas,
+.spatial-optics {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.spatial-stage > canvas {
+  pointer-events: none;
+  filter: grayscale(1);
+}
+.spatial-optics {
+  z-index: 1;
+  pointer-events: none;
+}
+.spatial-print {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  color: white;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  text-decoration: none;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.spatial-print img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+.spatial-stage[data-renderer="webgl"] .spatial-print :is(img, .print-caption) {
+  visibility: hidden;
+}
+.print-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding: 100px 45px 32px;
+  gap: 24px;
+  color: #fff;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.78), transparent);
+  font-size: 53px;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+.print-caption b {
+  font:
+    400 52px/1 system-ui,
+    sans-serif;
+  transition: transform 0.2s;
+}
+.spatial-print:hover .print-caption b,
+.spatial-print:focus-visible .print-caption b {
+  transform: translate(5px, -5px);
+}
+.spatial-stage .spatial-print:focus-visible {
+  outline: 5px solid white;
+  outline-offset: -5px;
+}
+.spatial-heading,
+.spatial-instruments {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 4.6vw, 90px);
+  right: clamp(20px, 4.6vw, 90px);
+  transition: opacity 0.28s;
+}
+.spatial-heading {
+  top: clamp(20px, 5.6vh, 74px);
+}
+.spatial-heading h1 {
+  font-family: inherit;
+  font-weight: 800;
+  font-size: clamp(46px, 6.7vw, 119px);
+  letter-spacing: -0.095em;
+  line-height: 0.98;
+  color: #f5f5f5;
+  margin: 0;
+  text-shadow: 0 4px 28px #0007;
+}
+.spatial-instruments {
+  bottom: max(20px, env(safe-area-inset-bottom), 4.5vh);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  color: #d0d0d0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.spatial-instruments p,
+.spatial-instruments label {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0;
+}
+.spatial-instruments i {
+  width: 28px;
+  height: 1px;
+  background: #989898;
+}
+.spatial-instruments label {
+  pointer-events: auto;
+  font-size: 11px;
+}
+.spatial-instruments input {
+  appearance: none;
+  width: clamp(68px, 9vw, 164px);
+  height: 28px;
+  margin: 0;
+  cursor: ew-resize;
+  background: transparent;
+}
+.spatial-instruments input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: #777;
+}
+.spatial-instruments input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 5px;
+  border-radius: 0;
+  background: #eee;
+  margin-top: -2px;
+}
+.spatial-instruments input::-moz-range-track {
+  height: 1px;
+  background: #777;
+}
+.spatial-instruments input::-moz-range-thumb {
+  width: 12px;
+  height: 5px;
+  background: #eee;
+  border: 0;
+  border-radius: 0;
+}
+.spatial-instruments .touch-hint {
+  display: none;
+}
+.lab-immersive:has([data-travelling="true"]) :is(.spatial-heading, .spatial-instruments) {
+  opacity: 0;
+  pointer-events: none;
+}
+.spatial-error {
+  position: absolute;
+  left: 6%;
+  top: 50%;
+}
+.spatial-error a {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .lab-immersive {
+    --entrance-nav: 88px;
+  }
+  .spatial-heading {
+    top: 4vh;
+  }
+  .spatial-instruments {
+    font-size: 11px;
+  }
+  .spatial-instruments label span {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .spatial-instruments .mouse-hint {
+    display: none;
+  }
+  .spatial-instruments .touch-hint {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spatial-instruments,
+  .spatial-heading,
+  .print-caption b {
+    transition: none;
+  }
+}

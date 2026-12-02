@@ -3,7 +3,6 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { openExperimentQuestion } from "@/app/experiments/actions";
 import { maxQuestionLength } from "@/lib/experimentCreator";
-import { nextExperimentQuestion } from "@/lib/experimentQuestions";
 import { stableMergeLab } from "@/lib/experiments/curriculumAlgorithms";
 
 const values = [2, 1, 2, 1];
@@ -57,12 +56,12 @@ export function CinemaMerge() {
     <div className="console-bottom">
       <p><span>同键逆序</span><strong id="merge-metric">{inversions} 对</strong></p>
       <p className="observation" role="status">{tie === "left" ? "同键记录保留原有次序。" : "同键记录改变了原有次序。"}</p>
-      <a className="button" id="open-workbench" href={stableMergeLab.route}>带入完整工作台</a>
+      <a className="button" id="open-workbench" href="/experiments/lab/sorting">打开排序工作台</a>
     </div>
   </div>;
 }
 
-export function CinemaIdea() {
+export function CinemaIdea({ ideas }: { ideas: string[] }) {
   const [error, submit, saving] = useActionState(openExperimentQuestion, "");
   const [idea, setIdea] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
@@ -74,8 +73,9 @@ export function CinemaIdea() {
     {error && <p id="idea-error" role="alert">{error}</p>}
     <div className="idea-buttons">
       <button className="button pale" type="submit" disabled={saving}>{saving ? "正在创建…" : "带着想法去实验"}</button>
-      <button id="inspiration" type="button" disabled={saving} onClick={() => {
-        setIdea(nextExperimentQuestion("algorithms").text);
+      <button id="inspiration" type="button" disabled={saving || !ideas.length} onClick={() => {
+        const choices = ideas.length > 1 ? ideas.filter(text => text !== idea) : ideas;
+        setIdea(choices[Math.floor(Math.random() * choices.length)]);
         field.current?.focus();
       }}>取一个灵感</button>
     </div>

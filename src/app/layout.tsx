@@ -3,13 +3,13 @@ import "./globals.css";
 import "./collage.css";
 import "./theme.css";
 import { Header } from "@/components/Header";
-import { registeredEngines } from "@/lib/experimentEngines";
-import { courses, courseRoute } from "@/lib/courses";
+import { labDirectory, directoryHref } from "@/lib/experimentCatalog";
+import { learningCourses } from "@/lib/learningCatalog";
 import { AuthEntryProvider } from "@/components/AuthEntryProvider";
 
 const searchEntries = [
-  ...registeredEngines.map(({ creator, route }) => ({ title: creator.title, href: route, type: "实验" })),
-  ...courses.map(course => ({ title: course.title, href: courseRoute(course), type: "模块" })),
+  ...labDirectory.map(({ title, route }) => ({ title, href: route, type: "实验" })),
+  ...learningCourses.map(course => ({ title: course.title, href: directoryHref({program:course.id}), type: "课程实验" })),
 ];
 
 export const metadata: Metadata = {

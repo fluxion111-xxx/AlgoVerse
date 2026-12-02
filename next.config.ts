@@ -15,10 +15,12 @@ const nextConfig = (phase: string): NextConfig => ({
   // Keep the 127.0.0.1 → localhost redirect absolute for the local sign-in origin.
   skipProxyUrlNormalize: process.env.ALGOVERSE_UNIFIED_LOCAL === "true",
   agentRules: false,
+  serverExternalPackages: ["digitaljs", "3vl", "isomorphic-git", "memfs"],
   outputFileTracingExcludes: {
     "/**": ["./.algoverse-data/**/*", "./.algoverse-study/**/*", "./.env*", "./integration/business/.private/**/*"],
   },
   outputFileTracingIncludes: {
+    "/lab-assets/postgres/**": ["./node_modules/@electric-sql/pglite/dist/*.{js,wasm,data}"],
     "/api/resources/pdf-assets": ["./node_modules/pdfjs-dist/build/pdf.min.mjs", "./node_modules/pdfjs-dist/build/pdf.worker.min.mjs"],
     "/cinema-assets/**": [
       "./src/app/cinema-assets/palette.css",

@@ -1,4 +1,4 @@
-import { getDeepLesson } from "@/content/lessons/index";
+import { labHref, labsForTopic } from "./experimentCatalog";
 import { learningTopicRoute } from "./curriculum";
 import { getKnowledgeTopic, knowledgeEntries, type KnowledgeEntry } from "./knowledge";
 import { getPracticeExercise, practiceSummary, type PracticeAttempts, type PracticeDetails } from "./knowledgePractice";
@@ -124,12 +124,13 @@ function suggest(progress: TopicProgress, entries: readonly KnowledgeEntry[], in
   for (const entry of suggestExperiments ? entries : []) {
     if (candidates.length >= 12) break;
     if (progress.byTopic[entry.topic.id] || seen.has(entry.topic.id)) continue;
-    const experiment = entry.topic.experiments[0];
+    const experiment = labsForTopic(entry.topic.id)[0];
     if (!experiment) continue;
     candidates.push({
-      entry, href: toTopic(entry).replace("#knowledge-topic", getDeepLesson(entry.topic.id) ? "#lesson-demo" : "#knowledge-topic"),
+      entry, href: labHref(experiment.id, entry.topic.id),
       angle: "动手验证", reason: "这节还没留下实验记录。",
-      practice: experiment.prompt, check: "只改一项，比较前后结果。",
+      practice: entry.topic.experiments.find(link => link.engineId === experiment.id)?.prompt ?? experiment.description,
+      check: "只改一项，比较前后结果。",
     });
   }
   if (!candidates.length) return null;

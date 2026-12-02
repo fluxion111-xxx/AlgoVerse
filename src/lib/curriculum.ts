@@ -1,4 +1,6 @@
 import { courseCatalogs, foundationsTitle } from "@/content/curriculum/catalog";
+import { runtimeLabs } from "./runtimeTrial";
+import { isLabPublished } from "./labQuality";
 import { getExperimentEngine } from "./experimentEngines";
 import { hasCompleteTeaching, knowledgeDomains, knowledgeEntries, type KnowledgeEntry } from "./knowledge";
 
@@ -25,6 +27,7 @@ function chapterKey(module: string, course: string, chapter: string) {
 }
 
 const lessonsByChapter = new Map<string, KnowledgeEntry[]>();
+const runtimeTopicIds = new Set<string>(runtimeLabs.filter(lab => isLabPublished(lab.id)).flatMap(lab => [...lab.topicIds]));
 for (const entry of knowledgeEntries) {
   const key = chapterKey(entry.domain.id, entry.course.id, entry.chapter.id);
   const lessons = lessonsByChapter.get(key) ?? [];
@@ -36,8 +39,8 @@ export const curriculumChapters = curriculumGroups.flatMap((group) => group.cour
   course.chapters.map(([id, title, coverage]) => {
     const key = chapterKey(group.id, course.id, id);
     const lessons = lessonsByChapter.get(key) ?? [];
-    const hasLab = lessons.some(({ topic, domain }) =>
-      topic.experiments.some(({ engineId }) => getExperimentEngine(engineId)?.domain === domain.id));
+    const hasLab = lessons.some(({ topic }) => runtimeTopicIds.has(topic.id) ||
+      topic.experiments.some(({ engineId }) => isLabPublished(engineId) && !!getExperimentEngine(engineId)));
     const status: ChapterStatus = !lessons.length ? "outline" : lessons.every(({ topic }) => hasCompleteTeaching(topic)) ? "complete" : "readable";
     return { key, group, course, id, title, coverage, lessons, status, hasLab };
   }),
@@ -271,14 +274,14 @@ export function validateCurriculum() {
     active.delete(id);
     visited.add(id);
   }
-  for (const { domain, topic } of knowledgeEntries) {
+  for (const { topic } of knowledgeEntries) {
     checkId(topic.id, `topic/${topic.id}`);
     if (!topic.summary.trim() || !topic.sections.some(({ paragraphs }) => paragraphs.some((text) => text.trim()))
       || !topic.sources.length || topic.sources.some(({ href }) => URL.parse(href)?.protocol !== "https:")) {
       errors.push(`Incomplete knowledge topic: ${topic.id}`);
     }
     if (topic.relatedTopicIds?.some((id) => id === topic.id || !topics.has(id))) errors.push(`Invalid related topic: ${topic.id}`);
-    if (topic.experiments.some(({ engineId }) => getExperimentEngine(engineId)?.domain !== domain.id)) errors.push(`Invalid topic experiment: ${topic.id}`);
+    if (topic.experiments.some(({ engineId }) => !getExperimentEngine(engineId))) errors.push(`Invalid topic experiment: ${topic.id}`);
     if (topic.teaching && !hasCompleteTeaching(topic)) errors.push(`Invalid teaching content: ${topic.id}`);
     checkPrerequisites(topic.id);
   }

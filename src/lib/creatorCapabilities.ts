@@ -1,4 +1,5 @@
 import { registeredEngines, type EngineId } from "./experimentEngines";
+import { isLabPublished } from "./labQuality";
 import type { CurriculumLabId } from "./experiments/curriculumLabs";
 
 type Observation = { metrics: string; comparison?: string };
@@ -25,13 +26,14 @@ const existingObservations: Record<Exclude<EngineId, CurriculumLabId>, Observati
   "transaction-concurrency": { metrics: "提交值、写冲突、读取记录", comparison: "同一调度下的语句级已提交读取与事务级快照" },
 };
 
-export const creatorCapabilities = registeredEngines.map((engine) => {
-  const { id, version, domain, creator } = engine;
+const observations = registeredEngines.map((engine) => {
+  const { id, version, creator } = engine;
   const observation = "curriculum" in engine
     ? { metrics: Object.values(engine.curriculum.metricLabels).join("、"), comparison: engine.curriculum.comparison }
     : existingObservations[engine.id];
-  return { id, version, domain, ...creator, ...observation };
+  return { id, version, ...creator, ...observation };
 });
 
-export const creatorObservations = Object.fromEntries(creatorCapabilities.map(({ id, metrics, comparison }) =>
+export const creatorCapabilities = observations.filter(({ id }) => isLabPublished(id));
+export const creatorObservations = Object.fromEntries(observations.map(({ id, metrics, comparison }) =>
   [id, { metrics, comparison }])) as Record<EngineId, Observation>;

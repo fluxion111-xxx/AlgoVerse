@@ -1,57 +1,48 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { LabWorkspace } from "@/components/experiments/LabWorkspace";
-import { RunComparison } from "@/components/experiments/RunComparison";
+import { labDirectory, labHref } from "@/lib/experimentCatalog";
 import { getExperimentEngine } from "@/lib/experimentEngines";
-import { experimentEvidence } from "@/lib/experiments/evidence";
-import { type ComparisonRun } from "@/lib/experiments/runComparison";
-import { experimentCompareLink, withExperimentTask, workflowRoute } from "@/lib/navigation";
 import { getExperimentContext, type ExperimentSearch } from "@/lib/server/experimentContext";
-import { getComparableExperimentRuns, getExperimentRun, getRecentExperimentRuns } from "@/lib/server/experimentRecords";
+import { getLabHistory, getRuntimeRun, getWorkbenchHistory } from "@/lib/server/experimentRecords";
 
-export default async function ComparePage({ searchParams }: { searchParams: Promise<ExperimentSearch & { engine?: string }> }) {
-  const { engine: id, runId, sessionId } = await searchParams;
-  const selected = id ? getExperimentEngine(id) : undefined;
-  if (id !== undefined && !selected) notFound();
-  if (sessionId !== undefined && runId === undefined) {
-    const { task, engine, workflow } = await getExperimentContext({ sessionId });
-    if (selected && engine && selected.id !== engine.id) notFound();
-    if (engine && !workflow?.isAI) redirect(withExperimentTask(engine.route, task));
-    redirect(workflowRoute("run", task));
+export const metadata = { title: "我的实验记录｜智算万象" };
+function researchHref(href: string) {
+  const query = new URL(href, "http://localhost").searchParams;
+  const agentId = query.get("agentId");
+  return agentId ? "/experiments/create?" + new URLSearchParams({ agentId }) : href;
+}
+const time = (value: string) => new Date(value).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false });
+export default async function HistoryPage({searchParams}: {searchParams: Promise<ExperimentSearch & {engine?: string; page?: string}>}) {
+  const {engine: filter, runId, sessionId, page: requested} = await searchParams;
+  const title = (id: string) => labDirectory.find(lab => lab.id === id)?.title ?? getExperimentEngine(id)?.creator.title;
+  if (filter && !title(filter)) notFound();
+  if (runId || sessionId) {
+    const external = runId && await getRuntimeRun(runId);
+    if (external) {
+      if (sessionId || (filter && external.experimentId !== filter)) notFound();
+      redirect("/experiments/runs/" + external.id);
+    }
+    const {run, session, workflow} = await getExperimentContext({runId,sessionId});
+    if (filter && session && session.engineId !== filter) notFound();
+    if (run) redirect("/experiments/runs/" + run.id);
+    if (session) redirect(labHref(session.engineId) + "?sessionId=" + session.id);
+    if (workflow) redirect("/experiments/create?sessionId=" + workflow.id);
   }
-  const run = runId === undefined ? null : await getExperimentRun(runId);
-  if (runId !== undefined && (!run || (id && run.session.engineId !== id) ||
-    (sessionId !== undefined && sessionId !== run.session.id))) notFound();
-  const engine = run ? getExperimentEngine(run.session.engineId, run.session.engineVersion) : selected;
-  if (run && !engine) notFound();
-  const [recent, comparable] = await Promise.all([getRecentExperimentRuns(), run ? getComparableExperimentRuns(run, true) : []]);
-  const candidates = comparable.filter(item => item.tool === engine?.id && item.version === engine.version);
-  const position = candidates.findIndex(item => item.id === runId);
-  const start = Math.max(0, Math.min(position, candidates.length - 12));
-  const records = await Promise.all(candidates.slice(start, start + 12).map(async item => {
-    const saved = item.id === run?.id ? run : await getExperimentRun(item.id);
-    if (!saved || saved.session.engineId !== item.tool || saved.session.engineVersion !== item.version) return null;
-    return { ...item, config: saved.session.config, metrics: experimentEvidence(saved.results) };
-  }));
-  const rounds = records.filter((item): item is ComparisonRun => item !== null);
-  const history = recent.filter(item => !engine || item.engineId === engine.id);
-  return <LabWorkspace className="catalog-page creator-studio">
-    <div className="creator-spread">
-      <header className="workflow-title"><h1>运行对比</h1>{engine && <p>{engine.creator.title}</p>}</header>
-      {run && engine && <RunComparison key={run.id} rounds={rounds} current={run.id} engineRoute={engine.route}
-        sessionId={run.session.id} topicId={run.topicId} />}
-      <section className="workflow-note experiment-run-report">
-        <h2>选择一轮实测</h2>
-        {history.length ? <ul>{history.map(item => <li key={item.id}>
-          <Link href={experimentCompareLink(item.id)} aria-current={item.id === runId ? "page" : undefined}>
-            {getExperimentEngine(item.engineId)?.creator.title} · <time dateTime={item.completedAt}>{item.completedAt.slice(0, 16).replace("T", " ")} UTC</time>
-          </Link></li>)}</ul> : <p>还没有运行记录。</p>}
-        <div className="preset-actions">
-          {engine && <Link className="catalog-direct" href={engine.route}>去运行实验</Link>}
-          {engine ? <Link className="catalog-direct" href="/experiments/compare">查看所有实验记录</Link>
-            : <Link className="catalog-direct" href="/experiments#courses">浏览实验</Link>}
-        </div>
-      </section>
-    </div>
-  </LabWorkspace>;
+  const [all, projects] = await Promise.all([getLabHistory(filter),getWorkbenchHistory()]);
+  const limit = 24;
+  const pages = Math.max(1,Math.ceil(all.length / limit));
+  const page = Math.max(1,Math.min(pages,Number.parseInt(requested ?? "1",10) || 1));
+  const href = (n: number) => "/experiments/compare?" + new URLSearchParams({page:String(n), ...(filter && {engine:filter})});
+  return <main className="lab-frame"><nav className="lab-crumb"><Link href="/experiments">← 实验目录</Link><Link href="/experiments/create">问阿洛 ↗</Link></nav>
+    <header className="lab-intro"><p className="lab-overline">AlgoVerse / Journal</p><h1 className="lab-title">我的实验记录</h1></header>
+    <section className="lab-block"><div className="lab-section-head"><h2>{filter ? title(filter) : "运行历史"}</h2><span>{all.length} 轮</span></div>
+      {all.slice((page-1)*limit,page*limit).map(run => <Link className="lab-history-row" key={run.id} href={"/experiments/runs/"+run.id}>
+        <span>{title(run.engineId) ?? run.engineId}</span><small>{time(run.completedAt)} ↗</small></Link>)}
+      {!all.length && <p className="lab-empty">还没有运行记录。<Link href="/experiments">去选个实验 →</Link></p>}
+      {pages>1 && <nav className="lab-pages">{page>1&&<Link href={href(page-1)}>← 上一页</Link>}{page} / {pages}{page<pages&&<Link href={href(page+1)}>下一页 →</Link>}</nav>}
+    </section>
+    {!!projects.items.length && <section className="lab-block"><h2>已存研究与草稿</h2>{projects.items.map(item =>
+      <Link className="lab-history-row" key={item.id} href={researchHref(item.href)}><span>{item.title || item.question}</span><small>{item.rounds} 轮 ↗</small></Link>)}</section>}
+    {projects.partial && <p role="status">部分历史暂时无法读取。</p>}
+  </main>;
 }

@@ -994,7 +994,7 @@ export const foreignKeyDeleteLab = defineCurriculumLab({
 });
 
 export const sqlGroupingLab = defineCurriculumLab({
-  id: "sql-grouping", domain: "databases", title: "SQL 查询执行",
+  id: "sql-grouping", domain: "databases", title: "SQL 筛行与分组",
   description: "用订单模拟 WHERE、GROUP BY、SUM 和 HAVING。观察筛行与筛组。",
   topics: ["sql-having-group-filter"],
   input: {

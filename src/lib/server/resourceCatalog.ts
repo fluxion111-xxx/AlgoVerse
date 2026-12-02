@@ -1,7 +1,6 @@
 import "server-only";
 import { Pool } from "pg";
-import { getExperimentEngine } from "@/lib/experimentEngines";
-import { topicLabHref } from "@/lib/courseRoutes";
+import { labHref, labsForTopic } from "@/lib/experimentCatalog";
 import { catalogSubject, chaptersForReading, courseSubjects, courseTopicHref, getLearningCourse, learningCourses, linkedChapterHref, topicsForReading } from "@/lib/learningCatalog";
 import type { Attachment, Catalog, Chapter, ChapterBody, ResourceDetail, ResourceKind } from "@/app/knowledge/resources";
 import { bookdownCsvReferences } from "@/app/knowledge/bookdownReading.mjs";
@@ -275,22 +274,19 @@ export async function resourceDetails(db: Pool, source: string, chapter: string,
   if (entry.chapter_parts?.length) {
     entry.chapter.reading_edits = entry.chapter.reading_edits ? entry.chapter.reading_edits + "、小节归并" : "按原书主题归并小节";
   }
-  const engineIds = new Set(entry.courses.flatMap(({ id }) =>
+  const courseLabs = entry.courses.flatMap(({ id }) =>
     getLearningCourse(id)?.sections.flatMap(({ chapters }) => chapters.flatMap(({ lessons }) =>
-      lessons.flatMap(({ topic }) => topic.experiments.map(lab => lab.engineId)))) ?? []));
-  entry.experiments = [...engineIds].flatMap(id => {
-    const engine = getExperimentEngine(id);
-    return engine ? [{ id, title: engine.creator.title, route: engine.route }] : [];
-  });
+      lessons.flatMap(({ topic }) => labsForTopic(topic.id)))) ?? []);
+  entry.experiments = [...new Map(courseLabs.map(lab => [lab.id, lab])).values()]
+    .map(({ id, title, route }) => ({ id, title, route }));
   const readings = [entry.chapter, ...entry.chapter_parts ?? []].map(({ path }) => ({ source: entry.id, path }));
   const topics = [...new Map(readings.flatMap(reading => topicsForReading(reading)).map(item => [item.topic.id, item])).values()];
   entry.lessons = topics.map(item => ({ title: item.topic.title, href: courseTopicHref(item) }));
   entry.studyChapters = [...new Map(readings.flatMap(reading => chaptersForReading(reading)).map(item => [item.key, item])).values()]
     .map(item => ({ title: item.title, href: linkedChapterHref(item) }));
-  entry.chapterExperiments = topics.flatMap(({ topic }) => topic.experiments.flatMap(({ engineId }) => {
-    const engine = getExperimentEngine(engineId);
-    return engine ? [{ id: engineId, title: engine.creator.title, route: topicLabHref(engine.route, topic.id) }] : [];
-  }));
+  const chapterLabs = topics.flatMap(({ topic }) => labsForTopic(topic.id).map(({ id, title }) =>
+    ({ id, title, route: labHref(id, topic.id) })));
+  entry.chapterExperiments = [...new Map(chapterLabs.map(lab => [lab.id, lab])).values()];
   return entry;
 }
 

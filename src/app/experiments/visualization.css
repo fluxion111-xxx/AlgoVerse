@@ -1,0 +1,348 @@
+.lab-station {
+  --av-text: var(--ink);
+  --av-muted: var(--muted);
+  --av-line: var(--line);
+  --av-surface: #141414;
+  --studio-ink: var(--ink);
+  --studio-light: var(--ink);
+  --studio-dim: var(--muted);
+}
+
+.lab-station .simulation-panel {
+  padding: 16px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: linear-gradient(135deg,#121212,#1e1e1e);
+}
+
+.lab-station .simulation-sort {
+  grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
+}
+
+.lab-station .creator-param-actions {
+  display: grid;
+  gap: 9px;
+  justify-items: start;
+}
+
+.lab-station .creator-param-actions label {
+  width: 100%;
+}
+
+.lab-station .knn-grid text {
+  fill: var(--muted);
+}
+
+.lab-station .knn-sample[data-label=A] {
+  fill: var(--ink);
+}
+
+.lab-station .simulation-network [data-active=true] line {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.lab-station .simulation-network .simulation-packet {
+  fill: #c3c3c3;
+}
+
+@media(max-width:760px) {
+  .lab-station .simulation-sort {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lab-station .simulation-bars {
+  align-items: stretch;
+  height: 145px;
+}
+
+.lab-station .simulation-bar {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  text-align: center;
+  font: 12px ui-monospace,monospace;
+}
+
+.lab-station .simulation-bar-axis {
+  position: relative;
+  background: linear-gradient(transparent 49%,#666666 50%,transparent 51%);
+}
+
+.lab-station .simulation-bar-axis i {
+  position: absolute;
+  inset-inline: 8%;
+  bottom: 50%;
+  min-height: 2px;
+  background: #7c7c7c;
+  transition: height .14s;
+}
+
+.lab-station .simulation-bar-axis i[data-negative=true] {
+  bottom: auto;
+  top: 50%;
+}
+
+.lab-station .simulation-bar[data-active=true] i {
+  background: #d4d4d4;
+}
+
+.lab-station .simulation-bar[data-swap=true][data-active=true] i {
+  background: repeating-linear-gradient(45deg,#c4c4c4 0 3px,#5c5c5c 3px 5px);
+}
+
+.lab-station .experiment-tools,.lab-station .experiment-metrics,.trace-slider,.lab-assistant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-block: 12px;
+}
+
+.lab-station .experiment-map {
+  position: relative;
+  display: grid;
+  border: 1px solid var(--line);
+  max-width: 700px;
+  overflow: hidden;
+}
+
+.lab-station .experiment-map .experiment-cell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 0;
+  color: var(--ink);
+  background: #0f0f0f;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  aspect-ratio: 1;
+  min-width: 0;
+  font-size: clamp(8px,1.2vw,13px);
+}
+
+.lab-station .experiment-cell.is-wall {
+  background: #adadad;
+}
+
+.lab-station .experiment-cell.is-visited {
+  background: #464646;
+}
+
+.lab-station .experiment-cell:is(.is-start,.is-goal) {
+  background: #d1d1d1;
+  color: white;
+}
+
+.lab-station .experiment-cell.is-current {
+  box-shadow: inset 0 0 0 2px #c7c7c7;
+}
+
+.lab-station .experiment-cell:focus-visible {
+  outline-offset: -2px;
+}
+
+.lab-station .experiment-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lab-station .experiment-path polyline {
+  fill: none;
+  stroke: #c1c1c1;
+  stroke-width: .16;
+}
+
+.lab-station .experiment-tools button[aria-pressed=false] {
+  color: var(--ink);
+  background: transparent;
+}
+
+.lab-station .experiment-metrics dd {
+  margin: 4px 0;
+}
+
+.lab-station .experiment-sheets {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lab-station .experiment-sheets article {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.lab-station .simulation-panel svg {
+  max-width: 100%;
+}
+
+.lab-station .knn-plot {
+  width: min(100%,340px);
+}
+
+.lab-station .knn-grid path {
+  fill: none;
+  stroke: var(--line);
+}
+
+.lab-station .knn-grid text {
+  font: 11px monospace;
+}
+
+.lab-station .knn-link {
+  stroke: #9b9b9b;
+  stroke-dasharray: 4 2;
+}
+
+.lab-station .knn-query {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.lab-station .knn-sample[data-label=B] {
+  fill: #6b6b6b;
+}
+
+.lab-station .index-tree {
+  overflow: auto;
+}
+
+.lab-station .index-tree ul {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: max-content;
+  min-width: 100%;
+  list-style: none;
+  padding: 6px;
+}
+
+.lab-station .index-node {
+  border: 1px solid var(--line);
+  padding: 5px;
+  text-align: center;
+}
+
+.lab-station .index-node[data-visited=true] {
+  border-color: var(--ink);
+  background: #2e2e2e;
+}
+
+.lab-station .memory-stack li {
+  border-bottom: 1px solid var(--line);
+  padding: 6px;
+}
+
+.lab-frame-picker {
+  margin: 14px 0;
+}
+
+.lab-frame-picker pre {
+  padding: 10px 14px;
+  background: #1f1f1f;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.trace-input {
+  margin: 14px 0;
+}
+
+.trace-input small,.trace-cells dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.trace-input pre,.lab-block pre {
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.trace-values {
+  display: flex;
+  gap: 6px;
+  align-items: end;
+  overflow: auto;
+  padding: 6px 0;
+}
+
+.trace-values div {
+  min-width: 15px;
+  max-width: 40px;
+  flex: 1;
+  text-align: center;
+  font: 12px monospace;
+}
+
+.trace-values i {
+  display: block;
+  background: #848484;
+}
+
+.trace-cells {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+
+.trace-cells dd {
+  font: 20px/1.4 Georgia,"SimSun",serif;
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+.trace-slider input {
+  flex: 1;
+  min-width: 70px;
+  accent-color: var(--ink);
+}
+
+.lab-assistant {
+  max-width: 720px;
+}
+
+.lab-assistant summary {
+  display: list-item;
+  font-weight: 600;
+  padding: 10px 0;
+}
+
+.lab-assistant-body {
+  padding: 12px 0;
+}
+
+.lab-assistant-body textarea {
+  margin-top: 7px;
+}
+
+.lab-assistant-answer {
+  border-left: 2px solid var(--ink);
+  padding-left: 16px;
+  margin-top: 18px;
+}
+
+.lab-assistant-answer a {
+  text-decoration: underline;
+}
+
+@media(max-width:600px) {
+  .lab-station .simulation-bars {
+    height: 100px;
+  }
+  .trace-slider button {
+    padding: 6px 8px;
+  }
+}

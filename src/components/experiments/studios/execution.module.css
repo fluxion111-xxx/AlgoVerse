@@ -1,0 +1,31 @@
+.studio { color: #d6d6d6; min-width: 0; }
+.studio small, .license { color: #a2a2a2; font-size: .76rem; }
+.split { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); gap: clamp(1rem,3vw,2.8rem); align-items: start; }
+.editor, .hypothesis, .inspector label, .sliders label { display: grid; gap: .6rem; font-size: .84rem; }
+.editor textarea { resize: vertical; box-sizing: border-box; border: 1px solid #939393; border-radius: 2px; padding: 1rem; width: 100%; line-height: 1.7; font-family: ui-monospace,monospace; tab-size: 2; }
+.code { background: linear-gradient(128deg,#d8d8d8,#cacaca); color: #1a1a1a; min-height: 17rem; font-size: .9rem; }
+.data { background: linear-gradient(128deg,#222222,#161616); color: #d1d1d1; min-height: 8rem; font-size: .88rem; }
+.inspector { background: linear-gradient(125deg,#1f1f1f,#252525); border-block: 1px solid #555555; padding: 1rem; min-height: 10rem; }
+.inspector h3 { font-size: 1.05rem; margin: 0; }
+.inspector p { margin: .65rem 0; font-size: .85rem; }
+.inspector pre, .inspector output { white-space: pre-wrap; overflow-wrap: anywhere; font: .88rem/1.7 ui-monospace,monospace; display: block; margin: .6rem 0; }
+.inspector output { border-top: 1px dashed #595959; padding: .6rem 0; }
+.studio input[type=range] { accent-color: #c7c7c7; width: 100%; }
+.sliders { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem; margin: 1rem 0; }
+.hypothesis { margin: 1.15rem 0; max-width: 36rem; }
+.hypothesis input, .sliders input[type=number] { min-width: 0; border: 1px solid #606060; background: linear-gradient(132deg,#171717,#202020); padding: .6rem; }
+.actions, .tabs { display: flex; gap: .55rem; flex-wrap: wrap; }
+.studio button { cursor: pointer; border: 1px solid #8c8c8c; color: inherit; background: transparent; padding: .48rem .82rem; font: inherit; }
+.actions button:first-child, .tabs button[aria-pressed=true] { color: #181818; background: #cbcbcb; border-color: #cbcbcb; }
+.studio button:disabled { opacity: .55; cursor: default; }
+.tabs button { padding: .3rem .6rem; font-size: .8rem; }
+.plot { margin: .9rem 0 0; }
+.plot svg { display: block; width: 100%; }
+.plot figcaption { font-size: .9rem; }
+.summary { margin: 1rem 0; }
+.summary table { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
+.summary th, .summary td { border-bottom: 1px dotted #505050; padding: .48rem .1rem; }
+.summary button, .license { display: inline-block; margin-top: .9rem; }
+.license { text-decoration: underline; text-underline-offset: .2rem; }
+@media(max-width: 760px) { .split { grid-template-columns: minmax(0,1fr); } .code { min-height: 13rem; } }
+.studio .code {color:#efefef;background:linear-gradient(125deg,#202020,#191919)}

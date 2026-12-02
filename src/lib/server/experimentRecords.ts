@@ -1,4 +1,7 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
+import { isLabPublished } from "@/lib/labQuality";
+import { runtimeLabs, type RuntimeRun, type RuntimeTrial } from "@/lib/runtimeTrial";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { link, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -65,6 +68,7 @@ export type ExperimentRun = {
   completedAt: string;
   results: ExperimentResults;
   topicId?: string;
+  hypothesis?: string;
 };
 
 function isRecordId(id: unknown): id is string {
@@ -269,19 +273,22 @@ export async function saveWorkflowRevision(id: string, expected: number, questio
   const current = await getExperimentWorkflow(id);
   if (!owner || !current || current.revision !== expected) return null;
   if (!configuration && current.question === question) return expected;
-  if (configuration && !getExperimentEngine(configuration.engineId, configuration.engineVersion)?.validate(configuration.config)) return null;
+  if (configuration && (!isLabPublished(configuration.engineId) ||
+    !getExperimentEngine(configuration.engineId, configuration.engineVersion)?.validate(configuration.config))) return null;
   const revision = expected + 1;
   const next: WorkflowRevision = configuration
     ? { revision, question, plan: { ...configuration, id, revision, question, createdAt: new Date().toISOString() } }
     : { revision, question, previousPlan: current.plan ?? current.previousPlan };
-  const written = await writeOnce(revisionPath(owner, id, revision), next);
-  return written === next ? revision : null;
+  // Database backends deserialize the winning record. A nonce distinguishes simultaneous writers.
+  const candidate = { ...next, writeId: randomUUID() };
+  const written = await writeOnce(revisionPath(owner, id, revision), candidate);
+  return written.writeId === candidate.writeId ? revision : null;
 }
 
-type RunSummary = Pick<ExperimentRun, "id" | "completedAt"> & { engineId: EngineId };
+type RunSummary = Pick<ExperimentRun, "id" | "completedAt"> & { engineId: string };
 type Completion = { count: number; latest: RunSummary };
 export type LearningProgress = {
-  byEngine: Partial<Record<EngineId, Completion>>;
+  byEngine: Partial<Record<string, Completion>>;
   byTopic: Partial<Record<string, Completion>>;
   readTopics: ReadonlySet<string>;
   practice: PracticeAttempts;
@@ -346,11 +353,15 @@ function countRun(previous: Completion | undefined, run: RunSummary): Completion
   return { count: (previous?.count ?? 0) + 1, latest };
 }
 
+type StoredRun = ExperimentRun | RuntimeRun;
+function isBrowserRun(run: StoredRun): run is RuntimeRun {
+  return "format" in run && run.format === "runtime-trial-v1";
+}
 async function* readRunBatches(owner: string) {
   const files = await collectionFiles(owner, "runs");
   const ids = files.filter((file) => file.endsWith(".json")).map((file) => file.slice(0, -5)).filter(isRecordId);
   for (let offset = 0; offset < ids.length; offset += 16) {
-    yield await Promise.all(ids.slice(offset, offset + 16).map((id) => readRecord<ExperimentRun>(recordPath(owner, "runs", id))));
+    yield await Promise.all(ids.slice(offset, offset + 16).map((id) => readRecord<StoredRun>(recordPath(owner, "runs", id))));
   }
 }
 
@@ -358,8 +369,9 @@ async function collectRecentRuns(owner: string, onRun?: (run: RunSummary, topicI
   const recent: RunSummary[] = [];
   for await (const runs of readRunBatches(owner)) {
     for (const saved of runs) {
-      if (!saved || !getExperimentEngine(saved.session.engineId, saved.session.engineVersion)) continue;
-      const summary = { id: saved.id, completedAt: saved.completedAt, engineId: saved.session.engineId };
+      if (!saved) continue;
+      if (!isBrowserRun(saved) && !getExperimentEngine(saved.session.engineId, saved.session.engineVersion)) continue;
+      const summary = { id: saved.id, completedAt: saved.completedAt, engineId: isBrowserRun(saved) ? saved.experimentId : saved.session.engineId };
       onRun?.(summary, saved.topicId);
       recent.push(summary);
     }
@@ -367,6 +379,15 @@ async function collectRecentRuns(owner: string, onRun?: (run: RunSummary, topicI
     recent.splice(12);
   }
   return recent;
+}
+
+export async function getLabHistory(engineId?: string) {
+  const owner = await visitor();
+  const items: RunSummary[] = [];
+  if (owner) await collectRecentRuns(owner, entry => {
+    if (!engineId || engineId === entry.engineId) items.push(entry);
+  });
+  return items.sort((a, b) => b.completedAt.localeCompare(a.completedAt) || a.id.localeCompare(b.id));
 }
 
 export async function getRecentExperimentRuns() {
@@ -385,7 +406,7 @@ export async function getComparableExperimentRuns(run: ExperimentRun, includeLat
   const rounds: (ComparisonRun & { completedAt: string })[] = [];
   for await (const runs of readRunBatches(owner)) {
     for (const saved of runs) {
-      if (!saved || saved.topicId !== topicId || saved.session.engineId !== session.engineId || saved.session.engineVersion !== session.engineVersion) continue;
+      if (!saved || isBrowserRun(saved) || saved.topicId !== topicId || saved.session.engineId !== session.engineId || saved.session.engineVersion !== session.engineVersion) continue;
       const sameScope = session.source?.type === "workbench"
         ? saved.session.source?.type === "workbench" : saved.session.id === session.id;
       if (!sameScope) continue;
@@ -412,8 +433,9 @@ export async function getLearningProgress(): Promise<LearningProgress> {
     collectRecentRuns(owner, (run, topicId) => {
       const { engineId } = run;
       progress.byEngine[engineId] = countRun(progress.byEngine[engineId], run);
-      const topic = getExperimentTopic(topicId, engineId)?.topic;
-      if (topic) progress.byTopic[topic.id] = countRun(progress.byTopic[topic.id], run);
+      const engine = getExperimentEngine(engineId);
+      const linked = engine ? getExperimentTopic(topicId, engine.id) : runtimeLabs.find(lab => lab.id === engineId && lab.topicIds.some(id => id === topicId));
+      if (topicId && linked) progress.byTopic[topicId] = countRun(progress.byTopic[topicId], run);
     }),
     collectLearningActivity(owner, false),
   ]);
@@ -477,7 +499,7 @@ async function collectLearningActivity(owner: string | null, includeRecency: boo
 
 async function createSession(question: string, engineId: EngineId, engineVersion: number, config: ExperimentConfig, source?: ExperimentSession["source"]) {
   const engine = getExperimentEngine(engineId, engineVersion);
-  if (!engine?.validate(config)) throw new Error("Invalid experiment config");
+  if (!engine?.validate(config) || !isLabPublished(engine.id)) throw new Error("Invalid experiment config");
   const owner = await ensureVisitor();
   const id = randomUUID();
   return writeOnce<ExperimentSession>(recordPath(owner, "sessions", id), {
@@ -547,33 +569,72 @@ export async function confirmExperimentSession(id: unknown, revision?: number) {
   const owner = await visitor();
   if (!owner || !isRecordId(id)) return null;
   const session = (await getExperimentWorkflow(id, revision))?.plan;
-  if (!session || !getExperimentEngine(session.engineId, session.engineVersion)?.validate(session.config)) return null;
+  if (!session || !isLabPublished(session.engineId) || !getExperimentEngine(session.engineId, session.engineVersion)?.validate(session.config)) return null;
   await writeOnce<Confirmation>(confirmationPath(owner, session), { confirmedAt: new Date().toISOString() });
   return session;
 }
 
-export async function runExperimentSession(id: unknown, runId: unknown, revision?: number, topicId?: string) {
+export async function runExperimentSession(id: unknown, runId: unknown, revision?: number, topicId?: string, hypothesis?: string) {
   const owner = await visitor();
   if (!owner || !isRecordId(id) || !isRecordId(runId)) return null;
   const snapshot = await getExperimentSession(id, revision);
   if (!snapshot?.confirmedAt) return null;
   const { session, confirmedAt } = snapshot;
   const path = recordPath(owner, "runs", runId);
-  const existing = await readRecord<ExperimentRun>(path);
-  if (existing) return existing.session.id === id ? existing : null;
+  const existing = await readRecord<StoredRun>(path);
+  const matches = (saved: StoredRun): saved is ExperimentRun => !isBrowserRun(saved) &&
+    saved.session.id === id && (saved.session.revision ?? 0) === (session.revision ?? 0) &&
+    saved.topicId === topicId && (saved.hypothesis ?? "") === (hypothesis ?? "");
+  if (existing) return matches(existing) ? existing : null;
   const engine = getExperimentEngine(session.engineId, session.engineVersion);
+  if (!isLabPublished(session.engineId)) return null;
   const results = engine?.execute(session.config);
   if (!results) return null;
-  const run = await writeOnce<ExperimentRun>(path, {
-    id: runId, session, confirmedAt, completedAt: new Date().toISOString(), results, topicId,
+  const run = await writeOnce<StoredRun>(path, {
+    id: runId, session, confirmedAt, completedAt: new Date().toISOString(), results, topicId, ...(hypothesis && { hypothesis }),
   });
-  return run.session.id === id ? run : null;
+  return matches(run) ? run : null;
 }
 
 export async function getExperimentRun(id: unknown) {
   const owner = await visitor();
   if (!owner || !isRecordId(id)) return null;
-  return readRecord<ExperimentRun>(recordPath(owner, "runs", id));
+  const run = await readRecord<StoredRun>(recordPath(owner, "runs", id));
+  return run && !isBrowserRun(run) ? run : null;
+}
+export async function getRuntimeRun(id: unknown) {
+  const owner = await visitor();
+  if (!owner || !isRecordId(id)) return null;
+  const run = await readRecord<StoredRun>(recordPath(owner, "runs", id));
+  return run && isBrowserRun(run) ? run : null;
+}
+export async function getRuntimeRounds(selected: RuntimeRun) {
+  const owner = await visitor();
+  if (!owner) return [];
+  const rounds: RuntimeRun[] = [];
+  for await (const batch of readRunBatches(owner)) {
+    for (const run of batch) if (run && isBrowserRun(run) && run.experimentId === selected.experimentId &&
+      run.trial.runtimeVersion === selected.trial.runtimeVersion && run.topicId === selected.topicId) rounds.push(run);
+  }
+  rounds.sort((a, b) => b.completedAt.localeCompare(a.completedAt) || a.id.localeCompare(b.id));
+  const offset = Math.max(0, rounds.findIndex(run => run.id === selected.id) - 11);
+  return rounds.slice(offset, offset + 12);
+}
+export async function saveRuntimeRun(id: string, experimentId: string, topicId: string | undefined, trial: RuntimeTrial, verified?: true) {
+  if (!isRecordId(id)) throw new Error("Invalid run ID");
+  const owner = await ensureVisitor();
+  const run = await writeOnce<StoredRun>(recordPath(owner,"runs",id), {
+    format:"runtime-trial-v1", id, experimentId, topicId, trial, ...(verified && { verified }), completedAt:new Date().toISOString(),
+  });
+  if (!isBrowserRun(run) || run.experimentId !== experimentId || run.topicId !== topicId ||
+    !isDeepStrictEqual(run.trial, JSON.parse(JSON.stringify(trial)))) throw new Error("Conflicting run ID");
+  await rememberLabRun(run.id, run.id);
+  return run;
+}
+
+export async function rememberLabRun(id: string, runId: string) {
+  const owner = await visitor();
+  if (owner) await replaceRecord(recordPath(owner, "workbench-active", "current"), { id, runId });
 }
 
 function agentRevisionPath(owner: string, id: string, revision: number) {
@@ -677,7 +738,7 @@ export async function runConfirmedAgentCall(task: AgentTask, callId: string) {
   if (!current || current.revision !== task.revision || current.phase !== "running" || !call) return null;
   const owner = await visitor();
   const engine = getExperimentEngine(call.tool, call.version);
-  if (!owner || !engine?.validate(call.config)) return null;
+  if (!owner || !engine?.validate(call.config) || !isLabPublished(engine.id)) return null;
   const session = await writeOnce<ExperimentSession>(recordPath(owner, "sessions", call.sessionId), {
     id: call.sessionId, question: task.experimentGoal ?? task.goal, engineId: call.tool, engineVersion: call.version,
     config: call.config, source: { type: "agent", taskId: task.id }, createdAt: new Date().toISOString(),
@@ -787,7 +848,7 @@ export async function getWorkbenchHistory() {
     try {
       for await (const runs of readRunBatches(owner)) {
         for (const run of runs) {
-          if (!run || !candidates.has(run.session?.id) || run.session.source?.type === "agent") continue;
+          if (!run || isBrowserRun(run) || !candidates.has(run.session?.id) || run.session.source?.type === "agent") continue;
           const list = legacyRuns.get(run.session.id) ?? [];
           list.push(run);
           legacyRuns.set(run.session.id, list);
@@ -828,9 +889,18 @@ export async function getWorkbenchResume() {
   if (!owner) return { item: null, partial: false };
   let partial = false;
   try {
-    const active = await readRecord<{ id: string }>(recordPath(owner, "workbench-active", "current"));
+    const active = await readRecord<{ id: string; runId?: string }>(recordPath(owner, "workbench-active", "current"));
     if (active && !isRecordId(active.id)) throw new Error("Invalid workbench pointer");
     if (active) {
+      if (active.runId && isRecordId(active.runId)) {
+        const run = await readRecord<StoredRun>(recordPath(owner, "runs", active.runId));
+        if (run && (isBrowserRun(run) ? run.id : run.session.id) === active.id) {
+          const title = isBrowserRun(run) ? runtimeLabs.find(lab => lab.id === run.experimentId)?.title : run.session.question;
+          const item: WorkbenchHistoryItem = { id: active.id, href: "/experiments/runs/" + run.id, title: title ?? "实验记录",
+            question: title ?? "", updatedAt: run.completedAt, phase: "observe", rounds: 1 };
+          return { item, partial: false };
+        }
+      }
       const { id } = active;
       const [task, view] = await Promise.all([getAgentTask(id), readWorkbenchView(owner, id)]);
       const workflow = task ? null : await getExperimentWorkflow(id);

@@ -8,8 +8,8 @@ import { fields } from "@/lib/experiments/engine";
 import { evidenceLabels, experimentEvidence } from "@/lib/experiments/evidence";
 import { runConfirmedAgentCall } from "./experimentRecords";
 
-export const agentTools = creatorCapabilities.map(({ id, version, title, domain, description, parameters, metrics }) => ({
-  tool: id, version, title, domain, description, inputSchema: parameters,
+export const agentTools = creatorCapabilities.map(({ id, version, title, description, parameters, metrics }) => ({
+  tool: id, version, title, description, inputSchema: parameters,
   outputSchema: { metrics: { values: "string", description: metrics }, runId: "UUID", sessionId: "UUID", completedAt: "ISO 8601" },
 }));
 
@@ -26,7 +26,7 @@ export function agentPlanningTools(seed: number, candidates?: readonly EngineId[
 const normalizeRequest = (text: string) => text.normalize("NFKC").trim().toLowerCase();
 const comparisonSubject = (text: string) => text.replace(/\band\b|[与和、]/gu, "|").replace(/\s+/gu, "");
 const registeredComparison = (tool: EngineId) => creatorObservations[tool].comparison?.match(/^(?:同一|相同)[^。，“”]{1,16}上的\s*(.+)$/u)?.[1];
-const exampleTools = new Map(Object.values(experimentQuestions).flatMap((group) => group.map(({ text, tool }) => [normalizeRequest(text), tool] as const)));
+const exampleTools = new Map(experimentQuestions.map(({ text, tool }) => [normalizeRequest(text), tool] as const));
 
 const planningNames = agentTools.map(({ tool, title }) => {
   const methods = registeredComparison(tool)?.split(/\band\b|[与和、]/giu) ?? [];
@@ -74,8 +74,14 @@ export function recognizeAgentPlan(message: string) {
 
 // A model-only projection. Keep every tool and all schema overrides and presets.
 export function compactAgentCatalog<T extends { inputSchema: object }>(tools: T[]) {
-  const goalLabel = "1–100 字的实验目标";
-  if (tools.some(({ inputSchema }) => !Object.hasOwn(inputSchema, "goalLabel"))) return { tools };
+  if (!tools.length || tools.some(({ inputSchema }) => !Object.hasOwn(inputSchema, "goalLabel"))) return { tools };
+  const frequencies = new Map<string, number>();
+  for (const { inputSchema } of tools) {
+    const label = (inputSchema as { goalLabel?: unknown }).goalLabel;
+    if (typeof label === "string") frequencies.set(label, (frequencies.get(label) ?? 0) + 1);
+  }
+  const goalLabel = [...frequencies].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!goalLabel) return { tools };
   return {
     sharedInputSchema: { goalLabel },
     tools: tools.map((entry) => {

@@ -20,14 +20,18 @@ const hooks = registerHooks({
     return nextResolve(specifier, context);
   },
 });
-const { POST } = await import("../src/app/api/experiments/creator/route.ts");
+// Replay the retired writer to generate genuine legacy sessions for the current stores and engines.
+const { replayLegacyPlan } = await import("./fixtures/legacy-workbench/creator.ts");
+const { readAICredentials, AIRequestError } = await import("../src/lib/server/aiProvider.ts");
 const { runCreatorExperiment, runKnowledgeExperiment } = await import("../src/app/experiments/actions.ts");
 const { getComparableExperimentRuns, getExperimentSession, getExperimentWorkflow, getExperimentRun, runExperimentSession } = await import("../src/lib/server/experimentRecords.ts");
+const { registeredEngines, getExperimentEngine } = await import("../src/lib/experimentEngines.ts");
 const { curriculumLabs } = await import("../src/lib/experiments/curriculumLabs.ts");
 const { experimentEvidence, evidenceLabels } = await import("../src/lib/experiments/evidence.ts");
 const { experimentReport } = await import("../src/lib/experiments/report.ts");
 const { experimentRunComparison } = await import("../src/lib/experiments/runComparison.ts");
 const { getCourse } = await import("../src/lib/courses.ts");
+const { isLabPublished } = await import("../src/lib/labQuality.ts");
 const { getExperimentTopic } = await import("../src/lib/knowledge.ts");
 hooks.deregister();
 
@@ -73,14 +77,18 @@ async function setup(t, complete) {
       usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 } });
   });
   async function ask(question, context = {}) {
-    const response = await POST(new Request("https://algoverse.test/api/experiments/creator", {
+    const credentials = readAICredentials(new Request("https://algoverse.test", {
       method: "POST",
       headers: { "content-type": "application/json", "X-AI-Model": "deepseek-flash", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ question, ...context }),
     }));
-    const body = await response.json();
-    assert.ok(!JSON.stringify(body).includes(key));
-    return { ...body, httpStatus: response.status };
+    try {
+      const plan = await replayLegacyPlan(question, context, credentials);
+      assert.ok(!JSON.stringify(plan).includes(key));
+      return plan;
+    } catch (error) {
+      if (error instanceof AIRequestError) return { status: "error", httpStatus: error.status };
+      throw error;
+    }
   }
   return { ask, fetch };
 }
@@ -116,19 +124,21 @@ test("real engines run validated plans only after confirmation, including DNS ca
   let index = 0;
   const { ask } = await setup(t, ({ question, capabilities }) => {
     assert.equal(question, examples[index][0]);
-    assert.equal(capabilities.length, 162);
-    const join = capabilities.find(({ id }) => id === "join-strategies");
-    assert.deepEqual(Object.keys(join.parameters), ["goalLabel", "leftRows", "rightRows"]);
-    assert.match(join.comparison, /哈希分组/);
+    assert.deepEqual(capabilities.map(c => c.id), registeredEngines.filter(e => isLabPublished(e.id)).map(e => e.id));
     const pathfinding = capabilities.find(({ id }) => id === "pathfinding");
     assert.deepEqual(Object.keys(pathfinding.parameters), ["goalLabel", "map"]);
     assert.match(pathfinding.description, /地图必须可达/);
-    assert.match(capabilities.find(({ id }) => id === "dns-negative-cache").comparison, /否定缓存/);
     return examples[index++][1];
   });
   const runs = [];
   for (const [question, output] of examples) {
     const response = await ask(question);
+    if (!isLabPublished(output.engine)) {
+      assert.equal(response.httpStatus, 502);
+      const engine = getExperimentEngine(output.engine, output.version);
+      runs.push({ results: engine.execute(engine.configure(output.parameters, 1)) });
+      continue;
+    }
     assert.equal(response.httpStatus, 201);
     assert.equal(response.status, "ready");
     const workflow = await getExperimentWorkflow(response.sessionId);
@@ -154,35 +164,31 @@ test("real engines run validated plans only after confirmation, including DNS ca
   assert.match(dns.steps[1][2], /缓存.*NXDOMAIN/);
 });
 
-test("AI Workbench plans WAL recovery with custom page values and runs the confirmed plan", async (t) => {
-  const { ask } = await setup(t, ({ capabilities }) => {
-    assert.match(capabilities.find(({ id }) => id === "wal-checkpoint").comparison, /从检查点重做/);
-    return { intent: "compare", engine: "wal-checkpoint", version: 1,
+test("archive wal-checkpoint rejects new plans and retains its verified computation", async (t) => {
+  const plan = { intent: "compare", engine: "wal-checkpoint", version: 1,
       parameters: { goalLabel: "核对检查点之后的重做", walInitialPages: [1, 2], walUpdates: [[0, 9], [1, 8], [0, 7]],
         walDurableCount: 2, walCheckpointCount: 1 } };
+  const { ask } = await setup(t, ({ capabilities }) => {
+    assert.ok(capabilities.every(c => c.id !== plan.engine));
+    return plan;
   });
-  const response = await ask("比较有无检查点的断电恢复。");
-  assert.equal(response.httpStatus, 201);
-  const workflow = await getExperimentWorkflow(response.sessionId);
-  assert.equal(workflow.plan.engineId, "wal-checkpoint");
-  const { results } = await confirmAndRun(workflow);
+  assert.equal((await ask("比较有无检查点的断电恢复。")).httpStatus, 502);
+  const engine = getExperimentEngine(plan.engine, plan.version);
+  const results = engine.execute(engine.configure(plan.parameters, 1));
   assert.deepEqual(results.metrics, { walScannedAll: "2", walScannedTail: "1", walLostPending: "1", walRecoveredPages: "9、8", walRedoSaved: "1" });
   assert.deepEqual(results.steps.at(-1).slice(-2), ["9、8", "9、8"]);
 });
 
-test("AI Workbench can plan a lossy IPv6 MTU comparison with custom inputs", async (t) => {
-  const { ask } = await setup(t, ({ capabilities }) => {
-    const tool = capabilities.find(({ id }) => id === "ipv6-path-mtu");
-    assert.match(tool.comparison, /Packet Too Big/);
-    assert.deepEqual(Object.keys(tool.parameters), ["goalLabel", "pmtuLinkSizes", "pmtuStartingSize", "pmtuPayloadBytes"]);
-    return { intent: "compare", engine: "ipv6-path-mtu", version: 1,
+test("archive ipv6-path-mtu rejects new plans and retains its verified computation", async (t) => {
+  const plan = { intent: "compare", engine: "ipv6-path-mtu", version: 1,
       parameters: { goalLabel: "核对两次 MTU 反馈后的送达量", pmtuLinkSizes: [1600, 1400], pmtuStartingSize: 1800, pmtuPayloadBytes: 2400 } };
+  const { ask } = await setup(t, ({ capabilities }) => {
+    assert.ok(capabilities.every(c => c.id !== plan.engine));
+    return plan;
   });
-  const response = await ask("对比收到反馈和反馈被过滤时的 IPv6 送达量。");
-  assert.equal(response.httpStatus, 201);
-  const workflow = await getExperimentWorkflow(response.sessionId);
-  assert.equal(workflow.plan.engineId, "ipv6-path-mtu");
-  const { results } = await confirmAndRun(workflow);
+  assert.equal((await ask("对比收到反馈和反馈被过滤时的 IPv6 送达量。")).httpStatus, 502);
+  const engine = getExperimentEngine(plan.engine, plan.version);
+  const results = engine.execute(engine.configure(plan.parameters, 1));
   assert.equal(results.metrics.pmtuFeedbackBytes, "2400");
   assert.equal(results.metrics.pmtuFilteredBytes, "0");
   assert.equal(results.metrics.pmtuFeedbackDrops, "2");
@@ -190,55 +196,49 @@ test("AI Workbench can plan a lossy IPv6 MTU comparison with custom inputs", asy
   assert.match(results.steps[1][1], /链路 2 丢弃/);
 });
 
-test("the AI Workbench configures a custom TCP handshake and executes after confirmation", async (t) => {
-  const { ask } = await setup(t, ({ capabilities }) => {
-    const tool = capabilities.find(({ id }) => id === "tcp-handshake");
-    assert.deepEqual(Object.keys(tool.parameters), ["goalLabel", "handshakeClientIsn", "handshakeServerIsn", "handshakeDrop"]);
-    return { intent: "create", engine: "tcp-handshake", version: 1,
+test("archive tcp-handshake rejects new plans and retains its verified computation", async (t) => {
+  const plan = { intent: "create", engine: "tcp-handshake", version: 1,
       parameters: { goalLabel: "观察首个 SYN 丢包后的重发", handshakeClientIsn: 4294967295, handshakeServerIsn: 30, handshakeDrop: 1 } };
+  const { ask } = await setup(t, ({ capabilities }) => {
+    assert.ok(capabilities.every(c => c.id !== plan.engine));
+    return plan;
   });
-  const response = await ask("用最后一个 32 位序号做 TCP 握手，丢掉第一次 SYN。");
-  assert.equal(response.httpStatus, 201);
-  const workflow = await getExperimentWorkflow(response.sessionId);
-  assert.equal(workflow.plan.engineId, "tcp-handshake");
-  const { results } = await confirmAndRun(workflow);
+  assert.equal((await ask("用最后一个 32 位序号做 TCP 握手，丢掉第一次 SYN。")).httpStatus, 502);
+  const engine = getExperimentEngine(plan.engine, plan.version);
+  const results = engine.execute(engine.configure(plan.parameters, 1));
   assert.equal(results.metrics.handshakeTransmissions, "4");
   assert.equal(results.metrics.handshakeClientNext, "0");
   assert.equal(results.metrics.handshakeBothEstablished, "是");
   assert.deepEqual(results.steps[0].slice(-3), ["丢失", "SYN-SENT", "LISTEN"]);
 });
 
-test("the AI Workbench configures length-bounded TCP framing and confirms its run", async (t) => {
-  const { ask } = await setup(t, ({ capabilities }) => {
-    const tool = capabilities.find(({ id }) => id === "tcp-framing");
-    assert.deepEqual(Object.keys(tool.parameters), ["goalLabel", "framingLengths", "framingReadSizes", "framingMaxAllowed"]);
-    return { intent: "create", engine: "tcp-framing", version: 1,
+test("archive tcp-framing rejects new plans and retains its verified computation", async (t) => {
+  const plan = { intent: "create", engine: "tcp-framing", version: 1,
       parameters: { goalLabel: "短消息通过后拒绝超长正文", framingLengths: [2, 6, 2], framingReadSizes: [3], framingMaxAllowed: 4 } };
+  const { ask } = await setup(t, ({ capabilities }) => {
+    assert.ok(capabilities.every(c => c.id !== plan.engine));
+    return plan;
   });
-  const response = await ask("模拟分批读取 TCP 消息，收到 6 字节正文的头后停止解析。");
-  assert.equal(response.httpStatus, 201);
-  const workflow = await getExperimentWorkflow(response.sessionId);
-  assert.equal(workflow.plan.engineId, "tcp-framing");
-  const { results } = await confirmAndRun(workflow);
+  assert.equal((await ask("模拟分批读取 TCP 消息，收到 6 字节正文的头后停止解析。")).httpStatus, 502);
+  const engine = getExperimentEngine(plan.engine, plan.version);
+  const results = engine.execute(engine.configure(plan.parameters, 1));
   assert.equal(results.metrics.framingDecodedCount, "1");
   assert.equal(results.metrics.framingBlocked, "1");
   assert.equal(results.metrics.framingBodyBytes, "2");
   assert.deepEqual(results.steps[0], [1, "2、1、1", "2", 0, "无残留"]);
 });
 
-test("the AI Workbench can configure and confirm a custom lazy segment tree run", async (t) => {
-  const { ask } = await setup(t, ({ capabilities }) => {
-    const tool = capabilities.find(({ id }) => id === "lazy-segment-tree");
-    assert.deepEqual(Object.keys(tool.parameters), ["goalLabel", "lazySegmentValues", "lazySegmentOperations"]);
-    return { intent: "create", engine: "lazy-segment-tree", version: 1, parameters: {
+test("archive lazy-segment-tree rejects new plans and retains its verified computation", async (t) => {
+  const plan = { intent: "create", engine: "lazy-segment-tree", version: 1, parameters: {
       goalLabel: "先加整段，再查询右侧", lazySegmentValues: [2, 4, 6], lazySegmentOperations: [[0, 0, 3, 1], [1, 1, 3, 0]],
     } };
+  const { ask } = await setup(t, ({ capabilities }) => {
+    assert.ok(capabilities.every(c => c.id !== plan.engine));
+    return plan;
   });
-  const response = await ask("给 2、4、6 全部加一，然后查后两项的和。");
-  assert.equal(response.httpStatus, 201);
-  const workflow = await getExperimentWorkflow(response.sessionId);
-  assert.equal(workflow.plan.engineId, "lazy-segment-tree");
-  const { results } = await confirmAndRun(workflow);
+  assert.equal((await ask("给 2、4、6 全部加一，然后查后两项的和。")).httpStatus, 502);
+  const engine = getExperimentEngine(plan.engine, plan.version);
+  const results = engine.execute(engine.configure(plan.parameters, 1));
   assert.equal(results.metrics.lazySegmentLastSum, "12");
   assert.deepEqual(results.steps.at(-1).slice(0, 4), ["求和", "[1, 3)", 12, 12]);
 });
@@ -543,6 +543,16 @@ test("all 144 curriculum labs run and retest from their learning-path entries", 
       const [topic] = lab.curriculum.topics;
       assert.ok(getCourse(lab.domain).experiments.some(({ href }) => href === lab.route));
       for (const linkedTopic of lab.curriculum.topics) assert.equal(getExperimentTopic(linkedTopic, lab.id).domain.id, lab.domain);
+      if (!isLabPublished(lab.id)) {
+        const form = new FormData();
+        const runId = randomUUID();
+        form.set("engineId", lab.id);
+        form.set("runId", runId);
+        form.set("parameters", JSON.stringify(lab.preset()));
+        await assert.rejects(runKnowledgeExperiment(topic, form), error => error.digest === "NEXT_HTTP_ERROR_FALLBACK;404");
+        assert.equal(await getExperimentRun(runId), null);
+        return;
+      }
       const run = async (parameters, previous) => {
         t.mock.timers.tick(1000);
         const runId = randomUUID();
@@ -560,8 +570,8 @@ test("all 144 curriculum labs run and retest from their learning-path entries", 
           route = new URL(error.digest.split(";")[2], "https://algoverse.test");
           return true;
         });
-        assert.equal(route.pathname, lab.route);
-        assert.equal(route.hash, "#knowledge-lab");
+        assert.equal(route.pathname, "/experiments/lab/" + lab.id);
+        assert.equal(route.hash, "#run-results");
         assert.equal(route.searchParams.get("runId"), runId);
         const saved = await getExperimentRun(runId);
         assert.equal(saved.topicId, topic);

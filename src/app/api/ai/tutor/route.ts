@@ -1,7 +1,7 @@
 import { containsPossibleAIKey } from "@/lib/aiSettings";
 import { maxCreatorHistory, maxCreatorReplyLength, maxQuestionLength, type CreatorTurn } from "@/lib/experimentCreator";
 import { agentDialogueActive, hasAgentOperation, isAgentOperationId, type AgentFocus, type AgentTask, type TutorContext } from "@/lib/experimentAgent";
-import { registeredEngines } from "@/lib/experimentEngines";
+import { labDirectory, labHref, labsForTopic } from "@/lib/experimentCatalog";
 import { experimentEvidence } from "@/lib/experiments/evidence";
 import { experimentReviewTopics, getExperimentTopic, getKnowledgeTopic, knowledgeTopicRoute } from "@/lib/knowledge";
 import { searchKnowledge } from "@/lib/knowledgeSearch";
@@ -182,9 +182,9 @@ export async function POST(request: Request) {
     const fallback = !matched.length && turns.length ? searchKnowledge(turns.at(-1)!.question) : [];
     const review = run ? experimentReviewTopics(run.session.engineId, run.topicId) : [];
     const sources = [...new Set([...(topic ? [topic] : []), ...review, ...matched, ...fallback])].slice(0, 4);
-    const relatedTools = new Set(sources.flatMap(({ topic }) => topic.experiments.map(({ engineId }) => engineId)));
-    const available = registeredEngines.filter(({ id }) => !plainTutor || relatedTools.has(id) || run?.session.engineId === id || context.pendingTool === id)
-      .map(({ id, creator }) => ({ id, title: creator.title }));
+    const relatedTools = new Set(sources.flatMap(({ topic }) => labsForTopic(topic.id).map(lab => lab.id)));
+    const available = labDirectory.filter(({ id }) => !plainTutor || relatedTools.has(id) || run?.session.engineId === id || context.pendingTool === id)
+      .map(({ id, title }) => ({ id, title }));
     // The shared DeepSeek conversation already ends with this question as a user message.
     const input = { ...(!(shared && credentials.selection.provider === "deepseek") && { question }),
       ...(shared ? { conversation: context } : { history: turns }),
@@ -279,23 +279,21 @@ export async function POST(request: Request) {
         if (shared && output.answer !== undefined && output.observation !== undefined && output.answer !== output.observation) return null;
         // An optional recommendation never supplies its own destination or invalidates the answer.
         const recommendation = available.some(({ id }) => id === output.recommend)
-          ? registeredEngines.find((engine) => engine.id === output.recommend) : undefined;
+          ? labDirectory.find(lab => lab.id === output.recommend) : undefined;
         const citations = output.citations ?? [];
         if (!shared && (!Array.isArray(citations) || citations.length > sources.length)) return null;
         const ids = Array.isArray(citations) ? citations.map(citationId) : [];
         const cited = [...new Set(ids)].flatMap((id) => sources.filter(({ topic }) => topic.id === id));
         if (!shared && cited.length !== ids.length) return null;
         const linked = recommendation && [...cited, topic, runTopic].find((entry) =>
-          entry?.topic.experiments.some(({ engineId }) => engineId === recommendation.id));
-        const experimentHref = recommendation && (linked
-          ? `${recommendation.route}?${new URLSearchParams({ topic: linked.topic.id })}#knowledge-lab`
-          : recommendation.route);
+          entry && recommendation.topics.some(e => e.topic.id === entry.topic.id));
+        const experimentHref = recommendation && labHref(recommendation.id, linked?.topic.id);
         return {
           action: "answer", observation: answer, focus: shared ? readAgentFocus(output.focus) : undefined,
           tutor: {
             ...(codeBlocks.length > 0 && { codeBlocks }),
             sources: cited.map((entry) => ({ title: entry.topic.title, href: knowledgeTopicRoute(entry) })),
-            ...(recommendation && experimentHref && { recommendation: { title: recommendation.creator.title, href: experimentHref } }),
+            ...(recommendation && experimentHref && { recommendation: { title: recommendation.title, href: experimentHref } }),
           },
         };
       },

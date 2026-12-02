@@ -1,4 +1,4 @@
-import { pathfindingRoute } from "./courses";
+
 import { COLS, ROWS, comparePathfinding, generatePathfindingMap, shortestStepCount, type Difficulty } from "./pathfinding";
 import { defineEngine } from "./experiments/engine";
 import { sortingEngine } from "./experiments/sorting";
@@ -57,7 +57,7 @@ export const pathfindingEngine = defineEngine({
   id: "pathfinding",
   version: 1,
   domain: "algorithms",
-  route: pathfindingRoute,
+  route: "/experiments/algorithms/pathfinding",
   creator: {
     title: "Dijkstra 与 A* 寻路对比",
     description: `在同一张地图比较访问顺序、节点数、路径和耗时。直走成本 1，斜走成本 √2。地图固定 ${COLS} 列 × ${ROWS} 行。编号从左上角 0 起逐行递增。障碍不能占起点或终点，地图必须可达。`,

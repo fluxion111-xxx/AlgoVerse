@@ -1,50 +1,56 @@
 import { registeredEngines } from "./experimentEngines";
-import { knowledgeEntries, type KnowledgeEntry } from "./knowledge";
-import { courseForTopic, courseSubjects } from "./learningCatalog";
+import { knowledgeEntries, getKnowledgeTopic, type KnowledgeEntry } from "./knowledge";
+import { courseForTopic, catalogSubject } from "./learningCatalog";
+import { getLabSpace } from "./labSpaces";
+import { isLabPublished, nativeSpaces } from "./labQuality";
+import { runtimeLabs } from "./runtimeTrial";
 
+export const labHref = (id: string, topic?: string) => "/experiments/lab/" + encodeURIComponent(id) +
+  (topic ? "?" + new URLSearchParams({ topic }) : "");
+export const unitOf = ({ domain, course, chapter }: KnowledgeEntry) => [domain.id, course.id, chapter.id].join("/");
 const topicsByEngine = new Map<string, KnowledgeEntry[]>();
 for (const entry of knowledgeEntries) {
-  for (const id of new Set(entry.topic.experiments.map(({ engineId }) => engineId))) {
+  for (const id of new Set(entry.topic.experiments.map(link => link.engineId))) {
     const topics = topicsByEngine.get(id) ?? [];
     topics.push(entry);
     topicsByEngine.set(id, topics);
   }
 }
-
-const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
-const entries = registeredEngines.map(engine => {
-  const topics = topicsByEngine.get(engine.id) ?? [];
-  const programs = [...new Set(topics.flatMap(topic => {
-    const course = courseForTopic(topic);
-    return course ? [course] : [];
-  }))];
-  const tags = courseSubjects.filter(subject => programs.some(program => program.subject === subject.id));
-  const search = normalize([engine.id, engine.creator.title, engine.creator.description, ...topics.map(({ topic }) => topic.title),
-    ...programs.map(({ title }) => title), ...tags.map(({ title }) => title)].join(" "));
-  return { id: engine.id, title: engine.creator.title, route: engine.route, tags, topic: topics[0], search };
-});
-
-export function experimentCatalogHref({ query = "", subject = "", page = 1 }: {
-  query?: string; subject?: string; page?: number;
-} = {}) {
-  const params = new URLSearchParams();
-  if (query) params.set("q", query);
-  if (subject) params.set("subject", subject);
-  if (page > 1) params.set("page", String(page));
-  return "/experiments/catalog" + (params.size ? "?" + params : "");
+export type LabListing = { id: string; title: string; description: string; topics: KnowledgeEntry[]; route: string; runtime?: string; space:string };
+export const labDirectory: LabListing[] = [
+  ...runtimeLabs.map(lab => ({ ...lab, route: labHref(lab.id), topics: lab.topicIds.map(id => {
+    const entry = getKnowledgeTopic(id);
+    if (!entry) throw new Error("Unknown lab topic " + id);
+    return entry;
+  }) })),
+  ...registeredEngines.map(engine => ({ id: engine.id, ...engine.creator, space:nativeSpaces[engine.id], route: labHref(engine.id), topics: topicsByEngine.get(engine.id) ?? [] })),
+].filter(lab => lab.topics.length && isLabPublished(lab.id));
+const labsByTopic = new Map<string, LabListing[]>();
+for (const lab of labDirectory) for (const { topic } of lab.topics) {
+  const list = labsByTopic.get(topic.id) ?? [];
+  list.push(lab);
+  labsByTopic.set(topic.id, list);
 }
-
-export function searchExperimentCatalog(query: string, subject: string, requestedPage: number) {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
-  const results = entries.filter(entry => words.every(word => entry.search.includes(word)));
-  const tags = courseSubjects.flatMap(tag => {
-    const count = results.filter(entry => entry.tags.some(({ id }) => id === tag.id)).length;
-    return count || !words.length || tag.id === subject ? [{ ...tag, count }] : [];
+export const labsForTopic = (id: string) => labsByTopic.get(id) ?? [];
+export type DirectoryFilter = { q?: string; space?:string; program?: string; unit?: string; subject?: string; page?: string };
+export function directoryHref(filter: DirectoryFilter = {}) {
+  const p = new URLSearchParams();
+  for (const [key, value] of Object.entries(filter)) if (value) p.set(key, value);
+  return "/experiments" + (p.size ? "?" + p : "");
+}
+const normalize = (s: string) => s.normalize("NFKC").toLowerCase();
+export function findLabs({ q, space, program, unit, subject }: DirectoryFilter) {
+  const words = normalize(q?.trim().slice(0, 160) ?? "").split(/\s+/).filter(Boolean);
+  const allowed = subject ? catalogSubject(subject)?.courses : undefined;
+  return labDirectory.flatMap(lab => {
+    if (space && lab.space!==space) return [];
+    const topics = lab.topics.filter(entry => {
+      const owner = courseForTopic(entry)?.id;
+      return (!program || program === (owner ?? "outline")) && (!allowed || (owner && allowed.includes(owner))) && (!unit || unitOf(entry) === unit);
+    });
+    if (!topics.length) return [];
+    const searchable = normalize([lab.id, lab.title, lab.description, lab.runtime, getLabSpace(lab.space)?.name, ...topics.flatMap(e =>
+      [e.topic.id, e.topic.title, e.chapter.title, e.course.title, courseForTopic(e)?.title])].join(" "));
+    return words.every(word => searchable.includes(word)) ? [{ ...lab, topics }] : [];
   });
-  const group = tags.some(({ id }) => id === subject) ? subject : "";
-  const matches = group ? results.filter(entry => entry.tags.some(({ id }) => id === group)) : results;
-  const pageSize = 12;
-  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
-  const page = Math.max(1, Math.min(requestedPage, pages));
-  return { entries: matches.slice((page - 1) * pageSize, page * pageSize), tags, group, total: matches.length, page, pages };
 }

@@ -21,11 +21,14 @@ registerHooks({
     return next(specifier, context);
   },
 });
-const { POST } = await import("../src/app/api/experiments/agent/route.ts");
+// Historical writers are private test fixtures. Current replay and history routes read their records.
+const { replayLegacyAction } = await import("./fixtures/legacy-workbench/agent.ts");
 const historyAPI = await import("../src/app/api/experiments/history/route.ts");
 const { POST: diagnosisPOST } = await import("../src/app/api/experiments/runs/[runId]/diagnosis/route.ts");
+const { diagnoseExperimentRun } = await import("../src/lib/server/experimentAI.ts");
+const { readAICredentials } = await import("../src/lib/server/aiProvider.ts");
 const { GET: replayGET } = await import("../src/app/api/experiments/runs/[runId]/replay/route.ts");
-const { POST: explanationPOST } = await import("../src/app/api/experiments/runs/[runId]/explanation/route.ts");
+const { replayLegacyExplanation } = await import("./fixtures/legacy-workbench/explanation.ts");
 const { POST: tutorPOST } = await import("../src/app/api/ai/tutor/route.ts");
 const { readTutorResponse } = await import("../src/lib/aiHttp.ts");
 const connectionAPI = await import("../src/app/api/ai/connection/route.ts");
@@ -39,12 +42,11 @@ const { createAIExperimentSession, createWorkbenchSession, confirmExperimentSess
   getLearningProgress, setReadTopic, submitKnowledgeExercise, getDiagnosis, getWorkbenchResume, getWorkbenchView } = await import("../src/lib/server/experimentRecords.ts");
 const { learningSuggestion } = await import("../src/lib/learningPath.ts");
 const { getExperimentEngine, registeredEngines } = await import("../src/lib/experimentEngines.ts");
-const { searchExperimentCatalog } = await import("../src/lib/experimentCatalog.ts");
+const { findLabs, labDirectory, labsForTopic, unitOf } = await import("../src/lib/experimentCatalog.ts");
+const { isLabPublished } = await import("../src/lib/labQuality.ts");
 const { checkRunHypothesis, experimentRunComparison } = await import("../src/lib/experiments/runComparison.ts");
-const { experimentQuestions, nextExperimentQuestion } = await import("../src/lib/experimentQuestions.ts");
+const { experimentQuestions } = await import("../src/lib/experimentQuestions.ts");
 const { maxCreatorHistory, maxQuestionLength } = await import("../src/lib/experimentCreator.ts");
-const { courses } = await import("../src/lib/courses.ts");
-const { experimentDomains } = await import("../src/lib/experiments/engine.ts");
 const { experimentEvidence } = await import("../src/lib/experiments/evidence.ts");
 const { adaptEvidenceRun, citedRunEvidence, compareEvidenceRuns, precedingEvidenceRound, referenceFor, resolveEvidence, verifyRunEvidence } =
   await import("../src/lib/experiments/runEvidence.ts");
@@ -61,17 +63,17 @@ const call = (policy, quantum) => ({ tool, parameters: { goalLabel: "比较等�
 const compare = { from: 1, to: 2, metric: "waiting" };
 const first = { action: "run", plan: ["跑两组基线", "试新时间片"], observation: "固定进程输入。", evidence: [], calls: [call("fcfs", 2), call("rr", 2)] };
 
-test("the experiment catalog covers every registry entry and filters by linked course subject", () => {
-  const catalog = searchExperimentCatalog("", "", 1);
-  assert.equal(catalog.total, registeredEngines.length);
-  const ids = Array.from({ length: catalog.pages }, (_, index) => searchExperimentCatalog("", "", index + 1).entries).flat();
-  assert.equal(new Set(ids.map(item => item.id)).size, registeredEngines.length);
-  const sorting = searchExperimentCatalog("ＳＯＲＴＩＮＧ  快速", "", 1).entries.find(item => item.id === "sorting");
-  assert.ok(sorting?.topic.topic.experiments.some(item => item.engineId === "sorting"));
-  assert.ok(sorting.tags.length);
-  const filtered = searchExperimentCatalog("快速", sorting.tags[0].id, 1);
-  assert.ok(filtered.entries.some(item => item.id === sorting.id));
-  assert.ok(filtered.entries.every(item => item.tags.some(tag => tag.id === filtered.group)));
+test("the published directory uses the actual chapter and topic links in both directions", () => {
+  assert.equal(new Set(labDirectory.map(lab => lab.id)).size, labDirectory.length);
+  assert.deepEqual(findLabs({}).map(lab => lab.id), labDirectory.map(lab => lab.id));
+  const sorting = findLabs({ q: "ＳＯＲＴＩＮＧ" }).find(lab => lab.id === "sorting");
+  assert.ok(sorting?.topics.length);
+  const topic = sorting.topics[0];
+  assert.ok(labsForTopic(topic.topic.id).some(lab => lab.id === sorting.id));
+  const unit = unitOf(topic);
+  const filtered = findLabs({ q: "sorting", unit });
+  assert.ok(filtered.some(lab => lab.id === sorting.id));
+  assert.ok(filtered.every(lab => lab.topics.every(entry => unitOf(entry) === unit)));
 });
 
 test("multi-round predictions compare real sorting metrics to the same chosen baseline", async () => {
@@ -86,46 +88,22 @@ test("multi-round predictions compare real sorting metrics to the same chosen ba
   assert.equal(checkRunHypothesis(runs[0], { ...runs[1], version: engine.version + 1 }, "comparisons", 0, "increase"), null);
 });
 
-test("every recommended question matches its domain and produces real evidence through registered tools", () => {
-  assert.deepEqual(Object.keys(experimentQuestions), courses.map(({ slug }) => slug));
-  assert.deepEqual(Object.entries(experimentDomains), courses.map(({ slug, title }) => [slug, title]));
+test("each recommended question resolves to a published tool and yields real evidence", () => {
   const texts = new Set();
-  for (const [domain, pool] of Object.entries(experimentQuestions)) {
-    assert.ok(pool.length > 1);
-    for (const { text, tool, trials } of pool) {
-      assert.ok(text.length > 0 && text.length <= maxQuestionLength);
-      assert.ok(!texts.has(text), text);
-      texts.add(text);
-      const engine = getExperimentEngine(tool);
-      assert.equal(engine?.domain, domain, text);
-      for (const trial of trials) {
-        const call = prepareToolCall({ tool, parameters: { goalLabel: engine.creator.title, ...trial } }, 42);
-        assert.ok(call, text);
-        const result = engine.run(call.config);
-        assert.equal("kind" in result ? result.kind : "pathfinding", tool);
-        assert.ok(Object.keys(experimentEvidence(result)).length > 0, text);
-      }
+  for (const { text, tool, trials } of experimentQuestions) {
+    assert.ok(text.length > 0 && text.length <= maxQuestionLength);
+    assert.ok(!texts.has(text), text);
+    texts.add(text);
+    const engine = getExperimentEngine(tool);
+    assert.ok(isLabPublished(tool), text);
+    for (const trial of trials) {
+      const call = prepareToolCall({ tool, parameters: { goalLabel: engine.creator.title, ...trial } }, 42);
+      assert.ok(call, text);
+      const result = engine.run(call.config);
+      assert.equal("kind" in result ? result.kind : "pathfinding", tool);
+      assert.ok(Object.keys(experimentEvidence(result)).length > 0, text);
     }
   }
-});
-
-test("question rotation shares a separate cursor for each module and wraps without consecutive repeats", async (t) => {
-  const saved = new Map();
-  const storage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) };
-  globalThis.window = { sessionStorage: storage };
-  t.after(() => { delete globalThis.window; });
-  const algorithms = experimentQuestions.algorithms;
-  assert.deepEqual(nextExperimentQuestion("algorithms"), { text: algorithms[0].text, lastInRound: false });
-  assert.equal(nextExperimentQuestion("ai").text, experimentQuestions.ai[0].text);
-  const nextPage = await import("../src/lib/experimentQuestions.ts?next-page");
-  assert.equal(nextPage.nextExperimentQuestion("algorithms").text, algorithms[1].text);
-  assert.deepEqual(nextExperimentQuestion("algorithms"), { text: algorithms[2].text, lastInRound: true });
-  assert.equal(nextExperimentQuestion("algorithms").text, algorithms[0].text);
-  globalThis.window = { get sessionStorage() { throw new Error("Storage is disabled"); } };
-  assert.equal(nextExperimentQuestion("ai").text, experimentQuestions.ai[1].text);
-  globalThis.window = { sessionStorage: { ...storage, setItem() { throw new Error("Storage is read-only"); } } };
-  assert.equal(nextExperimentQuestion("ai").text, experimentQuestions.ai[2].text);
-  assert.equal(nextExperimentQuestion("ai").text, experimentQuestions.ai[0].text);
 });
 
 function pricingPage() {
@@ -178,10 +156,9 @@ async function setup(t, ip, respond) {
     return modelReply(JSON.stringify(output));
   });
   async function post(action, task, extra = {}, headers = {}, signal) {
-    const response = await POST(new Request("https://algoverse.test/api/experiments/agent", {
+    const response = await replayLegacyAction({ action, id: task?.id, revision: task?.revision, ...extra }, new Request("https://algoverse.test", {
       method: "POST", signal,
       headers: { "Content-Type": "application/json", "X-AI-Provider": "siliconflow", "CF-Connecting-IP": ip, ...headers },
-      body: JSON.stringify({ action, id: task?.id, revision: task?.revision, ...extra }),
     }));
     const payload = await response.json();
     assert.ok(!JSON.stringify(payload).includes(key));
@@ -1243,11 +1220,16 @@ test("a greeting still uses the configured model with instructions for concise r
   assert.deepEqual(done.pending, []);
 });
 
-test("all 162 advertised tools execute their real engine and expose verified metrics", () => {
-  assert.equal(agentTools.length, 162);
+test("only published tools can create new configurations; archived engines still replay", () => {
+  assert.deepEqual(agentTools.map(t => t.tool), registeredEngines.filter(e => isLabPublished(e.id)).map(e => e.id));
   for (const engine of registeredEngines) {
     const tool = agentTools.find((entry) => entry.tool === engine.id);
     const config = engine.preset(1234);
+    if (!isLabPublished(engine.id)) {
+      assert.equal(tool, undefined);
+      assert.equal(prepareToolCall({ tool: engine.id, parameters: "preset" }, 1234, { presetGoal: "旧实验" }), null);
+      continue;
+    }
     assert.ok(tool.inputSchema && tool.outputSchema && engine.validate(config), engine.id);
     assert.ok(Object.keys(experimentEvidence(engine.execute(config))).length > 0, engine.id);
     const proposal = prepareToolCall({ tool: engine.id, parameters: "preset" }, 1234, { presetGoal: "验证默认配置" });
@@ -1273,6 +1255,17 @@ function evidenceMetadata(run) {
   };
 }
 
+async function historicEvidenceTrial(engine, config = engine.preset(1234)) {
+  const owner = globalThis[Symbol.for("algoverse.test.agentCookies")].get("algoverse_visitor").value;
+  const runs = join(process.env.ALGOVERSE_DATA_DIR, createHash("sha256").update(owner).digest("hex"), "runs");
+  const completedAt = new Date().toISOString();
+  const saved = { id: randomUUID(), session: { id: randomUUID(), question: config.goalLabel, config, engineId: engine.id,
+    engineVersion: engine.version, createdAt: completedAt, source: { type: "workbench" } },
+    confirmedAt: completedAt, completedAt, results: engine.execute(config) };
+  await writeFile(join(runs, saved.id + ".json"), JSON.stringify(saved));
+  return saved;
+}
+
 async function saveEvidenceTrial(engine, config = engine.preset(1234)) {
   const session = await createWorkbenchSession(config.goalLabel, engine.id, engine.version, config);
   assert.ok(await confirmExperimentSession(session.id), engine.id);
@@ -1281,12 +1274,18 @@ async function saveEvidenceTrial(engine, config = engine.preset(1234)) {
   return run;
 }
 
-test("every registered engine persists a readable Run, verifiable metrics and real evidence positions", async (t) => {
+test("published and archived engine records replay with verifiable metrics and real evidence positions", async (t) => {
   await setup(t, "192.0.2.93", () => assert.fail("Evidence should be computed locally"));
   const scope = randomUUID();
   const matrix = [];
   for (const engine of registeredEngines) {
-    const saved = await saveEvidenceTrial(engine);
+    let saved;
+    if (isLabPublished(engine.id)) {
+      saved = await saveEvidenceTrial(engine);
+    } else {
+      await assert.rejects(saveEvidenceTrial(engine), /Invalid experiment config/);
+      saved = await historicEvidenceTrial(engine);
+    }
     const response = await replayGET(new Request(`https://algoverse.test/api/experiments/runs/${saved.id}/replay`),
       { params: Promise.resolve({ runId: saved.id }) });
     assert.equal(response.status, 200, engine.id);
@@ -1329,7 +1328,7 @@ test("every registered engine persists a readable Run, verifiable metrics and re
   if (process.env.ALGOVERSE_EVIDENCE_COMPAT_REPORT) await writeFile(process.env.ALGOVERSE_EVIDENCE_COMPAT_REPORT, [
     "# 实验诊断与讲解兼容性清单",
     "",
-    `共 ${matrix.length} 个注册引擎。每项均用真实引擎执行默认配置，保存 Run，再由回放接口读回。自动化测试核对指标、证据位置、轨迹边界和发给 Agent 的片段。浏览器和模型接口验证范围见交付报告。`,
+    `共 ${matrix.length} 个注册引擎。公开引擎正常生成记录，归档引擎按原记录格式构造测试样本。两者均用真实引擎执行默认配置，由回放接口读回。自动化测试核对指标、证据位置、轨迹边界和发给 Agent 的片段。浏览器和模型接口验证范围见交付报告。`,
     "",
     "通用规则核对同一研究里的引擎版本、输入参数和共同指标。通用判断仅描述已测现象。轨迹列指默认配置生成的数据。分支未发生或数据缺失时，只定位实际存在的指标或结果。",
     "讲解按所选 Run 取证。排序、CPU 调度和网络传输按事件选择关键步骤。其余有轨迹的实验选首、中、末等已保存的步骤。KNN 的邻居顺序属于结果展示。实际 Run 缺少轨迹时，讲解范围为已保存的指标或结果。",
@@ -1362,9 +1361,9 @@ test("Agent explains an exact sorting frame without modifying the task or invoki
     return modelReply(JSON.stringify(valid ? { token: sent.evidence.token, explanation: "本步交换了相邻元素。" }
       : { token: "metric:fake", explanation: "错误引用。", calls: [] }));
   });
-  const explain = (input, origin) => explanationPOST(new Request(`https://algoverse.test/api/experiments/runs/${round.id}/explanation`, {
-    method: "POST", headers: { ...headers, ...(origin && { Origin: origin }) }, body: JSON.stringify(input),
-  }), { params: Promise.resolve({ runId: round.id }) });
+  const explain = (input, origin) => replayLegacyExplanation(round.id, input, new Request("https://algoverse.test", {
+    method: "POST", headers: { ...headers, ...(origin && { Origin: origin }) },
+  }));
   for (const unsafe of [{ ...body, researchId: randomUUID() }, { ...body, sessionId: randomUUID() }, { ...body, position: "step:bubble:99999" }]) {
     assert.equal((await explain(unsafe)).status, 404);
   }
@@ -1422,11 +1421,10 @@ test("concurrent evidence explanations are isolated even when two browsers choos
   });
   function explain({ sessionId, cookie }) {
     values.set("algoverse_visitor", cookie);
-    return explanationPOST(new Request(`https://algoverse.test/api/experiments/runs/${runId}/explanation`, {
+    return replayLegacyExplanation(runId, { researchId, sessionId, position: "metric:comparisons" }, new Request("https://algoverse.test", {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer sk-fixture-shared-example",
         "X-AI-Provider": "deepseek", "X-AI-Model": "deepseek-flash" },
-      body: JSON.stringify({ researchId, sessionId, position: "metric:comparisons" }),
-    }), { params: Promise.resolve({ runId }) });
+    }));
   }
   const first = explain(alice);
   await Promise.race([arrived.promise, first.then(async (response) => assert.fail(`First request returned ${response.status}`))]);
@@ -1455,11 +1453,10 @@ test("result-only explanations use saved values and no frame positions", async (
     { kind: "result", key: "neighbors" }, { kind: "result", key: "votes" },
   ]);
   const vote = results[1].reference;
-  const explain = (position) => explanationPOST(new Request(`https://algoverse.test/api/experiments/runs/${knn.id}/explanation`, {
+  const explain = (position) => replayLegacyExplanation(knn.id, { researchId: vote.researchId, sessionId: vote.sessionId, position }, new Request("https://algoverse.test", {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer sk-fixture-keyframe-results",
       "X-AI-Provider": "deepseek", "X-AI-Model": "deepseek-flash" },
-    body: JSON.stringify({ researchId: vote.researchId, sessionId: vote.sessionId, position }),
-  }), { params: Promise.resolve({ runId: knn.id }) });
+  }));
   upstreamFetch.mock.mockImplementation(async (_url, init) => {
     const { evidence } = JSON.parse(JSON.parse(init.body).messages[1].content);
     assert.equal(evidence.kind, "result");
@@ -1471,7 +1468,7 @@ test("result-only explanations use saved values and no frame positions", async (
   assert.equal((await explain("result:votes")).status, 200);
   assert.equal(upstreamFetch.mock.callCount(), 1);
 
-  const pointer = await saveEvidenceTrial(getExperimentEngine("pointer-write"));
+  const pointer = await historicEvidenceTrial(getExperimentEngine("pointer-write"));
   const pointerData = evidenceMetadata(pointer);
   const noTrace = adaptEvidenceRun(pointer.session.id, pointerData, { ...pointerData, results: { ...pointerData.results, steps: [] } });
   const fallback = keyframeCandidates(noTrace);
@@ -1531,7 +1528,7 @@ test("KNN, sorting, CPU and pointer checks reference the correct runs and refuse
   assert.equal(resolveEvidence(differentJobs, cpuCheck.locations[0].reference).replayStep, differentJobs.data.results.timeline.length);
 
   const pointer = getExperimentEngine("pointer-write");
-  const write = adapt(await saveEvidenceTrial(pointer));
+  const write = adapt(await historicEvidenceTrial(pointer));
   const step = verifyRunEvidence(write).locations[0].reference;
   const selected = resolveEvidence(write, step);
   assert.equal(selected.replayStep, 3);
@@ -1609,7 +1606,7 @@ test("manual reports compare saved rounds in scope and expand a cached diagnosis
 test("FCFS and RR run only after approval, then adaptive RR uses real observations and saves an evidence report", async (t) => {
   const { post, values } = await setup(t, "192.0.2.10", ({ message, runs, tools }) => {
     if (message) return { action: "plan", focus: { topic: "FCFS 和 RR 调度", goal: "比较等待时间并优化时间片" } };
-    assert.equal(tools.length, 162);
+    assert.equal(tools.length, agentTools.length);
     if (!runs.length) return { ...first, autoContinue: true };
     if (runs.length === 2) {
       assert.deepEqual(runs.map(({ metrics }) => metrics.waiting), ["4.33", "6.00"]);
@@ -2131,9 +2128,11 @@ test("personal workbench plans and explains multiple real runs after the old min
   assert.equal(new Set(task.runs.map(({ id }) => id)).size, 2);
   assert.equal(upstreamFetch.mock.callCount(), 22);
   for (const [index, { id: runId }] of task.runs.entries()) {
-    const diagnose = () => diagnosisPOST(new Request(`https://algoverse.test/api/experiments/runs/${runId}/diagnosis`, {
+    const request = new Request("https://algoverse.test", {
       method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: "{}",
-    }), { params: Promise.resolve({ runId }) });
+    });
+    await saveDiagnosis(await diagnoseExperimentRun(await getExperimentRun(runId), readAICredentials(request)));
+    const diagnose = () => diagnosisPOST(request, { params: Promise.resolve({ runId }) });
     const response = await diagnose();
     assert.equal(response.status, 200);
     const { diagnosis } = await response.json();
@@ -2192,7 +2191,7 @@ test("registered comparison names and exact examples identify a tool without tre
   assert.equal(recognizeAgentPlan("比较冒泡排序和快速排序。").tool, "sorting");
   assert.equal(recognizeAgentPlan("对比 Dijkstra and A*。").tool, "pathfinding");
   assert.equal(recognizeAgentPlan("用 page-replacement 做实验").tool, "page-replacement");
-  for (const { text, tool } of Object.values(experimentQuestions).flat()) {
+  for (const { text, tool } of experimentQuestions) {
     assert.equal(recognizeAgentPlan(text).tool, tool);
     assert.equal(recognizeAgentPlan(text).focus.defaults, "forbidden");
   }
@@ -2227,7 +2226,7 @@ test("a clear new DeepSeek experiment sends one real planning request with only 
 
 test("an explicit example cannot substitute a different registered tool or a default preset", async (t) => {
   const headers = { "X-AI-Provider": "deepseek", "X-AI-Model": "deepseek-flash", Authorization: `Bearer ${key}` };
-  const { text: message } = experimentQuestions.algorithms[0];
+  const { text: message } = experimentQuestions.find(q => q.tool === "sorting");
   for (const [ip, calls] of [["192.0.2.52", [{ tool: "pathfinding", parameters: { goalLabel: "其他实验", map: { kind: "random", difficulty: "normal" } } }]],
     ["192.0.2.53", [{ tool: "sorting", parameters: "preset" }]]]) {
     await t.test(ip, async (sub) => {

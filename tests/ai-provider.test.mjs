@@ -43,6 +43,8 @@ const { aiKeyProviderMessage, aiProviders, aiRequestHeaders, availableAIModels, 
 const { getAIModelChoices, selectPlatformAIModel, setAIConfiguration } = await import("../src/lib/temporaryAI.ts");
 const { interpretCreatorRequest } = await import("../src/lib/server/creatorAI.ts");
 const { diagnoseExperimentRun } = await import("../src/lib/server/experimentAI.ts");
+const { labsForTopic } = await import("../src/lib/experimentCatalog.ts");
+const { isLabPublished } = await import("../src/lib/labQuality.ts");
 const { getExperimentEngine, registeredEngines } = await import("../src/lib/experimentEngines.ts");
 const { diagnosisChoices } = await import("../src/lib/experiments/diagnosis.ts");
 const { experimentReport, pathfindingReport } = await import("../src/lib/experiments/report.ts");
@@ -256,12 +258,12 @@ test("catalog search distinguishes outlines, teaching and registered labs", () =
   assert.equal(searchCurriculum("Transformer", {}, "readable")[0].id, "transformer");
   assert.deepEqual(searchCurriculum("Transformer", {}, "outline"), []);
   assert.equal(searchCurriculum("B+ 树", {}, "lab")[0].id, "index-structures");
-  const cppLabs = searchCurriculum("C++", {}, "lab").map(({ id }) => id);
-  for (const chapter of ["classes-and-raii", "value-semantics", "errors-and-build"]) assert.ok(cppLabs.includes(chapter), chapter);
-  assert.ok(searchCurriculum("Transformer", {}, "lab").some(({ id }) => id === "transformer"));
+  for (const chapter of curriculumChapters) {
+    assert.equal(chapter.hasLab, chapter.lessons.some(({ topic }) => labsForTopic(topic.id).length > 0), chapter.key);
+  }
   const typeChecking = { module: "programming", course: "compiler-basics", chapter: "type-checking" };
   assert.equal(searchCurriculum("类型检查", typeChecking, "readable")[0].id, "type-checking");
-  assert.equal(searchCurriculum("类型检查", typeChecking, "lab").length, 0);
+  assert.deepEqual(searchCurriculum("类型检查", typeChecking, "lab"), searchCurriculum("类型检查", typeChecking).filter(ch => ch.hasLab));
   assert.equal(searchCurriculum("切块", { module: "ai", course: "large-language-models", chapter: "rag" })[0].id, "rag");
   assert.ok(searchKnowledge("Transformer").some(({ topic }) => topic.id === "causal-attention-mask"));
   const { teaching, ...topic } = getKnowledgeTopic("segment-tree").topic;
@@ -532,20 +534,14 @@ test("learning advice uses the target and exact topic activity without inferring
   assert.equal(topicTouched("tcp-udp", practiced), false);
   assert.equal(learningSuggestion(practiced, "networks")?.entry.topic.id, "network-encapsulation");
   const read = { ...empty, readTopics: new Set(knowledgeEntries.filter(({ domain }) => domain.id === "networks").map(({ topic }) => topic.id)) };
-  const orderedPractices = [
-    "packet-routing", "ipv6-hop-limit", "per-hop-delivery-probability", "ipv6-packet-too-big", "ipv4-napt-port-mapping", "ipv4-df-fragment-needed",
-    "tcp-sequence-ack", "tcp-three-way-sequence", "tcp-rto-backoff", "tcp-half-close-fin", "tcp-sack-out-of-order-blocks",
-    "ipv6-next-header-demux", "ethernet-crc-detection", "arp-next-hop-resolution", "http-method-idempotency", "http-cache-validation",
-    "dns-recursive-iterative", "dns-negative-cache",
-    "cidr-prefix-match", "cidr-aggregate-alignment", "ipv4-subnet-network-host", "link-state-routing",
-    "ethernet-source-learning", "vlan-trunk-tag", "stp-block-redundant-path", "link-aggregation-flow-hash",
-    "capture-model-hop-event-crosscheck", "tcp-trace-gap-dupacks-sack", "pmtu-size-dependent-stall", "tcp-message-framing",
-    "frame-length-resource-limit", "retry-idempotency", "tcp-receive-window", "tcp-cwnd-rwnd", "socket-recv-zero-eof",
-    "nonblocking-partial-write", "output-queue-high-watermark", "cors-origin-boundary",
-  ];
+  const orderedPractices = knowledgeEntries.filter(({ domain, topic }) => domain.id === "networks" && labsForTopic(topic.id).length)
+    .map(({ topic }) => topic.id);
+  assert.ok(orderedPractices.length > 0);
   const byTopic = {};
   for (const id of orderedPractices) {
-    assert.equal(learningSuggestion({ ...read, byTopic }, "networks")?.entry.topic.id, id);
+    const choice = learningSuggestion({ ...read, byTopic }, "networks");
+    assert.equal(choice?.entry.topic.id, id);
+    assert.equal(new URL(choice.href, "http://localhost").pathname, labsForTopic(id)[0].route);
     byTopic[id] = { count: 1 };
   }
   assert.equal(learningSuggestion({ ...read, byTopic }, "networks"), null);
@@ -1920,7 +1916,7 @@ test("tutor keeps verified citations and omits unregistered recommendations", as
   assert.equal(reply.recommendation, undefined);
   recommend = "sorting";
   const registered = await ask();
-  assert.match((await registered.json()).recommendation.href, /^\/experiments\/algorithms\/sorting\?/);
+  assert.match((await registered.json()).recommendation.href, /^\/experiments\/lab\/sorting\?/);
   for (const invalid of [[{ id: "unknown-topic" }], [{ id: "sorting-comparisons", topicId: "tcp-udp" }]]) {
     citations = invalid;
     assert.equal((await ask()).status, 502);
@@ -2871,8 +2867,8 @@ test("creator passes model answers through and builds only validated engine conf
   assert.deepEqual((await interpretCreatorRequest(question, null, credentials)).result, decision);
   const upstream = JSON.parse(fetch.mock.calls[0].arguments[1].body);
   const input = JSON.parse(upstream.messages[1].content);
-  assert.deepEqual(input.capabilities.map(({ id }) => id), registeredEngines.map(({ id }) => id));
-  assert.equal(new Set(input.capabilities.map((engine) => engine.domain)).size, 6);
+  assert.deepEqual(input.capabilities.map(({ id }) => id), registeredEngines.filter(e => isLabPublished(e.id)).map(({ id }) => id));
+  assert.ok(input.capabilities.every(engine => !Object.hasOwn(engine, "domain")));
   assert.deepEqual(input.conversation, question.history);
   assert.equal(input.currentExperiment, null);
   assert.equal(upstream.model, "qwen3.7-plus");
