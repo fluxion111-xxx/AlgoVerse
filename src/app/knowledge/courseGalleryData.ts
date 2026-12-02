@@ -38,7 +38,6 @@ const art = new Map<string, { label: string; tint: string; order: number }>(
   covers.map(([id, label, tint], order) => [id, { label, tint, order }]),
 );
 
-export const coverUrl = (course: GalleryCourse) => course.photo?.src ?? `/knowledge/orbit/${course.id}.webp`;
 export const courseArt = (id: string) => art.get(id) ?? { label: "", tint: "#aaa298", order: Infinity };
 export const orbitOrder = (a: GalleryCourse, b: GalleryCourse) => courseArt(a.id).order - courseArt(b.id).order;
 

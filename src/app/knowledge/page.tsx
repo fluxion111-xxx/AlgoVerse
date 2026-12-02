@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { courseMaterialsHref, courseStudyHref } from "@/lib/courseRoutes";
 import { catalogSubject, courseForSource, courseSubjects, getLearningCourse, learningCourses } from "@/lib/learningCatalog";
 import { CourseGallery } from "./CourseGallery";
-import { approvedPhotos, photoProofs } from "./coursePhotography";
+import { approvedPhotos } from "./coursePhotography";
 import { ResourceLibrary } from "./ResourceLibrary";
 import "katex/dist/katex.min.css";
 import "../home-editorial.css";
@@ -35,7 +35,8 @@ export default async function KnowledgeCenterPage({ searchParams }: { searchPara
     redirect(courseMaterialsHref(course));
   }
   if (!source) {
-    const proof = process.env.NODE_ENV === "development" && typeof coverProof === "string" && Object.hasOwn(photoProofs, coverProof)
+    // Existing review bookmarks may still request a particular starting card.
+    const initialFocus = typeof coverProof === "string" && Object.hasOwn(approvedPhotos, coverProof)
       ? coverProof : undefined;
     const selection = typeof subject === "string" ? catalogSubject(subject) : null;
     const selectedCourse = typeof course === "string" && getLearningCourse(course) ? course :
@@ -43,8 +44,8 @@ export default async function KnowledgeCenterPage({ searchParams }: { searchPara
     return <>
       <a className="orbit-skip" href="#resource-results">跳到课程展厅</a>
       <main id="knowledge-content">
-        <CourseGallery key={proof ?? "published"} initialProof={proof} subjects={courseSubjects}
-          courses={proof ? galleryCourses.map(item => ({ ...item, photo: photoProofs[item.id] })) : galleryCourses}
+        <CourseGallery key={initialFocus ?? "published"} initialFocus={initialFocus} subjects={courseSubjects}
+          courses={galleryCourses}
           initialQuery={typeof q === "string" ? q.trim().slice(0, 160) : ""}
           initialSubject={selection?.id ?? ""} initialCourse={selectedCourse}
           initialKind={typeof kind === "string" ? kind : ""}

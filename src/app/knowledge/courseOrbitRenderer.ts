@@ -1,4 +1,4 @@
-import { courseArt, coverUrl, type GalleryCourse } from "./courseGalleryData";
+import { courseArt, type GalleryCourse } from "./courseGalleryData";
 
 const project = `
 uniform vec3 uView;
@@ -270,7 +270,7 @@ export function createCourseOrbit(canvas: HTMLCanvasElement, onTextureUpdate: ()
     covers.set(course.id, { texture, image });
     upload();
     image.onload = () => { upload(image); onTextureUpdate(); };
-    image.src = coverUrl(course);
+    if (course.photo) image.src = course.photo.src;
   }
 
   return {
