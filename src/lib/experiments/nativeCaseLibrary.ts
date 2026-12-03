@@ -1,3 +1,4 @@
+import { classroomCases } from "./classroomCases";
 import { visualAnalysisCases } from "./visualAnalysisCases";
 import { nativeDatabaseCases } from "./nativeDatabaseCases";
 import { nativePrograms } from "./nativePrograms";
@@ -7,11 +8,13 @@ import { systemGraphCases } from "./systemGraphCases";
 import { nativeRaftCases } from "./nativeRaftCases";
 import { nativeModelCases } from "./nativeModelCases";
 import { nativeCircuitCases } from "./nativeCircuitCases";
+import { renderClassrooms } from "./renderClassrooms";
+import { focusedRoomCases } from "./focusedRoomCases";
 
 export type NativeCase = {
   id: string; space: "structures" | "networks" | "programming" | "compiler" | "graphics" | "database" | "git" | "events" | "circuits" | "systems" | "learning";
   title: string; english: string; description: string; englishDescription?: string;
-  runtime: string; path?: string; sql?: string; view?: "program" | "system-graph" | "model-inspect"; language?: string;
+  runtime: string; path?: string; sql?: string; view?: "clocks" | "program" | "system-graph" | "model-inspect" | "render-studio"; language?: string;
   topicIds: readonly string[]; steps: readonly string[]; stepsEn?: readonly string[];
 };
 
@@ -19,6 +22,19 @@ const structures = "Chalmers · Data Structure Visualizations";
 const network = "NetSim";
 
 export const nativeCaseLibrary: readonly NativeCase[] = [
+  { id:"transaction-concurrency", space:"database", title:"单会话事务的提交与回滚", english:"Commit and rollback in one session",
+    description:"在同一连接中更新账户，观察提交与回滚后的余额。", englishDescription:"Update an account on one connection and compare rollback and commit.",
+    runtime:"PGlite", sql:"SELECT * FROM accounts ORDER BY id;", topicIds:["transactions"],
+    steps:["查看起始余额。","开始事务，扣款后回滚。","再次扣款并提交，对比余额。"],
+    stepsEn:["Inspect starting balances.","Begin, debit, and roll back.","Repeat and commit. Compare balances."] },
+  { id:"hash-collisions", space:"structures", title:"同桶冲突与链地址查找", english:"Collisions with separate chaining",
+    description:"在 13 个桶中插入 1 和 14，观察同一桶内的查找与删除。", englishDescription:"Insert 1 and 14 into a 13-bucket table and follow the linked chain.",
+    runtime:structures, path:"structures/index.html?algorithm=Hash.SeparateChaining", topicIds:["modular-hash-stride","hash-table-load-factor"],
+    steps:["选择整数键与 13 个桶。","插入 1 和 14。","删除其中一个，再查另一个。"],
+    stepsEn:["Choose integer keys and 13 buckets.","Insert 1 and 14.","Delete one and find the other."] },
+  ...classroomCases,
+  ...renderClassrooms,
+  ...focusedRoomCases,
   ...visualAnalysisCases,
   ...nativeDatabaseCases,
   ...nativePrograms,

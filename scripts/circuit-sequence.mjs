@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 // the simulator state; advancing a clock through the engine API is unnecessary.
 export async function checkSequentialCircuit(frame, id) {
   const dff = id === "digital-dff-sampling";
-  await frame.waitForFunction(expected => document.body.dataset.courseProject === expected, id, {timeout:20000});
+  await frame.waitForFunction(expected => document.body?.dataset.courseProject === expected, id, {timeout:20000});
   const welcome = frame.getByText("Close", {exact:true}).last();
   if (await welcome.isVisible()) await welcome.click();
   async function pin(name, next) {

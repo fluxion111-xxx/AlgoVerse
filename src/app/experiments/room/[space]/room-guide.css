@@ -1,5 +1,7 @@
 .room-guide {
   position: fixed;
+  margin: 0;
+  inset: auto;
   z-index: 30;
   right: 12px;
   bottom: 12px;
@@ -13,6 +15,13 @@
   border-radius: 8px;
   box-shadow: 0 12px 28px #0008;
   padding: .64rem .78rem;
+}
+.room-guide[popover] { transform: translateZ(0); }
+body:has([data-workbench-active] [data-room-ai][aria-expanded="true"]) .room-guide[popover] {
+  inset: auto auto 12px 12px !important;
+}
+@media (max-width: 800px) {
+  body:has([data-workbench-active] [data-room-ai][aria-expanded="true"]) .room-guide[popover] { visibility: hidden; }
 }
 .room-guide-content { min-width: 0; }
 .room-guide-stage { color: #c9b697; font-size: .77rem; display: flex; align-items: center; justify-content: space-between; gap: .45rem; }

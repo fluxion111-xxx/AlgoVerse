@@ -121,3 +121,8 @@
 .db-sample-plan,.db-plan-comparison button { background:#e7e7e7; border:0; padding:.5rem .7rem; color:#171717; cursor:pointer; font:inherit; }
 .db-plan-comparison { display:flex; flex-wrap:wrap; gap:.8rem; align-items:center; padding:.7rem; background:#ffffff0d; }
 .db-plan-comparison strong { padding-inline-start:.35rem; }
+
+.db-decision-path { list-style:none; display:flex; flex-wrap:wrap; gap:.6rem; padding:0; }
+.db-decision-path li { padding:.6rem .75rem; border-inline-start:2px solid #707370; background:linear-gradient(115deg,#303230,#222422); }
+.db-decision-path li[data-decision="true"] { border-color:#ddd; }
+.db-decision-path small { display:block; margin-block-start:.2rem; color:#bbb; }

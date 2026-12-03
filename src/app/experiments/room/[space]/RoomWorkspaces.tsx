@@ -1,16 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { RoomShell, type RoomShellProps } from "./RoomShell";
+import type { RoomShortcut } from "./workspace";
 import { readRoomLanguage } from "@/lib/experiments/roomLanguage";
 
 type Workspace = { id: string; href: string; props: RoomShellProps; body?: ReactNode };
 type Entry = { roomSession: string; id: string; previous?: string };
 const browserPath = () => location.pathname + location.search;
+const RetainedRoomShell = memo(RoomShell);
 
 // A workspace owns a mounted engine, editor, tutor, and guide. Each engine
 // stays connected to the document when another workspace becomes visible.
-export function RoomWorkspaces({ initial, children }: { initial: RoomShellProps; children?: ReactNode }) {
+export function RoomWorkspaces({ initial, shortcuts, children }: {
+  initial: RoomShellProps;
+  shortcuts?: Readonly<Record<string, RoomShortcut>>;
+  children?: ReactNode;
+}) {
   const [spaces, setSpaces] = useState<Workspace[]>(() => [{ id: "initial", href: "", props: initial, body: children }]);
   const [view, setView] = useState<Entry>({ roomSession: "", id: "initial" });
   const [status, setStatus] = useState<"loading" | "error">();
@@ -40,6 +46,7 @@ export function RoomWorkspaces({ initial, children }: { initial: RoomShellProps;
       if (forceGuide) requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("[data-workbench-active] [data-guide-launch][aria-expanded=false]")?.click());
     };
     pending.current?.abort();
+    pending.current = null;
     const previous = entry.current.id;
     const cached = saved.current.find((space) => space.href === key || space.id === aliases.current.get(key));
     if (cached) {
@@ -48,14 +55,7 @@ export function RoomWorkspaces({ initial, children }: { initial: RoomShellProps;
       reopenGuide();
       return;
     }
-    const controller = new AbortController();
-    pending.current = controller;
-    setStatus("loading");
-    try {
-      const response = await fetch("/api/experiments/workspace?" + new URLSearchParams({ href: address }), { signal: controller.signal });
-      if (!response.ok) throw new Error("Workspace unavailable");
-      const props: RoomShellProps = await response.json();
-      if (controller.signal.aborted) return;
+    function open(props: RoomShellProps) {
       // A room landing route and its default task can identify the same live workspace.
       const existing = props.kind !== "archive" && saved.current.find(({ props: open }) =>
         props.room === open.room && props.kind === open.kind && props.selectedTask === open.selectedTask && props.topic === open.topic);
@@ -73,10 +73,27 @@ export function RoomWorkspaces({ initial, children }: { initial: RoomShellProps;
       saved.current = [...saved.current, { id, href: key, props: { ...props, openGuideOnMount: forceGuide }, body }];
       setSpaces(saved.current);
       select({ roomSession: session.current, id, previous }, key);
+    }
+    const shortcut = shortcuts?.[key];
+    if (shortcut) {
+      open({ ...shortcut, room: initial.room, name: initial.name, tasks: initial.tasks,
+        exploreHref: initial.exploreHref, databaseOwner: initial.databaseOwner, initialLanguage: readRoomLanguage() });
+      return;
+    }
+    const controller = new AbortController();
+    pending.current = controller;
+    setStatus("loading");
+    try {
+      const response = await fetch("/api/experiments/workspace?" + new URLSearchParams({ href: address }), { signal: controller.signal });
+      if (!response.ok) throw new Error("Workspace unavailable");
+      const props: RoomShellProps = await response.json();
+      if (!controller.signal.aborted) open(props);
     } catch {
       if (!controller.signal.aborted) setStatus("error");
+    } finally {
+      if (pending.current === controller) pending.current = null;
     }
-  }, [select]);
+  }, [initial, select, shortcuts]);
 
   useEffect(() => {
     session.current = crypto.randomUUID();
@@ -88,14 +105,18 @@ export function RoomWorkspaces({ initial, children }: { initial: RoomShellProps;
     history.replaceState({ ...history.state, avWorkspace: first }, "", url);
     setLanguage(readRoomLanguage());
     const pop = (event: PopStateEvent) => {
-      pending.current?.abort();
-      const next = event.state?.avWorkspace as Entry | undefined;
-      if (next?.roomSession === session.current && saved.current.some((space) => space.id === next.id)) select(next);
+      const historyEntry = event.state?.avWorkspace as Entry | undefined;
+      let next: Entry | undefined;
+      if (historyEntry?.roomSession === session.current && saved.current.some((space) => space.id === historyEntry.id)) next = historyEntry;
       else if (location.pathname.startsWith("/experiments/room/")) {
         const href = browserPath();
         const cached = saved.current.find((space) => space.href === href || space.id === aliases.current.get(href));
-        if (cached) select({ roomSession: session.current, id: cached.id });
+        if (cached) next = { roomSession: session.current, id: cached.id };
       }
+      // Closing a panel moves through history without leaving its workspace.
+      if (next?.id === entry.current.id && next.previous === entry.current.previous) return;
+      pending.current?.abort();
+      if (next) select(next);
     };
     window.addEventListener("popstate", pop);
     return () => { pending.current?.abort(); window.removeEventListener("popstate", pop); };
@@ -111,8 +132,8 @@ export function RoomWorkspaces({ initial, children }: { initial: RoomShellProps;
       {language === "en" ? status === "loading" ? "Opening workbench…" : "Could not open this workbench. Try again." : status === "loading" ? "正在打开工作台…" : "工作台加载失败。可再次尝试。"}
     </p>}
     {spaces.map(({ id, props, body }) => <div key={id} hidden={view.id !== id} data-workbench-active={view.id === id ? "" : undefined}>
-      <RoomShell {...props} workspaceId={id} workspaceActive={view.id === id} navigateWorkspace={navigate}
-        previousWorkspace={view.id === id && view.previous ? back : undefined}>{body}</RoomShell>
+      <RetainedRoomShell {...props} workspaceId={id} workspaceActive={view.id === id} navigateWorkspace={navigate}
+        previousWorkspace={view.id === id && view.previous ? back : undefined}>{body}</RetainedRoomShell>
     </div>)}
   </>;
 }

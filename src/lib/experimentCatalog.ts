@@ -25,7 +25,7 @@ for (const entry of knowledgeEntries) {
 }
 export type LabListing = { id: string; title: string; description: string; englishDescription?: string; topics: KnowledgeEntry[]; route: string; runtime?: string; space:string };
 export const labDirectory: LabListing[] = [
-  ...[...runtimeLabs, ...nativeCaseLibrary].map(lab => ({ ...lab, route: labHref(lab.id), topics: lab.topicIds.map(id => {
+  ...[...runtimeLabs.filter(lab => !nativeCaseLibrary.some(item => item.id === lab.id)), ...nativeCaseLibrary].map(lab => ({ ...lab, route: labHref(lab.id), topics: lab.topicIds.map(id => {
     const entry = getKnowledgeTopic(id);
     if (!entry) throw new Error("Unknown lab topic " + id);
     return entry;

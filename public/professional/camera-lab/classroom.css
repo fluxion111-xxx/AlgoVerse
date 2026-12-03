@@ -1,0 +1,25 @@
+.render-workspace { display:grid; grid-template-columns:minmax(0,7fr) minmax(225px,3fr); min-height:100dvh; }
+body { margin:0; background:linear-gradient(130deg,#191b1a,#252725); color:#e6e6e2; font:14px/1.55 system-ui,sans-serif; }
+.render-stage { min-width:0; position:relative; }
+.render-stage #canvas { width:100%; height:100dvh; border:0; display:block; background:radial-gradient(at 30% 30%,#f5f5f0,#bbbfbb); touch-action:none; cursor:grab; }
+#canvas:active { cursor:grabbing; }
+#uiContainer { position:static; padding:clamp(12px,2vw,26px); pointer-events:auto; text-shadow:none; font:inherit; }
+#ui { width:auto; opacity:1; }
+#ui > div { pointer-events:auto; }
+#ui .description { padding:0; margin:0 0 1.1em; }
+#ui [hidden] { display:none; }
+#ui .gman-widget-outer { float:none; flex-wrap:wrap; height:auto; margin:.65em 0; }
+#ui .gman-widget-label { min-width:0; text-align:start; }
+#ui .gman-widget-slider { flex:1 1 90px; min-width:0; width:100%; opacity:1; }
+#ui #surface-tools { max-width:none; margin:.8em 0; padding:.55em 0; background:transparent; }
+#ui button,#ui select { background:#303332; color:inherit; border:1px solid #646865; padding:.3em .55em; }
+#ui :is(input,select) { accent-color:#afb4b0; }
+#render-reading { display:block; margin:.8em 0; font-variant-numeric:tabular-nums; }
+.shader-source { margin-top:1em; }
+.shader-source pre { max-height:32vh; overflow:auto; font:12px/1.5 monospace; }
+.shader-source code { user-select:text; }
+#baseline-view { max-width:32%; pointer-events:none; }
+@media(max-width:680px) {
+  .render-workspace { grid-template-columns:1fr; }
+  .render-stage #canvas { height:55dvh; min-height:230px; }
+}

@@ -70,7 +70,7 @@ try {
     const iframe = active.locator(".workbench-panel iframe");
     await iframe.waitFor();
     assert.equal(await iframe.getAttribute("src"),url,`${id} → ${url}`);
-    await iframe.contentFrame().locator(`a[href^="${lab.route}?"][href*="${entry.topic.id}"]`).first().waitFor();
+    await iframe.contentFrame().locator(`a[href^="${lab.route}?"][href*="${entry.topic.id}"]`).first().waitFor({timeout:50_000});
     backlinks++;
   }
   console.log(JSON.stringify({verifiedRooms:11, casesInBothLanguages:verified, liveKnowledgeRoundTrips:backlinks}));

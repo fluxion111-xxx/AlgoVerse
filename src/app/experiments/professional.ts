@@ -5,7 +5,7 @@ export const environments: Record<
   { name: string; path?: string; topic?: string; defaultTask?: string }
 > = {
   programming: {
-    name: "Python Tutor · 执行可视化",
+    name: "CPython · Clang / GDB",
     path: "execution-lab/index.html",
     defaultTask: "code-recursive-stack",
     topic: "loop-invariants",
@@ -64,16 +64,13 @@ export const environments: Record<
   },
 };
 
-export type NativeLesson = { path?: string; sql?: string; title?: string; view?: "program" | "clocks" | "cyk" | "paging" | "pathfinding" | "git-index" | "regression" | "model" | "resources" | "system-graph" | "model-inspect"; steps?: readonly string[] };
+export type NativeLesson = { path?: string; sql?: string; title?: string; view?: "program" | "clocks" | "cyk" | "paging" | "pathfinding" | "git-index" | "regression" | "model" | "resources" | "system-graph" | "model-inspect" | "render-studio"; steps?: readonly string[] };
 
 // Each entry needs a matching activity in the destination, even when that
 // destination is already installed as a room's free-practice environment.
 export const nativeLessons: Record<string, NativeLesson> = {
   ...Object.fromEntries(nativeCaseLibrary.map(({ id, path, sql, view, steps, runtime }) => [id, { path, sql, view, steps, title: runtime }])),
-  "code-loop-invariant": { path: "execution-lab/index.html?lesson=loop" },
-  "code-recursive-stack": { path: "execution-lab/index.html?lesson=recursion" },
   "code-lexical-scope": { path: "execution-lab/index.html?lesson=closure" },
-  "memory-visualization": { path: "execution-lab/index.html?lesson=memory" },
   "digital-full-adder": { path: "circuits/index.html?activity=digital-full-adder" },
   "digital-mux": { path: "circuits/index.html?activity=digital-mux" },
   "digital-demorgan": { path: "circuits/index.html?activity=digital-demorgan" },
@@ -81,7 +78,6 @@ export const nativeLessons: Record<string, NativeLesson> = {
   "sql-group-workshop": { sql: "SELECT status, COUNT(*) AS n, SUM(amount) AS total FROM orders WHERE amount >= 50 GROUP BY status HAVING COUNT(*) > 1 ORDER BY total DESC;" },
   "sql-join-workshop": { sql: "SELECT c.id, COUNT(o.id) AS n FROM customers c LEFT JOIN orders o ON c.id = o.customer_id GROUP BY c.id ORDER BY n, c.id LIMIT 12;" },
   "sql-null-workshop": { sql: "SELECT COUNT(*) AS n FROM orders WHERE discount = NULL;" },
-  "transaction-concurrency": { sql: "SELECT * FROM accounts ORDER BY id;", steps: ["查看三个账户的余额。", "在同一会话中开始事务、修改余额并回滚。", "重新查询，确认原余额恢复。"] },
   "b-plus-tree": { sql: "EXPLAIN ANALYZE SELECT * FROM orders WHERE id BETWEEN 101 AND 104;", steps: ["查看 orders 的主键索引。", "运行范围查询，对照执行计划。", "打开 B+ 树可视化，观察索引定位过程。"] },
   "train-xor-activation": { path: "training-lab/index.html" },
   "train-fit-residual": { view: "regression", title: "ml.js · Linear regression" },
@@ -104,7 +100,6 @@ export const nativeLessons: Record<string, NativeLesson> = {
   "syntax-operator-tree": { path: "parser-lab/demo/index.html?lesson=tree" },
   "pathfinding": { view: "pathfinding", title: "Dijkstra / A*", steps: ["在同一张地图运行两种算法。", "逐步比较访问的格子。", "加一道障碍，再比较路径和成本。"] },
   "sorting": { path: "structures/index.html?algorithm=Sort.Comparison" },
-  "hash-collisions": { path: "structures/index.html?algorithm=Hash.SeparateChaining" },
   "tree-traversal": { path: "structures/index.html?algorithm=Tree.BST&lesson=traversal", steps: ["观察初始的四个节点。", "切换前序、中序、后序。", "打印遍历结果，再插入一个值重试。"] },
   "graph-traversal": { path: "structures/index.html?algorithm=Graph.BFS" },
   "cpu-scheduling": { path: "systems/index.html" },

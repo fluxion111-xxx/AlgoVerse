@@ -3,6 +3,32 @@
   const ids = new WeakMap();
   let nextId = 0;
   let frames = [];
+  // Some compositors send a canvas pointer event through the parent guide.
+  // Suppress drawing there and return the real tap to that guide only.
+  if (location.pathname.includes("/circuits/") && parent !== window) {
+    let cover, pressed;
+    window.addEventListener("message", event => {
+      if (event.source === parent && event.origin === location.origin && event.data?.type === "av-guide-cover") {
+        cover = event.data.rect;
+        if (!cover) pressed = undefined;
+      }
+    });
+    for (const type of ["pointerdown","pointerup","mousedown","mouseup","click","dblclick"]) {
+      window.addEventListener(type, event => {
+        if (!event.isTrusted || event.button !== 0 || !cover) return;
+        const {left, right, top, bottom} = cover;
+        const x = event.clientX, y = event.clientY;
+        if (x < left || x > right || y < top || y > bottom) { pressed = undefined; return; }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (type === "pointerdown") pressed = event.pointerId;
+        if (type === "pointerup" && pressed === event.pointerId) {
+          pressed = undefined;
+          parent.postMessage({type:"av-guide-tap", x, y}, location.origin);
+        }
+      }, true);
+    }
+  }
   const canvas = () => document.querySelector("#simulationArea, [data-testid=canvas]");
   const field = (id) => document.querySelector(`[data-testid="${id}"]`);
   const visible = (element) => element && element.getClientRects().length && getComputedStyle(element).visibility !== "hidden";
@@ -93,7 +119,9 @@
     if (ready && (highlight === "input" || highlight === "output")) {
       const label = highlight === "input" ? "Input" : "Output";
       const section = [...document.querySelectorAll("button.v-expansion-panel-title")].find((button) => [label, label === "Input" ? "输入" : "输出"].includes(button.textContent.trim()));
-      marks = [control(document.getElementById(label), "palette") ?? control(section, "palette"), control(canvas(), "canvas")];
+      const expanded = section?.getAttribute("aria-expanded") === "true";
+      const part = expanded && control(document.getElementById(label), "palette");
+      marks = [part || control(section, "palette"), control(canvas(), "canvas")];
     } else if (ready && highlight === "wire") {
       marks = [circuitPoint(scope, from, 23, "from"), circuitPoint(scope, to, 23, "to")];
     } else if (ready && (highlight === "signal" || highlight === "verify")) {

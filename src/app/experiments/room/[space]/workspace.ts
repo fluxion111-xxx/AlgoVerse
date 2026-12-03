@@ -13,6 +13,8 @@ import type { RoomShellProps } from "./RoomShell";
 import type { RoomCatalogTask } from "./RoomLibrary";
 import { nativeCaseLibrary } from "@/lib/experiments/nativeCaseLibrary";
 import { getExperimentEngine } from "@/lib/experimentEngines";
+import { programLevel } from "@/lib/experiments/nativePrograms";
+import { englishTasks } from "@/lib/experiments/taskNames";
 
 function caseStatus(space: string, id: string): RoomCatalogTask["status"] {
   if (!nativeLessons[id]) return "pending";
@@ -35,7 +37,7 @@ function caseLanguage(space: string, id: string) {
 
 export type WorkspaceSearch = CourseTaskSearch & { mode?: string; roomBody?: string; guide?: string };
 
-export async function getRoomWorkspace({
+function describeRoom({
   space,
   task,
   query,
@@ -43,7 +45,7 @@ export async function getRoomWorkspace({
   space: string;
   task?: string;
   query: WorkspaceSearch;
-}) {
+}, roomTasks?: RoomCatalogTask[]) {
   const room = getLabSpace(space);
   const environment = environments[space];
   if (!room || !environment) return;
@@ -53,7 +55,14 @@ export async function getRoomWorkspace({
     (lab) => lab.id === (task ?? environment.defaultTask ?? tasks[0]?.id),
   );
   if (!selected) return;
-  if (query.topic !== undefined && !selected.topics.some(({ topic }) => topic.id === query.topic)) return;
+  // Older knowledge bookmarks used topics from the archived engines. Resolve those
+  // bookmarks to the current exercise without advertising a mismatched subject.
+  const bookmarkedTopics: Record<string, string[]> = {
+    "transaction-concurrency": ["snapshot-write-skew", "mvcc-row-versions"],
+    "hash-collisions": ["open-addressing"],
+  };
+  if (query.topic !== undefined && !selected.topics.some(({ topic }) => topic.id === query.topic)
+      && !bookmarkedTopics[selected.id]?.includes(query.topic)) return;
   const lesson = nativeLessons[selected.id];
   const professionalRoom = space !== "programming" && isLiveRoom(space);
   const catalogCase = nativeCaseLibrary.find(item => item.id === selected.id);
@@ -64,7 +73,8 @@ export async function getRoomWorkspace({
   const notebook = space === "programming" && !task && query.mode === "notebook" && !legacy;
   const practiceRequested = query.mode === "explore" || (query.mode === undefined && space === "programming");
   const free = notebook || (practiceRequested && !task && hasNativeEnvironment && !legacy);
-  const freePath = notebook ? "notebook-lab/lab/index.html?path=recursion.ipynb" : environment.path;
+  const freePath = notebook ? "notebook-lab/lab/index.html?path=recursion.ipynb"
+    : free && space === "networks" ? "networks/index.html" : environment.path;
   const native = !legacy && (free || !!lesson || professionalRoom);
   const context = free ? undefined : selected;
   const entry =
@@ -77,9 +87,7 @@ export async function getRoomWorkspace({
   const treeHref = bPlusTree ? showTree ? taskHref : `${taskHref}${taskHref.includes("?") ? "&" : "?"}mode=tree` : undefined;
   const legacyHref = `${taskHref}${taskHref.includes("?") ? "&" : "?"}mode=legacy`;
   const guide = context && getStudioTask(context.id);
-  const initialLanguage =
-    (await cookies()).get("av-room-language")?.value === "en" ? "en" : "zh";
-  const descriptor: RoomShellProps = {
+  const descriptor: Omit<RoomShellProps, "initialLanguage" | "databaseOwner"> = {
     room: space,
     name: room.name,
     kind: legacy ? "archive" : showTree ? "tree" : notebook ? "notebook" : free ? "free" : "course",
@@ -92,7 +100,6 @@ export async function getRoomWorkspace({
     caseView: native && !free ? lesson?.view : undefined,
     openGuideOnMount: query.guide === "1",
     sql: !free ? lesson?.sql : undefined,
-    databaseOwner: space === "database" && !legacy && localIdentityEnabled() ? (await currentLocalUser().catch(() => null))?.id : undefined,
     databaseSupplement: treeHref ? { href: treeHref, tree: !showTree } : undefined,
     lesson: context && { id: context.id, title: context.title, description: context.description, englishDescription: catalogCase?.englishDescription, stepsEn: catalogCase?.stepsEn, steps: lesson?.steps ?? guide?.steps,
       limited: professionalRoom && (!lesson || context.id === "transaction-concurrency") },
@@ -100,10 +107,50 @@ export async function getRoomWorkspace({
     guidedHref: free || legacy ? taskHref : undefined,
     legacyHref: !legacy && !native ? legacyHref : undefined,
     reading: !legacy && entry ? courseTopicHref(entry) : undefined,
-    initialLanguage,
-    tasks: tasks.map((t) => ({ id: t.id, title: t.title, href: t.route, description: t.description, englishDescription: t.englishDescription,
+    tasks: roomTasks ?? tasks.map((t) => ({ id: t.id, title: t.title, englishTitle: englishTasks[t.id], href: t.route, description: t.description, englishDescription: t.englishDescription,
       topics: t.topics.map(({ topic }) => ({ id: topic.id, title: topic.title, difficulty: topic.teaching?.difficulty ?? topic.difficulty })),
-      language: caseLanguage(space, t.id), status: caseStatus(space, t.id) })),
+      language: caseLanguage(space, t.id), status: caseStatus(space, t.id), level: space === "programming" ? programLevel(t.id) : undefined })),
   };
   return { descriptor, task: selected.id, legacy };
+}
+
+export async function getRoomWorkspace(params: Parameters<typeof describeRoom>[0]) {
+  const workspace = describeRoom(params);
+  if (!workspace) return;
+  const [jar, account] = await Promise.all([
+    cookies(),
+    params.space === "database" && !workspace.legacy && localIdentityEnabled() ? currentLocalUser().catch(() => null) : null,
+  ]);
+  const descriptor: RoomShellProps = {
+    ...workspace.descriptor,
+    initialLanguage: jar.get("av-room-language")?.value === "en" ? "en" : "zh",
+    databaseOwner: account?.id,
+  };
+  return { ...workspace, descriptor };
+}
+
+export type RoomShortcut = Omit<RoomShellProps, "initialLanguage" | "databaseOwner" | "room" | "name" | "tasks" | "exploreHref">;
+
+// Include the public course and practice links in the room already being loaded.
+// Other topics, archives and other rooms still go through the server.
+export function getRoomShortcuts(initial: RoomShellProps) {
+  if (initial.kind === "archive") return undefined;
+  const { room: space, tasks, exploreHref } = initial;
+  const result: Record<string, RoomShortcut> = {};
+  function add(href: string, task?: string, mode?: string) {
+    const workspace = describeRoom({ space, task, query: { mode } }, tasks);
+    if (!workspace || workspace.legacy) return;
+    const { room, name, tasks: _tasks, exploreHref, ...rest } = workspace.descriptor;
+    result[href] = rest;
+    if (task && !mode && rest.topic) {
+      // The course return link includes the same default topic as the plain case URL.
+      result[roomHref(space, task, rest.topic)] = rest;
+      if (rest.databaseSupplement?.tree) add(rest.databaseSupplement.href, task, "tree");
+    }
+  }
+  add(roomHref(space));
+  if (exploreHref) add(exploreHref, undefined, "explore");
+  if (space === "programming") add(roomHref(space) + "?mode=notebook", undefined, "notebook");
+  for (const task of tasks) add(task.href, task.id);
+  return result;
 }

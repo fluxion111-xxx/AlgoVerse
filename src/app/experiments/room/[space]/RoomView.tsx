@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
-import { CourseTask } from "./CourseTask";
 import { RoomWorkspaces } from "./RoomWorkspaces";
-import { getRoomWorkspace, type WorkspaceSearch } from "./workspace";
+import { getRoomShortcuts, getRoomWorkspace, type WorkspaceSearch } from "./workspace";
 
 export async function RoomView({
   space,
@@ -14,7 +13,8 @@ export async function RoomView({
 }) {
   const workspace = await getRoomWorkspace({ space, task, query });
   if (!workspace) notFound();
-  const body = workspace.legacy ? <CourseTask id={workspace.task} query={query} /> : null;
+  const CourseTask = workspace.legacy ? (await import("./CourseTask")).CourseTask : null;
+  const body = CourseTask ? <CourseTask id={workspace.task} query={query} /> : null;
   if (query.roomBody === "1" && workspace.legacy) return body;
-  return <RoomWorkspaces initial={workspace.descriptor}>{body}</RoomWorkspaces>;
+  return <RoomWorkspaces initial={workspace.descriptor} shortcuts={getRoomShortcuts(workspace.descriptor)}>{body}</RoomWorkspaces>;
 }

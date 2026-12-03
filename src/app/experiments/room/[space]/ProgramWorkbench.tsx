@@ -14,7 +14,9 @@ import type { ProgramCommand } from "@/lib/experiments/liveRoom";
 import type { RoomObservation } from "@/lib/experiments/roomObservation";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
 import { programCopy } from "./programCopy";
-import { nativePrograms, programExercise } from "@/lib/experiments/nativePrograms";
+import { nativePrograms, tracedExercise } from "@/lib/experiments/nativePrograms";
+import { programFoundation, type TraceView } from "@/lib/experiments/programFoundations";
+import { ProgramTraceScene } from "./ProgramTraceScene";
 import { ProgramLessonEvidence } from "./ProgramLessonEvidence";
 import "./program-workbench.css";
 
@@ -98,11 +100,11 @@ function errorKey(value: unknown): Failure {
   return value === "local-only" || value === "busy" || value === "invalid" ? value : "unavailable";
 }
 
-export default function ProgramWorkbench({ language, guide, closeGuide, adapter, lesson }: {
-  language: RoomLanguage; guide: boolean; closeGuide: () => void; adapter: RefObject<ProgramAdapter | null>; lesson?: string;
+export default function ProgramWorkbench({ language, guide, closeGuide, adapter, lesson, active }: {
+  language: RoomLanguage; guide: boolean; closeGuide: () => void; adapter: RefObject<ProgramAdapter | null>; lesson?: string; active: boolean;
 }) {
   const copy = programCopy[language];
-  const exercise = programExercise(lesson);
+  const exercise = tracedExercise(lesson);
   const metadata = nativePrograms.find(item => item.id === lesson);
   const [state, write] = useState<State>(() => ({
     language: exercise?.language ?? "python",
@@ -115,13 +117,27 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
   const [channel, setChannel] = useState<Channel>("output");
   const [frameIndex, setFrame] = useState(0);
   const [inspection, setInspection] = useState<"variables" | "memory">("variables");
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(2);
+  const [viewChoice, chooseView] = useState<TraceView>();
   const [baseline, pinBaseline] = useState<{ language: ProgramLanguage; result: ProgramResult }>();
   const source = state.drafts[state.language];
+  const guidedLesson = lesson && exercise?.variants.some(variant => variant.source === source) ? lesson : undefined;
   const present = state.result?.steps[state.step];
   const frame = present?.frames[frameIndex];
   const vars = frame?.variables ?? [];
+  const preferredView = programFoundation(lesson)?.view
+    ?? (lesson === "c-string-terminator" || lesson === "c-struct-array-stride" ? "cells"
+      : lesson === "cpp-scope-destruction" || lesson === "cpp-virtual-dispatch" || lesson === "python-exception-unwind" ? "calls"
+      : present?.frames.some(item => item.variables.some(variable => variable.target)) || lesson?.startsWith("python-nested") || lesson === "python-rebind-mutate" ? "references"
+      : present && present.frames.length > 1 ? "calls" : "values");
+  // Match frames by depth from the caller, including recursive invocations.
+  const previous = state.result?.steps[state.step - 1];
+  const priorFrame = present && previous?.frames[previous.frames.length - present.frames.length + frameIndex];
+  const priorVariables = priorFrame?.name === frame?.name ? priorFrame?.variables ?? [] : [];
+  const priorValues = new Map(priorVariables.map(item => [item.name, item.value]));
   const addresses = present?.frames.flatMap((stackFrame) => stackFrame.variables.filter(({ address, target }) => address || target)) ?? [];
   const canSend = source.trim() && source.length <= programSourceLimit && !state.busy;
   const stepCount = state.result?.steps.length ?? 0;
@@ -182,14 +198,14 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
   }, [update]);
 
   useEffect(() => {
-    if (!exercise) return;
+    if (!active || !exercise) return;
     // Only the local, shipped example starts automatically. Edited code always
     // needs an explicit run. Cancelling the timer also covers Strict Mode.
     const timer = setTimeout(() => {
       if (live.current.revision === 0) void run("debug");
     }, 80);
     return () => clearTimeout(timer);
-  }, [exercise, run]);
+  }, [active, exercise, run]);
 
   const read = useCallback((): RoomObservation => {
     const state = live.current;
@@ -227,15 +243,15 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
   }, [frame?.line, present?.line, state.language, editing]);
 
   useEffect(() => {
-    if (!playing || state.busy || stepCount < 2) return;
+    if (!active || !playing || state.busy || stepCount < 2) return;
     const timer = setInterval(() => {
       const step = live.current.step + 1;
       if (step >= stepCount) { setPlaying(false); return; }
       update({ step });
       setFrame(0);
-    }, 530);
+    }, 1000 / playbackRate);
     return () => clearInterval(timer);
-  }, [playing, state.busy, stepCount, update]);
+  }, [active, playing, state.busy, stepCount, update, playbackRate]);
 
   const editorExtensions = useMemo(() => [...(state.language === "python" ? pythonExtensions : compilerExtensions),
     EditorView.contentAttributes.of({ "aria-label": copy.editor })], [copy.editor, state.language]);
@@ -277,12 +293,11 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
           <div className="program-languages" aria-label={labels.variants}>{exercise.variants.map(variant =>
             <button key={variant.label[0]} type="button" aria-pressed={source === variant.source} disabled={state.busy}
               onClick={() => changeCode(variant.source)}>{variant.label[languageIndex]}</button>)}</div>
-          {state.result?.state === "ok" && state.mode !== "compile" && <ProgramLessonEvidence lesson={lesson} result={state.result} language={language} />}
         </>}
+        {!exercise && <p>{language === "en" ? "Free practice shows sampled lines, frames and values. Structure details depend on the language."
+          : "自由练习展示实测源码行、调用帧和变量。复杂结构只能查看采样值。"}</p>}
         {!exercise && matchingSeed !== undefined && <div className="program-seed" aria-label={labels.variants}>
-          <div><small>{labels.input}</small><div className="program-languages">{seedOptions.map((item) => <button type="button" key={item} aria-pressed={item === matchingSeed} disabled={state.busy} onClick={() => changeCode(draftFor(item))}>{item}</button>)}</div></div>
-          <span aria-hidden="true">→</span><div><small>{labels.call}</small><code>{state.language === "c" ? "add" : "total"}</code></div>
-          <span aria-hidden="true">→</span><div><small>{labels.result}</small><code>{state.result?.stdout.trim().slice(0, 64) || "—"}</code></div>
+          <span>{labels.input}</span><div className="program-languages">{seedOptions.map((item) => <button type="button" key={item} aria-pressed={item === matchingSeed} disabled={state.busy} onClick={() => changeCode(draftFor(item))}>{item}</button>)}</div>
         </div>}
         {present && state.result ? <>
           <div className="program-stepper">
@@ -291,11 +306,27 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
             <button type="button" className="room-icon-control" title={copy.stepNext} aria-label={copy.stepNext} disabled={state.step >= state.result.steps.length - 1} onClick={() => move(state.step + 1)}><WorkbenchIcon icon="chevron-right" width={17} /></button>
             <span data-program-step>{state.step + 1} / {state.result.steps.length}</span>
             <button type="button" disabled={stepCount < 2} onClick={() => { if (!playing && state.step === stepCount - 1) move(0); setPlaying(!playing); }}>{playing ? labels.pause : labels.play}</button>
+            <button type="button" disabled={state.step === 0} onClick={() => move(0)}>{language === "en" ? "Rewind" : "回到开头"}</button>
           </div>
-          <h3>{copy.stack}</h3>
-          <ol className="program-stack" aria-label={copy.stack}>{present.frames.map((item, index) => <li key={index}><button type="button" aria-pressed={frameIndex === index} onClick={() => setFrame(index)}><code>{item.name === "<module>" ? filenames[state.language] : item.name}</code><span>{copy.frameLabel} {item.line}</span></button></li>)}</ol>
+          {frame && frame.line > 0 && frame.line <= source.split("\n").length && <div className="program-line-now"><small>{copy.frameLabel} {frame.line}</small><code>{source.split("\n")[frame.line - 1]}</code></div>}
+          <div className="trace-view-picker">
+            <label>{language === "en" ? "Diagram" : "图形方式"}
+              <select value={viewChoice ?? preferredView} onChange={event => chooseView(event.target.value as TraceView)}>
+              {Object.entries(language === "en" ? { values: "Variables", flow: "Execution path", cells: "Array cells", calls: "Call tree", references: "References" }
+                : { values: "变量容器", flow: "执行路径", cells: "数组方格", calls: "调用树", references: "引用关系" }).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
+              </select>
+            </label>
+            <select aria-label={language === "en" ? "Playback speed" : "播放速度"} value={playbackRate} onChange={event => setPlaybackRate(Number(event.target.value))}>
+              {[1,2,4].map(rate=><option key={rate} value={rate}>{rate} {language === "en" ? "steps/s" : "步/秒"}</option>)}
+            </select>
+          </div>
+          <ProgramTraceScene view={viewChoice ?? preferredView} steps={state.result.steps} at={state.step} frameIndex={frameIndex}
+            previous={priorValues} previousItems={new Map(priorVariables.map(item => [item.name,item.items]))}
+            source={source} guidedLesson={guidedLesson} english={language === "en"} python={state.language === "python"} onFrame={setFrame} onStep={move} />
+          <details className="trace-details" open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)}>
+            <summary>{language === "en" ? "Inspect trace data" : "查看轨迹明细"}</summary>
           <div className="program-languages program-inspection" aria-label={copy.trace}>{(["variables", "memory"] as const).map((item) => <button type="button" key={item} aria-pressed={inspection === item} onClick={() => setInspection(item)}>{copy[item]}</button>)}</div>
-          {inspection === "variables" ? vars.length ? <dl className="program-values" aria-label={copy.variables}>{vars.map((item) => <div key={item.name}><dt><code>{item.name}</code><small>{item.type}</small></dt><dd><code>{item.value}</code></dd></div>)}</dl> : <p>{copy.none}</p>
+          {inspection === "variables" ? vars.length ? <dl className="program-values" aria-label={copy.variables}>{vars.map((item) => <div key={item.name}><dt><code>{item.name}</code><small>{item.type}</small></dt><dd>{priorValues.has(item.name) && priorValues.get(item.name) !== item.value && <><del aria-label={language === "en" ? "Previous value" : "上一步的值"}>{priorValues.get(item.name)}</del> → </>}<code>{item.value}</code></dd></div>)}</dl> : <p>{copy.none}</p>
           : <><p>{state.language === "python" ? copy.pythonMemory : copy.nativeMemory}</p>
             {addresses.length ? <ul className="program-memory" aria-label={copy.memory}>{addresses.map((item, index) => <li key={`${item.name}-${index}`}>
               <code>{item.name}</code><span>{state.language === "python" ? copy.object : copy.address}</span><code>{item.address ?? "—"}</code>
@@ -303,7 +334,14 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
                 <code>{item.target}</code><small>{addresses.find((candidate) => candidate.address === item.target)?.name}</small></div>}
               {item.items?.length ? <div className="program-memory-items">{item.items.map((value, cell) => <code key={cell}>{value}</code>)}</div> : null}
             </li>)}</ul> : <p>{copy.noMemory}</p>}</>}
-        </> : <p>{state.mode === "debug" && state.result ? copy.noSteps : matchingSeed === undefined ? labels.traceWait : labels.ready}</p>}
+          </details>
+        </> : <div className="trace-empty">
+          <p>{state.mode === "debug" && state.result ? copy.noSteps : state.busy
+            ? (language === "en" ? "Collecting the execution trace…" : "正在采集执行轨迹…") : labels.traceWait}</p>
+          {!state.busy && state.mode !== "debug" && <button type="button" disabled={!canSend} onClick={() => void run("debug")}>
+            {language === "en" ? "Show execution steps" : "查看执行步骤"}
+          </button>}
+        </div>}
         {canCompare && <div className="program-compare" aria-label={labels.compare}>
           <strong>{labels.compare}</strong><div><code>A · {matchedBaseline.stdout.trim().slice(0, 150) || "—"}</code><code>B · {state.result?.stdout.trim().slice(0, 150) || "—"}</code></div>
           <small>{matchedBaseline.stdout === state.result?.stdout ? labels.same : labels.changed}</small>
@@ -328,6 +366,10 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
           <pre aria-label={copy[channel]} data-program-output={channel}>{resultText || copy.emptyOutput}</pre>
           {state.failure === "unavailable" && <p>{copy.setup}</p>}
         </div>
+        {exercise && state.result?.state === "ok" && state.mode !== "compile" && <div className="program-run-summary">
+          <h3>{language === "en" ? "Run summary" : "本轮结果"}</h3>
+          <ProgramLessonEvidence lesson={lesson} result={state.result} language={language} />
+        </div>}
         <div className="program-notes"><label>{labels.prediction}<input value={state.prediction ?? ""} maxLength={140} onChange={(event) => update({ prediction: event.target.value })} /></label>
         {state.result?.state === "ok" && state.mode !== "compile" && <button type="button" onClick={() => pinBaseline({ language: state.language, result: state.result! })}>{labels.pin}</button>}
         <details className="program-terms"><summary>{copy.notes}</summary><ul><li>{copy.explainStack}</li><li>{copy.beforeLine}</li><li>{copy.explainMemory}</li><li>{copy.resultLimit}</li></ul></details>

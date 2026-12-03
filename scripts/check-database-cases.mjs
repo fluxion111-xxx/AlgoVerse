@@ -41,6 +41,15 @@ try {
   await latest.getByText("90", {exact:true}).waitFor();
   console.log("PASS sql-savepoint-recovery: 100 → 90 → savepoint → 80 → rollback to savepoint → 90 → commit → 90");
 
+  await open("transaction-concurrency");
+  await operate("Begin transaction", "BEGIN", true);
+  await operate("Debit account 1 by 10", debit, true);
+  await latest.getByText("90", {exact:true}).waitFor();
+  await operate("Roll back", "ROLLBACK", false);
+  await operate("Read balances", read, false);
+  await latest.getByText("100", {exact:true}).waitFor();
+  console.log("PASS single-session rollback: 100 → 90 → 100");
+
   await open("sql-window-rank-peers");
   const ranks = page.getByRole("region", {name:"Window ranks"});
   const score = id => ranks.locator(`[data-rank-id="${id}"]`);

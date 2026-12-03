@@ -42,6 +42,9 @@ async function verifyNavigation(room) {
     assert.equal(await settings().evaluate((el) => el === document.activeElement), true);
     await button("Experiment details").click();
     const panel = active().locator(".workbench-panel");
+    const related = panel.getByRole("tab", {name:"Related topic"});
+    await related.waitFor();
+    if (await related.getAttribute("aria-selected") !== "true") await related.click();
     await panel.locator("iframe").waitFor({state:"visible"});
     assert.match(await panel.locator("iframe").getAttribute("src"), /^\/knowledge(?:\/|\?)/);
     assert.equal(page.url(), source);

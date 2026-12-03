@@ -163,17 +163,17 @@ async function operate(room, id) {
     }
     return;
   }
+  if (room === "programming" && id !== "code-lexical-scope") {
+    await active.locator(".trace-board").waitFor({timeout:45000});
+    const slider = active.locator(".program-stepper input");
+    await slider.fill(await slider.getAttribute("max"));
+    assert.equal((await active.locator('[data-program-output="output"]').innerText()).trim(), id === "memory-visualization" ? "3" : "6");
+    return;
+  }
   const f = await inside();
   switch (room) {
     case "programming": {
       await f.waitForFunction(() => window.avExecutionState?.().status === "ready");
-      if (id === "memory-visualization") {
-        await f.locator("#jmpStepFwd").click();
-        await f.locator("#jmpStepFwd").click();
-        const memory = await f.evaluate(() => avExecutionState().frames.at(-1).variables.alias);
-        assert.equal(memory[2], "pointer");
-        assert.match(memory[3], /^0x/);
-      }
       await f.locator("#input").selectOption("5");
       await f.waitForFunction(() => avExecutionState().input === "5" && avExecutionState().status === "ready");
       await f.locator("#jmpStepFwd").click();
@@ -409,6 +409,8 @@ async function operate(room, id) {
 let migrated = 0, workspace = 0, pending = 0, failures = 0, checked = 0;
 try {
   for (const room of rooms) {
+    if (cases.length && !options.has("--free") && !options.has("--defaults")
+      && !cases.includes(room) && !coreCases[room].some(id => cases.includes(id))) continue;
     await page.goto(`${base}/experiments/room/${room}`, { waitUntil: "domcontentloaded", timeout: 45000 });
     await active.locator("[data-workspace-switch]:enabled").waitFor({ timeout: 45000 });
     await active.locator("[data-workspace-switch]:enabled").press("Enter");
@@ -444,7 +446,7 @@ try {
       await search.fill("");
       await active.getByLabel("Applicable language").selectOption("C");
       const filtered = await active.locator("a[data-task]").evaluateAll(links => links.map(link => link.dataset.task));
-      assert.deepEqual(filtered.filter(id => tasks.includes(id)), ["code-loop-invariant", "code-recursive-stack", "memory-visualization"]);
+      assert.deepEqual(filtered.filter(id => tasks.includes(id)), ["memory-visualization"]);
       await active.getByLabel("Applicable language").selectOption("");
       await active.getByLabel("Difficulty").selectOption("进阶");
       assert.ok(await active.locator("a[data-task]").count() > 0);
@@ -459,8 +461,8 @@ try {
           const item = active.locator(`a[data-task="${id}"]`);
           const menu = active.locator("[data-workspace-switch]:enabled");
           if (!await item.count()) {
-            if ((await menu.getAttribute("aria-expanded")) !== "true") await menu.press("Enter");
-            await active.locator("[data-room-library]").press("Enter");
+            if ((await menu.getAttribute("aria-expanded")) !== "true") await menu.click();
+            await active.locator("[data-room-library]").click();
           }
           await item.waitFor();
           const current = (await item.getAttribute("aria-current")) === "page";

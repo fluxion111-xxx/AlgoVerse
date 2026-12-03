@@ -445,6 +445,7 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
             </div>)}
             {catalog.length > 0 && !relations.length && <p>{graph.noLinks}</p>}
             {sampleJoin && <button className="db-sample-plan" data-guide-avoid type="button" disabled={busy || !runnerReady} onClick={showSamplePlan}>{graph.plan}</button>}
+            {!storage && lessonId === "sql-anti-null" && <DatabaseRelationsCase fixture="exclusion" request={session.request} language={language}/>}
             {relation && session && <DatabaseRelationsCase fixture={relation} request={session.request} language={language}/>}
             {dataset === "accounts" && <section className="db-transaction" aria-label={txCopy.title}>
               <h3>{txCopy.title}</h3><p>{savepointLesson ? txCopy.saveHint : txCopy.hint}</p>

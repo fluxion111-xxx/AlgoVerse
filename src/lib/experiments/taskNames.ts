@@ -29,11 +29,9 @@ export const englishTasks: Record<string, string> = {
   sorting: "Sorting",
   "cpu-scheduling": "CPU scheduling",
   "network-transmission": "LAN setup and reachability",
-  "memory-visualization": "Memory visualization",
   "b-plus-tree": "B+ tree indexing",
   "knn-classification": "Nearest-neighbor classification",
   "page-replacement": "Page replacement",
-  "hash-collisions": "Hash collisions",
   "k-means": "K-means clustering",
   "gradient-descent": "Gradient descent",
   "tree-traversal": "Tree traversal",
@@ -42,5 +40,4 @@ export const englishTasks: Record<string, string> = {
   "tcp-congestion": "TCP congestion control",
   "dynamic-routing": "Dynamic routing",
   "memory-allocation": "Memory allocation",
-  "transaction-concurrency": "Concurrent transactions",
 };

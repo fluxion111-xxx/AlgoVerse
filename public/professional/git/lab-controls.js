@@ -3,6 +3,8 @@
   if (!params.has("avlang")) return;
   const lesson = params.get("lesson");
   const texts = {
+    cherry:["挑选 topic 提交","Cherry-pick topic","git cherry-pick topic"],
+    detach:["检出父提交","Detach at parent","git checkout HEAD^"], preserve:["保存到 saved 分支","Keep at saved branch","git checkout -b saved"],
     commit:["提交","Commit","git commit"], branch:["建立 topic 分支","Create topic branch","git branch topic"],
     topic:["切到 topic","Switch to topic","git checkout topic"], main:["切到 main","Switch to main","git checkout main"],
     merge:["合并 topic","Merge topic","git merge topic"], rebase:["变基到 main","Rebase onto main","git rebase main"],
@@ -11,6 +13,8 @@
     update:["拉取并变基","Pull with rebase","git pull --rebase"], remote:["模拟远端提交","Simulate remote commit","git fakeTeamwork"],
   };
   const presets = {
+    cherry:["cherry","main","topic"],
+    detached:["detach","commit","preserve","main"],
     merge:["merge","commit","topic","main"], rebase:["rebase","main","topic","commit"], revert:["revert","commit"],
     fetch:["remote","fetch"], rejected:["push","update","commit","remote"],
   };

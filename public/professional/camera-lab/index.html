@@ -17,16 +17,15 @@
 #baseline-view canvas { width:100%; height:auto; max-width:240px; background:#fff; }
 #baseline-view figcaption { padding:.25rem; }
 </style>
+<link rel="stylesheet" href="classroom.css">
 <script src="/professional/bridge.js"></script>
 </head>
 <body>
-<div class="description">
-<span lang="en">Drag the slider to orbit the camera. The geometry stays fixed.</span>
-<span lang="zh-CN" hidden>拖动滑块，让相机绕场景旋转。几何体保持固定。</span>
-</div>
-<canvas id="canvas"></canvas>
-<div id="uiContainer">
-  <div id="ui">
+<main class="render-workspace">
+<section class="render-stage"><canvas id="canvas" tabindex="0" aria-label="WebGL"></canvas>
+<figure id="baseline-view" hidden><canvas id="baseline-canvas"></canvas><figcaption></figcaption></figure></section>
+<aside id="uiContainer"><div id="ui">
+    <p class="description"></p>
     <div id="cameraAngle"></div>
     <div id="lessonParameter"></div>
     <div id="projectionMode"></div>
@@ -34,14 +33,16 @@
       <div id="render-options"></div>
       <label><span id="surface-name">Surface</span><select id="surface-mode"><option value="0">Vertex colors</option><option value="1">Matte</option><option value="2">Checker</option><option value="3">Texture map</option></select></label>
       <label><span id="light-name">Light angle</span><input id="light-angle" type="range" min="-180" max="180" value="35"></label>
+      <label id="light-kind" hidden><span id="light-kind-name">Light type</span><select id="light-type"><option value="directional">Directional</option><option value="point">Point</option></select></label>
       <label><span id="object-name">Object rotation</span><input id="object-angle" type="range" min="-180" max="180" value="0"></label>
       <label><span id="shadow-name">Planar shadow</span><input id="planar-shadow" type="checkbox"></label>
       <button type="button" id="pin-render">Pin current frame</button>
       <button type="button" id="clear-render" hidden>Clear</button>
     </details>
-  </div>
-</div>
-<figure id="baseline-view" hidden><canvas id="baseline-canvas"></canvas><figcaption></figcaption></figure>
+    <output id="render-reading"></output>
+    <button type="button" id="reset-scene"></button>
+    <details class="shader-source"><summary></summary><pre><code></code></pre></details>
+  </div></aside></main>
 </body>
 <!--
 for most samples webgl-utils only provides shader compiling/linking and
@@ -68,6 +69,7 @@ uniform mat4 u_matrix;
 uniform mat4 u_world;
 uniform bool u_shadow;
 uniform vec3 u_light;
+uniform bool u_point;
 
 // a varying the color to the fragment shader
 out vec4 v_color;
@@ -81,7 +83,8 @@ void main() {
   v_world = world.xyz;
   v_local = a_position.xyz;
   if (u_shadow) {
-    world.xyz -= u_light * ((world.y + 82.0) / u_light.y);
+    vec3 direction = u_point ? u_light - world.xyz : u_light;
+    world.xyz -= direction * ((world.y + 82.0) / direction.y);
   }
   gl_Position = u_matrix * world;
 
@@ -99,6 +102,7 @@ in vec4 v_color;
 in vec3 v_local;
 in vec3 v_world;
 uniform vec3 u_light;
+uniform bool u_point;
 uniform bool u_shadow;
 uniform int u_surface;
 uniform sampler2D u_image;
@@ -113,8 +117,10 @@ void main() {
     outColor = vec4(.25,.28,.27,1.);
   } else if (u_surface != 0) {
     vec3 normal = normalize(cross(dFdx(v_world), dFdy(v_world)));
-    float light = .28 + .72 * max(0., dot(normal, normalize(u_light)));
-    vec3 material = v_color.rgb;
+    vec3 direction = u_point ? u_light - v_world : u_light;
+    float attenuation = u_point ? 1.5 / (1.0 + dot(direction,direction) / 90000.0) : 1.0;
+    float light = .28 + .72 * max(0., dot(normal, normalize(direction))) * attenuation;
+    vec3 material = vec3(.72, .74, .73);
     if (u_surface == 2) {
       vec3 tile = floor((v_local + .05) / 14.);
       material = mix(vec3(.20,.34,.32),vec3(.87,.85,.72),mod(tile.x + tile.y + tile.z,2.));
@@ -153,11 +159,15 @@ function main() {
   var matrixLocation = gl.getUniformLocation(program, "u_matrix");
   var worldLocation = gl.getUniformLocation(program, "u_world");
   var lightLocation = gl.getUniformLocation(program, "u_light");
+  var lightTypeLocation = gl.getUniformLocation(program, "u_point");
   var surfaceLocation = gl.getUniformLocation(program, "u_surface");
   var shadowLocation = gl.getUniformLocation(program, "u_shadow");
 
   // Create a buffer
   var positionBuffer = gl.createBuffer();
+  const geometryLesson = new URLSearchParams(location.search).get("lesson");
+  const basicObjects = ["lighting", "filtering", "depth", "transforms"].includes(geometryLesson);
+  const stageMesh = basicObjects && makeStageMesh(geometryLesson);
 
   // Create a vertex array object (attribute state)
   var vao = gl.createVertexArray();
@@ -171,7 +181,8 @@ function main() {
   // Bind it to ARRAY_BUFFER (think of it as ARRAY_BUFFER = positionBuffer)
   gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
   // Set Geometry.
-  setGeometry(gl);
+  if (stageMesh) gl.bufferData(gl.ARRAY_BUFFER, stageMesh.vertices, gl.STATIC_DRAW);
+  else setGeometry(gl);
 
   // Tell the attribute how to get data out of positionBuffer (ARRAY_BUFFER)
   var size = 3;          // 3 components per iteration
@@ -186,7 +197,8 @@ function main() {
   // and copy in the color values
   var colorBuffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
-  setColors(gl);
+  if (stageMesh) gl.bufferData(gl.ARRAY_BUFFER, stageMesh.colors, gl.STATIC_DRAW);
+  else setColors(gl);
 
   // Turn on the attribute
   gl.enableVertexAttribArray(colorAttributeLocation);
@@ -217,8 +229,12 @@ function main() {
   var nearPlane = 1;
   var clipping = new URLSearchParams(location.search).get("lesson") === "clip";
   var orthographic = false;
+  var orthographicZoom = 1;
   const elem = id => document.getElementById(id);
   const lesson = new URLSearchParams(location.search).get("lesson");
+  if (lesson === "lighting") cameraDistance = 570;
+  elem("light-kind").hidden = lesson !== "lighting";
+  const initialDistance = cameraDistance;
   const extra = renderOptions(gl, program, lesson, drawScene);
   if (["lighting","filtering","winding","transforms","depth"].includes(lesson)) {
     elem("surface-mode").value = lesson === "filtering" ? "3" : lesson === "lighting" ? "1" : "0";
@@ -228,7 +244,8 @@ function main() {
   }
   const surface = () => ({
     mode: ["vertex","matte","checker","texture"][Number(elem("surface-mode").value)],
-    light: Number(elem("light-angle").value), rotation: Number(elem("object-angle").value), shadow: elem("planar-shadow").checked,
+    light: Number(elem("light-angle").value), ...(lesson === "lighting" && { lightType: elem("light-type").value }),
+    rotation: Number(elem("object-angle").value), shadow: elem("planar-shadow").checked,
   });
   let baseline;
   const translations = {
@@ -246,7 +263,7 @@ function main() {
   var observation;
   drawScene();
   window.avCameraState = () => observation;
-  for (const id of ["surface-mode","light-angle","object-angle","planar-shadow"]) elem(id).addEventListener("input", drawScene);
+  for (const id of ["surface-mode","light-angle","light-type","object-angle","planar-shadow"]) elem(id).addEventListener("input", drawScene);
   elem("pin-render").onclick = () => {
     drawScene();
     const snapshot = elem("baseline-canvas");
@@ -286,6 +303,52 @@ function main() {
     slider.value = String(angle);
     slider.dispatchEvent(new Event("input"));
   };
+  const tasks = {
+    projection: ["拉远相机，再切换投影。", "Move back and switch projection. Compare the apparent sizes."],
+    clip: ["移动近裁剪面，看哪些面消失。", "Move the near plane through the geometry."],
+    depth: ["关闭深度测试，观察前后遮挡。", "Disable depth testing and inspect overlaps."],
+    winding: ["镜像模型，再反转正面绕序。", "Reflect the model, then reverse front-face winding."],
+    transforms: ["交换变换顺序，观察旋转中心。", "Swap transform order and follow each object’s center."],
+    filtering: ["关闭多级纹理，观察远处棋格。", "Disable mipmaps and inspect the distant checks."],
+    lighting: ["转动光源，比较各面的亮度。", "Turn the light and compare the brightness of each face."]
+  };
+  document.querySelector(".shader-source code").textContent = vertexShaderSource + "\n" + fragmentShaderSource;
+  const parameter = elem("lessonParameter").querySelector("input");
+  const initialControls = [...document.querySelectorAll("#ui input, #ui select")].map(control => ({
+    control, value: control.value, checked: control.checked
+  }));
+  elem("reset-scene").onclick = () => {
+    cameraDistance = initialDistance;
+    orthographicZoom = 1;
+    for (const {control, value, checked} of initialControls) {
+      control.value = value;
+      if (control.type === "checkbox") control.checked = checked;
+      control.dispatchEvent(new Event("input"));
+      control.dispatchEvent(new Event("change"));
+    }
+    elem("clear-render").click();
+  };
+  let drag;
+  canvas.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = {x:event.clientX, angle:Number(slider.value), id:event.pointerId};
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (drag?.id === event.pointerId) window.avCameraConfigure((drag.angle + (event.clientX - drag.x)*.5) % 360);
+  });
+  canvas.addEventListener("lostpointercapture", () => { drag = null; });
+  canvas.addEventListener("wheel", event => {
+    if (event.ctrlKey) return;
+    event.preventDefault();
+    if (orthographic) {
+      orthographicZoom = Math.max(.45, Math.min(3, orthographicZoom * (event.deltaY > 0 ? 1.1 : 1 / 1.1)));
+      drawScene(); return;
+    }
+    cameraDistance = Math.max(260, Math.min(1000, cameraDistance + Math.sign(event.deltaY)*25));
+    if (!clipping) { parameter.value = String(cameraDistance); parameter.dispatchEvent(new Event("input")); }
+    else drawScene();
+  }, {passive:false});
   window.avApplyLanguage = (lang) => {
     language = lang === "en" ? "en" : "zh";
     const t = translations[language];
@@ -296,9 +359,15 @@ function main() {
     ["light-name","object-name","shadow-name","pin-render","clear-render"].forEach((id,i) => elem(id).textContent = t[5+i]);
     caption();
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-    document.querySelectorAll(".description [lang]").forEach((element) => {
-      element.hidden = element.lang !== document.documentElement.lang;
-    });
+    const en = language === "en";
+    elem("light-kind-name").textContent = en ? "Light type" : "光源类型";
+    [...elem("light-type").options].forEach((option,i) => option.textContent = (en ? ["Directional","Point"] : ["平行光","点光源"])[i]);
+    document.querySelector(".description").textContent = (tasks[lesson] || tasks.projection)[en ? 1 : 0];
+    document.querySelector(".shader-source summary").textContent = en ? "Shader source" : "着色器源码";
+    elem("reset-scene").textContent = en ? "Reset scene" : "重置场景";
+    elem("canvas").title = en ? "Drag to orbit · scroll to zoom" : "拖动环绕，滚轮缩放";
+    elem("cameraAngle").querySelector(".gman-widget-label").textContent = en ? "Orbit angle" : "环绕角度";
+    drawScene();
     slider.setAttribute("aria-label", lang === "zh" ? "相机角度" : "Camera angle");
     const label = clipping ? (lang === "zh" ? "近裁剪距离" : "Near clip distance")
       : (lang === "zh" ? "相机距离" : "Camera distance");
@@ -316,7 +385,7 @@ function main() {
 
   // Draw the scene.
   function drawScene() {
-    var numFs = 5;
+    var numFs = stageMesh ? (lesson === "lighting" || lesson === "transforms" ? 1 : 2) : 5;
     var radius = 200;
 
     webglUtils.resizeCanvasToDisplaySize(gl.canvas);
@@ -345,7 +414,7 @@ function main() {
     var aspect = gl.canvas.clientWidth / gl.canvas.clientHeight;
     var zNear = nearPlane;
     var zFar = 2000;
-    var halfHeight = 300 * Math.tan(fieldOfViewRadians / 2);
+    var halfHeight = 300 * orthographicZoom * Math.tan(fieldOfViewRadians / 2);
     var projectionMatrix = orthographic ? [
       1 / (halfHeight * aspect), 0, 0, 0,
       0, 1 / halfHeight, 0, 0,
@@ -364,18 +433,24 @@ function main() {
     var viewProjectionMatrix = m4.multiply(projectionMatrix, viewMatrix);
     const settings = surface();
     const lightAngle = degToRad(settings.light);
-    gl.uniform3f(lightLocation, Math.cos(lightAngle), 1.3, Math.sin(lightAngle));
+    const point = settings.lightType === "point";
+    const lightScale = point ? 170 : 1;
+    gl.uniform1i(lightTypeLocation, Number(point));
+    gl.uniform3f(lightLocation, Math.cos(lightAngle) * lightScale, 1.3 * lightScale, Math.sin(lightAngle) * lightScale);
     gl.uniform1i(surfaceLocation, Number(elem("surface-mode").value));
     gl.uniformMatrix4fv(matrixLocation, false, viewProjectionMatrix);
 
     observation = {
       angle: radToDeg(cameraAngleRadians),
       camera: cameraMatrix.slice(12, 15),
-      projection: { mode: orthographic ? "orthographic" : "perspective", fieldOfView: orthographic ? null : 60, aspect, zNear, zFar, pipeline:{...extra.settings} },
+      projection: { mode: orthographic ? "orthographic" : "perspective", fieldOfView: orthographic ? null : 60, orthographicHeight: orthographic ? 2 * halfHeight : null, aspect, zNear, zFar, pipeline:{...extra.settings} },
       viewport: [gl.canvas.width, gl.canvas.height],
       draws: settings.shadow ? numFs * 2 : numFs,
       surface: settings, baseline: baseline || null,
     };
+    elem("render-reading").textContent = (language === "en" ? "Distance " : "相机距离 ") + cameraDistance
+      + " · " + (language === "en" ? "Near plane " : "近裁剪面 ") + zNear;
+
 
     // Draw 'F's in a circle
     function drawObjects(shadow) {
@@ -383,8 +458,8 @@ function main() {
       for (var ii = 0; ii < numFs; ++ii) {
       var angle = ii * Math.PI * 2 / numFs;
 
-      var x = Math.cos(angle) * radius;
-      var z = Math.sin(angle) * radius;
+      var x = stageMesh ? (lesson === "transforms" ? 64 : numFs === 1 ? 0 : ii === 0 ? -36 : 36) : Math.cos(angle) * radius;
+      var z = stageMesh ? (numFs === 1 ? 0 : ii === 0 ? 37 : -74) : Math.sin(angle) * radius;
       var matrix = m4.yRotate(m4.translation(x, 0, z), degToRad(settings.rotation));
       if (extra.settings.orbitFirst) matrix = m4.translate(m4.yRotation(degToRad(settings.rotation)),x,0,z);
       if (extra.settings.mirror) matrix = m4.scale(matrix,-1,1,1);
@@ -395,13 +470,25 @@ function main() {
       // Draw the geometry.
       var primitiveType = gl.TRIANGLES;
       var offset = 0;
-      var count = 16 * 6;
+      var count = stageMesh ? stageMesh.vertices.length / 3 : 16 * 6;
       gl.drawArrays(primitiveType, offset, count);
       }
     }
     if (settings.shadow) { gl.disable(gl.CULL_FACE); drawObjects(true); gl.enable(gl.CULL_FACE); }
     drawObjects(false);
   }
+}
+
+function makeStageMesh(lesson) {
+  const [x,y,z] = lesson === "filtering" ? [106,78,5] : lesson === "transforms" ? [83,48,31] : [75,75,75];
+  const points = [[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
+  const faces = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[3,7,6,2],[0,4,7,3],[1,2,6,5]];
+  const palette = [[129,151,163],[182,144,110],[76,112,100],[180,180,172],[90,127,128],[141,109,88]];
+  const corners = [0,1,2,0,2,3];
+  return {
+    vertices: new Float32Array(faces.flatMap(face => corners.flatMap(i => points[face[i]]))),
+    colors: new Uint8Array(faces.flatMap((face,index) => corners.flatMap(() => palette[index]))),
+  };
 }
 
 // Fill the current ARRAY_BUFFER buffer

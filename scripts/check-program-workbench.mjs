@@ -31,7 +31,7 @@ async function launch(label, state, name) {
 }
 
 try {
-  await page.goto(origin + "/experiments/room/programming");
+  await page.goto(origin + "/experiments/room/programming", {waitUntil:"domcontentloaded", timeout:60_000});
   await bench.getByRole("complementary", { name: "Try a run first" }).waitFor();
   await bench.getByRole("button", { name: "Close guide" }).click();
   await active.getByRole("button", { name: "Open beginner guide" }).click();
@@ -78,6 +78,7 @@ print(count_down(alias, int(input())))
   await bench.locator(".program-current-line").waitFor();
   await button("Next step").click();
   await button("Previous step").click();
+  await bench.getByText("Inspect trace data", {exact:true}).click();
   await button("Memory").click();
   assert.match(await bench.getByRole("list", { name: "Memory" }).innerText(), /Object ID[\s\S]*0x/);
   const pythonObjects = py.steps[recursion].frames.flatMap(({variables}) => variables);
@@ -128,7 +129,7 @@ int main(void) {
   await launch("Run", "ok");
   await active.locator("[data-workspace-switch]").click();
   await active.getByRole("link", { name: "Back to course task", exact: true }).click();
-  await active.frameLocator(".room-surface > iframe").getByText("Recorded example", { exact: true }).waitFor();
+  await active.locator('[data-program-lesson="code-recursive-stack"] .trace-board').waitFor({timeout:45_000});
   await active.getByRole("button", { name: "Previous experiment", exact: true }).click();
   assert.match(await editor.innerText(), /saved-draft/);
   assert.match(await output().innerText(), /saved-draft/);

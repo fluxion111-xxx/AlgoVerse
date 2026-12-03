@@ -2,3 +2,4 @@ https://github.com/chalmersgu-data-structure-courses/visualization.git
 f736b46351d6184e2e93d6f54f6d01fb28b9f3ad 2024-03-07
 Local integration: sandboxed offline copy. See notices alongside the application.
 Local adaptations include classroom starter data, traversal order controls and reusing tombstones during open-addressed insertion.
+Classroom layout, canvas status localization, and upstream attribution are provided in credits.html.

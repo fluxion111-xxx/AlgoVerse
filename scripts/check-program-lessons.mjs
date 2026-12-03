@@ -103,6 +103,7 @@ try {
       lesson.inspect(first,second);
       const slider = bench.getByRole("slider",{name:"Select debug step"});
       await slider.fill(await slider.getAttribute("max"));
+      await bench.getByText("Inspect trace data", {exact:true}).click();
       await bench.getByRole("button",{name:"Memory",exact:true}).click();
       if (lesson.id !== "python-exception-unwind") await bench.locator(".program-memory").waitFor();
       await bench.getByRole("button",{name:"Source and input",exact:true}).click();

@@ -57,7 +57,7 @@
       lossPercent: Number(packets[3]), averageRttMs: rtt ? Number(rtt[2]) : null };
   }
   const circuitLesson = params.get("activity");
-  if (room === "circuits" && ["digital-full-adder", "digital-mux", "digital-demorgan", "digital-dff-sampling", "digital-counter-wrap"].includes(circuitLesson)) {
+  if (room === "circuits" && ["digital-full-adder", "digital-mux", "digital-demorgan", "digital-dff-sampling", "digital-counter-wrap", "digital-parity"].includes(circuitLesson)) {
     const deadline = Date.now() + 12000;
     const loadProject = setInterval(async () => {
       if (Date.now() >= deadline) clearInterval(loadProject);
@@ -80,7 +80,7 @@
   }
   const networkLesson = params.get("activity");
   if (room === "networks" && ["gs-first-ping", "tcp-congestion", "ospf-reroute", "arp-resolve", "vlan-trunk",
-      "dns-recursive", "icmp-traceroute", "frag-pmtud"].includes(networkLesson)) {
+      "dns-recursive", "icmp-traceroute", "frag-pmtud", "sw-learning"].includes(networkLesson)) {
     const deadline = Date.now() + 10000;
     const openLesson = setInterval(() => {
       if (Date.now() >= deadline) clearInterval(openLesson);

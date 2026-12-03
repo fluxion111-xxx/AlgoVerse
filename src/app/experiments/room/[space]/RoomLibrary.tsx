@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { englishTasks } from "./taskNames";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
 
 export type RoomCatalogTask = {
   id: string;
   title: string;
+  englishTitle?: string;
   href: string;
   description: string;
   englishDescription?: string;
   topics: { id: string; title: string; difficulty?: "基础" | "进阶" | "拓展" }[];
   language?: string;
+  level?: "入门" | "基础" | "进阶";
   status: "execution" | "calculation" | "simulation" | "replay" | "limited" | "pending";
 };
 
@@ -22,6 +23,7 @@ const copy = {
     execution: "Live execution", calculation: "Algorithm computation", simulation: "Teaching simulation", replay: "Recorded execution", limited: "Limited", pending: "Pending adaptation" },
 };
 const levels = { 基础: "Foundational", 进阶: "Intermediate", 拓展: "Extension" };
+const programLevels = { 入门: "Beginner", 基础: "Foundational", 进阶: "Advanced" };
 const normalize = (value: string) => value.normalize("NFKC").toLowerCase();
 export const libraryTitle = (language: RoomLanguage) => copy[language].title;
 
@@ -36,10 +38,11 @@ export function RoomLibrary({ tasks, language, current, id, close }: {
   useEffect(() => { field.current?.focus(); }, []);
   const choices = [...new Set(tasks.flatMap(task => task.language ? [task.language] : []))];
   const terms = normalize(search).trim().split(/\s+/).filter(Boolean);
+  const organized = tasks.some(task => task.level);
   const results = tasks.filter(task =>
-    (!difficulty || task.topics.some(topic => topic.difficulty === difficulty)) &&
+    (!difficulty || (task.level ? task.level === difficulty : task.topics.some(topic => topic.difficulty === difficulty))) &&
     (!applicable || task.language === applicable) &&
-    terms.every(term => normalize([task.id, task.title, englishTasks[task.id], task.description, task.englishDescription,
+    terms.every(term => normalize([task.id, task.title, task.englishTitle, task.description, task.englishDescription,
       ...task.topics.flatMap(topic => [topic.id, topic.title])].join(" ")).includes(term)),
   );
 
@@ -48,15 +51,16 @@ export function RoomLibrary({ tasks, language, current, id, close }: {
     <input ref={field} aria-label={labels.search} placeholder={labels.search} type="search" value={search} onChange={event => setSearch(event.target.value)} />
     <div className="room-library-filters">
       <label>{labels.levels}<select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="">{labels.all}</option>
-        {Object.entries(levels).map(([key, name]) => <option key={key} value={key}>{language === "en" ? name : key}</option>)}</select></label>
+        {Object.entries(organized ? programLevels : levels).map(([key, name]) => <option key={key} value={key}>{language === "en" ? name : key}</option>)}</select></label>
       {choices.length > 0 && <label>{labels.languages}<select value={applicable} onChange={event => setApplicable(event.target.value)}><option value="">{labels.all}</option>
         {choices.map(value => <option key={value}>{value}</option>)}</select></label>}
     </div>
-    {results.length ? <ul>{results.map(task => <li key={task.id}>
+    {results.length ? <ul>{(organized ? [...results].sort((first, second) =>
+      Object.keys(programLevels).indexOf(first.level ?? "进阶") - Object.keys(programLevels).indexOf(second.level ?? "进阶")) : results).map(task => <li key={task.id}>
       <a data-task={task.id} href={task.href} aria-current={current === task.id ? "page" : undefined} onClick={close}>
-        <span><strong>{(language === "en" && englishTasks[task.id]) || task.title}</strong>
+        <span><strong>{(language === "en" && task.englishTitle) || task.title}</strong>
           {language === "zh" && <small>{task.topics.slice(0, 2).map(topic => topic.title).join(" · ")}</small>}</span>
-        <small>{labels[task.status]}</small>
+        <small>{task.level && ((language === "en" ? programLevels[task.level] : task.level) + " · ")}{labels[task.status]}</small>
       </a>
     </li>)}</ul> : <p>{labels.empty}</p>}
   </section>;

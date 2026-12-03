@@ -78,7 +78,7 @@ try {
     const guide = active.getByRole("region",{name:"Observation guide"});
     await guide.getByRole("button",{name:"Next",exact:true}).click();
     await guide.getByRole("button",{name:"Ask about this step"}).click();
-    assert.match(await active.locator("#room-tutor textarea").first().inputValue(), /Based on my current experiment/);
+    await page.waitForFunction(() => document.querySelector("[data-workbench-active] #room-tutor textarea")?.value.includes("Based on my current experiment"));
     console.log("PASS",id,"deep link and editable guide prompt");
   }
   const lighting = await open("graphics/render-diffuse-normals");
@@ -86,6 +86,11 @@ try {
   await lighting.locator("#pin-render").click();
   await lighting.locator("#light-angle").fill("-55");
   assert.equal(await lighting.evaluate(()=>avCameraState().baseline.surface.light),35);
+  const sun = await lighting.locator("#canvas").screenshot();
+  await lighting.locator("#light-type").selectOption("point");
+  await lighting.locator("#planar-shadow").check();
+  assert.equal(await lighting.evaluate(()=>avCameraState().surface.lightType),"point");
+  assert.notDeepEqual(await lighting.locator("#canvas").screenshot(),sun);
   console.log("PASS render-diffuse-normals preset and light comparison");
 
   for (const [id,action] of [["git-merge-parentage","merge"],["git-rebase-ancestry","rebase"],["git-revert-public-history","revert"]]) {

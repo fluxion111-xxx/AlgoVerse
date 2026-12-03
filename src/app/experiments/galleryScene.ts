@@ -235,7 +235,8 @@ export function createGallery(
   let driftX = 0,
     driftY = 0,
     hover: Panel | undefined,
-    prepared: string | undefined;
+    prepareTimer: ReturnType<typeof setTimeout> | undefined;
+  const prepared = new Set<string>();
   let flight: {
     panel: Panel;
     from: THREE.Vector3;
@@ -371,9 +372,14 @@ export function createGallery(
     destination = clamp(destination + units, 0, travel);
     invalidate();
   }
+  function prepare(href: string) {
+    if (prepared.has(href)) return;
+    prepared.add(href);
+    navigation.prepare(href);
+  }
   function enter(panel: Panel) {
     if (flight) return;
-    navigation.prepare(panel.room.href);
+    clearTimeout(prepareTimer);
     flight = {
       panel,
       from: camera.position.clone(),
@@ -383,6 +389,7 @@ export function createGallery(
     };
     host.dataset.travelling = "true";
     invalidate();
+    prepare(panel.room.href);
   }
   for (const panel of panels) {
     panel.link.addEventListener(
@@ -444,10 +451,8 @@ export function createGallery(
           if (hover?.texture) hover.face.material.color.set(0xffffff);
           hover = hit;
           if (hover?.texture) hover.face.material.color.setScalar(1.16);
-          if (hit && prepared !== hit.room.href) {
-            prepared = hit.room.href;
-            navigation.prepare(prepared);
-          }
+          clearTimeout(prepareTimer);
+          if (hit) prepareTimer = setTimeout(() => prepare(hit.room.href), 180);
           host.style.cursor = hit ? "pointer" : "default";
         }
         const box = host.getBoundingClientRect();
@@ -461,6 +466,7 @@ export function createGallery(
   host.addEventListener(
     "pointerleave",
     () => {
+      clearTimeout(prepareTimer);
       driftX = 0;
       driftY = 0;
       invalidate();
@@ -551,6 +557,7 @@ export function createGallery(
     disposed = true;
     signal.abort();
     observer.disconnect();
+    clearTimeout(prepareTimer);
     cancelAnimationFrame(frame);
     for (const p of panels) {
       p.photo.onload = null;

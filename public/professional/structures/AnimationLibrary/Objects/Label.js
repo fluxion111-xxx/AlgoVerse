@@ -54,7 +54,7 @@ AnimatedObject.Label = class Label extends AnimatedObject {
     }
 
     displayText() {
-        if (this.objectID !== window.currentAlgorithm?.messageID || this.highlightIndex >= 0) return this.label;
+        if ((this.objectID !== -1 && this.objectID !== window.currentAlgorithm?.messageID) || this.highlightIndex >= 0) return this.label;
         return window.avAnimationText?.(this.label) ?? this.label;
     }
 

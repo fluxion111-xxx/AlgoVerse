@@ -1,4 +1,6 @@
-export const nativePrograms = [
+import { programFoundation, programFoundations } from "./programFoundations";
+
+const advancedPrograms = [
   {
     id: "python-nested-copy", space: "programming", view: "program", language: "Python",
     title: "嵌套列表与共享对象", english: "Nested lists and shared objects",
@@ -53,9 +55,26 @@ export const nativePrograms = [
     steps:["运行完整前缀，对照容量和字符串长度。","切换提前终止，查找第一个 0。","保留终止符，改动其后的字符并复测。"],
     stepsEn:["Run the full prefix and compare capacity with length.","Insert an earlier terminator. Locate the first zero.","Edit a later character and rerun with the terminator in place."],
   },
+  { id:"python-rebind-mutate",space:"programming",title:"改变量还是改对象",english:"Rebinding a name versus mutating an object",language:"Python",view:"program",runtime:"CPython 3.11",
+    description:"跟踪形参和调用方列表。比较改名绑定与修改列表元素的效果。",englishDescription:"Compare assigning a new list to a parameter with mutating the caller’s list. Follow measured object identities.",
+    topicIds:["python-aliasing"],steps:["调试修改元素的版本。","找到共享列表的两个名字。","切换重新绑定，再看输出。"],
+    stepsEn:["Debug the mutation variant.","Find the two names for the shared list.","Switch to rebinding and compare the output."] },
 ] as const;
 
-type ProgramId = (typeof nativePrograms)[number]["id"];
+const engineNames = { python: "CPython 3.11", c: "Clang 14 / GDB", cpp: "Clang 14 / GDB" };
+const languageNames = { python: "Python", c: "C", cpp: "C++" };
+export const nativePrograms = [
+  ...advancedPrograms,
+  ...programFoundations.map(item => ({
+    id: item.id, space: "programming" as const, view: "program" as const, language: languageNames[item.language],
+    title: item.title[0], english: item.title[1], description: item.task[0], englishDescription: item.task[1],
+    runtime: engineNames[item.language],
+    topicIds: item.id === "memory-visualization" ? [item.topic, "c-pass-by-value", "recursion-stack", "runtime-factorial-return-stack-trace"] : [item.topic],
+    steps: [item.task[0], "切换输入。再运行一次。"], stepsEn: [item.task[1], "Change the input and run again."],
+  })),
+];
+
+type ProgramId = (typeof advancedPrograms)[number]["id"];
 type Labels = readonly [string, string];
 type Exercise = {
   language: "python" | "c" | "cpp";
@@ -126,6 +145,20 @@ int main(void) {
 }
 
 const exercises: Record<ProgramId, Exercise> = {
+  "python-rebind-mutate": {
+    language:"python",
+    variants:[false,true].map(rebind => ({
+      label:rebind?["重新绑定","Rebind"]:["修改元素","Mutate"],
+      source:`def edit(items):
+    ${rebind ? "items = [9, 2]" : "items[0] = 9"}
+    return items
+
+numbers = [1, 2]
+result = edit(numbers)
+print(numbers, result)
+`,
+    })),
+  },
   "python-nested-copy": {
     language: "python",
     variants: [{label:["浅拷贝","Shallow copy"], source:copyLists(false)}, {label:["逐行复制","Copy each row"], source:copyLists(true)}],
@@ -209,4 +242,17 @@ int main(void) {
 
 export function programExercise(id?: string): Exercise | undefined {
   return id && Object.hasOwn(exercises, id) ? exercises[id as ProgramId] : undefined;
+}
+
+const foundations = new Map(programFoundations.map(item => [item.id, {
+  language: item.language, variants: item.choices.map((label, index) => ({ label, source: item.source(index > 0) })),
+}]));
+
+export function tracedExercise(id?: string) {
+  return (id && foundations.get(id)) || programExercise(id);
+}
+
+export function programLevel(id: string) {
+  const foundational = ["code-lexical-scope", "c-string-terminator", "python-rebind-mutate", "python-nested-copy"];
+  return programFoundation(id)?.level ?? (foundational.includes(id) ? "基础" : "进阶");
 }

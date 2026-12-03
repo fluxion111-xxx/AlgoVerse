@@ -46,7 +46,7 @@ function initCanvas(canvas, generalControlBar, algorithmControlBar) {
     };
 
     const canvasSizes = {
-        default: "750:450",
+        default: canvas.parentElement.clientWidth >= 1000 ? "1000:600" : "750:450",
         values: ["500:300", "750:450", "1000:600"],
         labels: ["Small", "Medium", "Large"],
     };

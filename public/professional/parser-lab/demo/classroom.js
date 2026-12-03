@@ -1,6 +1,7 @@
 const lesson = new URLSearchParams(location.search).get("lesson");
 const get = (id) => document.getElementById(id);
 if (lesson === "tokens") get("init").textContent = "const offset = 12;\nlet width = offset + 4;";
+if (lesson === "switch") get("init").textContent = "function flags(mode) {\n  let value = 0;\n  switch (mode) {\n    case 1: value += 1;\n    case 2: value += 2; break;\n    default: value = 4;\n  }\n  return value;\n}";
 
 const ui = {
   zh: {
@@ -33,16 +34,17 @@ const names = {
   ReturnStatement: "返回语句", IfStatement: "条件语句", LogicalExpression: "逻辑表达式",
   Keyword: "关键字", Punctuator: "标点或运算符", Numeric: "数字", String: "字符串",
 };
-let kind = ["tokens","flow","calls"].includes(lesson) ? lesson : "ast";
+let kind = lesson === "loop-flow" ? "flow" : ["tokens","flow","calls"].includes(lesson) ? lesson : "ast";
 let language = "zh";
 let parsed;
 let entries = [];
 let selection;
 let editor;
-let scopeIndex = lesson === "flow" ? 1 : 0;
+let scopeIndex = kind === "flow" ? 1 : 0;
 let analysis = "";
 const branchExample = "function sum(n) {\n  if (n <= 0) return 0;\n  return n + sum(n - 1);\n}\nconst result = sum(3);";
 if (lesson === "flow" || lesson === "calls") get("init").textContent = branchExample;
+if (lesson === "loop-flow") get("init").textContent = "function scan(values) {\n  for (let i=0; i<values.length; i++) {\n    if (values[i] < 0) continue;\n    if (values[i] === 0) break;\n  }\n  return values.length;\n}";
 const plainExample = "var answer = 2 + 3 * 4;";
 const groupedExample = "var answer = (2 + 3) * 4;";
 const labels = () => ui[language];

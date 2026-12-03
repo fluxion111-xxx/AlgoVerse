@@ -3,25 +3,36 @@
 import { useEffect, useRef, useState } from "react";
 import { AccountEntry } from "@/components/AccountEntry";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { siteNavigation } from "@/lib/navigation";
 import { cinemaIcons } from "@/lib/cinemaHome";
+import { NavigationLink } from "./NavigationLink";
 
 type SearchItem = { title: string; href: string; type: string };
+type SearchResult = { query: string; items: SearchItem[]; failed?: true };
 type Resource = { id: string; metadata: { title: string }; matches: { path: string; title: string }[] };
 
 export function CinemaIcon({ name }: { name: string }) {
   return <svg aria-hidden="true"><use href={`${cinemaIcons}#${name}`} /></svg>;
 }
 
-export function Header({ experiments }: { experiments: SearchItem[] }) {
+export function Header() {
   const pathname = usePathname();
+  const router = useRouter();
   const search = useRef<HTMLDialogElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<{ query: string; items: SearchItem[]; failed?: true }>();
+  const [results, setResults] = useState<SearchResult>();
+  const [experimentResults, setExperimentResults] = useState<SearchResult>();
+  const warmTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const text = query.trim();
-  const labs = text ? experiments.filter(item => item.title.toLowerCase().includes(text.toLowerCase())).slice(0, 6) : [];
+  const labs = experimentResults?.query === text ? experimentResults : undefined;
+  function cancelWarm() { clearTimeout(warmTimer.current); }
+  function warm(href: string) {
+    cancelWarm();
+    if (href !== pathname) warmTimer.current = setTimeout(() => router.prefetch(href), 160);
+  }
+  useEffect(() => () => clearTimeout(warmTimer.current), []);
 
   useEffect(() => {
     const url = new URL(location.href);
@@ -37,6 +48,14 @@ export function Header({ experiments }: { experiments: SearchItem[] }) {
     if (!text) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
+      const params = new URLSearchParams({ q: text });
+      void fetch(`/api/navigation/experiments?${params}`, { signal: controller.signal }).then(async response => {
+        if (!response.ok) throw new Error();
+        const { items }: { items: SearchItem[] } = await response.json();
+        if (!controller.signal.aborted) setExperimentResults({ query: text, items });
+      }).catch(() => {
+        if (!controller.signal.aborted) setExperimentResults({ query: text, items: [], failed: true });
+      });
       try {
         const response = await fetch(`/api/resources?${new URLSearchParams({ q: text, size: "6" })}`, { signal: controller.signal });
         if (!response.ok) throw new Error("Knowledge search unavailable");
@@ -57,18 +76,20 @@ export function Header({ experiments }: { experiments: SearchItem[] }) {
   }, [text]);
 
   const catalog = results?.query === text ? results : undefined;
-  const items = [...(catalog?.items ?? []), ...labs];
+  const items = [...(catalog?.items ?? []), ...(labs?.items ?? [])];
   const catalogHref = text ? `/knowledge?${new URLSearchParams({ q: text })}` : "/knowledge";
 
   if (pathname.startsWith("/auth/") || pathname === "/navigation/account") return null;
   return <>
     <header id="top" className="av-header" data-site-navigation="2">
-      <Link className="av-brand" href="/" aria-label="AlgoVerse 智算万象首页">
+      <NavigationLink className="av-brand" href="/" aria-label="AlgoVerse 智算万象首页">
         <CinemaIcon name="layers" /><span>AlgoVerse<small>智算万象</small></span>
-      </Link>
+      </NavigationLink>
       <nav className="av-links" aria-label="主导航">
-        {siteNavigation.map(({ href, label }) => <Link prefetch={false} key={href} href={href}
-          aria-current={(href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/")) ? "page" : undefined}>{label}</Link>)}
+        {siteNavigation.map(({ href, label }) => <NavigationLink prefetch={false} key={href} href={href}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") warm(href); }} onPointerLeave={cancelWarm}
+          onFocus={() => warm(href)} onBlur={cancelWarm}
+          aria-current={(href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/")) ? "page" : undefined}>{label}</NavigationLink>)}
       </nav>
       <div className="av-tools">
         <a href="/?search=1" id="open-search" aria-label="全站搜索" onClick={event => {
@@ -77,7 +98,7 @@ export function Header({ experiments }: { experiments: SearchItem[] }) {
         <AccountEntry />
       </div>
     </header>
-    <dialog ref={search} id="search-dialog" className="av-search" aria-labelledby="cinema-search-title">
+    <dialog ref={search} id="search-dialog" className="av-search" aria-labelledby="cinema-search-title" onClose={() => { setQuery(""); setExperimentResults(undefined); }}>
       <div className="dialog-header">
         <h2 id="cinema-search-title">全站搜索</h2>
         <button type="button" data-close className="icon-button" aria-label="关闭搜索" onClick={() => search.current?.close()}><CinemaIcon name="close" /></button>
@@ -91,7 +112,9 @@ export function Header({ experiments }: { experiments: SearchItem[] }) {
         {items.map(({ href, title, type }) => <Link prefetch={false} key={href} href={href} onNavigate={() => search.current?.close()}><small>{type}</small><span>{title}</span></Link>)}
         {text && !catalog && <p>正在查找教材…</p>}
         {catalog?.failed && <p>知识库暂未连上。</p>}
-        {catalog && !catalog.failed && items.length === 0 && <p>没找到。换个词试试。</p>}
+        {text && catalog && !labs && <p>正在查找实验…</p>}
+        {labs?.failed && <p>实验搜索暂不可用。</p>}
+        {catalog && labs && !catalog.failed && !labs.failed && items.length === 0 && <p>没找到。换个词试试。</p>}
         <a href={catalogHref}>打开知识中心</a>
       </div>
     </dialog>

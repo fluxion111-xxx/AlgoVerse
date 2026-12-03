@@ -96,3 +96,37 @@
   color: #a5abb3 !important;
   cursor: default !important;
 }
+
+html, body {
+  color-scheme: dark;
+  color: #edede8;
+  background: radial-gradient(ellipse at 28% 15%, #282e2c 0%, #191b1a 67%) !important;
+}
+body > header { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem 1.1rem; padding:.6rem clamp(.75rem,2.3vw,2rem); }
+body > header p { margin:0; color:#bcbcba; }
+body > header button { color:#e8eee9; background:linear-gradient(135deg,#30433c,#232b28); border:1px solid #527167; padding:.35rem .55rem; cursor:pointer; }
+#visualizer:not([data-show-source="true"]) #pyCodeOutputDiv {
+  position:absolute;
+  visibility:hidden;
+  pointer-events:none;
+}
+@media (min-width: 860px) {
+  #visualizer:not([data-show-source="true"]) > .ExecutionVisualizer > table > tbody { grid-template-columns: minmax(235px,.38fr) minmax(0,1.62fr); }
+  #visualizer:not([data-show-source="true"]) #codeDisplayDiv { width:auto !important; }
+}
+#visualizer { padding: .75rem clamp(.75rem,2.3vw,2rem); }
+#visualizer .ExecutionVisualizer, #visualizer .visualizer, #visualizer #dataViz,
+#visualizer :is(#codeDisplayDiv,#pyCodeOutputDiv,#pyCodeOutput,#heap,#stack,#globals_area) {
+  color:#e8e9e4 !important; background:#202423 !important; border-color:#ffffff30 !important; box-shadow:none !important;
+}
+#visualizer #dataViz { padding: .85rem; min-height:22rem; }
+#visualizer .ExecutionVisualizer :is(td,th,.stackFrame,.highlightedStackFrame,.heapObject,.variableName,.variableValue) {
+  color:#e8e9e4 !important; background-color:#252a29 !important; border-color:#ffffff39 !important;
+}
+#visualizer .ExecutionVisualizer :is(a, a:visited) { color:#e0c69f; }
+#visualizer .ExecutionVisualizer :is(.highlightedStackFrame,.heapObject) {
+  border-color:#759a8b !important; background-color:#263e35 !important;
+}
+#visualizer .ExecutionVisualizer :is(#vcrControls button,#initVizButton), body > header select {
+  color:#e9e8e0 !important; background:#282c2b !important; border-color:#ffffff40 !important;
+}

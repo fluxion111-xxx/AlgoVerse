@@ -181,6 +181,8 @@ try {
   for (const room of rooms) {
     if (process.argv[2] && process.argv[2] !== room) continue;
     const page = await browser.newPage({ viewport: { width: 1510, height: 980 } });
+    // Manual guide checks read the captured observation without sending a model request.
+    await page.route("**/api/experiments/assistant", route => route.abort());
     await page.context().addCookies([{ name: "av-room-language", value: "en", domain: "localhost", path: "/experiments" }]);
     page.setDefaultTimeout(15000);
     const errors = [];
@@ -200,11 +202,16 @@ try {
         const native = page.frames().find((frame) => frame.url().includes("/professional/networks/"));
         await native.waitForFunction(() => {
           const state = window.__netsim?.get().st;
-          return state?.scenario?.id === "gs-first-ping" && Object.keys(state.nodes).length > 1;
+          return state && !state.scenario && Object.keys(state.nodes).length === 0;
         });
         await button(page, "打开新手引导").click();
+        await panel(page).getByRole("link", { name: "前往入门实验" }).click();
+        await page.waitForURL("**/experiments/room/networks/network-transmission");
         await step(page, "device");
-        await native.locator('[data-native-guide-mark][data-target="place-desktop"]').waitFor();
+        await page.locator('[data-workbench-active]').frameLocator(".room-surface iframe")
+          .locator('[data-native-guide-mark][data-target="place-desktop"]').waitFor();
+        await page.locator('[data-workbench-active]').getByRole("button", { name: "返回上一实验", exact: true }).click();
+        await page.waitForURL("**/experiments/room/networks?mode=explore");
         assert.equal(new URL(page.url()).searchParams.get("mode"), "explore");
       }
       assert.deepEqual(errors, []);

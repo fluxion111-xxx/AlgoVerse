@@ -162,3 +162,18 @@ canvas {
 	color: silver;
 }
 
+
+/* Workbench canvas keeps its logical aspect ratio at every width. */
+body { min-height:100vh; background:linear-gradient(125deg,#f9f9f7,#ededeb); color:#242525; }
+body #content { background:transparent; padding:clamp(.5rem,2vw,1.5rem); }
+#content section { padding:0; }
+#content #selectorWrapper, #content canvas { max-width:none; }
+#content canvas { width:auto; max-width:100%; max-height:70vh; margin:.4rem auto; border:1px solid #c8c9c7; border-radius:2px; }
+#content #selectorWrapper::after { color:#555; pointer-events:none; }
+#content #selectorWrapper select, #content .toolbar :is(input,button,select) { color:inherit; border:1px solid #b7b9b7; border-radius:3px; padding:.35rem .55rem; font:inherit; }
+#content .toolbar { min-width:0; white-space:normal; }
+#content .toolbar :disabled { opacity:.46; }
+#content :focus-visible, .credits-link:focus-visible { outline:2px solid #444; outline-offset:2px; }
+.credits-link { display:inline-block; padding:.4rem 1rem; font:12px/1.5 system-ui; color:#545755; }
+
+html[data-workbench-engine="structures"] .credits-link { display:none; }

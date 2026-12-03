@@ -167,7 +167,9 @@ async function guideActions(page, room, steps) {
     await page.locator("#room-tutor").waitFor({state:"hidden"});
     } catch (error) {
       const ui = await page.locator("[data-workbench-active]").evaluate(shell => ({
-        step: shell.querySelector("#beginner-guide")?.getAttribute("data-guide-step"),
+        step: document.getElementById("beginner-guide")?.getAttribute("data-guide-step"),
+        panel: document.getElementById("room-tutor")?.textContent?.slice(0, 100),
+        overlay: history.state?.avRoomOverlay?.view,
         tutor: shell.querySelector("[data-room-ai]")?.getAttribute("aria-expanded"),
         task: shell.querySelector("[data-workspace-switch]")?.textContent?.trim(),
       })).catch(() => ({}));
@@ -328,9 +330,10 @@ const checks = {
   async networks(page) {
     await page.goto(`${base}/experiments/room/networks?mode=explore`);
     const frame = await nativeFrame(page);
+    const initialNodes = await frame.locator('[data-testid="canvas"]').evaluate(() => Object.keys(window.__netsim.get().st.nodes).length);
     await frame.getByRole("button", { name: /Desktop/ }).click();
     await frame.getByTestId("canvas").click({ position: { x: 180, y: 250 } });
-    await frame.waitForFunction(() => Object.keys(window.__netsim?.get().st?.nodes ?? {}).length === 1);
+    await frame.waitForFunction(initial => Object.keys(window.__netsim.get().st.nodes).length === initial + 1, initialNodes);
     await frame.getByTestId("labs").click();
     await frame.locator(".lab-card").first().click();
     await frame.waitForFunction(() => window.__netsim?.get().st?.scenario?.id === "gs-first-ping");
@@ -478,7 +481,7 @@ try {
         : `PASS ${room}: the assistant proposal operated on the visible engine and compared its real results`);
     } catch (error) {
       const alerts = await page.locator("#room-tutor [role=alert]").allTextContents().catch(() => []);
-      console.error(`FAIL ${room}`, error.message, alerts.join(" "));
+      console.error(`FAIL ${room}`, error.stack, alerts.join(" "));
       process.exitCode = 1;
     } finally {
       await page.close();

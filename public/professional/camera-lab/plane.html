@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>图形实验</title>
+<link rel="stylesheet" href="classroom.css"><script src="/professional/bridge.js"></script><script defer src="plane.js"></script></head>
+<body><main class="render-workspace"><section class="render-stage"><canvas id="canvas"></canvas></section><aside id="uiContainer"><div id="ui">
+<p class="description"></p><label><span id="parameter-name"></span> <input id="parameter" type="range"></label>
+<label id="translation-control" hidden><span id="translation-name"></span> <input id="translation" type="range" min="-50" max="50" value="0"></label>
+<label style="display:block;margin-block:12px"><span id="time-name"></span> <input id="time" type="range" min="0" max="100" value="40"></label>
+<button id="back">−</button> <button id="forward">+</button> <button id="play"></button> <button id="reset"></button>
+<output id="render-reading"></output><details class="shader-source"><summary></summary><pre><code></code></pre></details>
+</div></aside></main></body></html>

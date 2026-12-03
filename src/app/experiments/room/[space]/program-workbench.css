@@ -45,6 +45,61 @@
 .program-seed > span { align-self: center; color: #bacbd1; }
 .program-seed > div > code { color: #e8e8e8; font-size: 1rem; }
 .program-workbench .program-seed button { background: #ffffff0b; min-width: 2.25rem; }
+.program-seed > .program-languages { display: flex; padding: 0; border: 0; background: none; }
+.trace-empty, .trace-board {
+  padding: clamp(1rem, 3vw, 2rem);
+  background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 28px),
+    radial-gradient(ellipse at 20% 0%, #343c3b, #191c1c 65%);
+  min-width: 0;
+}
+.trace-empty { min-height: 13rem; display: grid; align-content: center; justify-items: start; gap: .6rem; }
+.trace-board { display: grid; align-content: start; gap: 1rem; min-height: clamp(12rem, 26vh, 22rem); }
+.trace-view-picker { display: flex; gap: .7rem; align-items: center; margin: .7rem 0; font-size: .8rem; }
+.trace-view-picker label { display:flex; align-items:center; gap:.5rem; }
+.trace-view-picker select { background: #252525; border: 1px solid #ffffff38; color: inherit; padding: .35rem; }
+.trace-value-tiles { display: flex; flex-wrap: wrap; gap: .7rem; }
+.trace-value-tiles > div { flex: 0 1 12rem; min-width: 0; padding: .7rem .8rem; border-block-end: 2px solid #669c90; background: linear-gradient(130deg,#253d37,#202927); }
+.trace-value-tiles > div:nth-child(even) { border-block-end-color:#839caf; background:linear-gradient(130deg,#293640,#212a30); }
+.trace-value-tiles > div[data-changed="true"] { border-color: #edc495; background: #38312b; }
+.trace-value-tiles header, .trace-call-tree > div { display: flex; justify-content: space-between; gap: .5rem; }
+.trace-value-tiles output { display: block; margin-top: .55rem; font: clamp(1.2rem, 2vw, 1.75rem) monospace; overflow-wrap: anywhere; }
+.trace-value-tiles del { color: #c3b5a2; }
+.program-trace-graph { margin:0; min-width:0; }
+.program-trace-graph figcaption { display:flex; gap:.65rem 1.2rem; align-items:baseline; flex-wrap:wrap; margin:0 0 .4rem; }
+.program-trace-scroll { overflow:auto; max-height:min(54dvh,34rem); scrollbar-color:#697974 #232928; }
+.program-trace-layout { position:relative; }
+.program-trace-layout svg { position:absolute; inset:0; pointer-events:none; }
+.program-trace-layout polyline { fill:none; stroke:#729e93; stroke-width:1.7; }
+.program-trace-layout polyline[data-active="true"] { stroke:#ffd09b; stroke-width:2.4; }
+.program-trace-layout polyline[data-dashed="true"] { stroke-dasharray:5 4; }
+.program-workbench .program-trace-layout button { position:absolute; display:grid; padding:.4rem .56rem; align-content:center; gap:.15rem; text-align:start; overflow:hidden; border:1px solid #74a297; background:linear-gradient(135deg,#31514a,#242c2a); }
+.program-workbench .program-trace-layout button[data-kind="decision"] { border-color:#9bad7f; background:linear-gradient(140deg,#3d4d34,#273626); }
+.program-workbench .program-trace-layout button[data-future="true"] { border-style:dashed; color:#c7d0cd; }
+.program-workbench .program-trace-layout button[aria-current="step"] { border:2px solid #ffcd91; background:linear-gradient(135deg,#5b4331,#322b27); }
+.program-workbench .program-trace-layout button[data-returned="true"] { border-color:#91b6ca; background:linear-gradient(135deg,#334c59,#283137); }
+.program-trace-layout button :is(code,small) { display:block; min-width:0; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.program-trace-layout button code { font-size:.84rem; }
+.trace-frame-track, .trace-cell-row ol { display: flex; flex-wrap: wrap; gap: .55rem; list-style: none; margin: 0; padding: 0; }
+.trace-frame-track button { display: grid; text-align: start; }
+.trace-cell-row { display: grid; gap: .2rem; }
+.trace-cell-row code { overflow-wrap: anywhere; }
+.trace-cell-row li { display: grid; min-inline-size: 3.2rem; gap: .3rem; padding: .4rem; border: 1px solid #ffffff40; background: #1e2222; }
+.trace-cell-row li[data-changed="true"] { border-color:#edc495; background:#38312b; }
+.trace-cell-row li[data-target="true"] { outline:2px solid #8bd1b9; background:#26483e; }
+.trace-address-slot { padding:.36rem .52rem; background:linear-gradient(130deg,#2a443d,#293130); border-inline-start:2px solid #80b8a5; }
+.trace-address-slot + .trace-address-slot { margin-block-start:.2rem; }
+.trace-address-slot small { display:block; overflow-wrap:anywhere; }
+.trace-heap-phase { justify-self:start; padding:.26rem .5rem; color:#ace0cd; }
+.trace-heap-phase[data-heap-phase="released"] { color:#e3c292; }
+.trace-object-stage { margin:0; }
+.trace-object-stage output { display:inline-block; margin:.35rem 0; color:#f2cd9c; font-family:monospace; }
+.trace-object-stage ul { display:flex; flex-wrap:wrap; gap:.65rem; padding:0; list-style:none; }
+.trace-object-stage li { display:grid; gap:.27rem; min-width:8rem; padding:.58rem .69rem; border-inline-start:2px solid #d7b489; background:linear-gradient(145deg,#3c382e,#222a27); overflow-wrap:anywhere; }
+.program-run-summary { margin:.9rem; }
+.program-run-summary h3 { font-size:.82rem; }
+.program-run-summary:has(h3:only-child) { display:none; }
+.trace-board .program-reference-map { margin: 0; }
+.trace-details { margin-block: 1rem; }
 .lab-notebook .program-stack li button { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: .5rem; text-align: start; }
 .lab-notebook .program-stack li button { min-height: 3.1rem; border: 1px solid #ffffff23; background: #232627; }
 .lab-notebook .program-stack li button[aria-pressed=true] { background: #ffffff13; color: #f1f1f1; }
@@ -90,3 +145,9 @@
 .program-life-events li[data-event^="destroy"] { border-color: #baac97; }
 .program-life-events small, .program-byte-row small { color: #b3b3b3; font: .68rem monospace; }
 .program-life-events strong, .program-byte-row span { font-size: .78rem; }
+
+.program-line-now { display:flex; gap:1em; align-items:baseline; margin:.65rem 0; padding:.55rem .8rem; border-inline-start:2px solid #aaa; background:linear-gradient(100deg,#303130,#232423); }
+.program-line-now code { white-space:pre-wrap; overflow-wrap:anywhere; }
+.program-reference-map { margin:.8rem 0; }
+.program-reference-row { display:grid; grid-template-columns:minmax(0,4fr) auto minmax(0,6fr); align-items:center; gap:.65rem; margin:.45rem 0; }
+.program-reference-row > div { display:grid; gap:.2rem; padding:.45rem .65rem; background:linear-gradient(135deg,#303130,#222322); overflow-wrap:anywhere; }

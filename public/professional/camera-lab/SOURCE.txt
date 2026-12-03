@@ -2,3 +2,4 @@ WebGL2 Fundamentals: 3D Camera
 https://github.com/gfxfundamentals/webgl2-fundamentals/tree/7ec06c8997c998439c1c1eb3a366aabb1455255a
 BSD-3-Clause: see LICENSE.
 Local changes: bilingual instructions, viewport resize, course controls for camera distance and the near plane, an orthographic projection option, and bounded telemetry. The shader, geometry and perspective path are upstream.
+The responsive workspace and camera gestures are local adaptations. plane.html and plane.js are local Canvas 2D calculations for affine transforms, interpolation and particle motion.

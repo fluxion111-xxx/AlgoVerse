@@ -1293,6 +1293,20 @@ function stopPlayback() {
 }
 
 // ============ INIT ============
+const classroom = new URLSearchParams(location.search).get("lesson");
+if (classroom === "preemption") {
+  processes = [
+    {id:1,name:"P1",arrival:0,burst:9,priority:1,queue:0},
+    {id:2,name:"P2",arrival:2,burst:2,priority:1,queue:0},
+  ];
+  nextId = 3;
+  activeAlgoKey = "srtf";
+}
+if (classroom === "quantum") {
+  processes = [7, 4, 3].map((burst, index) => ({id:index+1,name:"P"+(index+1),arrival:0,burst,priority:1,queue:0}));
+  nextId = 4;
+  activeAlgoKey = "rr";
+}
 renderProcessTable();
 renderTabs();
 updateAlgoDesc();

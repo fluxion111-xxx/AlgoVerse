@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { WorkbenchIcon } from "@/components/experiments/WorkbenchIcon";
-import { englishTasks } from "./taskNames";
 import { roomCopy } from "./roomCopy";
 import { RoomLibrary, libraryTitle, type RoomCatalogTask } from "./RoomLibrary";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
@@ -29,8 +28,8 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
   const settings = useRef<HTMLButtonElement>(null);
   const id = useId();
   const title = en ? roomCopy.en.rooms[room] ?? name : name;
-  const taskTitle = tasks.find((item) => item.id === selectedTask)?.title;
-  const currentCourse = (en && selectedTask ? englishTasks[selectedTask] : undefined) ?? taskTitle;
+  const activeTask = tasks.find((item) => item.id === selectedTask);
+  const currentCourse = (en ? activeTask?.englishTitle : undefined) ?? activeTask?.title;
   const current = kind === "free" ? copy.freePractice : kind === "notebook" ? "Python Notebook"
     : kind === "archive" ? `${currentCourse ?? title} · ${en ? "Archive" : "历史实验"}`
     : kind === "tree" ? (en ? "B+ tree visualizer" : "B+ 树可视化") : currentCourse ?? title;
@@ -101,7 +100,7 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
           <label><span>{copy.languageLabel}</span><select disabled={!hydrated} aria-label="Language / 语言" value={language} onChange={(event) => change(event.target.value as RoomLanguage)}>
             <option value="zh">简体中文</option><option value="en">English</option>
           </select></label>
-          {path && <a href={`/professional/${path.split("/")[0]}/SOURCE.txt`} target="_blank" rel="noreferrer" onClick={close}>{copy.sourceAndVersion}</a>}
+          {path && <a href={path.startsWith("structures/") ? "/professional/structures/credits.html" : `/professional/${path.split("/")[0]}/SOURCE.txt`} target="_blank" rel="noreferrer" onClick={close}>{copy.sourceAndVersion}</a>}
           {room === "database" && !path && <a href="/professional/database-plan/SOURCE.txt" target="_blank" rel="noreferrer" onClick={close}>{copy.sourceAndVersion}</a>}
           {room === "networks" && <a href="/professional/networks/corresponding-source.zip" download onClick={close}>{copy.downloadSource}</a>}
         </div>}

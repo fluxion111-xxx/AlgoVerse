@@ -10,12 +10,14 @@ export function DepthGallery({ rooms, emptyFilter }: { rooms: GalleryRoom[]; emp
   const stage = useRef<HTMLDivElement>(null),
     rail = useRef<HTMLInputElement>(null);
   const [failed, setFailed] = useState(false);
+  const [opening, setOpening] = useState<{ href: string; showLink?: boolean }>();
   useEffect(() => {
     const host = stage.current,
       slider = rail.current;
     if (!host || !slider) return;
     let disposed = false;
     let destroy: (() => void) | undefined;
+    let directLinkTimer: ReturnType<typeof setTimeout> | undefined;
     const main = host.parentElement!;
     const header = document.querySelector<HTMLElement>(".av-header");
     function sizeHeader() {
@@ -28,7 +30,11 @@ export function DepthGallery({ rooms, emptyFilter }: { rooms: GalleryRoom[]; emp
       .then(({ createGallery }) => {
         if (!disposed)
           destroy = createGallery(host, slider, rooms, {
-            enter: (href) => router.push(href),
+            enter: (href) => {
+              setOpening({ href });
+              router.push(href);
+              directLinkTimer = setTimeout(() => setOpening({ href, showLink: true }), 4500);
+            },
             prepare: (href) => router.prefetch(href),
           });
       })
@@ -38,6 +44,7 @@ export function DepthGallery({ rooms, emptyFilter }: { rooms: GalleryRoom[]; emp
     return () => {
       disposed = true;
       observer.disconnect();
+      clearTimeout(directLinkTimer);
       destroy?.();
     };
   }, [rooms, router]);
@@ -67,6 +74,9 @@ export function DepthGallery({ rooms, emptyFilter }: { rooms: GalleryRoom[]; emp
           空间加载失败。<a href="/experiments">重新打开</a>
         </p>
       )}
+      {opening && <p className="spatial-error" role="status">正在打开实验室…
+        {opening.showLink && <> <a href={opening.href}>直接打开</a></>}
+      </p>}
       <noscript>请启用 JavaScript 进入实验空间。</noscript>
     </main>
   );

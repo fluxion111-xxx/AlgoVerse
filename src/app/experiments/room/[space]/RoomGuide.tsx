@@ -87,6 +87,7 @@ export function RoomGuide({ active, visible, frame, room, language, read, clear,
   const previewRef = useRef<number | undefined>(undefined);
   const [sample, setSample] = useState<GuideSample>();
   const [unavailable, setUnavailable] = useState(false);
+  const [settledStep, setSettledStep] = useState<GuideStep>();
   const [copied, setCopied] = useState(false);
   const anchors = useRef<GuideRect[]>([]);
   const [position, setPosition] = useState({ x: -1, y: -1 });
@@ -117,6 +118,7 @@ export function RoomGuide({ active, visible, frame, room, language, read, clear,
     let disposed = false;
     let timer: ReturnType<typeof setTimeout>;
     let failures = 0;
+    let previousTarget: string | undefined;
     async function tick() {
       if (!document.hidden) {
         const previous = current.current;
@@ -135,6 +137,11 @@ export function RoomGuide({ active, visible, frame, room, language, read, clear,
               const rects = ("anchors" in nextSample && Array.isArray(nextSample.anchors)) ? nextSample.anchors : [];
               anchors.current = pane ? rects.map((box) => ({ ...box, left: pane.left + box.left, top: pane.top + box.top })) : [];
             }
+            // An embedded canvas can be ready before its new hit regions reach the compositor.
+            const target = nextSample.ready && displayed ? JSON.stringify([displayed,
+              ...anchors.current.map(box => [box.left, box.top, box.width, box.height].map(Math.round))]) : undefined;
+            setSettledStep(target && target === previousTarget ? displayed : undefined);
+            previousTarget = target;
             if (nextSample.ready && (liveStep || !previous)) {
               const next = previous ? advanceGuide(previous, nextSample) : startGuide(nextSample);
               if (next !== previous) {
@@ -167,6 +174,8 @@ export function RoomGuide({ active, visible, frame, room, language, read, clear,
   useLayoutEffect(() => {
     const element = popup.current;
     if (!active || !visible || !element) return;
+    // Put the interactive guide above the simulator's separately composited frame.
+    element.showPopover?.();
     const align = () => {
       const next = placement(anchors.current, element.offsetWidth, element.offsetHeight);
       setPosition((position) => position.x === next.x && position.y === next.y ? position : { x: next.x, y: next.y });
@@ -175,8 +184,53 @@ export function RoomGuide({ active, visible, frame, room, language, read, clear,
     const observer = new ResizeObserver(align);
     observer.observe(element);
     window.addEventListener("resize", align);
-    return () => { observer.disconnect(); window.removeEventListener("resize", align); };
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", align);
+      if (element.isConnected) element.hidePopover?.();
+    };
   }, [active, visible]);
+
+  useLayoutEffect(() => {
+    const surface = frame.current, guide = popup.current;
+    if (room !== "circuits" || !active || !visible || !surface || !guide) return;
+    // Keep the native canvas from handling a tap intended for the floating guide.
+    const sync = () => {
+      const pane = surface.getBoundingClientRect(), box = guide.getBoundingClientRect();
+      const left = Math.max(0, box.left - pane.left), right = Math.min(pane.width, box.right - pane.left);
+      const top = Math.max(0, box.top - pane.top), bottom = Math.min(pane.height, box.bottom - pane.top);
+      const rect = right > left && bottom > top && getComputedStyle(guide).visibility === "visible"
+        ? { left, top, right, bottom } : null;
+      surface.contentWindow?.postMessage({ type: "av-guide-cover", rect }, "*");
+    };
+    const tap = (event: MessageEvent) => {
+      if (event.source !== surface.contentWindow || event.data?.type !== "av-guide-tap") return;
+      const { x, y } = event.data;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      const pane = surface.getBoundingClientRect();
+      const button = document.elementFromPoint(pane.left + x, pane.top + y)?.closest("button");
+      if (button && guide.contains(button) && !button.disabled) button.click();
+    };
+    sync();
+    surface.addEventListener("load", sync);
+    window.addEventListener("message", tap);
+    const observer = new ResizeObserver(sync);
+    observer.observe(surface);
+    observer.observe(guide);
+    const changes = new MutationObserver(sync);
+    changes.observe(guide, { attributes: true, attributeFilter: ["style"] });
+    const toolbar = surface.closest("main")?.querySelector("[data-room-toolbar]");
+    if (toolbar) changes.observe(toolbar, { subtree: true, attributes: true, attributeFilter: ["aria-expanded"] });
+    window.addEventListener("scroll", sync, true);
+    return () => {
+      observer.disconnect();
+      changes.disconnect();
+      window.removeEventListener("scroll", sync, true);
+      surface.removeEventListener("load", sync);
+      window.removeEventListener("message", tap);
+      surface.contentWindow?.postMessage({ type: "av-guide-cover", rect: null }, "*");
+    };
+  }, [room, frame, active, visible, sample?.ready]);
 
   if (!active || !visible) return null;
   const detail = copies.steps[step]?.[1].replace("{ip}", sample?.room === "networks" ? sample.suggestedIp ?? "192.168.1.30" : "192.168.1.30");
@@ -186,7 +240,8 @@ export function RoomGuide({ active, visible, frame, room, language, read, clear,
   const loadKind = step === "query" ? "query" : step === "baseline" || step === "compare" ? "plan" : undefined;
   const phase = summary ? done ? copies.completed : copies.review : copies.steps[step][0];
   function reset() { current.current = undefined; setProgress(undefined); move(undefined); }
-  return createPortal(<section ref={popup} id="beginner-guide" className="room-guide" data-guide-step={summary && done ? "complete" : step ?? "overview"} data-verified-steps={verified} data-guide-ready={Boolean(sample?.ready)}
+  const ready = Boolean(step && settledStep === step && sample?.ready);
+  return createPortal(<section ref={popup} popover="manual" id="beginner-guide" className="room-guide" data-guide-step={summary && done ? "complete" : step ?? "overview"} data-verified-steps={verified} data-guide-ready={ready}
     aria-label={copies.title} style={position.x >= 0 ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}
     onKeyDown={(event) => { if (event.key === "Escape") close(false); }}>
     <header className="room-guide-stage">
@@ -214,7 +269,7 @@ export function RoomGuide({ active, visible, frame, room, language, read, clear,
       <button type="button" disabled={summary} onClick={() => move(shown + 1)}>{copies.next}</button>
       {preview !== undefined && <button type="button" onClick={() => move(undefined)}>{copies.resume}</button>}
       {loadKind && sample?.room === "database" && sample.ready && sample.sample && <button type="button" onClick={() => load(loadKind)}>{copies.example}</button>}
-      {step && <button type="button" onClick={() => help(`${copies.closeHelp} ${phase}. ${detail}`.slice(0, 280), {
+      {step && <button type="button" disabled={!ready && !unavailable} onClick={() => help(`${copies.closeHelp} ${phase}. ${detail}`.slice(0, 280), {
         step, canExecute: shown === verified && Boolean(sample?.ready), issue: issue?.slice(0, 200),
       })}>{copies.help}</button>}
     </div>

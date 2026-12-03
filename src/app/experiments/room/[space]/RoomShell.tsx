@@ -11,7 +11,6 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { DatabaseTerminal } from "./DatabaseTerminal";
 import type { RoomObservation } from "@/lib/experiments/roomObservation";
 import { clearNativeGuide, observeNativeRoom, readNativeGuide, runLiveRoom, runNativeGuide } from "@/lib/experiments/roomChannel";
 import { isLiveRoom, type DatabaseCommand, type LiveRoomCommand } from "@/lib/experiments/liveRoom";
@@ -29,10 +28,11 @@ import {
 } from "@/lib/experiments/roomLanguage";
 import { TaskObservation } from "@/lib/experiments/taskObservation";
 import { CourseLanguage } from "../../lab/[id]/CourseLanguage";
-import { englishTasks } from "./taskNames";
 import type { ProgramAdapter } from "./ProgramWorkbench";
 import type { NativeLesson } from "../../professional";
 const ProgramWorkbench = dynamic(() => import("./ProgramWorkbench"), { ssr: false });
+const DatabaseTerminal = dynamic(() => import("./DatabaseTerminal").then(module => module.DatabaseTerminal), { ssr: false });
+const RenderStudio = dynamic(() => import("./RenderStudio"), { ssr: false });
 const ClockWorkbench = dynamic(() => import("./ClockWorkbench").then(module => module.ClockWorkbench));
 const CykWorkbench = dynamic(() => import("./CykWorkbench").then(module => module.CykWorkbench));
 const PageWorkbench = dynamic(() => import("./PageWorkbench").then(module => module.PageWorkbench));
@@ -230,7 +230,10 @@ export function RoomShell({
   const hasGuide = Boolean(compatible || databaseSupplement || programWorkspace || (guideRoom && !courseSteps));
   const steps = !hasGuide && native ? courseSteps ?? observationSteps(room, selectedTask, caseView, kind === "free", kind === "notebook") : undefined;
   const guideKey = `av-beginner-guide/1/${room}`;
-  const beginnerHref = `/experiments/room/${room}/${room === "networks" ? "network-transmission" : "postgres-query-plan"}?guide=1`;
+  const starterTask = (room === "circuits" || room === "database" || room === "networks") && {
+    circuits: "digital-full-adder", database: "postgres-query-plan", networks: "network-transmission",
+  }[room];
+  const beginnerHref = starterTask ? `/experiments/room/${room}/${starterTask}?guide=1` : undefined;
   useEffect(() => {
     if (!hasGuide) return;
     try { setGuideOpen(Boolean(openGuideOnMount) || localStorage.getItem(guideKey) !== "dismissed"); }
@@ -309,7 +312,7 @@ export function RoomShell({
     }
   }
   const overview = (lesson && !task) || steps ? <>
-    <h3>{lesson ? en ? englishTasks[lesson.id] ?? lesson.title : lesson.title : nativeName}</h3>
+    <h3>{lesson ? (en ? tasks.find(item => item.id === lesson.id)?.englishTitle : undefined) ?? lesson.title : nativeName}</h3>
     {lesson && <p>{en ? lesson.englishDescription ?? nativeName : lesson.description}</p>}
     {lesson && !courseSteps && !en && lesson.steps && <ol>{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>}
     {courseSteps && hasGuide && <ol>{courseSteps.map(step => <li key={step[0]}>{step[en ? 1 : 0]}</li>)}</ol>}
@@ -359,7 +362,7 @@ export function RoomShell({
           help={(question, context) => { setGuidePrompt({ question, context }); showOverlay("tutor"); }}
           register={registerGuide}
           load={(kind) => sqlGuide.current?.loadExample(kind)} />}
-        {!programWorkspace && !compatible && hasGuide && guideOpen && <section id="beginner-guide" className="room-guide" aria-label={guideLabels.title}>
+        {!programWorkspace && !compatible && hasGuide && guideOpen && beginnerHref && <section id="beginner-guide" className="room-guide" aria-label={guideLabels.title}>
           <div className="room-guide-content"><h2>{guideLabels.title}</h2><p>{guideLabels.starterHint}</p></div>
           <div className="room-guide-actions"><Link href={beginnerHref}>{guideLabels.starter}</Link>
             <button type="button" onClick={() => { setGuideOpen(false); rememberGuide(); }}>{guideLabels.skip}</button>
@@ -371,9 +374,11 @@ export function RoomShell({
             {children}
           </TaskObservation.Provider>
         ) : programWorkspace ? (
-          <ProgramWorkbench language={language} lesson={selectedTask} guide={guideOpen} closeGuide={() => { setGuideOpen(false); rememberGuide(); }} adapter={program} />
+          <ProgramWorkbench active={workspaceActive} language={language} lesson={selectedTask} guide={guideOpen} closeGuide={() => { setGuideOpen(false); rememberGuide(); }} adapter={program} />
+        ) : caseView === "render-studio" ? (
+          <RenderStudio lesson={selectedTask} language={language} observation={observation} active={workspaceActive} />
         ) : caseView === "clocks" ? (
-          <ClockWorkbench language={language} concurrent={selectedTask === "message-concurrency"} observation={observation} />
+          <ClockWorkbench language={language} concurrent={selectedTask === "message-concurrency"} reordered={selectedTask === "message-delivery-order"} relay={selectedTask === "message-relay-causality"} observation={observation} />
         ) : caseView === "cyk" ? (
           <CykWorkbench language={language} observation={observation} />
         ) : caseView === "paging" ? (

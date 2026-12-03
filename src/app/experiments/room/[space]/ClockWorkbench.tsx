@@ -20,12 +20,14 @@ const copy = {
 };
 const relationNames = { 并发: "Concurrent", 先发生: "Happens before", 后发生: "Happens after", 同一时间戳: "Same timestamp" };
 
-export function ClockWorkbench({ language, concurrent, observation }: {
-  language: RoomLanguage; concurrent: boolean; observation: RefObject<Record<string, string>>;
+export function ClockWorkbench({ language, concurrent, reordered, relay, observation }: {
+  language: RoomLanguage; concurrent: boolean; reordered: boolean; relay?: boolean; observation: RefObject<Record<string, string>>;
 }) {
-  const initial = concurrent ? compare : example;
+  const initialCursor = concurrent || reordered ? 2 : 1;
+  const initial: EventAction[] = relay ? [["send",0,1],["deliver",1],["send",1,2],["deliver",2]]
+    : reordered ? [["send",0,2],["send",1,2]] : concurrent ? compare : example;
   const [actions, setActions] = useState(initial);
-  const [cursor, setCursor] = useState(concurrent ? 2 : 1);
+  const [cursor, setCursor] = useState(initialCursor);
   const [playing, setPlaying] = useState(false);
   const [first, setFirst] = useState(0);
   const [last, setLast] = useState(1);
@@ -105,7 +107,7 @@ export function ClockWorkbench({ language, concurrent, observation }: {
         <button type="button" disabled={!cursor} onClick={() => seek(cursor - 1)}>{labels.prev}</button>
         <button type="button" disabled={cursor >= actions.length} onClick={() => seek(cursor + 1)}>{labels.next}</button>
         <button type="button" onClick={() => { if (!playing && cursor >= actions.length) setCursor(0); setPlaying(!playing); }}>{playing ? labels.pause : labels.play}</button>
-        <button type="button" onClick={() => {setActions(initial); seek(concurrent ? 2 : 1); setFirst(0); setLast(1);}}>{labels.reset}</button>
+        <button type="button" onClick={() => {setActions(initial); seek(initialCursor); setFirst(0); setLast(1);}}>{labels.reset}</button>
         <input aria-label={labels.position} type="range" min={0} max={actions.length} value={cursor} onChange={event => seek(Number(event.target.value))} />
         <output aria-live="polite">{cursor} / {actions.length}</output>
       </div>
