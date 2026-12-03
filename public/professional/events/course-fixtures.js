@@ -13,6 +13,7 @@
     "replica-catchup": { target: 5, actions: ["resume"] },
   };
   for (const key of window.avRaftPacketFixture(null,null,null,true)) cases["r2-"+key]={target:2,actions:["stop","resume","elect"]};
+  for(const key of ["ack-order","floor","quorum","duplicate","lost-role","probe","cap","peer-isolation"])cases["final-"+key]={target:1,actions:["stop","resume","append"]};
   if (!Object.hasOwn(cases, mode)) return;
   const activity = cases[mode];
   const strings = {
@@ -67,7 +68,8 @@
     withFixtureRandom(() => {
       for (const id of [1, 2, 3, 4, 5]) model.servers.push(raft.server(id, [1, 2, 3, 4, 5].filter(peer => peer !== id)));
       const [a,b,c,d,e] = model.servers;
-      if (mode.startsWith("r2-")) window.avRaftPacketFixture(mode,model,log);
+      if(mode.startsWith("final-"))window.avFinalReplication(mode.slice(6),model,log);
+      else if (mode.startsWith("r2-")) window.avRaftPacketFixture(mode,model,log);
       else if (mode === "split-ballot") {
         raft.timeout(model, a);
         raft.timeout(model, b);

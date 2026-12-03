@@ -50,6 +50,8 @@ type Investigation = {
 };
 
 import {secondSql} from "./secondRoundSql";
+import {finalSql} from "./finalSql";
+for(const row of finalSql)databasePlanExercises[row.id]={queries:[row.sql.replaceAll("@",row.variants[0]),row.sql.replaceAll("@",row.variants[1])],labels:{zh:row.labels,en:row.labelsEn}};
 for (const {id,sql,variants,labels,labelsEn} of secondSql) {
   databasePlanExercises[id]={queries:[sql.replace("@",variants[0]),sql.replace("@",variants[1])],labels:{zh:labels,en:labelsEn}};
 }

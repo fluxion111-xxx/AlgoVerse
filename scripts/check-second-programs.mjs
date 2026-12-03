@@ -19,16 +19,16 @@ try {
   if(process.argv.length>2 && !process.argv.includes(lesson.id)) continue;
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
-  const response = () => page.waitForResponse(r=>r.url().endsWith("/api/experiments/program") && r.request().method()==="POST",{timeout:80000}).then(r=>r.json());
+  const response = expected => page.waitForResponse(r=>r.url().endsWith("/api/experiments/program") && r.request().method()==="POST" && r.request().postDataJSON()?.source===expected,{timeout:80000}).then(r=>r.json());
   try {
-   const first = response();
+   const first = response(lesson.source(false));
    await page.goto(url+"/experiments/room/programming/"+lesson.id,{waitUntil:"domcontentloaded",timeout:90000});
    const bench = page.locator('[data-program-lesson="'+lesson.id+'"]');
    const a = await first;
    assert.equal(a.state,"ok",a.stderr || JSON.stringify(a).slice(0,450));
    await bench.getByRole("slider",{name:"Select debug step"}).fill("1");
    await bench.getByRole("button",{name:lesson.choices[1][1],exact:true}).click();
-   const second = response();
+   const second = response(lesson.source(true));
    await bench.getByRole("button",{name:"Run debugger",exact:true}).click();
    const b = await second;
    assert.equal(b.state,"ok",b.stderr || JSON.stringify(b).slice(0,450));

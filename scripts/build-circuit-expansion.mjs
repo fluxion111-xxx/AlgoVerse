@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import {fileURLToPath} from "node:url";
 import { chromium } from "playwright-core";
 
 const root = new URL("../public/professional/circuits/course/",import.meta.url);
@@ -9,6 +11,10 @@ for (const filename of ["digital-parity","digital-demorgan"]) {
   const circuit = source.circuits["1"];
   for (const item of circuit.netlist.components) templates[item.type] = { item, layout: circuit.layout[item.id] };
 }
+const flipProject = JSON.parse(await readFile(new URL("digital-dff-sampling.json",root),"utf8"));
+const flipCircuit = Object.values(flipProject.circuits)[0];
+const flip = flipCircuit.netlist.components.find(item=>item.type==="DflipFlop");
+templates.DflipFlop={item:flip,layout:flipCircuit.layout[flip.id]};
 const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
 function build(id, inputs, outputs, design, routed) {
@@ -46,7 +52,12 @@ function build(id, inputs, outputs, design, routed) {
     for (const [index,source] of sources.entries()) connect(source,id+"."+(type==="Not"?"inp1":"inp_"+index));
     return id+".output1";
   }
-  design(entries,(index,signal)=>connect(signal,exits[index]),gate);
+  function register(label,index,clock) {
+    const id=component("DflipFlop",label,420,95*(inputs.length+index+1));
+    connect(clock,id+".clockInp");
+    return {pin:id+".qOutput",write:source=>connect(source,id+".dInp")};
+  }
+  design(entries,(index,signal)=>connect(signal,exits[index]),gate,register);
   const nets = Array.from(connections.values(),(pins,index)=>({id:"net_"+index,bitWidth:1,connections:[...pins]}));
   const used = new Set();
   function port(address) {
@@ -60,6 +71,10 @@ function build(id, inputs, outputs, design, routed) {
     const start = port(source);
     const end = Math.min(...targets.map(target=>port(target).x));
     let lane = Math.floor((start.x+end)/20)*10;
+    if (id.includes("-final-") && inputs[0]==="CLK") {
+      const forbidden=new Set(Object.values(layout).flatMap(c=>Object.values(c.portPositions).map(p=>c.x+p.x)));
+      while(forbidden.has(lane)||used.has(lane))lane+=10;
+    }
     while (used.has(lane)) lane += routed.exclusiveTracks ? 2 : 10;
     used.add(lane);
     const byHeight = new Map();
@@ -116,14 +131,14 @@ const cases = {
 };
 
 function addProject(name, inputs, outputs, design) {
-  cases[name] = build(name, inputs, outputs, (pins, out, gate) => {
+  cases[name] = build(name, inputs, outputs, (pins, out, gate, register) => {
     const stages = new Map();
     const at = (stage, type, label, ...sources) => {
       const row = stages.get(stage) ?? 0;
       stages.set(stage, row + 1);
       return gate(type, label, 165 + stage * 100, 100 + row * 90 + stage * 10, ...sources);
     };
-    design(pins, out, at);
+    design(pins, out, at, register);
   }, {
     exclusiveTracks: true,
     inputs: inputs.map((_, index) => 70 + index * 90),
@@ -201,13 +216,26 @@ addProject("digital-complement-check", ["A","B","C","D"], ["Equal","Complement"]
 
 const { buildSecondCircuits } = await import("./second-circuit-projects.mjs");
 buildSecondCircuits(addProject);
+const {buildFinalCircuits}=await import("./final-circuit-projects.mjs");
+buildFinalCircuits(addProject);
 const browser = await chromium.launch({channel:"chrome"});
 const page = await browser.newPage();
+// ELK uses a dedicated worker during offline authoring. Serve only bundled simulator assets.
+const circuitAssets = new URL("../public/professional/circuits/",import.meta.url);
+const assetServer = createServer(async(req,res)=>{
+  const path = new URL(req.url,"http://localhost").pathname;
+  if (!path.startsWith("/professional/circuits/")) {res.writeHead(404).end();return;}
+  const target = new URL(path.slice("/professional/circuits/".length),circuitAssets);
+  if(!target.href.startsWith(circuitAssets.href)){res.writeHead(404).end();return;}
+  try {const data=await readFile(fileURLToPath(target)); const type=path.endsWith(".js")?"application/javascript":path.endsWith(".html")?"text/html":path.endsWith(".css")?"text/css":"application/octet-stream";res.writeHead(200,{"Content-Type":type}).end(data);} catch {res.writeHead(404).end();}
+});
+await new Promise(resolve=>assetServer.listen(0,"127.0.0.1",resolve));
 try {
-  await page.goto("http://localhost:3000/professional/circuits/index.html");
+  await page.goto("http://127.0.0.1:"+assetServer.address().port+"/professional/circuits/index.html");
   await page.waitForFunction(()=>window.importCanonical && window.globalScope);
   for (const [id,project] of Object.entries(cases)) {
     if (process.argv.length > 2 && !process.argv.slice(2).includes(id)) continue;
+    const sequential = id.startsWith("digital-final-") && project.circuits["1"].netlist.components.some(c=>c.type==="DflipFlop");
     const check = page.waitForEvent("console",{ predicate: message=>message.text().includes("actual hash:") });
     const result = await page.evaluate(init=>window.importCanonical(init),project);
     const scope = (await check).text().match(/actual hash:\s*([a-f0-9]{64})/i)?.[1];
@@ -216,7 +244,19 @@ try {
     project.canonicalHash = hash([scope]);
     const verified = await page.evaluate(init=>window.importCanonical(init),project);
     if (!verified.success) throw Error(id+": "+JSON.stringify(verified));
-    await writeFile(new URL(id+".json",root),JSON.stringify(project,null,2)+"\n");
+    if (sequential) {
+      project.circuits["1"].layout = await page.evaluate(async ({netlist})=>{
+        const {generateElkLayout} = await import("/professional/circuits/assets/autoLayout-CBBglKms.js");
+        const instances = new Map(netlist.components.map(c=>[c.id,globalScope[c.type][Number(c.id.split("_").at(-1))]]));
+        return generateElkLayout(netlist.components,netlist.nets,instances);
+      },project.circuits["1"]);
+      const coordinates=Object.values(project.circuits["1"].layout).filter(p=>typeof p.x==="number");
+      project.circuits["1"].visual.canvas={ox:270,oy:110,scale:Math.min(1,760/Math.max(...coordinates.map(p=>p.x)),450/Math.max(...coordinates.map(p=>p.y)))};
+      const result=await page.evaluate(p=>window.importCanonical(p),project);
+      if(!result.success)throw Error(JSON.stringify(result));
+    }
+    const saved = project;
+    await writeFile(new URL(id+".json",root),JSON.stringify(saved,null,2)+"\n");
     console.log("CircuitVerse verified",id);
   }
-} finally { await browser.close(); }
+} finally { await browser.close(); assetServer.close(); }

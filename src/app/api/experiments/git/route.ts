@@ -22,8 +22,8 @@ export async function POST(request: Request) {
       }
       parts.push(value);
     }
-    const { source } = JSON.parse(Buffer.concat(parts).toString("utf8"));
-    return Response.json(await runGit(source));
+    const { source,lesson,variant } = JSON.parse(Buffer.concat(parts).toString("utf8"));
+    return Response.json(await runGit(source,lesson,variant));
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "操作失败。" }, { status: 400 });
   }

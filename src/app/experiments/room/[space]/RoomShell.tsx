@@ -466,7 +466,7 @@ export function RoomShell({
         ) : caseView === "render-advanced" ? (
           <AdvancedRenderStudio lesson={selectedTask} language={language} observation={observation} active={workspaceActive} />
         ) : caseView === "clocks" ? (
-          <ClockWorkbench language={language} concurrent={selectedTask === "message-concurrency"} reordered={selectedTask === "message-delivery-order"} relay={selectedTask === "message-relay-causality"} observation={observation} />
+          <ClockWorkbench key={selectedTask} lesson={selectedTask} language={language} concurrent={selectedTask === "message-concurrency"} reordered={selectedTask === "message-delivery-order"} relay={selectedTask === "message-relay-causality"} observation={observation} />
         ) : caseView === "cyk" ? (
           <CykWorkbench language={language} observation={observation} />
         ) : caseView === "paging" ? (
@@ -474,7 +474,7 @@ export function RoomShell({
         ) : caseView === "pathfinding" ? (
           <SearchPathsWorkbench language={language} observation={observation} />
         ) : caseView === "git-index" ? (
-          <GitIndexWorkbench language={language} observation={observation} />
+          <GitIndexWorkbench key={selectedTask} lesson={selectedTask} language={language} observation={observation} />
         ) : caseView === "regression" ? (
           <RegressionWorkbench language={language} lesson={selectedTask} observation={observation} />
         ) : caseView === "model" ? (

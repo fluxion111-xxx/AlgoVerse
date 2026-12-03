@@ -19,8 +19,10 @@ export type Foundation = {
 };
 
 import { secondRoundPrograms } from "./secondRoundPrograms";
+import { finalPrograms } from "./finalPrograms";
 
 export const programFoundations: Foundation[] = [
+  ...finalPrograms,
   ...secondRoundPrograms,
   ...programDeepCases,
   { id: "cpp-swap-bindings", title: ["交换两个变量", "Swap two variables"], topic: "cpp-copy-move",

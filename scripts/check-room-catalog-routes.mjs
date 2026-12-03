@@ -26,6 +26,7 @@ const frameSurface = {
 };
 
 async function inspect(item) {
+  const start = performance.now();
   const page = await context.newPage();
   page.setDefaultTimeout(45000);
   try {
@@ -49,6 +50,7 @@ async function inspect(item) {
     else if (item.space === "graphics") await surface.locator("canvas").waitFor();
     else await surface.locator(":scope > *").first().waitFor();
     assert.equal(new URL(page.url()).pathname,item.route);
+    console.log('PASS', item.id, JSON.stringify({room:item.space, mountMs:Math.round(performance.now()-start)}));
     return true;
   } catch (error) {
     failures.push(item.id);
@@ -83,6 +85,13 @@ async function inspectLibrary(room,cases) {
 }
 
 try {
+  if (args[0]==="--cases") {
+    for (const id of args.slice(1)) {
+      const item=labDirectory.find(entry=>entry.id===id);
+      assert.ok(item,"Unknown course "+id);
+      await inspect(item);
+    }
+  }
   for (const room of labSpaces) {
     if (args.length && !args.includes(room.id)) continue;
     const cases = labDirectory.filter(item=>item.space===room.id);

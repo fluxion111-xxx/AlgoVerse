@@ -67,6 +67,9 @@ const treeExamples = {
 const callsExamples = {
   "closure-calls": "function make(scale) {\n  const apply = value => round(value * scale);\n  return apply;\n}\nconst transform = make(4);\ntransform(3);",
 };
+for (const [key, example] of Object.entries(globalThis.finalSourceLessons)) {
+  ({ast:treeExamples,calls:callsExamples,flow:flowExamples})[example.mode][key] = example.source;
+}
 let kind = lesson === "loop-flow" || Object.hasOwn(flowExamples, lesson) ? "flow"
   : Object.hasOwn(callsExamples, lesson) ? "calls" : ["tokens","flow","calls"].includes(lesson) ? lesson : "ast";
 let language = "zh";

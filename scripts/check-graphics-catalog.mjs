@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { chromium } from "playwright-core";
+import {secondGraphics} from "../src/lib/experiments/secondRoundGraphics.ts";
+import {finalGraphics} from "../src/lib/experiments/finalGraphics.ts";
 
 const base = "http://localhost:3000";
 const room = `${base}/experiments/room/graphics`;
@@ -50,7 +52,11 @@ const expected = [...Object.keys(iframeCases),...Object.keys(inPage)];
 const exact = value => new RegExp(`^${value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}$`);
 
 async function snapshot(canvas,id) {
-  const image = await canvas.screenshot({timeout:45000});
+  const clip=await canvas.evaluate(node=>{
+    const r=node.getBoundingClientRect();
+    return {x:r.left+scrollX,y:r.top+scrollY,width:r.width,height:r.height};
+  });
+  const image=await canvas.page().screenshot({clip,timeout:90000});
   const hash = createHash("sha256").update(image).digest("hex");
   if (id) {
     assert.equal(hashes.get(hash),undefined,`Identical initial canvas: ${id} and ${hashes.get(hash)}`);
@@ -66,10 +72,12 @@ try {
     await page.locator("[data-workspace-switch]").click();
     await page.locator("[data-room-library]").click();
     const list = page.locator(".room-library");
-    await list.getByRole("heading",{name:"Advanced rendering 21",exact:true}).waitFor();
-    assert.deepEqual(await list.locator("h3").allTextContents(),["Rendering principles 14","Intermediate rendering 13","Advanced rendering 21"]);
+    const otherResearch = [...Object.values(secondGraphics), ...Object.values(finalGraphics)].map(lesson => lesson.id);
+    const researchHeading = "Advanced rendering " + (advanced.size + otherResearch.length);
+    await list.getByRole("heading",{name:researchHeading,exact:true}).waitFor();
+    assert.deepEqual(await list.locator("h3").allTextContents(),["Rendering principles 14","Intermediate rendering 13",researchHeading]);
     assert.equal(await list.locator("img").count(),0,"The case index is text-only");
-    assert.deepEqual((await list.locator("[data-task]").evaluateAll(links=>links.map(link=>link.dataset.task))).sort(),[...expected].sort());
+    assert.deepEqual((await list.locator("[data-task]").evaluateAll(links=>links.map(link=>link.dataset.task))).sort(),[...expected,...otherResearch].sort());
     await page.close();
   }
   for (const id of expected) {

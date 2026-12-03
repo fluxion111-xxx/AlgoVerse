@@ -67,6 +67,7 @@
 <script type="text/javascript" src="AlgorithmLibrary/Heap/LeftistHeap.js"> </script>
 <script type="text/javascript" src="AlgorithmLibrary/Heap/SkewHeap.js"> </script>
 
+<script src="final-graphs.js"></script>
 <!-- Graph algorithms -->
 <script type="text/javascript" src="AlgorithmLibrary/Graph/Graph.js"> </script>
 <script type="text/javascript" src="AlgorithmLibrary/Graph/BFS.js"> </script>
@@ -131,6 +132,8 @@ function initAlgorithm(chosen) {
             algoClass = algoClass[part];
             if (!(algoClass && algoClass.prototype instanceof Algorithm)) return null;
         }
+        const graph = window.finalGraphLessons[new URLSearchParams(location.search).get("lesson")];
+        if (graph?.algorithm === algoName) window.avCourseEdges = graph.graphs[0];
         return new algoClass(aniManager);
     })();
     if (practiceMode) window.dispatchEvent(new Event("av-structure-selected"));
@@ -143,6 +146,20 @@ function initAlgorithm(chosen) {
         aniManager.skipForward();
     }
     const lesson = new URLSearchParams(location.search).get("lesson");
+    const graph = window.finalGraphLessons[lesson];
+    if (graph?.algorithm === algoName) {
+        const select = document.createElement("select");
+        select.dataset.courseGraph = "";
+        select.setAttribute("aria-label", "A/B");
+        for (const [i, text] of ["A", "B"].entries()) select.add(new Option(text, String(i)));
+        select.onchange = () => {
+            window.avCourseEdges = graph.graphs[Number(select.value)];
+            aniManager.resetAll(); currentAlgorithm.setupSmall();
+            if (currentAlgorithm.startField) currentAlgorithm.startField.value = "0";
+        };
+        document.getElementById("algorithmSpecificControls").append(select);
+        if (currentAlgorithm.startField) currentAlgorithm.startField.value = "0";
+    }
     const starters = {
         "struct-r2-bplus-chain": ["Tree.BPlusTree","insertAction",["9","2","18","5","12","22","7","16"]],
         "struct-r2-bplus-fence": ["Tree.BPlusTree","insertAction",["10","20","30","40","50","60","70"]],

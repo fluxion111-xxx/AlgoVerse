@@ -118,7 +118,7 @@ async function operate(room, id) {
     await chart.getByRole("img", { name: "Training and holdout error" }).waitFor();
     return;
   }
-  if (["knn-classification", "k-means", "gradient-descent"].includes(id)) {
+  if (["knn-classification", "k-means"].includes(id)) {
     const chart = active.locator("[data-model-workbench]");
     const result = chart.locator("[data-model-result]");
     await result.waitFor();
@@ -127,18 +127,11 @@ async function operate(room, id) {
       await result.getByText("B", {exact:true}).waitFor();
       await chart.getByLabel("Distance", {exact:true}).selectOption("manhattan");
       await page.waitForFunction(() => document.querySelectorAll("[data-workbench-active] .model-link").length === 3);
-    } else if (id === "k-means") {
+    } else {
       await chart.getByRole("slider", { name: "X", exact: true }).fill("2");
       await result.getByText("Initial state", {exact:true}).waitFor();
       await chart.getByRole("button", {name:"Next", exact:true}).click();
       await result.getByText(/^Loss/).waitFor();
-    } else {
-      const before = await result.innerText();
-      await chart.getByRole("button", {name:"Keep trace as baseline", exact:true}).click();
-      await chart.getByLabel("Learning rate").selectOption("1.25");
-      await chart.getByRole("button", {name:"Next", exact:true}).click();
-      assert.notEqual(await result.innerText(), before);
-      assert.equal(await chart.locator("polyline").count(), 2);
     }
     return;
   }

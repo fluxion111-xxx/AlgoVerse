@@ -384,7 +384,19 @@ Algorithm.Graph = class Graph extends Algorithm {
             edgePercent = 0.6;
         }
 
-        if (this.directed) {
+        const courseEdges = window.avCourseEdges;
+        if (courseEdges && this.size === this.SMALL_SIZE) {
+            delete window.avCourseEdges;
+            for (let i = 0; i < this.size; i++) {
+                this.adjMatrix[i].fill(-1);
+                for (let j = 0; j < this.size; j++) this.adjMatrixID[i][j] = this.nextIndex++;
+            }
+            for (const [from, to, weight = 1] of courseEdges) {
+                this.adjMatrix[from][to] = weight;
+                if (!this.directed) this.adjMatrix[to][from] = weight;
+            }
+            this.buildEdges();
+        } else if (this.directed) {
             for (let i = 0; i < this.size; i++) {
                 for (let j = 0; j < this.size; j++) {
                     this.adjMatrixID[i][j] = this.nextIndex++;

@@ -1,0 +1,627 @@
+{
+  "formatVersion": "v1",
+  "canonicalHash": "c73cd6d6d538a64583150f21d91953da9bb48f630e9b37b040484052ab7baff0",
+  "projectMetadata": {
+    "name": "digital-final-serial-adder",
+    "timePeriod": 500,
+    "clockEnabled": true,
+    "focussedCircuit": "1",
+    "orderedTabs": [
+      "1"
+    ]
+  },
+  "circuits": {
+    "1": {
+      "canonicalHash": "20f6c135777c211d3b8d122567b5dc9743d7174e8dd74b6aa963c521e71ee369",
+      "projectMetadata": {
+        "name": "digital-final-serial-adder",
+        "restrictedElementsUsed": []
+      },
+      "netlist": {
+        "components": [
+          {
+            "id": "Input_0",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 20,
+                  "id": "Input_0"
+                }
+              ]
+            },
+            "label": "CLK",
+            "defaultState": 0
+          },
+          {
+            "id": "Input_1",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 40,
+                  "id": "Input_1"
+                }
+              ]
+            },
+            "label": "A",
+            "defaultState": 0
+          },
+          {
+            "id": "Input_2",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 60,
+                  "id": "Input_2"
+                }
+              ]
+            },
+            "label": "B",
+            "defaultState": 0
+          },
+          {
+            "id": "Output_0",
+            "type": "Output",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "LEFT",
+                1,
+                {
+                  "x": 100,
+                  "y": 20,
+                  "id": "Output_0"
+                }
+              ]
+            },
+            "label": "C"
+          },
+          {
+            "id": "Output_1",
+            "type": "Output",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "LEFT",
+                1,
+                {
+                  "x": 100,
+                  "y": 40,
+                  "id": "Output_1"
+                }
+              ]
+            },
+            "label": "S"
+          },
+          {
+            "id": "DflipFlop_0",
+            "type": "DflipFlop",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 10,
+              "constructorParamaters": [
+                "RIGHT",
+                1
+              ]
+            },
+            "label": "Carry",
+            "defaultState": 0
+          },
+          {
+            "id": "DflipFlop_1",
+            "type": "DflipFlop",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 10,
+              "constructorParamaters": [
+                "RIGHT",
+                1
+              ]
+            },
+            "label": "Sum",
+            "defaultState": 0
+          },
+          {
+            "id": "AndGate_0",
+            "type": "AndGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": ""
+          },
+          {
+            "id": "XorGate_0",
+            "type": "XorGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": ""
+          },
+          {
+            "id": "AndGate_1",
+            "type": "AndGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": ""
+          },
+          {
+            "id": "OrGate_0",
+            "type": "OrGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": ""
+          },
+          {
+            "id": "XorGate_1",
+            "type": "XorGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": ""
+          }
+        ],
+        "nets": [
+          {
+            "id": "net_0",
+            "bitWidth": 1,
+            "connections": [
+              "Input_0.output1",
+              "DflipFlop_0.clockInp",
+              "DflipFlop_1.clockInp"
+            ]
+          },
+          {
+            "id": "net_1",
+            "bitWidth": 1,
+            "connections": [
+              "Input_1.output1",
+              "AndGate_0.inp_0",
+              "XorGate_0.inp_0"
+            ]
+          },
+          {
+            "id": "net_2",
+            "bitWidth": 1,
+            "connections": [
+              "Input_2.output1",
+              "AndGate_0.inp_1",
+              "XorGate_0.inp_1"
+            ]
+          },
+          {
+            "id": "net_3",
+            "bitWidth": 1,
+            "connections": [
+              "DflipFlop_0.qOutput",
+              "AndGate_1.inp_0",
+              "XorGate_1.inp_1",
+              "Output_0.inp1"
+            ]
+          },
+          {
+            "id": "net_4",
+            "bitWidth": 1,
+            "connections": [
+              "XorGate_0.output1",
+              "AndGate_1.inp_1",
+              "XorGate_1.inp_0"
+            ]
+          },
+          {
+            "id": "net_5",
+            "bitWidth": 1,
+            "connections": [
+              "AndGate_0.output1",
+              "OrGate_0.inp_0"
+            ]
+          },
+          {
+            "id": "net_6",
+            "bitWidth": 1,
+            "connections": [
+              "AndGate_1.output1",
+              "OrGate_0.inp_1"
+            ]
+          },
+          {
+            "id": "net_7",
+            "bitWidth": 1,
+            "connections": [
+              "OrGate_0.output1",
+              "DflipFlop_0.dInp"
+            ]
+          },
+          {
+            "id": "net_8",
+            "bitWidth": 1,
+            "connections": [
+              "XorGate_1.output1",
+              "DflipFlop_1.dInp"
+            ]
+          },
+          {
+            "id": "net_9",
+            "bitWidth": 1,
+            "connections": [
+              "DflipFlop_1.qOutput",
+              "Output_1.inp1"
+            ]
+          }
+        ]
+      },
+      "layout": {
+        "subcircuitSymbol": {
+          "width": 100,
+          "height": 80,
+          "titleX": 50,
+          "titleY": 13,
+          "titleEnabled": true
+        },
+        "Input_0": {
+          "x": 50,
+          "y": 270,
+          "labelDirection": "RIGHT"
+        },
+        "Input_1": {
+          "x": 50,
+          "y": 50,
+          "labelDirection": "RIGHT"
+        },
+        "Input_2": {
+          "x": 50,
+          "y": 210,
+          "labelDirection": "RIGHT"
+        },
+        "Output_0": {
+          "x": 900,
+          "y": 110,
+          "labelDirection": "RIGHT"
+        },
+        "Output_1": {
+          "x": 900,
+          "y": 250,
+          "labelDirection": "RIGHT"
+        },
+        "DflipFlop_0": {
+          "x": 550,
+          "y": 160,
+          "labelDirection": "LEFT"
+        },
+        "DflipFlop_1": {
+          "x": 810,
+          "y": 260,
+          "labelDirection": "LEFT"
+        },
+        "AndGate_0": {
+          "x": 200,
+          "y": 200,
+          "labelDirection": "RIGHT"
+        },
+        "XorGate_0": {
+          "x": 200,
+          "y": 60,
+          "labelDirection": "RIGHT"
+        },
+        "AndGate_1": {
+          "x": 360,
+          "y": 160,
+          "labelDirection": "RIGHT"
+        },
+        "OrGate_0": {
+          "x": 450,
+          "y": 150,
+          "labelDirection": "RIGHT"
+        },
+        "XorGate_1": {
+          "x": 710,
+          "y": 70,
+          "labelDirection": "RIGHT"
+        },
+        "intermediateNodes": {
+          "net_0": {
+            "nodes": [
+              {
+                "x": 490,
+                "y": 270
+              },
+              {
+                "x": 490,
+                "y": 170
+              }
+            ],
+            "connections": [
+              [
+                "Input_0.output1",
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                "DflipFlop_0.clockInp"
+              ],
+              [
+                0,
+                "DflipFlop_1.clockInp"
+              ]
+            ]
+          },
+          "net_1": {
+            "nodes": [
+              {
+                "x": 160,
+                "y": 50
+              },
+              {
+                "x": 160,
+                "y": 190
+              }
+            ],
+            "connections": [
+              [
+                "Input_1.output1",
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                "AndGate_0.inp_0"
+              ],
+              [
+                0,
+                "XorGate_0.inp_0"
+              ]
+            ]
+          },
+          "net_2": {
+            "nodes": [
+              {
+                "x": 140,
+                "y": 210
+              },
+              {
+                "x": 140,
+                "y": 70
+              }
+            ],
+            "connections": [
+              [
+                "Input_2.output1",
+                0
+              ],
+              [
+                0,
+                "AndGate_0.inp_1"
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                "XorGate_0.inp_1"
+              ]
+            ]
+          },
+          "net_3": {
+            "nodes": [
+              {
+                "x": 650,
+                "y": 110
+              },
+              {
+                "x": 590,
+                "y": 150
+              },
+              {
+                "x": 590,
+                "y": 110
+              },
+              {
+                "x": 320,
+                "y": 110
+              },
+              {
+                "x": 320,
+                "y": 150
+              },
+              {
+                "x": 650,
+                "y": 80
+              }
+            ],
+            "connections": [
+              [
+                "DflipFlop_0.qOutput",
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                "AndGate_1.inp_0"
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                5,
+                "XorGate_1.inp_1"
+              ],
+              [
+                0,
+                "Output_0.inp1"
+              ]
+            ]
+          },
+          "net_4": {
+            "nodes": [
+              {
+                "x": 300,
+                "y": 60
+              },
+              {
+                "x": 300,
+                "y": 170
+              }
+            ],
+            "connections": [
+              [
+                "XorGate_0.output1",
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                "AndGate_1.inp_1"
+              ],
+              [
+                0,
+                "XorGate_1.inp_0"
+              ]
+            ]
+          },
+          "net_5": {
+            "nodes": [
+              {
+                "x": 400,
+                "y": 200
+              },
+              {
+                "x": 400,
+                "y": 140
+              }
+            ],
+            "connections": [
+              [
+                "AndGate_0.output1",
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                "OrGate_0.inp_0"
+              ]
+            ]
+          },
+          "net_8": {
+            "nodes": [
+              {
+                "x": 750,
+                "y": 70
+              },
+              {
+                "x": 750,
+                "y": 250
+              }
+            ],
+            "connections": [
+              [
+                "XorGate_1.output1",
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                "DflipFlop_1.dInp"
+              ]
+            ]
+          }
+        }
+      },
+      "visual": {
+        "canvas": {
+          "ox": 270,
+          "oy": 110,
+          "scale": 0.8444444444444444
+        }
+      },
+      "verilogMetadata": {
+        "isVerilogCircuit": false,
+        "isMainCircuit": false,
+        "code": "",
+        "subCircuitScopeIds": []
+      }
+    }
+  }
+}

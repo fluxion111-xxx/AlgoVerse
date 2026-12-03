@@ -91,14 +91,14 @@
       "ospf-adjacency", "bgp-ebgp", "bgp-ibgp", "tcp-handshake", "tcp-teardown", "tcp-fastretx", "tcp-flowcontrol", "tcp-rto", "dns-caching",
       "link-coding", "link-framing", "link-domains", "gs-filters", "gs-stepping", "rip-metric", "ospf-cost", "bgp-path",
       "udp-unreachable", "nat-portforward", "sw-multi", "gs-sniffer", "arp-cache", "vlan-access", "ip-two-subnets",
-      "ip-gateway", "static-2router", "static-default", "rip-basic", "udp-basics", "tcp-reliability"].includes(networkLesson)) {
+      "ip-gateway", "static-2router", "static-default", "rip-basic", "udp-basics", "tcp-reliability"].includes(networkLesson) || room === "networks" && typeof finalNetCases !== "undefined" && Object.hasOwn(finalNetCases,networkLesson)) {
     const deadline = Date.now() + 10000;
     const openLesson = setInterval(() => {
       if (Date.now() >= deadline) clearInterval(openLesson);
       const simulator = window.__netsim?.get();
       if (!simulator?.st || !window.__labs) return;
       clearInterval(openLesson);
-      const scenario = window.__labs.build(networkLesson);
+      const scenario = networkLesson.startsWith("final-") ? finalNetworkSession(networkLesson) : window.__labs.build(networkLesson);
       if (scenario) simulator.loadScenario(scenario);
       if (networkLesson === "gs-first-ping") {
         const collapse = setInterval(() => {
@@ -109,11 +109,14 @@
       }
     }, 50);
   }
-  if (room === "systems" && (params.get("lesson")?.startsWith("r2-") || ["priority-starvation", "foreground-arrival", "convoy", "idle-gaps", "priority-blocking", "arrival-boundary"].includes(params.get("lesson")))) {
+  if (room === "systems" && ((params.get("lesson")?.startsWith("r2-") || params.get("lesson")?.startsWith("final-")) || ["priority-starvation", "foreground-arrival", "convoy", "idle-gaps", "priority-blocking", "arrival-boundary"].includes(params.get("lesson")))) {
     document.addEventListener("DOMContentLoaded", () => {
       const setup = document.createElement("script");
       setup.src = "/professional/systems-course-setup.js";
-      document.head.append(setup);
+      if (params.get("lesson")?.startsWith("final-")) {
+        const policies=document.createElement("script");policies.src="/professional/final-scheduling.js";
+        policies.onload=()=>document.head.append(setup);document.head.append(policies);
+      } else document.head.append(setup);
     }, {once:true});
   }
   window.addEventListener("error", (e) => {

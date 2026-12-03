@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useState, type RefObject } from "react";
 import { clockRelation, simulateEvents, type EventAction } from "@/lib/studios/events";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
+import {timelines} from "@/lib/experiments/finalEvents";
 import "./clock-workbench.css";
 
 const nodeNames = ["A", "B", "C", "D", "E", "F"];
@@ -20,20 +21,21 @@ const copy = {
 };
 const relationNames = { 并发: "Concurrent", 先发生: "Happens before", 后发生: "Happens after", 同一时间戳: "Same timestamp" };
 
-export function ClockWorkbench({ language, concurrent, reordered, relay, observation }: {
-  language: RoomLanguage; concurrent: boolean; reordered: boolean; relay?: boolean; observation: RefObject<Record<string, string>>;
+export function ClockWorkbench({ language, concurrent, reordered, relay, observation, lesson }: {
+  lesson?:string; language: RoomLanguage; concurrent: boolean; reordered: boolean; relay?: boolean; observation: RefObject<Record<string, string>>;
 }) {
-  const initialCursor = concurrent || reordered ? 2 : 1;
-  const initial: EventAction[] = relay ? [["send",0,1],["deliver",1],["send",1,2],["deliver",2]]
+  const course=timelines.find(c=>c.id===lesson);
+  const initialCursor=course?course.actions.length:concurrent||reordered?2:1;
+  const initial: EventAction[] = course?course.actions:relay ? [["send",0,1],["deliver",1],["send",1,2],["deliver",2]]
     : reordered ? [["send",0,2],["send",1,2]] : concurrent ? compare : example;
   const [actions, setActions] = useState(initial);
   const [cursor, setCursor] = useState(initialCursor);
   const [playing, setPlaying] = useState(false);
-  const [first, setFirst] = useState(0);
-  const [last, setLast] = useState(1);
+  const [first, setFirst] = useState(course?.pair[0] ?? 0);
+  const [last, setLast] = useState(course?.pair[1] ?? 1);
   const [from, setFrom] = useState(0);
   const [to, setTo] = useState(1);
-  const [nodeCount, setNodeCount] = useState(3);
+  const [nodeCount, setNodeCount] = useState(course?.nodes??3);
   const nodes = nodeNames.slice(0, nodeCount);
   const minCount = actions.reduce((count, action) => {
     if (action[0] === "send") return Math.max(count, action[1] + 1, action[2] + 1);
@@ -83,7 +85,7 @@ export function ClockWorkbench({ language, concurrent, reordered, relay, observa
     <section className="clock-stage">
       <p>{labels.simulation}</p>
       <h2>{concurrent ? labels.vector : labels.title}</h2>
-      <p>{labels.guide}</p>
+      <p>{course?course.task[language==="en"?1:0]:labels.guide}</p>
       <div className="clock-scroll"><div className="clock-lanes" style={{minWidth: 128 + Math.max(cursor, 1) * 105}}>
         <svg className="clock-transfers" aria-hidden="true">
           <defs><marker id={markerId} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={6} markerHeight={6} orient="auto"><path d="M0 0L10 5L0 10z" fill="#b2c7bd"/></marker></defs>
@@ -107,7 +109,8 @@ export function ClockWorkbench({ language, concurrent, reordered, relay, observa
         <button type="button" disabled={!cursor} onClick={() => seek(cursor - 1)}>{labels.prev}</button>
         <button type="button" disabled={cursor >= actions.length} onClick={() => seek(cursor + 1)}>{labels.next}</button>
         <button type="button" onClick={() => { if (!playing && cursor >= actions.length) setCursor(0); setPlaying(!playing); }}>{playing ? labels.pause : labels.play}</button>
-        <button type="button" onClick={() => {setActions(initial); seek(initialCursor); setFirst(0); setLast(1);}}>{labels.reset}</button>
+        <button type="button" onClick={() => {setActions(initial); seek(initialCursor); setFirst(course?.pair[0] ?? 0); setLast(course?.pair[1] ?? 1);
+          if(course){setNodeCount(course.nodes);setFrom(0);setTo(1);}}}>{labels.reset}</button>
         <input aria-label={labels.position} type="range" min={0} max={actions.length} value={cursor} onChange={event => seek(Number(event.target.value))} />
         <output aria-live="polite">{cursor} / {actions.length}</output>
       </div>
