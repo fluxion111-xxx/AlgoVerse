@@ -3,3 +3,22 @@ https://github.com/gfxfundamentals/webgl2-fundamentals/tree/7ec06c8997c998439c1c
 BSD-3-Clause: see LICENSE.
 Local changes: bilingual instructions, viewport resize, course controls for camera distance and the near plane, an orthographic projection option, and bounded telemetry. The shader, geometry and perspective path are upstream.
 The responsive workspace and camera gestures are local adaptations. plane.html and plane.js are local Canvas 2D calculations for affine transforms, interpolation and particle motion.
+The projection exercise uses equal-size blocks at different depths. The clipping exercise uses long solids that cross the near plane. The texture and light exercises use a receding chart and an octahedron, respectively. The original F geometry remains in the mirrored-winding exercise and original entry URL.
+
+Three.js r187: https://github.com/mrdoob/three.js/tree/r187
+Copyright © 2010–2026 three.js authors. MIT: see THREE-LICENSE.txt.
+Bundled from the existing npm dependency. The site uses OrbitControls, ImprovedNoise, Water, Sky, RoomEnvironment, GLTFLoader, EffectComposer, RenderPass, UnrealBloomPass and OutputPass from the official addons. Shadow maps, PBR clearcoat, skinning, cubemap capture, points, instancing and tone mapping use Three.js core. The course rigs, wave normal texture, pavilion model and experiment layouts are local; no external assets are fetched during use.
+Official examples used as implementation references: https://threejs.org/examples/
+The projected decal lesson reuses the r187 DecalGeometry addon. Its projector volume, base model and data texture are authored for the local exercise.
+
+Advanced rendering reuses r187 SSAOPass, BokehPass, SSRPass, FXAAPass, SSAARenderPass, LOD, MarchingCubes and GPUComputationRenderer. The volumetric lesson adapts the proxy geometry and 3D data texture approach from r187 webgl_volume_cloud with local density, sampling and transmittance controls.
+
+The path tracing lab uses the WebGL backend of three-gpu-pathtracer 0.0.28 with three-mesh-bvh 0.9.17. Both are MIT and bundled locally. See PATH-TRACER-LICENSE.txt and MESH-BVH-LICENSE.txt.
+https://github.com/gkjohnson/three-gpu-pathtracer/tree/v0.0.28
+https://github.com/gkjohnson/three-mesh-bvh/tree/v0.9.17
+The pinned path tracing package also resolves xatlas-web 0.1.0 (MIT peer dependency). This WebGL lesson supplies geometry with UVs and does not invoke xatlas. See XATLAS-LICENSE.txt.
+
+The fluid lab adapts WebGL-Fluid-Simulation's advection and pressure projection to local Three.js render targets. It uses two deterministic dye sources, a bounded diagnostic grid, and no external assets or scripts. See FLUID-LICENSE.txt (MIT).
+https://github.com/PavelDoGreat/WebGL-Fluid-Simulation
+
+Additional r187 classroom rigs exercise local clipping, morph targets, quaternion SLERP, physical transmission, alpha testing, InstancedMesh raycasts, UV addressing, ExtrudeGeometry and native frustum culling. The BVH traversal uses MeshBVH 0.9.17 from the pinned dependency above. The geometry and diagnostic guides are generated locally.

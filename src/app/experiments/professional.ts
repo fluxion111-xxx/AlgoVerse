@@ -1,4 +1,5 @@
 import { nativeCaseLibrary } from "@/lib/experiments/nativeCaseLibrary";
+import { learningEngineMigrations } from "@/lib/experiments/trainingDeepCases";
 
 export const environments: Record<
   string,
@@ -64,7 +65,7 @@ export const environments: Record<
   },
 };
 
-export type NativeLesson = { path?: string; sql?: string; title?: string; view?: "program" | "clocks" | "cyk" | "paging" | "pathfinding" | "git-index" | "regression" | "model" | "resources" | "system-graph" | "model-inspect" | "render-studio"; steps?: readonly string[] };
+export type NativeLesson = { path?: string; sql?: string; title?: string; view?: "program" | "clocks" | "cyk" | "paging" | "pathfinding" | "git-index" | "regression" | "model" | "resources" | "system-graph" | "model-inspect" | "render-studio" | "render-advanced"; steps?: readonly string[] };
 
 // Each entry needs a matching activity in the destination, even when that
 // destination is already installed as a room's free-practice environment.
@@ -84,9 +85,9 @@ export const nativeLessons: Record<string, NativeLesson> = {
   "train-influential-point": { view: "regression", title: "ml.js · Linear regression" },
   "knn-classification": { view: "model", title: "K-nearest neighbors", steps: ["移动待分类点。", "调整 K，再看连线和投票。", "切换距离度量。"] },
   "k-means": { view: "model", title: "Lloyd K-Means", steps: ["观察起始簇中心。", "逐轮查看分簇与中心移动。", "移动一个起始中心，再重算。"] },
-  "gradient-descent": { view: "model", title: "Gradient descent", steps: ["逐步观察损失。", "保留这一轮作基线。", "调大学习率，检查是否收敛。"] },
+  "gradient-descent": learningEngineMigrations["gradient-descent"],
   "train-holdout": {
-    path: "training-lab/index.html#problem=classification&dataset=xor&percTrainData=50&seed=0.31415",
+    path: "training-lab/index.html#problem=classification&dataset=spiral&networkShape=5,3&showTestData=true&percTrainData=30&seed=0.16180",
     steps: ["固定数据集和学习率。", "训练并读两条损失线。", "调整训练样本比例。", "重置后训练相同轮数。"],
   },
   "camera-projection": { path: "camera-lab/index.html?lesson=projection" },

@@ -12,9 +12,24 @@ const names = {
   "render-metal-surface": "metal", "render-load-gltf": "model", "render-bezier-controls": "curve",
 } as const;
 type StudioMode = typeof names[keyof typeof names];
-const defaults = { amount: 50, second: 35, alternate: false, option: false };
+const defaults = { amount: 50, second: 35, alternate: false, option: false, node: "" };
 type Setup = typeof defaults;
 type Model = THREE.Group;
+
+function vertexMarker(letter: string, color: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 48;
+  const context = canvas.getContext("2d")!;
+  context.fillStyle = color;
+  context.beginPath(); context.arc(24,24,21,0,Math.PI*2); context.fill();
+  context.fillStyle = "#202423"; context.font = "600 24px system-ui"; context.textAlign = "center"; context.textBaseline = "middle";
+  context.fillText(letter,24,24);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map:texture, depthTest:false }));
+  sprite.scale.setScalar(.32);
+  return sprite;
+}
 
 function build(mode: StudioMode, setup: Setup, model?: Model) {
   const stage = new THREE.Group();
@@ -33,13 +48,27 @@ function build(mode: StudioMode, setup: Setup, model?: Model) {
     }
     Object.assign(readings, { vertices: geometry.attributes.position.count, triangles: geometry.index!.count / 3 });
   } else if (mode === "winding") {
-    const geometry = new THREE.BufferGeometry().setFromPoints([
+    const vertices = [
       new THREE.Vector3(-1.8, -1, 0), new THREE.Vector3(1.8, -1, 0), new THREE.Vector3(0, 1.35, 0),
-    ]);
-    geometry.setIndex(setup.alternate ? [0, 2, 1] : [0, 1, 2]);
+    ];
+    const geometry = new THREE.BufferGeometry().setFromPoints(vertices);
+    const order = setup.alternate ? [0, 2, 1] : [0, 1, 2];
+    geometry.setIndex(order);
     stage.add(new THREE.Mesh(geometry, basic(0xf0ac75, { side: setup.option ? THREE.DoubleSide : THREE.FrontSide })));
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({color: 0xdfd9cd}));
     stage.add(edges);
+    const colors = ["#dabb83", "#8ac4bc", "#f0d4b6"];
+    vertices.forEach((vertex, index) => {
+      const marker = vertexMarker("ABC"[index], colors[index]);
+      marker.position.copy(vertex).multiplyScalar(1.14);
+      stage.add(marker);
+    });
+    order.forEach((from, index) => {
+      const to = order[(index + 1) % order.length];
+      const start = vertices[from].clone().lerp(vertices[to], .24).setZ(.047);
+      const direction = vertices[to].clone().sub(vertices[from]).normalize();
+      stage.add(new THREE.ArrowHelper(direction,start,vertices[from].distanceTo(vertices[to])*.43,colors[from],.21,.12));
+    });
     stage.rotation.y = (setup.amount - 50) * Math.PI / 60;
     Object.assign(readings, { winding: setup.alternate ? "A → C → B" : "A → B → C", culling: !setup.option });
   } else if (mode === "blend") {
@@ -73,6 +102,13 @@ function build(mode: StudioMode, setup: Setup, model?: Model) {
       });
       stage.add(copy);
       Object.assign(readings, { meshes, triangles, roof: !setup.alternate });
+      const selected = setup.node ? copy.getObjectByName(setup.node) : undefined;
+      if (selected?.visible) {
+        const outline = new THREE.BoxHelper(selected, 0xe9bd7c);
+        outline.name = "selected-node-outline";
+        stage.add(outline);
+        Object.assign(readings, { selectedNode: selected.name, nodePosition: selected.position.toArray().map(value => value.toFixed(2)).join(", ") });
+      }
     }
   } else {
     const points = [[-2,-1.25], [-1,(setup.amount - 35) / 24], [1,(setup.second - 25) / 18], [2,-.75]].map(([x,y]) => new THREE.Vector3(x,y,0));
@@ -88,6 +124,7 @@ function build(mode: StudioMode, setup: Setup, model?: Model) {
 
 function dispose(group: THREE.Object3D) {
   group.traverse(object => {
+    if (object instanceof THREE.Sprite) object.material.map?.dispose();
     const drawing = object as THREE.Mesh;
     drawing.geometry?.dispose();
     for (const material of [drawing.material].flat().filter(Boolean)) material.dispose();
@@ -99,6 +136,7 @@ const readLabels: Record<string, readonly [string, string]> = {
   frontAlpha: ["A 透明度", "A opacity"], backAlpha: ["B 透明度", "B opacity"], order: ["先后", "Order"],
   roughness: ["粗糙度", "Roughness"], metalness: ["金属度", "Metalness"], meshes: ["可见网格", "Visible meshes"], roof: ["屋顶", "Roof"],
   xHalf: ["曲线中点 X", "Curve X at 0.5"], yHalf: ["曲线中点 Y", "Curve Y at 0.5"],
+  selectedNode: ["选中节点", "Selected node"], nodePosition: ["局部坐标", "Local position"],
 };
 
 export default function RenderStudio({ lesson, language, observation, active }: {
@@ -182,7 +220,11 @@ export default function RenderStudio({ lesson, language, observation, active }: 
     setReadings(readings);
     const size = new ResizeObserver(draw);
     size.observe(element);
-    return () => { size.disconnect(); scene.remove(stage); if (mode !== "model") dispose(stage); };
+    return () => {
+      size.disconnect(); scene.remove(stage);
+      if (mode !== "model") dispose(stage);
+      else (stage.getObjectByName("selected-node-outline") as THREE.BoxHelper | undefined)?.dispose();
+    };
   }, [active, lesson, mode, model, observation, rotation, setup, zoom]);
   function range(label: string, item: "amount" | "second") {
     return <label>{label}<input type="range" min={0} max={100} value={setup[item]} onChange={event => setSetup({...setup,[item]:event.target.valueAsNumber})} /></label>;
@@ -217,7 +259,12 @@ export default function RenderStudio({ lesson, language, observation, active }: 
       {mode === "winding" && <>{range(en ? "Triangle angle" : "三角形角度","amount")}{toggle(en ? "Reverse winding" : "反转绕序","alternate")}{toggle(en ? "Show both faces" : "显示两面","option")}</>}
       {mode === "blend" && <>{range(en ? "Layer A opacity" : "A 层透明度","amount")}{range(en ? "Layer B opacity" : "B 层透明度","second")}{toggle(en ? "Reverse draw order" : "交换绘制顺序","alternate")}</>}
       {mode === "metal" && <>{range(en ? "Roughness" : "粗糙度","amount")}{range(en ? "Metalness" : "金属度","second")}</>}
-      {mode === "model" && <>{toggle(en ? "Hide the roof node" : "隐藏屋顶节点","alternate")}{!model && !error && <p role="status">{en ? "Loading model…" : "正在加载模型…"}</p>}</>}
+      {mode === "model" && <>{toggle(en ? "Hide the roof node" : "隐藏屋顶节点","alternate")}
+        {model && <label>{en ? "Inspect a node" : "检查节点"}<select value={setup.node} onChange={event=>setSetup({...setup,node:event.target.value})}>
+          <option value="">{en ? "None" : "选择节点"}</option>
+          {model.getObjectByName("Pavilion")?.children.map(node => <option key={node.uuid} value={node.name}>{node.name.replaceAll("_", " ")}</option>)}
+        </select></label>}
+        {!model && !error && <p role="status">{en ? "Loading model…" : "正在加载模型…"}</p>}</>}
       {mode === "curve" && <>{range(en ? "First control point" : "第一个控制点","amount")}{range(en ? "Second control point" : "第二个控制点","second")}</>}
       <label>{en ? "Zoom" : "缩放"}<input type="range" min={.65} max={1.5} step={.05} value={zoom} onChange={event=>setZoom(event.target.valueAsNumber)} /></label>
       <dl>{Object.entries(readings).map(([name,value])=><div key={name} data-render-reading={name}><dt>{readLabels[name]?.[en ? 1 : 0]}</dt><dd>{typeof value === "boolean" ? value ? (en ? "On" : "开") : (en ? "Off" : "关") : value}</dd></div>)}</dl>

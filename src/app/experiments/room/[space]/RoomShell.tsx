@@ -33,6 +33,7 @@ import type { NativeLesson } from "../../professional";
 const ProgramWorkbench = dynamic(() => import("./ProgramWorkbench"), { ssr: false });
 const DatabaseTerminal = dynamic(() => import("./DatabaseTerminal").then(module => module.DatabaseTerminal), { ssr: false });
 const RenderStudio = dynamic(() => import("./RenderStudio"), { ssr: false });
+const AdvancedRenderStudio = dynamic(() => import("./AdvancedRenderStudio"), { ssr: false });
 const ClockWorkbench = dynamic(() => import("./ClockWorkbench").then(module => module.ClockWorkbench));
 const CykWorkbench = dynamic(() => import("./CykWorkbench").then(module => module.CykWorkbench));
 const PageWorkbench = dynamic(() => import("./PageWorkbench").then(module => module.PageWorkbench));
@@ -60,7 +61,7 @@ export type RoomShellProps = {
   sql?: string;
   databaseOwner?: string;
   databaseSupplement?: { href: string; tree: boolean };
-  lesson?: { id: string; title: string; description: string; englishDescription?: string; steps?: readonly string[]; stepsEn?: readonly string[]; limited?: boolean };
+  lesson?: { id: string; title: string; description: string; englishDescription?: string; steps?: readonly string[]; stepsEn?: readonly string[]; limited?: boolean; reference?: string };
   exploreHref?: string;
   guidedHref?: string;
   legacyHref?: string;
@@ -314,6 +315,10 @@ export function RoomShell({
   const overview = (lesson && !task) || steps ? <>
     <h3>{lesson ? (en ? tasks.find(item => item.id === lesson.id)?.englishTitle : undefined) ?? lesson.title : nativeName}</h3>
     {lesson && <p>{en ? lesson.englishDescription ?? nativeName : lesson.description}</p>}
+    {lesson?.reference && <p><a href={lesson.reference} target="_blank" rel="noreferrer">{en ? "Reference source" : "参考源码"}</a></p>}
+    {lesson?.reference && src && <button type="button" className="room-icon-control" onClick={() => frame.current?.contentWindow?.location.replace(src)}>
+      {en ? "Reset exercise" : "重置课例"}
+    </button>}
     {lesson && !courseSteps && !en && lesson.steps && <ol>{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>}
     {courseSteps && hasGuide && <ol>{courseSteps.map(step => <li key={step[0]}>{step[en ? 1 : 0]}</li>)}</ol>}
     {steps && <section className="workbench-observe-guide" aria-label={en ? "Observation guide" : "观察引导"}>
@@ -377,12 +382,14 @@ export function RoomShell({
           <ProgramWorkbench active={workspaceActive} language={language} lesson={selectedTask} guide={guideOpen} closeGuide={() => { setGuideOpen(false); rememberGuide(); }} adapter={program} />
         ) : caseView === "render-studio" ? (
           <RenderStudio lesson={selectedTask} language={language} observation={observation} active={workspaceActive} />
+        ) : caseView === "render-advanced" ? (
+          <AdvancedRenderStudio lesson={selectedTask} language={language} observation={observation} active={workspaceActive} />
         ) : caseView === "clocks" ? (
           <ClockWorkbench language={language} concurrent={selectedTask === "message-concurrency"} reordered={selectedTask === "message-delivery-order"} relay={selectedTask === "message-relay-causality"} observation={observation} />
         ) : caseView === "cyk" ? (
           <CykWorkbench language={language} observation={observation} />
         ) : caseView === "paging" ? (
-          <PageWorkbench language={language} observation={observation} />
+          <PageWorkbench key={selectedTask} lesson={selectedTask} language={language} observation={observation} />
         ) : caseView === "pathfinding" ? (
           <SearchPathsWorkbench language={language} observation={observation} />
         ) : caseView === "git-index" ? (
@@ -396,7 +403,7 @@ export function RoomShell({
         ) : caseView === "system-graph" ? (
           <SystemGraphWorkbench language={language} lesson={selectedTask} observation={observation} />
         ) : caseView === "resources" ? (
-          <ResourceWorkbench language={language} heap={selectedTask === "memory-allocation"} observation={observation} />
+          <ResourceWorkbench key={selectedTask} lesson={selectedTask} language={language} observation={observation} />
         ) : path ? (
           <iframe
             title={nativeName}

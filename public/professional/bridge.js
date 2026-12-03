@@ -57,7 +57,7 @@
       lossPercent: Number(packets[3]), averageRttMs: rtt ? Number(rtt[2]) : null };
   }
   const circuitLesson = params.get("activity");
-  if (room === "circuits" && ["digital-full-adder", "digital-mux", "digital-demorgan", "digital-dff-sampling", "digital-counter-wrap", "digital-parity"].includes(circuitLesson)) {
+  if (room === "circuits" && circuitLesson && /^digital-[a-z0-9-]+$/.test(circuitLesson)) {
     const deadline = Date.now() + 12000;
     const loadProject = setInterval(async () => {
       if (Date.now() >= deadline) clearInterval(loadProject);
@@ -80,14 +80,19 @@
   }
   const networkLesson = params.get("activity");
   if (room === "networks" && ["gs-first-ping", "tcp-congestion", "ospf-reroute", "arp-resolve", "vlan-trunk",
-      "dns-recursive", "icmp-traceroute", "frag-pmtud", "sw-learning"].includes(networkLesson)) {
+      "dns-recursive", "icmp-traceroute", "frag-pmtud", "sw-learning", "dhcp-dora", "ip-lpm", "nat-pat",
+      "link-fcs", "sw-aging", "arp-router", "vlan-intervlan", "frag-basic", "static-multihop", "rip-split-horizon", "rip-failure",
+      "ospf-adjacency", "bgp-ebgp", "bgp-ibgp", "tcp-handshake", "tcp-teardown", "tcp-fastretx", "tcp-flowcontrol", "tcp-rto", "dns-caching",
+      "link-coding", "link-framing", "link-domains", "gs-filters", "gs-stepping", "rip-metric", "ospf-cost", "bgp-path",
+      "udp-unreachable", "nat-portforward"].includes(networkLesson)) {
     const deadline = Date.now() + 10000;
     const openLesson = setInterval(() => {
       if (Date.now() >= deadline) clearInterval(openLesson);
       const simulator = window.__netsim?.get();
       if (!simulator?.st || !window.__labs) return;
       clearInterval(openLesson);
-      simulator.loadScenario(window.__labs.build(networkLesson));
+      const scenario = window.__labs.build(networkLesson);
+      if (scenario) simulator.loadScenario(scenario);
       if (networkLesson === "gs-first-ping") {
         const collapse = setInterval(() => {
           const current = window.__netsim?.get();
@@ -96,6 +101,13 @@
         }, 50);
       }
     }, 50);
+  }
+  if (room === "systems" && ["priority-starvation", "foreground-arrival", "convoy", "idle-gaps", "priority-blocking", "arrival-boundary"].includes(params.get("lesson"))) {
+    document.addEventListener("DOMContentLoaded", () => {
+      const setup = document.createElement("script");
+      setup.src = "/professional/systems-course-setup.js";
+      document.head.append(setup);
+    }, {once:true});
   }
   window.addEventListener("error", (e) => {
     if (e.message) {
@@ -138,6 +150,7 @@
       };
     },
     learning() {
+      const state = window.avPlaygroundEvidence?.(false);
       return {
         epoch: text("#iter-number")?.replaceAll(",", ""),
         lossTrain: text("#loss-train"),
@@ -150,6 +163,10 @@
         batchSize: value("batchSize"),
         noise: value("noise"),
         trainingShare: value("percTrainData"),
+        updates: state?.updates,
+        trainSize: state?.trainSize,
+        testSize: state?.testSize,
+        evaluation: window.avEvaluationEvidence?.(),
         settings: location.hash.slice(1, 1000),
       };
     },
@@ -158,6 +175,7 @@
     },
     git() {
       return {
+        level: window.avGitLevelEvidence?.(),
         command: value("commandTextField"),
         history: id("commandLineHistory")?.innerText?.slice(-1600),
         graph:
@@ -174,11 +192,13 @@
       if (!s) return {};
       return {
         time: s.time,
+        fixture: window.avRaftFixtureEvidence?.(),
         servers: s.servers.map((n) => ({
           id: n.id,
           role: n.state,
           term: n.term,
           votedFor: n.votedFor,
+          electionDeadline: n.electionAlarm < 1e20 ? n.electionAlarm : null,
           commitIndex: n.commitIndex,
           entries: n.log.slice(-4),
         })),

@@ -4,10 +4,10 @@ const allowed: Record<string, string> = {
   circuits: "circuit components signals wires message controls revision runId outputs",
   database: "draft lastSql columns rows returnedRows error plan state algorithm tree array inputs commands animation controls revision runId affectedRows inTransaction",
   learning:
-    "epoch lossTrain lossTest learningRate activation problem regularization layers batchSize noise trainingShare settings",
+    "epoch lossTrain lossTest learningRate activation problem regularization layers batchSize noise trainingShare updates trainSize testSize evaluation settings",
   graphics: "status angle camera projection viewport draws surface baseline",
   git: "command history graph level",
-  events: "status time servers messages",
+  events: "status time servers messages fixture",
   compiler: "code status tokens syntax options analysis selectedText",
   structures: "algorithm tree array inputs commands animation",
   systems: "algorithm processes quantum lastRun error stats averages playback",

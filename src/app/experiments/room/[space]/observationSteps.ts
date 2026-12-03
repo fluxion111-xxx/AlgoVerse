@@ -40,6 +40,11 @@ const instructions: Record<string, Step[]> = {
     ["在材质与对照中保存当前画面。","Open Surface & comparison and pin the current frame."],
     ["改变光照或投影，对照边缘和阴影。","Change lighting or projection and compare edges and shadows."],
   ],
+  "graphics-practice": [
+    ["选择一个模型。拖动画布换视角。", "Choose a model and orbit the view."],
+    ["保存对照帧。只改一项材质。", "Pin a frame and change just one material property."],
+    ["切换光源和相机。比较轮廓。", "Try another light and camera projection. Compare silhouettes."],
+  ],
   git: [
     ["找到当前分支指向的提交。","Find the commit the current branch points to."],
     ["在命令区创建分支并提交，看指针移动。","Create a branch and commit in the command area. Follow the pointers."],
@@ -104,6 +109,7 @@ const instructions: Record<string, Step[]> = {
 
 export function observationSteps(room: string, task?: string, view?: string, free = false, notebook = false) {
   if (notebook) return instructions.notebook;
+  if (room === "graphics" && free) return instructions["graphics-practice"];
   if (room === "events" && free) return instructions.raft;
   return instructions[task ?? ""] ?? instructions[view ?? ""] ?? instructions[room];
 }

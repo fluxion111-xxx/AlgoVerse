@@ -2,20 +2,31 @@ import { classroomCases } from "./classroomCases";
 import { visualAnalysisCases } from "./visualAnalysisCases";
 import { nativeDatabaseCases } from "./nativeDatabaseCases";
 import { nativePrograms } from "./nativePrograms";
-import { gitGraphCases } from "./gitGraphCases";
+import { gitGraphCases, gitReuseCases } from "./gitGraphCases";
 import { nativeStructureCases } from "./nativeStructureCases";
 import { systemGraphCases } from "./systemGraphCases";
+import { systemReuseCases } from "./systemReuseCases";
 import { nativeRaftCases } from "./nativeRaftCases";
+import { raftReuseCases } from "./raftReuseCases";
 import { nativeModelCases } from "./nativeModelCases";
 import { nativeCircuitCases } from "./nativeCircuitCases";
 import { renderClassrooms } from "./renderClassrooms";
 import { focusedRoomCases } from "./focusedRoomCases";
+import { advancedGraphicsCases } from "./advancedGraphics";
+import type { CaseLevel } from "./caseLevels";
+import { structureDeepCases } from "./structureDeepCases";
+import { networkDeepCases } from "./networkDeepCases";
+import { databaseDeepCases, databaseReuseCases } from "./databaseDeepCases";
+import { circuitDeepCases } from "./circuitDeepCases";
+import { analysisDeepCases, parserReuseCases } from "./analysisDeepCases";
+import { trainingDeepCases } from "./trainingDeepCases";
 
 export type NativeCase = {
   id: string; space: "structures" | "networks" | "programming" | "compiler" | "graphics" | "database" | "git" | "events" | "circuits" | "systems" | "learning";
   title: string; english: string; description: string; englishDescription?: string;
-  runtime: string; path?: string; sql?: string; view?: "clocks" | "program" | "system-graph" | "model-inspect" | "render-studio"; language?: string;
+  runtime: string; path?: string; sql?: string; view?: "clocks" | "program" | "system-graph" | "model-inspect" | "render-studio" | "render-advanced" | "paging" | "resources"; language?: string;
   topicIds: readonly string[]; steps: readonly string[]; stepsEn?: readonly string[];
+  level?: CaseLevel; reference?: string;
 };
 
 const structures = "Chalmers · Data Structure Visualizations";
@@ -34,16 +45,28 @@ export const nativeCaseLibrary: readonly NativeCase[] = [
     stepsEn:["Choose integer keys and 13 buckets.","Insert 1 and 14.","Delete one and find the other."] },
   ...classroomCases,
   ...renderClassrooms,
+  ...advancedGraphicsCases,
   ...focusedRoomCases,
   ...visualAnalysisCases,
   ...nativeDatabaseCases,
+  ...databaseDeepCases,
+  ...databaseReuseCases,
   ...nativePrograms,
   ...gitGraphCases,
+  ...gitReuseCases,
   ...nativeStructureCases,
+  ...structureDeepCases,
+  ...networkDeepCases,
   ...systemGraphCases,
+  ...systemReuseCases,
   ...nativeRaftCases,
+  ...raftReuseCases,
   ...nativeModelCases,
   ...nativeCircuitCases,
+  ...circuitDeepCases,
+  ...analysisDeepCases,
+  ...parserReuseCases,
+  ...trainingDeepCases,
   { id: "stack-push-pop", space: "structures", title: "数组栈与栈顶移动", english: "Array stack: push and pop",
     englishDescription: "Push two values, pop one and follow the top index.", stepsEn: ["Push 4, then 9.", "Pop once and check the returned value and the new top.", "Keep popping until the stack is empty."],
     description: "先压入两个值，再弹出。观察栈顶如何移动。", runtime: structures, path: "structures/index.html?algorithm=Stack.Array",

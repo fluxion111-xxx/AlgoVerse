@@ -1,20 +1,23 @@
 import type { ProgramLanguage } from "./programRunner";
+import type { CaseLevel } from "./caseLevels";
+import { programDeepCases } from "./programDeepCases";
 
 type Copy = readonly [string, string];
 export type TraceView = "values" | "flow" | "cells" | "calls" | "references";
-type Foundation = {
+export type Foundation = {
   id: string;
   title: Copy;
   task: Copy;
   topic: string;
   view: TraceView;
   language: ProgramLanguage;
-  level: "入门" | "基础" | "进阶";
+  level: CaseLevel;
   choices: readonly [Copy, Copy];
   source: (alternate: boolean) => string;
 };
 
 export const programFoundations: Foundation[] = [
+  ...programDeepCases,
   { id: "cpp-swap-bindings", title: ["交换两个变量", "Swap two variables"], topic: "cpp-copy-move",
     task: ["先保存旧值。观察值参数与引用的区别。", "Save the original value. Compare local copies with references."],
     view: "values", language: "cpp", level: "入门", choices: [["交换引用", "Swap by reference"], ["交换副本", "Swap copies"]],

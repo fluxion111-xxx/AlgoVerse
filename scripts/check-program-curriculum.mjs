@@ -10,12 +10,27 @@ const { nativePrograms, tracedExercise } = await import("../src/lib/experiments/
 const base = "http://localhost:3000";
 const only = process.argv.slice(2);
 const expected = {
+  "python-generator-delegation":["[1, 4]","[1, 4, 7, 9]"],
+  "python-overlapping-recursion":["10 19","10 13"],
+  "c-one-past-traversal":["18 3","0 3"],
+  "c-resize-owned-buffer":["4 17","1 17"],
+  "cpp-transfer-owner":["1 12","0 7"],
   "cpp-swap-bindings":["8 3","3 8"],
   "python-three-way-branch":["hold","cool"],
   "python-array-sum":["14","21"],
   "python-nested-loop-grid":["[[1, 2, 3], [2, 4, 6]]","[[1, 2, 3, 4], [2, 4, 6, 8]]"],
   "python-factorial-return":["24","1"],
   "c-array-pointer":["11","37"],
+  "python-closure-loop-binding":["[6, 6, 6]","[2, 4, 6]"],
+  "python-generator-send":["3\nNone","3\n7"],
+  "python-iterator-exhaustion":["[5, 8, 13] []","[5, 8, 13] [5, 8, 13]"],
+  "python-finally-return":["cleanup\nvalue 4","cleanup\nvalue 9"],
+  "python-key-hash-mutation":["False\nTrue","True\nTrue"],
+  "python-nonlocal-rebind":["(2, 7)","(7, 7)"],
+  "python-decorator-layer-order":["A enter\nB enter\nB exit\nA exit\n3","B enter\nA enter\nA exit\nB exit\n3"],
+  "python-super-diamond":["Left Right Base","Right Left Base"],
+  "python-dict-live-view":["['red', 'green']\n['red', 'green']","['red']\n['red', 'green']"],
+  "python-exception-suppression":["ValueError\ncaught","ValueError\nafter with"],
 };
 const browser = await chromium.launch({channel:"chrome"});
 const context = await browser.newContext({viewport:{width:1470,height:930}});
@@ -25,8 +40,9 @@ await context.addInitScript(() => {
 });
 await context.route("**/api/experiments/assistant", route => route.abort());
 
-function waitRun(page) {
-  return page.waitForResponse(response => response.url() === base+"/api/experiments/program" && response.request().method()==="POST",{timeout:60_000});
+function waitRun(page, source) {
+  return page.waitForResponse(response => response.url() === base+"/api/experiments/program" &&
+    response.request().method()==="POST" && (!source || response.request().postDataJSON()?.source === source),{timeout:60_000});
 }
 const button=(scope,name)=>scope.getByRole("button",{name,exact:true});
 
@@ -84,7 +100,7 @@ async function run(meta) {
     const variant=exercise.variants[1];
     await button(bench,variant.label[1]).click();
     await bench.getByRole("button",{name:variant.label[1],exact:true,pressed:true}).waitFor();
-    const alternate=waitRun(page);
+    const alternate=waitRun(page,variant.source);
     await button(bench,"Run debugger").click();
     const response=await alternate;
     assert.equal(response.request().postDataJSON().source,variant.source);

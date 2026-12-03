@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type RefObject } from "react";
-import { classificationThresholdLab, convolutionWindowLab, pcaProjectionLab } from "@/lib/experiments/curriculumAI";
+import { convolutionWindowLab, pcaProjectionLab } from "@/lib/experiments/curriculumAI";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
 import "./model-workbench.css";
 import "./model-inspection.css";
@@ -74,55 +74,6 @@ function Convolution({ language, observation }: Props) {
   </section>;
 }
 
-const outcomes = [
-  { key:"tp", source:"判正正确", en:"True positives", zh:"真正例" }, { key:"fn", source:"漏报", en:"False negatives", zh:"漏报" },
-  { key:"fp", source:"误报", en:"False positives", zh:"误报" }, { key:"tn", source:"判负正确", en:"True negatives", zh:"真负例" },
-];
-
-function Threshold({ language, observation }: Props) {
-  const en = language === "en";
-  const [config, setConfig] = useState(() => classificationThresholdLab.preset(0));
-  const [selected, select] = useState(0);
-  const result = useMemo(() => classificationThresholdLab.run(config), [config]);
-  const { scoredLabels: samples, thresholdBefore: a, thresholdAfter: b } = config;
-  const sample = samples[selected];
-  function setSample(score: number, label: number) {
-    setConfig({ ...config, scoredLabels:samples.map((pair, i) => i === selected ? [score,label] : pair) });
-  }
-  const threshold = en ? "Threshold" : "阈值";
-  const sampleText = en ? "Sample" : "样本";
-  const showMetric = (v: string) => en && v === "无定义" ? "Undefined" : v;
-  useEffect(() => {
-    observation.current = { problem: "classification thresholds", settings: JSON.stringify({ samples, thresholdA:a, thresholdB:b,
-      selectedSample:result.steps[selected], metrics:result.metrics }) };
-  }, [a, b, samples, selected, result, observation]);
-  return <section className="model-workbench model-inspection" data-model-inspection="threshold">
-    <section className="model-stage"><h2>{en ? "Classification thresholds" : "分类阈值"}</h2>
-      <p>{en ? "A score at or above the line predicts positive. Filled dots have a positive ground-truth label; rings have a negative label." : "分数达到阈值即判正。实心点代表真实正例，空心点代表真实负例。"}</p>
-      <div className="inspection-scores" role="group" aria-label={en ? "Sample scores" : "样本分数"}>
-        <div className="inspection-guides" aria-hidden="true">{[a,b].map((value,i) => <i key={i} style={{ left: value + "%" }} data-threshold={i ? "B" : "A"}><span>{i ? "B" : "A"}</span></i>)}</div>
-        {samples.map(([score,label],i) => <button type="button" key={i} onClick={() => select(i)} aria-pressed={i === selected} aria-label={`${sampleText} ${i+1}, ${score}`}
-          className="inspection-sample"><span style={{ left:score+"%" }} data-positive={Boolean(label)}>{i+1}</span></button>)}
-      </div>
-      <div className="inspection-matrices">{(["A","B"] as const).map((key,index) => <section key={key} aria-label={`${threshold} ${key}`}>
-        <h3>{threshold} {key} · {index ? b : a}</h3><dl>{outcomes.map(outcome => {
-          const matching = result.steps.filter(step => step[3+index] === outcome.source);
-          return <div key={outcome.key} data-outcome={outcome.key} data-selected={result.steps[selected][3+index] === outcome.source}>
-            <dt>{en ? outcome.en : outcome.zh}</dt><dd>{matching.length}</dd></div>;
-        })}</dl><p>{en ? "Precision" : "精确率"} {showMetric(result.metrics["precision"+key])} · {en ? "Recall" : "召回率"} {showMetric(result.metrics["recall"+key])}</p>
-      </section>)}</div>
-    </section>
-    <aside className="model-controls">
-      <Slider label={threshold+" A"} value={a} min={0} max={100} change={n => setConfig({ ...config, thresholdBefore:n })}/>
-      <Slider label={threshold+" B"} value={b} min={0} max={100} change={n => setConfig({ ...config, thresholdAfter:n })}/>
-      <h3>{sampleText} {selected+1}</h3><Slider label={en ? "Selected score" : "样本分数"} value={sample[0]} min={0} max={100} change={n => setSample(n,sample[1])}/>
-      <label>{en ? "True label" : "真实标签"}<select value={sample[1]} onChange={e => setSample(sample[0], Number(e.target.value))}>
-        <option value={1}>{en ? "Positive" : "正例"}</option><option value={0}>{en ? "Negative" : "负例"}</option></select></label>
-      <button type="button" onClick={() => { setConfig(classificationThresholdLab.preset(0)); select(0); }}>{en ? "Reset sample" : "恢复示例"}</button>
-    </aside>
-  </section>;
-}
-
 function Projection({ language, observation }: Props) {
   const en = language === "en";
   const [config, setConfig] = useState(() => pcaProjectionLab.preset(0));
@@ -176,5 +127,5 @@ function Projection({ language, observation }: Props) {
 
 export function ModelInspectionWorkbench(props: Props) {
   if (props.lesson === "pca-projection") return <Projection {...props}/>;
-  return props.lesson === "classification-threshold" ? <Threshold {...props}/> : <Convolution {...props}/>;
+  return <Convolution {...props}/>;
 }

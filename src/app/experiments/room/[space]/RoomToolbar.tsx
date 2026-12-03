@@ -102,6 +102,7 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
           </select></label>
           {path && <a href={path.startsWith("structures/") ? "/professional/structures/credits.html" : `/professional/${path.split("/")[0]}/SOURCE.txt`} target="_blank" rel="noreferrer" onClick={close}>{copy.sourceAndVersion}</a>}
           {room === "database" && !path && <a href="/professional/database-plan/SOURCE.txt" target="_blank" rel="noreferrer" onClick={close}>{copy.sourceAndVersion}</a>}
+          {room === "graphics" && !path && <a href="/professional/camera-lab/SOURCE.txt" target="_blank" rel="noreferrer" onClick={close}>{copy.sourceAndVersion}</a>}
           {room === "networks" && <a href="/professional/networks/corresponding-source.zip" download onClick={close}>{copy.downloadSource}</a>}
         </div>}
       </div>

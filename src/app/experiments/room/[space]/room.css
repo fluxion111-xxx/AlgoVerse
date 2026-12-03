@@ -93,6 +93,8 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
 .room-library-filters { display:flex; flex-wrap:wrap; gap:.65rem; margin:.6rem 0; }
 .room-library-filters label { display:flex; gap:.4rem; align-items:center; }
 .room-library ul { list-style:none; margin:0; padding:0; }
+.room-library-track { margin:.65rem .35rem .3rem; font-size:.78rem; font-weight:600; color:#e1d2b9; }
+.room-library-track small { margin-inline-start:.45rem; color:#b5b1a8; }
 .room-library strong,.room-library a span small { display:block; }
 .room-library a span + small { white-space:nowrap; }
 .room-settings-menu { width: min(16rem, calc(100vw - 74px)); inset-inline: auto -36px; }

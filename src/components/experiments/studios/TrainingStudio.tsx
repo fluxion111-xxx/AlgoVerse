@@ -44,7 +44,7 @@ export function TrainingPlot({ trial, curve, en, selected }: { trial: RuntimeTri
           {samples.map(([px,py],i) => <g key={i}>
             {selected === i && <line x1={x(px)} x2={x(px)} y1={y(py)} y2={y(predict(px))} stroke="#d0ad87" strokeDasharray="3 2" />}
             <circle cx={x(px)} cy={y(py)} r={selected === i ? 6 : 4.2} fill={i < trainCount ? "currentColor" : "var(--training-heldout-fill, #f7f6f0)"}
-              stroke={selected === i ? "#d0ad87" : "currentColor"} strokeWidth={selected === i ? 2 : 1}><title>{i+1} · ({px}, {py})</title></circle>
+              stroke={selected === i ? "#d0ad87" : "currentColor"} strokeWidth={selected === i ? 2 : 1}><title>{`${i + 1} · (${px}, ${py})`}</title></circle>
           </g>)}
           <path d={`M${x(predictAt)-5} ${y(predict(predictAt))-5}l10 10m-10 0l10 -10`} stroke="currentColor" strokeWidth="2" /></>}
     </svg>

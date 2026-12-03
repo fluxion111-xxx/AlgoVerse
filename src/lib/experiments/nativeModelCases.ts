@@ -1,3 +1,5 @@
+import { learningEngineMigrations } from "./trainingDeepCases";
+
 export const nativeModelCases = [
   { id:"pca-projection", space:"learning", view:"model-inspect", runtime:"AlgoVerse · Covariance eigendirection",
     title:"PCA 主方向与投影", english:"PCA directions and projections",
@@ -15,12 +17,12 @@ export const nativeModelCases = [
     stepsEn: ["Select the second output cell.", "Match each input with its kernel coefficient and product.", "Increase stride and compare the output positions."],
   },
   {
-    id: "classification-threshold", space: "learning", view: "model-inspect", runtime: "AlgoVerse · Binary classification metrics",
+    id: "classification-threshold", space: "learning", path: learningEngineMigrations["classification-threshold"], runtime: "TensorFlow Playground · D3",
     title: "分类阈值与误报漏报", english: "Classification thresholds and errors",
-    description: "在同一组带标签的样本上移动两条阈值线，比较混淆矩阵、精确率和召回率。",
-    englishDescription: "Move two thresholds across the same labeled samples. Compare confusion matrices, precision and recall.",
+    description: "训练后移动两条阈值线。对比留出集的误报和漏报。",
+    englishDescription: "Train on one split, then compare two thresholds on held-out model scores.",
     topicIds: ["precision-recall", "confusion-matrix-miss-types", "anomaly-score-threshold"],
-    steps: ["点选一个真实正例。", "把阈值 B 移到它的分数上方。", "核对两组误报、漏报和召回率。"],
-    stepsEn: ["Select a positive example.", "Move threshold B above its score.", "Compare false alarms, missed positives and recall."],
+    steps: ["训练十轮，固定当前曲线。", "将阈值 B 向右拖动。", "查看哪些点跨过了阈值。", "阈值升高，通常漏报更多。"],
+    stepsEn: ["Train ten epochs and pin a baseline.", "Move threshold B to the right.", "Compare false alarms, missed positives, and recall in both matrices."],
   },
 ] as const;

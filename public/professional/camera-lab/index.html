@@ -166,7 +166,8 @@ function main() {
   // Create a buffer
   var positionBuffer = gl.createBuffer();
   const geometryLesson = new URLSearchParams(location.search).get("lesson");
-  const basicObjects = ["lighting", "filtering", "depth", "transforms"].includes(geometryLesson);
+  const parade = ["projection", "clip"].includes(geometryLesson);
+  const basicObjects = parade || ["lighting", "filtering", "depth", "transforms"].includes(geometryLesson);
   const stageMesh = basicObjects && makeStageMesh(geometryLesson);
 
   // Create a vertex array object (attribute state)
@@ -211,6 +212,9 @@ function main() {
   var offset = 0;        // start at the beginning of the buffer
   gl.vertexAttribPointer(
       colorAttributeLocation, size, type, normalize, stride, offset);
+
+  const showAxes = parade || geometryLesson === "transforms";
+  const axes = showAxes ? makeWorldAxes(gl, positionAttributeLocation, colorAttributeLocation) : null;
 
 
   function radToDeg(r) {
@@ -385,7 +389,7 @@ function main() {
 
   // Draw the scene.
   function drawScene() {
-    var numFs = stageMesh ? (lesson === "lighting" || lesson === "transforms" ? 1 : 2) : 5;
+    var objectCount = clipping ? 3 : parade ? 5 : stageMesh ? (lesson === "lighting" || lesson === "transforms" || lesson === "filtering" ? 1 : 2) : 5;
     var radius = 200;
 
     webglUtils.resizeCanvasToDisplaySize(gl.canvas);
@@ -445,21 +449,22 @@ function main() {
       camera: cameraMatrix.slice(12, 15),
       projection: { mode: orthographic ? "orthographic" : "perspective", fieldOfView: orthographic ? null : 60, orthographicHeight: orthographic ? 2 * halfHeight : null, aspect, zNear, zFar, pipeline:{...extra.settings} },
       viewport: [gl.canvas.width, gl.canvas.height],
-      draws: settings.shadow ? numFs * 2 : numFs,
+      draws: settings.shadow ? objectCount * 2 : objectCount,
       surface: settings, baseline: baseline || null,
     };
     elem("render-reading").textContent = (language === "en" ? "Distance " : "相机距离 ") + cameraDistance
       + " · " + (language === "en" ? "Near plane " : "近裁剪面 ") + zNear;
 
 
-    // Draw 'F's in a circle
+    // The camera lesson uses same-size blocks at distinct depths. The original
+    // asymmetric glyph still makes the mirrored-winding exercise easy to read.
     function drawObjects(shadow) {
       gl.uniform1i(shadowLocation, shadow ? 1 : 0);
-      for (var ii = 0; ii < numFs; ++ii) {
-      var angle = ii * Math.PI * 2 / numFs;
+      for (var ii = 0; ii < objectCount; ++ii) {
+      var angle = ii * Math.PI * 2 / objectCount;
 
-      var x = stageMesh ? (lesson === "transforms" ? 64 : numFs === 1 ? 0 : ii === 0 ? -36 : 36) : Math.cos(angle) * radius;
-      var z = stageMesh ? (numFs === 1 ? 0 : ii === 0 ? 37 : -74) : Math.sin(angle) * radius;
+      var x = clipping ? [-86,62,182][ii] : parade ? [-129, 73, -35, 170, -220][ii] : stageMesh ? (lesson === "transforms" ? 64 : objectCount === 1 ? 0 : ii === 0 ? -36 : 36) : Math.cos(angle) * radius;
+      var z = clipping ? [62,-47,-144][ii] : parade ? [75, -10, -112, -215, -308][ii] : stageMesh ? (objectCount === 1 ? 0 : ii === 0 ? 37 : -74) : Math.sin(angle) * radius;
       var matrix = m4.yRotate(m4.translation(x, 0, z), degToRad(settings.rotation));
       if (extra.settings.orbitFirst) matrix = m4.translate(m4.yRotation(degToRad(settings.rotation)),x,0,z);
       if (extra.settings.mirror) matrix = m4.scale(matrix,-1,1,1);
@@ -476,11 +481,33 @@ function main() {
     }
     if (settings.shadow) { gl.disable(gl.CULL_FACE); drawObjects(true); gl.enable(gl.CULL_FACE); }
     drawObjects(false);
+    if (axes) {
+      gl.bindVertexArray(axes);
+      gl.uniform1i(surfaceLocation,0);
+      gl.uniformMatrix4fv(worldLocation,false,m4.translation(0,-56,0));
+      gl.drawArrays(gl.LINES,0,18);
+    }
   }
 }
 
 function makeStageMesh(lesson) {
-  const [x,y,z] = lesson === "filtering" ? [106,78,5] : lesson === "transforms" ? [83,48,31] : [75,75,75];
+  if (lesson === "filtering") {
+    // A single receding chart places near and far texel footprints in one frame.
+    const vertices = [-145,-69,130, 145,-69,130, 145,33,-410, -145,-69,130, 145,33,-410, -145,33,-410];
+    return {vertices:new Float32Array(vertices), colors:new Uint8Array(18).fill(190)};
+  }
+  if (lesson === "lighting") {
+    // The bevel facets expose different normals under the same source.
+    const apex = [0,111,0], base = [0,-99,0];
+    const ring = [[105,0,0],[0,0,-99],[-105,0,0],[0,0,99]];
+    const coordinates = [];
+    for (let n=0; n<ring.length; n++) {
+      const next = (n+1)%ring.length;
+      coordinates.push(...ring[n],...ring[next],...apex,...ring[next],...ring[n],...base);
+    }
+    return {vertices:new Float32Array(coordinates),colors:new Uint8Array(coordinates.length).fill(182)};
+  }
+  const [x,y,z] = lesson === "transforms" ? [83,48,31] : lesson === "clip" ? [29,49,104] : lesson === "projection" ? [31,54,28] : [75,75,75];
   const points = [[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
   const faces = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[3,7,6,2],[0,4,7,3],[1,2,6,5]];
   const palette = [[129,151,163],[182,144,110],[76,112,100],[180,180,172],[90,127,128],[141,109,88]];
@@ -489,6 +516,23 @@ function makeStageMesh(lesson) {
     vertices: new Float32Array(faces.flatMap(face => corners.flatMap(i => points[face[i]]))),
     colors: new Uint8Array(faces.flatMap((face,index) => corners.flatMap(() => palette[index]))),
   };
+}
+
+function makeWorldAxes(gl, position, color) {
+  const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+  const directions = [
+    {start:[-230,0,0], end:[235,0,0], tips:[[216,9,0],[216,-9,0]], color:[160,88,63]},
+    {start:[0,0,0], end:[0,185,0], tips:[[9,165,0],[-9,165,0]], color:[67,119,94]},
+    {start:[0,0,-315], end:[0,0,162], tips:[[9,0,142],[-9,0,142]], color:[69,101,133]},
+  ];
+  function attribute(location, values, type, normalized) {
+    const buffer=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,values,gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(location); gl.vertexAttribPointer(location,3,type,normalized,0,0);
+  }
+  attribute(position,new Float32Array(directions.flatMap(axis=>[axis.start,axis.end,axis.end,axis.tips[0],axis.end,axis.tips[1]].flat())),gl.FLOAT,false);
+  attribute(color,new Uint8Array(directions.flatMap(axis=> Array.from({length:6},()=>axis.color).flat())),gl.UNSIGNED_BYTE,true);
+  return vao;
 }
 
 // Fill the current ARRAY_BUFFER buffer

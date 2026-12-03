@@ -1,0 +1,40 @@
+import type { NativeCase } from "./nativeCaseLibrary";
+import { nativeNetworkCases } from "./nativeNetworkCases";
+
+export const networkDeepCases: readonly NativeCase[] = [
+  ...nativeNetworkCases.filter(item=>item.id!=="net-switch-learning").map(item=>({ ...item, level:"进阶" as const, reference:"/professional/networks/corresponding-source.zip" })),
+  ...([
+    ["link-fcs","ethernet-crc-detection","进阶","FCS 与链路误码","FCS and link corruption","对比干净链路与误码链路。找到校验失败的帧。","Compare a clean link and a corrupted link. Locate failed checksums."],
+    ["sw-aging","ethernet-source-learning","进阶","MAC 表老化与换端口","MAC aging and port moves","先让交换机学习。改接端口，再观察表项怎样更新。","Populate the MAC table, move a host to another port, and inspect relearning."],
+    ["arp-router","arp-next-hop-resolution","进阶","跨网段 ARP 的目标","The ARP target across a router","核对远端 IP 与本地下一跳 MAC。两者分别来自哪一层？","Compare the remote IP and local next-hop MAC in the same captured packet."],
+    ["vlan-intervlan","vlan-trunk-tag","高级","VLAN 间的三层转发","Layer-3 forwarding between VLANs","先看 VLAN 隔离，再经网关转发。逐跳比较标签和目的 MAC。","Start with isolated VLANs, then route between them. Compare tags and MAC addresses by hop."],
+    ["frag-basic","ipv4-df-fragment-needed","进阶","IPv4 分片与重组","IPv4 fragmentation and reassembly","发送超过链路 MTU 的包。对照片偏移、标识与重组。","Send a datagram larger than the link MTU. Compare fragment offsets and identifiers."],
+    ["static-multihop","cidr-prefix-match","高级","三路由器的双向可达","Round-trip reachability across three routers","逐跳查静态路由。核对去程与回程缺哪一项。","Inspect routes on all hops and compare missing forward and return entries."],
+    ["rip-split-horizon","packet-routing","高级","RIP 水平分割与反向抑制","RIP split horizon and poisoned reverse","看同一路由从哪条接口学到。再查它向原邻居怎样通告。","Read which interface learns a route, then inspect announcements back toward that neighbor."],
+    ["rip-failure","packet-routing","高级","RIP 断链后的再收敛","RIP reconvergence after a link failure","断开当前路径，跟踪更新周期和备用路由接管。","Disconnect the active path, then track updates until a backup path takes over."],
+    ["ospf-adjacency","ospf-area-topology-scope","进阶","OSPF 邻接与链路状态库","OSPF adjacency and the link-state database","推进时间，读邻居表和链路状态库。比较各路由器的视图。","Advance time and compare neighbor tables and the link-state database across routers."],
+    ["bgp-ebgp","bgp-as-path-loop","高级","eBGP 跨自治系统传播","eBGP across autonomous systems","等待会话建立。跨 AS 观察前缀及 AS_PATH 的新增项。","Wait for sessions to form and inspect AS_PATH changes across autonomous systems."],
+    ["bgp-ibgp","bgp-policy","高级","iBGP 路由反射","iBGP route reflection","观察哪台反射器转发前缀，以及客户端如何收到路由。","Trace the reflector advertising a prefix to its clients."],
+    ["tcp-handshake","tcp-three-way-sequence","进阶","TCP 握手与序号推进","TCP handshake and initial sequence numbers","发送一段短数据。比较 SYN、SYN-ACK 和 ACK 的序号。","Send a short message and compare numbers in SYN, SYN-ACK and ACK."],
+    ["tcp-teardown","tcp-time-wait-old-segments","进阶","TCP 半关闭与 TIME-WAIT","TCP half-close and TIME-WAIT","按方向标出两端的 FIN 与确认。读取关闭后的连接状态。","Mark FIN and ACK in each direction, then read the final socket state."],
+    ["tcp-fastretx","tcp-trace-gap-dupacks-sack","高级","重复 ACK 与快速重传","Duplicate ACKs and fast retransmit" ,"在虚拟链路丢一段数据。跟踪重复 ACK 与快速重传标记。","Drop a data segment in the virtual link and trace duplicate ACKs and fast retransmission."],
+    ["tcp-flowcontrol","tcp-receive-window","高级","慢读者与零窗口","Slow readers and zero windows","降低接收端读取速率。观察通告窗口和零窗口探测。","Slow the receiver and inspect its advertised window and zero-window probes."],
+    ["tcp-rto","tcp-rto-backoff","高级","重传超时与指数退避","Retransmission timeout and exponential backoff","短暂断开虚拟链路，观察超时曲线。恢复后核对传输结果。","Briefly interrupt the virtual link, inspect timeouts, then confirm recovery."],
+    ["dns-caching","dns-recursive-iterative","进阶","DNS 冷热缓存对照","Cold versus warm DNS cache","对同一域名查询两次。比较查询时间与根服务器计数。","Resolve a name twice and compare query time and root-server traffic."],
+    ["link-coding","ethernet-crc-detection","进阶","同一帧的四种线路编码","Four line codes for the same frame","切换四种波形。数一个字节的跃迁。","Compare NRZ, NRZI, Manchester and 4B/5B on the same byte. Count transitions."],
+    ["link-framing","ethernet-crc-detection","进阶","以太网帧的最小长度","Ethernet framing and minimum size","对比 ARP 与 ICMP。标出帧填充。","Inspect Ethernet II in ARP and ICMP captures. Locate padding in the minimum-size frame."],
+    ["link-domains","ethernet-source-learning","进阶","四端口上的广播范围","Broadcast scope across four switch ports","比较四条线上的抓包。标出广播和单播。","Compare four links and distinguish flooded ARP requests from unicast replies."],
+    ["gs-filters","traceroute-ttl-probes","进阶","从抓包筛出回显请求","Display filters on captured frames","组合类型和字段。核对可见帧数。","Combine ICMP type and address predicates. Compare the displayed and captured packet totals."],
+    ["gs-stepping","arp-next-hop-resolution","高级","用报文断点对齐仿真","Aligning a replay to a packet breakpoint","让两次仿真停在同一事件。核对时间与顺序。","Pause two replays on transmitted ARP replies. Compare their virtual times and event order."],
+    ["rip-metric","packet-routing","进阶","跳数与 RIP 路径选择","RIP metrics and path choice","调高直连延时。再核对下一跳。","Raise the direct link delay, then inspect whether RIP still chooses that route by hop count."],
+    ["ospf-cost","ospf-area-topology-scope","高级","相同拓扑换一条最短路","OSPF cost and shortest path selection","改变链路代价。看最短路径何时转向。","Change interface cost and inspect when the shortest path shifts."],
+    ["bgp-path","bgp-policy","高级","BGP 两条路径如何选优","Comparing two BGP paths to one prefix","先比路径长度。断开直连，再查备用路。","Compare AS_PATH lengths, then disconnect the direct path and inspect the remaining route."],
+    ["udp-unreachable","traceroute-ttl-probes","进阶","UDP 无监听端口的反馈","ICMP feedback for an unopened UDP port","先发到空端口。再打开接收端对照。","Send to a closed UDP port, then start a receiver and compare the ICMP response."],
+    ["nat-portforward","ipv4-napt-port-mapping","高级","入站端口映射与回程","Inbound port mapping and replies","对比映射前后。逐跳核对目的地址与端口。","Compare simulated inbound traffic before and after port mapping. Trace address and port changes."],
+  ] as const).map(([activity,topic,level,title,english,task,en])=>({
+    id:`net-${activity}`,space:"networks" as const,level,title,english,description:task,englishDescription:en,
+    runtime:"NetSim",path:`networks/index.html?activity=${activity}`,topicIds:[topic],
+    steps:[task,"按包推进。读取场景里的实际核验结果。"],stepsEn:[en,"Advance packet by packet and inspect the scenario's live checks."],
+    reference:"/professional/networks/corresponding-source.zip",
+  })),
+];

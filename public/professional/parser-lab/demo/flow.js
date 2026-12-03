@@ -36,6 +36,14 @@ const ClassroomFlow = (() => {
     }
     const entry = add(root, "entry");
     const exit = add(root, "exit");
+    function condition(item, onTrue, onFalse) {
+      if (item.type === "LogicalExpression" && item.operator === "&&") return condition(item.left, condition(item.right, onTrue, onFalse), onFalse);
+      if (item.type === "LogicalExpression" && item.operator === "||") return condition(item.left, onTrue, condition(item.right, onTrue, onFalse));
+      const id = add(item, "test");
+      edge(id,onTrue,"yes");
+      edge(id,onFalse,"no");
+      return id;
+    }
     function statement(item, next, loop) {
       if (!item) return next;
       if (item.type === "BlockStatement" || item.type === "Program") {
@@ -43,10 +51,7 @@ const ClassroomFlow = (() => {
       }
       if (item.type === "FunctionDeclaration" || item.type === "EmptyStatement") return next;
       if (item.type === "IfStatement") {
-        const cond = add(item.test, "test");
-        edge(cond, statement(item.consequent, next, loop), "yes");
-        edge(cond, statement(item.alternate, next, loop), "no");
-        return cond;
+        return condition(item.test, statement(item.consequent, next, loop), statement(item.alternate, next, loop));
       }
       if (item.type === "WhileStatement" || item.type === "DoWhileStatement") {
         const cond = add(item.test, "test");

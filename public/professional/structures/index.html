@@ -134,6 +134,15 @@ function initAlgorithm() {
         "linked-queue-tail": ["Queue.LinkedList", "enqueue", ["10", "20"]],
         "binary-heap-repair": ["Heap.Binary", "insertElement", ["2", "5", "7", "9"]],
         "hash-tombstone-chain": ["Hash.OpenAdressing", "insertElement", ["1", "24"]],
+        "struct-btree-split": ["Tree.BTree", "insertAction", ["04","11","16","20","26","29"]],
+        "struct-splay-hot-key": ["Tree.Splay", "insertAction", ["19","4","11","22","7"]],
+        "struct-radix-edge-split": ["Tree.Radix", "insertAction", ["CART","CARE"]],
+        "struct-ternary-character-order": ["Tree.Ternary", "insertAction", ["CAT","BAT","COT","DOG"]],
+        "struct-leftist-distance": ["Heap.Leftist", "insertElement", ["12","05","24","18","09"]],
+        "struct-skew-meld": ["Heap.Skew", "insertElement", ["12","05","24","18","09"]],
+        "struct-binomial-carry": ["Heap.Binomial", "insertElement", ["18","07","14","03","22","31","16"]],
+        "struct-fibonacci-consolidation": ["Heap.Fibonacci", "insertElement", ["12","05","24","18","09"]],
+        "struct-dsu-compress": ["DisjointSet", "doUnion", ["0;1","1;2","2;3","3;4"]],
     };
     const starter = Object.hasOwn(starters, lesson) && starters[lesson];
     if (starter && starter[0] === algoName) {
@@ -142,6 +151,16 @@ function initAlgorithm() {
             currentAlgorithm.implementAction(currentAlgorithm[operation].bind(currentAlgorithm), value);
             aniManager.skipForward();
         }
+    }
+    if (lesson === "struct-prim-frontier" && algoName === "Graph.Prim") currentAlgorithm.startField.value = "0";
+    if (lesson === "struct-lcs-backtrack" && algoName === "DP.LCS") {
+        currentAlgorithm.S1Field.value = "ABCBDAB";
+        currentAlgorithm.S2Field.value = "BDCABA";
+    }
+    if (lesson === "struct-coin-greedy-miss" && algoName === "DP.CoinChange") {
+        currentAlgorithm.implementAction(currentAlgorithm.coinTypeChanged.bind(currentAlgorithm), 1);
+        aniManager.skipForward();
+        currentAlgorithm.changeField.value = "8";
     }
     window.addEventListener("av-language", () => aniManager.objectManager.draw());
 }
@@ -278,9 +297,9 @@ function selectAlgorithm() {
       </optgroup>
 
       <optgroup label="Recursion training">
-        <option value="Recursive.Factorial">Factorial</option>
-        <option value="Recursive.Reverse">Reversing a string</option>
-        <option value="Recursive.NQueens">N-queens problem</option>
+        <option value="Recursion.Factorial">Factorial</option>
+        <option value="Recursion.Reverse">Reversing a string</option>
+        <option value="Recursion.NQueens">N-queens problem</option>
       </optgroup>
 
       <optgroup label="Dynamic programming">

@@ -10,6 +10,7 @@ import { beginnerExplain, beginnerPlanSql, beginnerSelect, isBeginnerSelect, rea
 import type { ClassroomDatabase, ReplProps } from "@/components/experiments/vendor/pglite-repl/Repl.js";
 import { WorkbenchIcon } from "@/components/experiments/WorkbenchIcon";
 import { readWindowRanks } from "@/lib/experiments/nativeDatabaseCases";
+import { databasePlanExercises } from "@/lib/experiments/databaseDeepCases";
 import { DatabaseRankGraph, rankingRows, type RankRow } from "./DatabaseRankGraph";
 import { DatabaseRelationsCase, relationFixtures } from "./DatabaseRelationsCase";
 import { databaseName } from "../../../../../public/lab-runtime/database-operations.mjs";
@@ -122,6 +123,7 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
   const [runnerReady, setRunnerReady] = useState(false);
   const guideEvidence = useRef<{ seenOrders?: boolean; bucketIndex: boolean; queryRows?: number; plan?: GuidePlan }>({ bucketIndex: false });
   const storage = active === initialDatabase ? undefined : "av-dblab-" + (owner ?? "guest") + "-" + active;
+  const exercise = storage ? undefined : databasePlanExercises[lessonId ?? ""];
   const savepointLesson = lessonId === "sql-savepoint-recovery";
   const relation = storage ? undefined : relationFixtures[lessonId ?? ""];
   const dataset = storage ? "blank" : relation ?? (savepointLesson || lessonId === "transaction-concurrency" ? "accounts" : lessonId === "sql-window-rank-peers" ? "scores" : "orders");
@@ -381,11 +383,11 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
     setTable({schema: entry.schema, name: entry.name});
     setView("data");
   }
-  async function showSamplePlan() {
+  async function showSamplePlan(query?: string) {
     if (!requestSql.current) return;
     setGraphError("");
     try {
-      const sample = starterSql?.replace(/^\s*EXPLAIN\s+(?:ANALYZE\s+)?/i, "");
+      const sample = query ?? starterSql?.replace(/^\s*EXPLAIN\s+(?:ANALYZE\s+)?/i, "");
       await requestSql.current(sample ? "EXPLAIN (ANALYZE, FORMAT JSON) " + sample : beginnerPlanSql, "manual");
     } catch (reason) { setGraphError(reason instanceof Error ? reason.message : copy.applyError); }
   }
@@ -408,6 +410,10 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
         <div className="db-workbench-controls">
           <nav aria-label={copy.title} className="db-tabs">{tabs.map((tab) => <button type="button" data-guide-control={`tab-${tab}`} aria-pressed={view === tab} key={tab} onClick={() => setView(tab)}>{tab === "diagram" ? graph.diagram : copy[tab]}</button>)}</nav>
           <div className="db-actions">
+            {exercise?.queries.map((sql, index) => <button type="button" key={sql} data-plan-variant={index}
+              disabled={busy || !runnerReady} title={sql} onClick={() => void showSamplePlan(sql)}>
+              {exercise.labels[language][index]}
+            </button>)}
             <span className="db-engine-status" role="status" title={storage ? copy.local : copy.temporary}>{error ? copy.connectionFailed : session ? copy.ready : copy.loading}</span>
             <details className="db-more" onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
@@ -444,7 +450,7 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
               <button type="button" onClick={() => inspect({schema: edge.targetSchema, name: edge.targetName})}><code>{edge.targetSchema}.{edge.targetName}.{edge.targetColumn}</code></button>
             </div>)}
             {catalog.length > 0 && !relations.length && <p>{graph.noLinks}</p>}
-            {sampleJoin && <button className="db-sample-plan" data-guide-avoid type="button" disabled={busy || !runnerReady} onClick={showSamplePlan}>{graph.plan}</button>}
+            {sampleJoin && !exercise && <button className="db-sample-plan" data-guide-avoid type="button" disabled={busy || !runnerReady} onClick={() => void showSamplePlan()}>{graph.plan}</button>}
             {!storage && lessonId === "sql-anti-null" && <DatabaseRelationsCase fixture="exclusion" request={session.request} language={language}/>}
             {relation && session && <DatabaseRelationsCase fixture={relation} request={session.request} language={language}/>}
             {dataset === "accounts" && <section className="db-transaction" aria-label={txCopy.title}>
@@ -473,6 +479,7 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
             <DatabaseExplorer key={table.schema + "." + table.name} table={table} view={view === "schema" || view === "indexes" ? view : "data"} request={session.request} serial={serial} copy={copy} disabled={busy} onInspect={guideTools ? onInspect : undefined} />
           </div>}
           {session && !table && (view === "data" || view === "schema" || view === "indexes") && <p>{copy.pick}</p>}
+          {view === "plan" && graphError && <p role="alert">{graphError}</p>}
           {view === "plan" && (plan ? <><div className="db-actions db-plan-toolbar"><span>{copy.planSource}</span>{planFacts(plan, language).length > 0 && <button type="button" onClick={() => setBaseline(plan)}>{graph.comparing}</button>}{observation && (record?.observationId === observation.id ? <Link href={"/experiments/runs/" + record.runId}>{room.viewRecordAndDiagnosis}</Link> : <button type="button" disabled={saving} onClick={save}>{room.saveLatestQueryPlan}</button>)}</div>
             {baseline && <div className="db-plan-comparison" data-db-comparison>
               <span>{graph.baseline} <strong>{planFacts(baseline, language).join(" · ")}</strong></span>

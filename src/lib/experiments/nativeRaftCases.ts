@@ -1,4 +1,11 @@
 export const nativeRaftCases = [
+  { id:"raft-conflicting-suffix",space:"events",level:"高级",runtime:"RaftScope",
+    title:"旧任期未提交日志的收敛",english:"Replacing an uncommitted log suffix",
+    description:"先让旧领导写入未提交日志。换任并提交新日志后，再接回旧节点。",englishDescription:"Append on a minority leader. Elect a replacement, commit a new entry, and reconnect the old node.",
+    path:"events/index.html?activity=conflict-recovery",topicIds:["raft-current-term-commit","raft-election-term"],
+    steps:["暂停四名跟随者，再发一条请求。","隔离旧领导，等其余节点选出新领导。","发出请求并等待提交。接回旧领导，核对末条日志任期。"],
+    stepsEn:["Stop four followers and submit a request.","Elect a replacement without the old leader.","Submit and wait for commitment. Reconnect the old leader and check the final log term."],
+    reference:"/professional/events/raft.js"},
   { id: "raft-leader-failover", space: "events", title: "领导者故障与任期更替", english: "Leader failure and a new term",
     description: "暂停当前领导者，观察其他节点如何投票，并比较新旧任期。", englishDescription: "Stop the elected leader and follow votes, roles and terms as a new leader emerges.",
     runtime: "RaftScope", path: "events/index.html?activity=leader-failover", topicIds: ["raft-election-term", "majority-quorum-intersection"],

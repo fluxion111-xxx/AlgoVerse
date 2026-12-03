@@ -25,11 +25,14 @@ limitations under the License.
   <meta name="author" content="Daniel Smilkov and Shan Carter">
   <title>A Neural Network Playground</title>
   <link rel="stylesheet" href="bundle.css" type="text/css">
+  <link rel="stylesheet" href="classroom.css" type="text/css">
   
   <script src="lib.js"></script>
 <script>
 window.ga = function () {};
 if (!location.hash) location.hash = "problem=classification&dataset=xor&seed=0.31415";
+const evaluationMode = new URLSearchParams(location.search).get("evaluation");
+if (["threshold", "roc", "pr"].includes(evaluationMode)) document.documentElement.dataset.evaluation = evaluationMode;
 </script></head>
 <body>
 
@@ -56,6 +59,10 @@ if (!location.hash) location.hash = "problem=classification&dataset=xor&seed=0.3
       <div class="control">
         <span class="label">Epoch</span>
         <span class="value" id="iter-number"></span>
+      </div>
+      <div class="control" id="batch-updates" hidden>
+        <span class="label">Updates</span>
+        <output class="value" id="update-number">0</output>
       </div>
       <div class="control ui-learningRate">
         <label for="learningRate">Learning rate</label>
@@ -295,14 +302,9 @@ if (!location.hash) location.hash = "problem=classification&dataset=xor&seed=0.3
 
   </div>
 
-  <!-- More -->
-  <div class="more">
-    <!-- <button class="mdl-button mdl-js-button mdl-button--icon"><i class="material-icons">keyboard_arrow_down</i></button> -->
-    <button class="mdl-button mdl-js-button mdl-button--fab">
-      <i class="material-icons">keyboard_arrow_down</i>
-    </button>
-  </div>
+  <main id="evaluation" hidden></main>
   <script src="bundle.js"></script>
+  <script src="classroom.js"></script>
   <!-- Google analytics -->
   
 </body>

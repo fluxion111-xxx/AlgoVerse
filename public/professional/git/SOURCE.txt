@@ -1,3 +1,4 @@
 https://github.com/pcottle/learnGitBranching.git
 816ba628bab481b3f73c5c3b28aaf44575ed445a 2026-11-30
 Local integration: sandboxed offline copy. See notices alongside the application.
+Ten catalog entries now open upstream levels in the existing UI using native level IDs. The classroom telemetry exports the currently active playable tree, including its level name and solved state.

@@ -11,6 +11,6 @@ export const renderClassrooms = [
   profile("render-cull-triangle", "raster-edge-function-sign", ["三角形绕序与剔除", "Winding and face culling"], ["反转三个顶点的顺序。切换剔除，观察同一区域。", "Reverse the vertex order. Toggle culling and inspect the same region."]),
   profile("render-alpha-composition", "gpu-alpha-mask-blend-depth-policy", ["透明物体的绘制顺序", "Transparent drawing order"], ["改变前层透明度。交换绘制顺序，看重叠处变色。", "Change opacity and reverse draw order. Watch the overlap change color."]),
   profile("render-metal-surface", "pbr-physical-scene-coverage-limits", ["粗糙度与金属度", "Roughness and metalness"], ["在同一环境光下改变球面的材质，比较反射范围。", "Change the sphere material under identical lighting. Compare reflection spread."]),
-  profile("render-load-gltf", "gltf-full-scene-boundary", ["加载 glTF 模型与节点", "Load a glTF scene and its nodes"], ["加载本地小亭模型。切换节点，检查网格和材质。", "Load the local pavilion. Toggle a node and inspect its meshes and materials."]),
+  profile("render-load-gltf", "gltf-full-scene-boundary", ["加载 glTF 模型与节点", "Load a glTF scene and its nodes"], ["选择小亭的部件。看边界框和局部坐标。隐藏屋顶，再数网格。", "Select a pavilion part to inspect its bounds and local position. Hide the roof and recount the meshes."]),
   profile("render-bezier-controls", "lagrange-interpolation", ["贝塞尔控制点与曲线", "Bézier control points and curve"], ["移动中间控制点，观察曲线与控制多边形的距离。", "Move the interior control point and compare the curve with its control polygon."]),
 ];

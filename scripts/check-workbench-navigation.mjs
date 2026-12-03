@@ -3,12 +3,12 @@ import { chromium } from "playwright-core";
 
 const base = "http://localhost:3000";
 const spaces = ["programming", "circuits", "database", "learning", "graphics", "git", "events", "compiler", "structures", "systems", "networks"];
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let page;
 const active = () => page.locator("[data-workbench-active]");
 const button = (name) => active().getByRole("button", {name, exact:true});
 const link = (name) => active().getByRole("link", {name, exact:true});
-const surface = () => active().locator(".room-surface > iframe, .room-surface > .db-workbench, .room-surface > .program-workbench");
+const surface = () => active().locator(".room-surface > iframe, .room-surface > .db-workbench, .room-surface > .program-workbench, .room-surface > [data-render-advanced]");
 const picker = () => active().locator("[data-workspace-switch]");
 const settings = () => active().locator("[data-room-settings]");
 const errors = [];
@@ -16,6 +16,7 @@ const errors = [];
 async function closeAuxiliary() {
   await button("Close side panel").click();
   await active().locator(".workbench-panel").waitFor({state:"detached"});
+  await page.waitForFunction(() => !history.state?.avRoomOverlay);
 }
 async function assertMounted() {
   await surface().waitFor();
@@ -28,7 +29,7 @@ async function waitPath(href) {
 async function verifyNavigation(room) {
     const source = `${base}/experiments/room/${room}?mode=explore`;
     await page.goto(source, {waitUntil:"domcontentloaded", timeout:45000});
-    await surface().waitFor();
+    await surface().waitFor({timeout:45000});
     await surface().evaluate((node) => { window.checkedSurface = node; window.checkedEngine = node.contentWindow; });
     await active().locator(".room-tools").waitFor();
     assert.ok(await active().locator(".room-tools").evaluate((el) => el.scrollWidth <= el.clientWidth && el.offsetHeight <= 55));
@@ -66,6 +67,7 @@ async function verifyNavigation(room) {
     await question.fill(`Keep this experiment question for ${room}.`);
     await button("Close tutor").click();
     await question.waitFor({state:"hidden"});
+    await page.waitForFunction(() => !history.state?.avRoomOverlay);
     if (await active().getByRole("button", {name:"Skip guide", exact:true}).count()) await active().getByRole("button", {name:"Skip guide", exact:true}).click();
     if (room === "database") {
       await button("SQL query").click();
@@ -77,6 +79,7 @@ async function verifyNavigation(room) {
     assert.equal(await link("Free practice").getAttribute("aria-current"), "page");
     await link("Free practice").click();
     assert.equal(page.url(), source);
+    await active().locator('[data-workspace-switch][aria-expanded="false"]').waitFor();
     await assertMounted();
     await picker().click();
     const course = link("Back to course task");
@@ -97,6 +100,7 @@ async function verifyNavigation(room) {
     assert.equal(await question.inputValue(), `Keep this experiment question for ${room}.`);
     await button("Close tutor").click();
     await question.waitFor({state:"hidden"});
+    await page.waitForFunction(() => !history.state?.avRoomOverlay);
     if (room === "database") {
       assert.match(await active().locator(".cm-content").innerText(), /SELECT 127 AS room_check/);
       await active().locator(".PGliteRepl-table").getByText("127", {exact:true}).waitFor();

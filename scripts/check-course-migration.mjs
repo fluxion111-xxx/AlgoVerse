@@ -420,10 +420,10 @@ try {
         await active.getByRole("link", { name: "Free practice", exact: true }).press("Enter");
         await page.waitForURL((url) => url.pathname === `/experiments/room/${room}` && url.searchParams.get("mode") === "explore", {waitUntil:"domcontentloaded"});
       }
-      const f = room === "database" || room === "programming" || (defaults && room === "events") ? active : await inside();
+      const f = room === "database" || room === "programming" || (defaults && room === "events") || (!defaults && room === "graphics") ? active : await inside();
       const ready = {
         programming: "[data-program-visual]", circuits: "#simulationArea", database: "[data-db-graph]",
-        learning: "#next-step-button", graphics: "#cameraAngle input", git: "#commandTextField",
+        learning: "#next-step-button", graphics: defaults ? "#cameraAngle input" : '[data-render-advanced="free"] [data-render-reading]', git: "#commandTextField",
         events: defaults ? "[data-clock-workbench]" : "#servers", compiler: "#analysis-graph button", structures: "#algorithmSelector",
         systems: ".gantt-block", networks: '[data-testid="canvas"]',
       };

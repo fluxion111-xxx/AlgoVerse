@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState, type RefObject } from "react";
 import { pageReplacementEngine } from "@/lib/experiments/pageReplacement";
+import { pagingPreset } from "@/lib/experiments/systemReuseCases";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
 import "./page-workbench.css";
 
-const sample = pageReplacementEngine.preset(0);
 const copy = {
   zh: { title: "页面置换", intro: "同一串页号，用三种策略处理。", simulation: "教学仿真 · 固定页框", hit: "命中", fault: "缺页", evicted: "淘汰页",
     cursor: "访问进度", prev: "上一步", next: "下一步", play: "自动播放", pause: "暂停", reset: "重置", frames: "页框数", input: "访问序列",
@@ -16,17 +16,18 @@ const copy = {
 };
 const frameOptions = [1, 2, 3, 4, 5, 6, 7, 8];
 
-export function PageWorkbench({ language, observation }: {
-  language: RoomLanguage; observation: RefObject<Record<string, string>>;
+export function PageWorkbench({ language, observation, lesson }: {
+  language: RoomLanguage; observation: RefObject<Record<string, string>>; lesson?: string;
 }) {
   const labels = copy[language];
+  const sample = useMemo(() => pagingPreset(lesson) ?? pageReplacementEngine.preset(0), [lesson]);
   const [frameCount, setFrames] = useState(sample.frameCount);
   const [references, setReferences] = useState(sample.references);
   const [input, setInput] = useState(sample.references.join(" "));
   const [cursor, setCursor] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [invalid, setInvalid] = useState(false);
-  const { policies } = useMemo(() => pageReplacementEngine.run({ ...sample, frameCount, references }), [frameCount, references]);
+  const { policies } = useMemo(() => pageReplacementEngine.run({ ...sample, frameCount, references }), [sample, frameCount, references]);
   useEffect(() => {
     observation.current = { algorithm: "FIFO / LRU / OPT", processes: JSON.stringify({ references, frameCount }),
       playback: `${cursor}/${references.length}`, lastRun: JSON.stringify(policies.map(({ policy, steps }) => ({ policy, ...steps[cursor - 1] }))) };

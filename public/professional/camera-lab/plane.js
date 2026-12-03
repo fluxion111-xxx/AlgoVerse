@@ -26,7 +26,15 @@
     const matrix = new DOMMatrix().translate(xOffset,0).rotate(360*t).scale(1,scale/100);
     const corners = [[-42,-21],[42,-21],[42,21],[-42,21]].map(([x,y])=>matrix.transformPoint(new DOMPoint(x,y)));
     const vertices = corners.map(p=>[p.x,p.y]);
-    path([...vertices,vertices[0]],"#252625"); point(...vertices[0],3);
+    ctx.setLineDash([2,2]);
+    path([[-42,-21],[42,-21],[42,21],[-42,21],[-42,-21]],"#9b9589");
+    ctx.setLineDash([]);
+    path([...vertices,vertices[0]],"#315e56");
+    vertices.forEach(([x,y],i)=>{
+      ctx.fillStyle=i===0?"#a15535":"#315e56";
+      point(x,y,i===0?2.8:1.7);
+      caption("ABCD"[i],x+3,y+3);
+    });
     return {degrees:360*t, translation:xOffset, corner:vertices[0].map(Math.round)};
   }
   function curve(height,t) {
@@ -45,6 +53,10 @@
     for(let i=0;i<12;i++) point(...position(i,duration),i?1.7:3);
     return {seconds:+duration.toFixed(2),gravity,lead:position(0,duration).map(value=>+value.toFixed(2))};
   }
+  function caption(text,x,y) {
+    ctx.save(); ctx.translate(x,y); ctx.scale(1,-1);
+    ctx.font="4.7px system-ui"; ctx.fillText(text,0,0); ctx.restore();
+  }
   function draw() {
     const ratio=Math.min(devicePixelRatio||1,2);
     const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
@@ -52,7 +64,12 @@
     const unit=Math.min(w/200,h/190);
     ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,w,h);
     ctx.setTransform(unit,0,0,-unit,w/2,h/2); ctx.lineWidth=.6;
-    path([[-92,0],[92,0]],"#aaada7"); path([[0,-86],[0,86]],"#aaada7");
+    for(let i=-80;i<=80;i+=20) if(i!==0) {
+      path([[i,-80],[i,80]],"#d0cbc0"); path([[-90,i],[90,i]],"#d0cbc0");
+    }
+    path([[-92,0],[92,0],[88,2]],"#88654f"); path([[92,0],[88,-2]],"#88654f");
+    path([[0,-85],[0,86],[-2,82]],"#56796a"); path([[0,86],[2,82]],"#56796a");
+    ctx.fillStyle="#5c6359"; caption("x",94,1); caption("y",2,87); caption("0",2,-6);
     ctx.fillStyle="#333732"; ctx.lineWidth=1;
     state={lesson,...model.draw(Number(parameter.value),Number(time.value)/100)};
     const result=lesson==="affine"?state.corner:lesson==="curve"?[state.x,state.y]:state.lead;

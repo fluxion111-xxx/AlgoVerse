@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from "react";
 import { memoryAllocationEngine } from "@/lib/experiments/memoryAllocation";
 import { deadlockAvoidanceEngine } from "@/lib/experiments/deadlockAvoidance";
+import { heapPreset } from "@/lib/experiments/systemReuseCases";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
 import "./resource-workbench.css";
 
@@ -38,9 +39,9 @@ function Progress({ cursor, count, setCursor, words }: {cursor:number; count:num
   </div>;
 }
 
-const heapSample = memoryAllocationEngine.preset(0);
-function Heap({language, observation}:Props) {
+function Heap({language, observation, lesson}:Props & {lesson?: string}) {
   const words = copy[language];
+  const heapSample = useMemo(() => heapPreset(lesson) ?? memoryAllocationEngine.preset(0), [lesson]);
   const [config, setConfig] = useState(heapSample);
   const [cursor, setCursor] = useState(1);
   const [id, setId] = useState("G");
@@ -125,6 +126,6 @@ function Banker({language, observation}:Props) {
   </>} />;
 }
 
-export function ResourceWorkbench(props: Props & { heap:boolean }) {
-  return props.heap ? <Heap {...props}/> : <Banker {...props}/>;
+export function ResourceWorkbench(props: Props & { lesson?: string }) {
+  return props.lesson === "memory-allocation" || heapPreset(props.lesson) ? <Heap {...props}/> : <Banker {...props}/>;
 }

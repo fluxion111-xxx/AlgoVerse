@@ -13,7 +13,7 @@ const ui = {
     flow: "控制流", calls: "函数调用", scope: "观察范围", example: "载入分支示例", emptyCalls: "此范围内没有调用。",
     flowHint: "箭头显示语句的可能顺序。选中节点可定位源码。", callHint: "按所在函数查看调用位置。动态分派取决于实际运行。",
     entry: "进入", exit: "结束", yes: "真", no: "假", always: "无条件", next: "下一步", test: "判断", step: "执行", unknown: "分析止于此处",
-    conditional: "表达式内部的短路、隐式异常与异步调度未展开。", cutoff: "此视图最多分析 24,000 个字符。", overflow: "其余节点可在源码中查看。",
+    conditional: "展开 if 中的 && 和 ||。其他表达式、隐式异常及异步调度未展开。", cutoff: "此视图最多分析 24,000 个字符。", overflow: "其余节点可在源码中查看。",
   },
   en: {
     title: "Abstract syntax tree", tokenTitle: "Lexical tokens", ast: "Syntax tree", tokens: "Tokens", source: "Source code",
@@ -24,7 +24,7 @@ const ui = {
     flow: "Control flow", calls: "Function calls", scope: "Scope", example: "Load branch example", emptyCalls: "No calls in this scope.",
     flowHint: "Arrows show possible statement order. Select a node to find its source.", callHint: "Calls are grouped by their enclosing function. Dynamic dispatch depends on runtime.",
     entry: "Entry", exit: "Exit", yes: "True", no: "False", always: "Always", next: "Next", test: "Test", step: "Execute", unknown: "Analysis stops here",
-    conditional: "Expression short-circuiting, implicit exceptions and async scheduling are not expanded.", cutoff: "This view analyzes up to 24,000 characters.", overflow: "Open the source to inspect additional nodes.",
+    conditional: "The graph expands && and || in if tests. Other expressions, implicit exceptions and async scheduling are omitted.", cutoff: "This view analyzes up to 24,000 characters.", overflow: "Open the source to inspect additional nodes.",
   },
 };
 const names = {
@@ -34,7 +34,26 @@ const names = {
   ReturnStatement: "返回语句", IfStatement: "条件语句", LogicalExpression: "逻辑表达式",
   Keyword: "关键字", Punctuator: "标点或运算符", Numeric: "数字", String: "字符串",
 };
-let kind = lesson === "loop-flow" ? "flow" : ["tokens","flow","calls"].includes(lesson) ? lesson : "ast";
+const flowExamples = {
+  "short-circuit": "function firstEntry(items) {\n  if (items && items.length > 0) return items[0];\n  return null;\n}",
+  "early-exit": "function normalize(value) {\n  if (value < 0) {\n    return 0;\n    value = 100;\n  }\n  return value / 10;\n}",
+  "post-test": "function collect(n) {\n  let visits = 0;\n  do {\n    visits++;\n  } while (visits < n);\n  return visits;\n}",
+  "nested-loop": "function scan(rows) {\n  for (let i = 0; i < rows.length; i++) {\n    for (let j = 0; j < rows[i].length; j++) {\n      if (rows[i][j] === 0) break;\n    }\n    notify(i);\n  }\n}",
+  "condition-merge": "function score(value) {\n  let result;\n  if (value > 0) {\n    result = 2;\n  } else {\n    result = 4;\n  }\n  return result * 3;\n}",
+};
+const treeExamples = {
+  "assignment-chain": "let a, b;\na = b = 4;",
+  "destructure": "const {score: points = 0, team: {name}} = result;",
+  "template": "const label = `Total: ${items.length}, tax: ${tax}`;",
+  "try-finally": "function read() {\n  try { return open(); }\n  catch (error) { return fallback(error); }\n  finally { close(); }\n}",
+  "method-receiver": "const helper = {\n  run(value) { return value * 2; }\n};\nhelper.run(3);",
+  "syntax-asi": "function read() {\n  return\n  ({ total: 4 });\n}",
+};
+const callsExamples = {
+  "closure-calls": "function make(scale) {\n  const apply = value => round(value * scale);\n  return apply;\n}\nconst transform = make(4);\ntransform(3);",
+};
+let kind = lesson === "loop-flow" || Object.hasOwn(flowExamples, lesson) ? "flow"
+  : Object.hasOwn(callsExamples, lesson) ? "calls" : ["tokens","flow","calls"].includes(lesson) ? lesson : "ast";
 let language = "zh";
 let parsed;
 let entries = [];
@@ -45,6 +64,9 @@ let analysis = "";
 const branchExample = "function sum(n) {\n  if (n <= 0) return 0;\n  return n + sum(n - 1);\n}\nconst result = sum(3);";
 if (lesson === "flow" || lesson === "calls") get("init").textContent = branchExample;
 if (lesson === "loop-flow") get("init").textContent = "function scan(values) {\n  for (let i=0; i<values.length; i++) {\n    if (values[i] < 0) continue;\n    if (values[i] === 0) break;\n  }\n  return values.length;\n}";
+if (Object.hasOwn(flowExamples, lesson)) get("init").textContent = flowExamples[lesson];
+if (Object.hasOwn(treeExamples, lesson)) get("init").textContent = treeExamples[lesson];
+if (Object.hasOwn(callsExamples, lesson)) get("init").textContent = callsExamples[lesson];
 const plainExample = "var answer = 2 + 3 * 4;";
 const groupedExample = "var answer = (2 + 3) * 4;";
 const labels = () => ui[language];
