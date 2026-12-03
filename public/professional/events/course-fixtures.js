@@ -12,6 +12,7 @@
     "committed-survival": { target: 1, actions: ["stop"] },
     "replica-catchup": { target: 5, actions: ["resume"] },
   };
+  for (const key of window.avRaftPacketFixture(null,null,null,true)) cases["r2-"+key]={target:2,actions:["stop","resume","elect"]};
   if (!Object.hasOwn(cases, mode)) return;
   const activity = cases[mode];
   const strings = {
@@ -66,7 +67,8 @@
     withFixtureRandom(() => {
       for (const id of [1, 2, 3, 4, 5]) model.servers.push(raft.server(id, [1, 2, 3, 4, 5].filter(peer => peer !== id)));
       const [a,b,c,d,e] = model.servers;
-      if (mode === "split-ballot") {
+      if (mode.startsWith("r2-")) window.avRaftPacketFixture(mode,model,log);
+      else if (mode === "split-ballot") {
         raft.timeout(model, a);
         raft.timeout(model, b);
         c.term = d.term = 2;

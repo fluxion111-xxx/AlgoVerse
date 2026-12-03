@@ -49,6 +49,10 @@ type Investigation = {
   id: string; title: Pair; task: Pair; observation: Pair; variants: readonly [string, string]; labels: readonly [Pair, Pair];
 };
 
+import {secondSql} from "./secondRoundSql";
+for (const {id,sql,variants,labels,labelsEn} of secondSql) {
+  databasePlanExercises[id]={queries:[sql.replace("@",variants[0]),sql.replace("@",variants[1])],labels:{zh:labels,en:labelsEn}};
+}
 const range = "FROM public.orders WHERE id";
 const investigations: Investigation[] = [
   { id: "sql-sargable-range", title: ["算式如何挡住范围索引", "Expressions and index conditions"],

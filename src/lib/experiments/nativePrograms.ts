@@ -70,7 +70,8 @@ export const nativePrograms = [
     title: item.title[0], english: item.title[1], description: item.task[0], englishDescription: item.task[1],
     runtime: engineNames[item.language],
     topicIds: item.id === "memory-visualization" ? [item.topic, "c-pass-by-value", "recursion-stack", "runtime-factorial-return-stack-trace"] : [item.topic],
-    steps: [item.task[0], "切换输入。再运行一次。"], stepsEn: [item.task[1], "Change the input and run again."],
+    steps: [item.task[0], "切换输入。再运行一次。", ...(item.observation ? [item.observation[0]] : [])],
+    stepsEn: [item.task[1], "Change the input and run again.", ...(item.observation ? [item.observation[1]] : [])],
   })),
 ];
 

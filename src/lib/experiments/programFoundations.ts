@@ -8,6 +8,7 @@ export type Foundation = {
   id: string;
   title: Copy;
   task: Copy;
+  observation?: Copy;
   topic: string;
   view: TraceView;
   language: ProgramLanguage;
@@ -17,7 +18,10 @@ export type Foundation = {
   inquiryInputs?: readonly [string, string];
 };
 
+import { secondRoundPrograms } from "./secondRoundPrograms";
+
 export const programFoundations: Foundation[] = [
+  ...secondRoundPrograms,
   ...programDeepCases,
   { id: "cpp-swap-bindings", title: ["交换两个变量", "Swap two variables"], topic: "cpp-copy-move",
     task: ["先保存旧值。观察值参数与引用的区别。", "Save the original value. Compare local copies with references."],

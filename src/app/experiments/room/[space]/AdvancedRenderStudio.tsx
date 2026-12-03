@@ -17,6 +17,9 @@ const origins: Record<WorkbenchMode, [number, number, number]> = {
   path:[0,2.7,10], occlusion:[7,6,12], focus:[.2,2.8,10.7], ssr:[5.8,5.2,9.2], antialias:[.8,3.8,10.8],
   lod:[1.2,5.5,12], iso:[4.8,3.2,8.1], compute:[8,6,12], cloud:[7.2,5.1,13.2], fluid:[0,1.25,5],
   decal:[3.6,3.2,7.2],
+  tessellate:[3,3.4,7], simplify:[2.7,3.2,7.6], splitNormals:[3.7,3.2,6.8], teapot:[4,3,7.6], hull:[3.5,4,7],
+  loft:[2.6,3.4,7], mobius:[.6,2.8,7.4], klein:[3.3,3.3,7.5], lathe:[2.2,3.2,7], sweep:[2,3,7.6],
+  holes:[.3,2.2,6.8], knots:[2.7,3.6,7.6], weld:[.1,2.1,6.8], roundbox:[3.6,3.4,7.5], poly:[3.2,3.3,7.2],
   clipping:[.8,3.1,8.6], morph:[2.9,2.9,8.1], quaternion:[.6,3.4,10.2], volumeGlass:[.25,2.35,8.3], alphaMask:[.85,2.2,7.8],
   instancePick:[2.4,3,10.3], uvWrap:[.1,2.5,9.2], extrusion:[2.8,3.1,7.8], spatial:[2.5,3.4,8.7], viewFrustum:[0,2.2,9],
 };

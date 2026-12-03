@@ -2,7 +2,23 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
 const base = "http://localhost:3000";
+const bits = (n,width)=>Array.from({length:width},(_,i)=>(n>>(width-i-1))&1);
 const cases = {
+  "digital-r2-hamming": { inputs:["P1","P2","D","P4","X","Y","Z"], outputs:["S1","S2","S4"], expect:([a,b,c,d,e,f,g])=>[a^c^e^g,b^c^f^g,d^e^f^g] },
+  "digital-r2-bcd": { inputs:["C","B3","B2","B1"], outputs:["Adjust"], expect:([a,b,c,d])=>[+(a||8*b+4*c+2*d>=10)] },
+  "digital-r2-mul": { inputs:["A1","A0","B1","B0"], outputs:["P3","P2","P1","P0"], expect:([a,b,c,d])=>bits((2*a+b)*(2*c+d),4) },
+  "digital-r2-signed-less": { inputs:["A1","A0","B1","B0"], outputs:["SignedLess","UnsignedLess"], expect:([a,b,c,d])=>[+(-2*a+b< -2*c+d),+(2*a+b<2*c+d)] },
+  "digital-r2-arbiter": { inputs:["ReqA","ReqB","Turn"], outputs:["GrantA","GrantB"], expect:([a,b,c])=>[+(a&&(!b||!c)),+(b&&(!a||c))] },
+  "digital-r2-ready": { inputs:["Full","InValid","OutReady"], outputs:["InReady","Push","Pop","NextFull"], expect:([a,b,c])=>[+(!a||c),+(b&&(!a||c)),+(a&&c),+((a&&!c)||b)] },
+  "digital-r2-lfsr": { inputs:["Q2","Q1","Q0"], outputs:["N2","N1","N0"], expect:([a,b,c])=>[b,c,a^c] },
+  "digital-r2-booth": { inputs:["Q","Prev"], outputs:["Add","Sub","Hold"], expect:([a,b])=>[+(!a&&b),+(a&&!b),+(a===b)] },
+  "digital-r2-onehot": { inputs:["A","B","C"], outputs:["Empty","Multi","Valid"], expect:([a,b,c])=>[+(a+b+c===0),+(a+b+c>1),+(a+b+c===1)] },
+  "digital-r2-johnson": { inputs:["Q2","Q1","Q0"], outputs:["N2","N1","N0"], expect:([a,b,c])=>[b,c,1-a] },
+  "digital-r2-edge": { inputs:["Old","Now","Enable"], outputs:["Rise","Fall","Change"], expect:([a,b,c])=>[+(!a&&b&&c),+(a&&!b&&c),+((a!==b)&&c)] },
+  "digital-r2-bypass": { inputs:["W1","W0","R1","R0","En"], outputs:["Forward"], expect:([a,b,c,d,e])=>[+(e&&(a||b)&&a===c&&b===d)] },
+  "digital-r2-align": { inputs:["Word","Half","Addr"], outputs:["Low","High","Fault"], expect:([a,b,c])=>[+(a||(!c&&b)),+(a||(c&&b)),+(a&&c)] },
+  "digital-r2-seq101": { inputs:["Seen1","Seen10","Bit"], outputs:["Next1","Next10","Hit"], expect:([a,b,c])=>[c,+(a&&!c),+(b&&c)] },
+  "digital-r2-crc": { inputs:["R2","R1","R0","Bit"], outputs:["N2","N1","N0"], expect:([a,b,c,d])=>[b,c^(a^d),a^d] },
   "digital-address-decode": { inputs:["A₁","A₀"], outputs:["Y₀","Y₁","Y₂","Y₃"], expect: bits=>[0,1,2,3].map(index=>Number(index===bits[0]*2+bits[1])) },
   "digital-priority-encode": { inputs:["I₂","I₁","I₀"], outputs:["MSB","LSB","Valid"], expect: ([a,b,c])=>[a,Number(!a&&b),Number(a||b||c)] },
   "digital-gray-transition": { inputs:["B₃","B₂","B₁","B₀"], outputs:["G₃","G₂","G₁","G₀"], expect: ([a,b,c,d])=>[a,a^b,b^c,c^d] },

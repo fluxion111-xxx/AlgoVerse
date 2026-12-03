@@ -217,7 +217,7 @@ Algorithm.Tree.BST = class BST extends Algorithm.Tree {
         this.cmd("SetText", prenode.graphicID, "");
         this.cmd("Move", labelID, node.x, node.y);
         this.cmd("Move", this.highlightID, node.x, node.y);
-        this.cmd("SetText", this.messageID, `Copy largest value ${prenode.data} of left subtree into node to delete`);
+        this.cmd("SetText", this.messageID, `Copy largest value ${node.data} of left subtree into node to delete`);
         this.cmd("SetHighlight", node.graphicID, 0);
         this.cmd("Step");
 

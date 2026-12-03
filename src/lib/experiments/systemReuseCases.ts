@@ -10,6 +10,9 @@ const cpu = [
 ] as const;
 
 const pageCases = {
+  "page-r2-stack-inclusion":{title:["LRU 的栈包含关系","Stack inclusion in LRU"],frames:3,pages:[1,2,3,1,4,2,5,1,3,2,4,5],task:["同一前缀比较三框和四框。核对小缓存的驻留集是否始终被包含。","Compare resident sets after the same prefix at capacities three and four."],result:["LRU 小缓存是大缓存的子集。","At each prefix the LRU resident set for three frames is contained in that for four."]},
+  "page-r2-no-refresh":{title:["命中是否刷新淘汰顺序","Hits and replacement order"],frames:3,pages:[1,2,3,1,4,1,2],task:["命中页 1 后引入页 4。比较 FIFO 与 LRU 逐出的页。","Hit page one just before a miss; compare FIFO insertion order with LRU recency."],result:["FIFO 命中不刷新入队顺序。","FIFO evicts page one, while the recent hit protects it under LRU."]},
+  "page-r2-cold-floor":{title:["首次引用给出的缺页下界","Distinct references and the cold-miss floor"],frames:3,pages:[1,2,3,1,2,4,3,5,4,1,5],task:["数不同页号，再把页框升到五。区分必需缺页与容量缺页。","Count unique pages, raise capacity to five and separate compulsory from capacity faults."],result:["五种页各至少缺页一次。","With five frames only the first reference to each distinct page misses."]},
   "page-scan-pollution": {
     title: ["顺序扫描挤走热点","Sequential scan pollution"], frames: 3, pages: [1,2,1,2,1,2,10,11,12,13,14,1,2,1,2],
     task: ["先找热点，再看扫描后的前两次回访。","Locate the two hot pages, then inspect the first two accesses after the scan."],
@@ -36,6 +39,9 @@ type Heap = ReturnType<typeof memoryAllocationEngine.preset>;
 const alloc = (id: string, size: number): Heap["commands"][number] => ({ action: "alloc", id, size });
 const free = (id: string): Heap["commands"][number] => ({ action: "free", id });
 const heapCases = {
+  "heap-r2-fit-choice":{title:["最适配是否留下可用的大洞","Saving a future large extent"],commands:[alloc("A",7),alloc("B",2),alloc("C",5),alloc("D",2),free("A"),free("C"),alloc("E",5),alloc("F",7)],task:["比较 E 在两个策略中的地址。记录 F 的分配成败。","Inspect placement of E. Compare whether the later seven-unit request succeeds."],result:["先用小洞可留出七格大洞。","Placing E in the five-unit hole preserves seven contiguous units for F."]},
+  "heap-r2-exact-split":{title:["精确匹配与残留小块","Exact fit versus a residual splinter"],commands:[alloc("A",6),alloc("B",2),alloc("C",4),alloc("D",4),free("A"),free("C"),alloc("E",4),alloc("F",2)],task:["记录 E 后剩余空洞数。用两格请求检查小块能否再利用。","Count holes after E and use a two-unit request to test the leftover split."],result:["精确匹配保留另一整块。","An exact fit consumes the four-unit hole. First fit leaves two units of the six-unit hole."]},
+  "heap-r2-ownership":{title:["重名分配与释放后的标识复用","Allocation identity and lifetime"],commands:[alloc("A",4),alloc("B",3),alloc("A",2),free("A"),free("A"),alloc("A",5)],task:["观察重名申请与二次释放。核对失败操作前后空闲量。","Compare duplicate allocation, redundant free and reusing the name after its lifetime ends."],result:["失败操作不改变内存。","Duplicate allocation and redundant free leave the heap unchanged. A freed name can be reused."]},
   "heap-coalescing": {
     title: ["相邻空块怎样合并","Coalescing adjacent holes"],
     task: ["先释放 A 和 C。再释放夹在中间的 B。","Free A and C, then free B between them."],

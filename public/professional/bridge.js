@@ -90,7 +90,8 @@
       "link-fcs", "sw-aging", "arp-router", "vlan-intervlan", "frag-basic", "static-multihop", "rip-split-horizon", "rip-failure",
       "ospf-adjacency", "bgp-ebgp", "bgp-ibgp", "tcp-handshake", "tcp-teardown", "tcp-fastretx", "tcp-flowcontrol", "tcp-rto", "dns-caching",
       "link-coding", "link-framing", "link-domains", "gs-filters", "gs-stepping", "rip-metric", "ospf-cost", "bgp-path",
-      "udp-unreachable", "nat-portforward"].includes(networkLesson)) {
+      "udp-unreachable", "nat-portforward", "sw-multi", "gs-sniffer", "arp-cache", "vlan-access", "ip-two-subnets",
+      "ip-gateway", "static-2router", "static-default", "rip-basic", "udp-basics", "tcp-reliability"].includes(networkLesson)) {
     const deadline = Date.now() + 10000;
     const openLesson = setInterval(() => {
       if (Date.now() >= deadline) clearInterval(openLesson);
@@ -108,7 +109,7 @@
       }
     }, 50);
   }
-  if (room === "systems" && ["priority-starvation", "foreground-arrival", "convoy", "idle-gaps", "priority-blocking", "arrival-boundary"].includes(params.get("lesson"))) {
+  if (room === "systems" && (params.get("lesson")?.startsWith("r2-") || ["priority-starvation", "foreground-arrival", "convoy", "idle-gaps", "priority-blocking", "arrival-boundary"].includes(params.get("lesson")))) {
     document.addEventListener("DOMContentLoaded", () => {
       const setup = document.createElement("script");
       setup.src = "/professional/systems-course-setup.js";

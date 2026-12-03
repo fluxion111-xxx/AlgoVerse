@@ -22,3 +22,5 @@ The fluid lab adapts WebGL-Fluid-Simulation's advection and pressure projection 
 https://github.com/PavelDoGreat/WebGL-Fluid-Simulation
 
 Additional r187 classroom rigs exercise local clipping, morph targets, quaternion SLERP, physical transmission, alpha testing, InstancedMesh raycasts, UV addressing, ExtrudeGeometry and native frustum culling. The BVH traversal uses MeshBVH 0.9.17 from the pinned dependency above. The geometry and diagnostic guides are generated locally.
+
+Second-round geometry lessons reuse r187 native geometry, ParametricFunctions, ParametricGeometry, ConvexGeometry, LoftGeometry, RoundedBoxGeometry, TeapotGeometry, mergeVertices, TessellateModifier, EdgeSplitModifier and SimplifyModifier. The last uses meshoptimizer 1.1 from Three.js's existing examples/jsm/libs bundle (MIT, see MESHOPT-LICENSE.txt). https://github.com/zeux/meshoptimizer

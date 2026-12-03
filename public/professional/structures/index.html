@@ -144,6 +144,16 @@ function initAlgorithm(chosen) {
     }
     const lesson = new URLSearchParams(location.search).get("lesson");
     const starters = {
+        "struct-r2-bplus-chain": ["Tree.BPlusTree","insertAction",["9","2","18","5","12","22","7","16"]],
+        "struct-r2-bplus-fence": ["Tree.BPlusTree","insertAction",["10","20","30","40","50","60","70"]],
+        "struct-r2-avl-delete": ["Tree.AVL","insertAction",["8","4","12","2","6","10","1","3"]],
+        "struct-r2-rb-delete": ["Tree.RedBlack","insertAction",["11","2","14","1","7","15","5","8","4"]],
+        "struct-r2-radix-collapse": ["Tree.Radix","insertAction",["CART","CARE","DOG"]],
+        "struct-r2-ternary-prefix": ["Tree.Ternary","insertAction",["CAR","CART","CARGO","CAT"]],
+        "struct-r2-splay-join": ["Tree.Splay","insertAction",["8","4","12","2","6","10","14","7"]],
+        "struct-r2-bst-successor": ["Tree.BST","insertAction",["5","9","7","10","8"]],
+        "struct-r2-trie-prune": ["Tree.Trie","insertAction",["ANT","APE","APPLE"]],
+        "struct-r2-bst-order": ["Tree.BST","insertAction",["8","9","10","11","12","13"]],
         "linked-stack-head": ["Stack.LinkedList", "push", ["10", "20"]],
         "linked-queue-tail": ["Queue.LinkedList", "enqueue", ["10", "20"]],
         "binary-heap-repair": ["Heap.Binary", "insertElement", ["2", "5", "7", "9"]],
@@ -158,6 +168,18 @@ function initAlgorithm(chosen) {
         "struct-fibonacci-consolidation": ["Heap.Fibonacci", "insertElement", ["12","05","24","18","09"]],
         "struct-dsu-compress": ["DisjointSet", "doUnion", ["0;1","1;2","2;3","3;4"]],
     };
+    const sortingLessons = {
+      "struct-r2-merge-runs":["merge",[2,5,7,9,1,3,6,8]],
+      "struct-r2-shell-gaps":["shell",[9,2,7,4,5,6,3,8,1]],
+      "struct-r2-quick-pivot":["quick",[1,2,3,4,5,6,7,8,9]],
+      "struct-r2-insertion-cost":["insertion",[2,1,4,3,6,5,8,7]],
+      "struct-r2-selection-writes":["selection",[8,7,6,5,4,3,2,1]],
+    };
+    if (algoName === "Sort.Comparison" && Object.hasOwn(sortingLessons,lesson)) {
+      const [algorithm,values] = sortingLessons[lesson];
+      currentAlgorithm.resetAll(values);
+      currentAlgorithm.algorithmSelect.value=algorithm;
+    }
     const starter = Object.hasOwn(starters, lesson) && starters[lesson];
     if (starter && starter[0] === algoName) {
         const [, operation, values] = starter;

@@ -9,6 +9,7 @@ registerHooks({ resolve(id, context, next) {
 } });
 const { raftReuseCases } = await import("../src/lib/experiments/raftReuseCases.ts");
 const { gitReuseCases } = await import("../src/lib/experiments/gitGraphCases.ts");
+const { secondGit } = await import("../src/lib/experiments/secondRoundGit.ts");
 const { parserReuseCases } = await import("../src/lib/experiments/analysisDeepCases.ts");
 const { systemReuseCases } = await import("../src/lib/experiments/systemReuseCases.ts");
 const base = "http://localhost:3000";
@@ -219,7 +220,7 @@ async function systems(workspace, id) {
 }
 
 try {
-  for (const [items, verify] of [[raftReuseCases, raft], [gitReuseCases, git], [parserReuseCases, parser], [systemReuseCases, systems]]) {
+  for (const [items, verify] of [[raftReuseCases, raft], [[...gitReuseCases,...secondGit], git], [parserReuseCases, parser], [systemReuseCases, systems]]) {
     for (const item of items) {
       if (selected.length && !selected.includes(item.space) && !selected.includes(item.id)) continue;
       const page = await context.newPage();

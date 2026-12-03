@@ -1,13 +1,19 @@
 import { classroomCases } from "./classroomCases";
 import { visualAnalysisCases } from "./visualAnalysisCases";
 import { nativeDatabaseCases } from "./nativeDatabaseCases";
+import { secondSqlCourses } from "./secondRoundSql";
 import { nativePrograms } from "./nativePrograms";
 import { gitGraphCases, gitReuseCases } from "./gitGraphCases";
+import { secondGit } from "./secondRoundGit";
+import { secondParser } from "./secondRoundParser";
+import { secondStructures } from "./secondRoundStructures";
 import { nativeStructureCases } from "./nativeStructureCases";
 import { systemGraphCases } from "./systemGraphCases";
 import { systemReuseCases } from "./systemReuseCases";
+import { secondCpu } from "./secondRoundSystems";
 import { nativeRaftCases } from "./nativeRaftCases";
 import { raftReuseCases } from "./raftReuseCases";
+import { secondRaft } from "./secondRoundRaft";
 import { nativeModelCases } from "./nativeModelCases";
 import { nativeCircuitCases } from "./nativeCircuitCases";
 import { renderClassrooms } from "./renderClassrooms";
@@ -16,10 +22,13 @@ import { advancedGraphicsCases } from "./advancedGraphics";
 import type { CaseLevel } from "./caseLevels";
 import { structureDeepCases } from "./structureDeepCases";
 import { networkDeepCases } from "./networkDeepCases";
+import { secondNetworks } from "./secondRoundNetworks";
 import { databaseDeepCases, databaseReuseCases } from "./databaseDeepCases";
 import { circuitDeepCases } from "./circuitDeepCases";
+import { secondRoundCircuits } from "./secondRoundCircuits";
 import { analysisDeepCases, parserReuseCases } from "./analysisDeepCases";
 import { trainingDeepCases } from "./trainingDeepCases";
+import { secondTraining } from "./secondRoundTraining";
 
 export type NativeCase = {
   id: string; space: "structures" | "networks" | "programming" | "compiler" | "graphics" | "database" | "git" | "events" | "circuits" | "systems" | "learning";
@@ -49,24 +58,33 @@ export const nativeCaseLibrary: readonly NativeCase[] = [
   ...focusedRoomCases,
   ...visualAnalysisCases,
   ...nativeDatabaseCases,
+  ...secondSqlCourses,
   ...databaseDeepCases,
   ...databaseReuseCases,
   ...nativePrograms,
   ...gitGraphCases,
   ...gitReuseCases,
+  ...secondGit,
   ...nativeStructureCases,
   ...structureDeepCases,
+  ...secondStructures,
   ...networkDeepCases,
+  ...secondNetworks,
   ...systemGraphCases,
   ...systemReuseCases,
+  ...secondCpu,
   ...nativeRaftCases,
   ...raftReuseCases,
+  ...secondRaft,
   ...nativeModelCases,
   ...nativeCircuitCases,
   ...circuitDeepCases,
+  ...secondRoundCircuits,
   ...analysisDeepCases,
   ...parserReuseCases,
+  ...secondParser,
   ...trainingDeepCases,
+  ...secondTraining,
   { id: "stack-push-pop", space: "structures", title: "数组栈与栈顶移动", english: "Array stack: push and pop",
     englishDescription: "Push two values, pop one and follow the top index.", stepsEn: ["Push 4, then 9.", "Pop once and check the returned value and the new top.", "Keep popping until the stack is empty."],
     description: "先压入两个值，再弹出。观察栈顶如何移动。", runtime: structures, path: "structures/index.html?algorithm=Stack.Array",

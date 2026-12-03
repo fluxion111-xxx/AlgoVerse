@@ -57,7 +57,7 @@ Algorithm.Tree.BPlusTree = class BPlusTree extends Algorithm.Tree.BTree {
             for (let i = 0; i < node.numLabels(); i++) {
                 this.cmd("Move", this.highlightID, this.getLabelX(node, i), node.y);
                 this.cmd("Step");
-                this.printOneLabel(node.labels[i], this.getLabelX(node, i), node.y);
+                this.printOneLabel(node.labels[i], this.highlightID);
                 this.cmd("Step");
             }
             node = node.next;

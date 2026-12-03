@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import {checkRooms} from "./second-room-browser.mjs";
+import {secondTraining} from "../src/lib/experiments/secondRoundTraining.ts";
+await checkRooms(secondTraining,async(frame,item)=>{
+ await frame.waitForFunction(()=>typeof avPlaygroundEvidence==="function");
+ assert.equal(await frame.locator('canvas.selected[data-dataset="course"]').count(),1);
+ const read=()=>frame.evaluate(()=>avPlaygroundEvidence(true));
+ const a=await read();
+ assert.equal(a.trainSize+a.testSize,500);
+ assert.ok(a.samples.some(p=>p.label)&&a.samples.some(p=>!p.label));
+ await frame.locator("#next-step-button").click();
+ await frame.waitForFunction(()=>avPlaygroundEvidence().epoch===1);
+ const b=await read();
+ assert.notEqual(a.lossTrain,b.lossTrain);
+ await frame.locator("#canvas-"+({"train-r2-stripe":"sinX","train-r2-wave":"sinX","train-r2-alias":"y","train-r2-saddle":"xTimesY","train-r2-ellipse":"xSquared","train-r2-annulus":"ySquared"}[item.id]||"x")).click();
+ await frame.locator("#next-step-button").click();
+ const c=await read();
+ assert.notEqual(b.lossTest,c.lossTest);
+ return [a.lossTrain,b.lossTrain,c.lossTest];
+});

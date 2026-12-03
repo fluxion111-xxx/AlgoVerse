@@ -1,6 +1,7 @@
 TensorFlow Playground
 https://github.com/tensorflow/playground/tree/37634de552d8771a9df7c12645a6f6b012a2b103
 Apache-2.0. Upstream author credits and dependency licenses are retained.
+Second-round lessons add one offline generator per course to the native classification dataset picker. Dataset selection, train/test splitting, feature transforms, weight updates and heatmaps still use Playground.
 Local changes: removed the site footer and outbound links, retained the interactive training environment, initialize the XOR exercise, and expose bounded classroom settings and observations.
 Training compares seeded initialization without changing the upstream forward/backpropagation or loss calculation. Only explicit regeneration replaces the seed when the split or noise changes.
 The evaluation adapter reads predictions for the upstream holdout and plots them with the bundled D3 3.5.17 (BSD-3-Clause). The rankings are uncalibrated network outputs.

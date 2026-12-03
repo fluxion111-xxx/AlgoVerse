@@ -199,6 +199,8 @@ addProject("digital-complement-check", ["A","B","C","D"], ["Equal","Complement"]
   out(1,g(1,"And","Every bit differs",high,low));
 });
 
+const { buildSecondCircuits } = await import("./second-circuit-projects.mjs");
+buildSecondCircuits(addProject);
 const browser = await chromium.launch({channel:"chrome"});
 const page = await browser.newPage();
 try {
