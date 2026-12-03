@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useState, type RefObject } from "react";
 import { clockRelation, simulateEvents, type EventAction } from "@/lib/studios/events";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
 import {timelines} from "@/lib/experiments/finalEvents";
+import {capstoneClocks} from "@/lib/experiments/capstoneEvents";
 import "./clock-workbench.css";
 
 const nodeNames = ["A", "B", "C", "D", "E", "F"];
@@ -24,7 +25,7 @@ const relationNames = { 并发: "Concurrent", 先发生: "Happens before", 后�
 export function ClockWorkbench({ language, concurrent, reordered, relay, observation, lesson }: {
   lesson?:string; language: RoomLanguage; concurrent: boolean; reordered: boolean; relay?: boolean; observation: RefObject<Record<string, string>>;
 }) {
-  const course=timelines.find(c=>c.id===lesson);
+  const course=[...timelines,...capstoneClocks].find(c=>c.id===lesson);
   const initialCursor=course?course.actions.length:concurrent||reordered?2:1;
   const initial: EventAction[] = course?course.actions:relay ? [["send",0,1],["deliver",1],["send",1,2],["deliver",2]]
     : reordered ? [["send",0,2],["send",1,2]] : concurrent ? compare : example;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {checkRooms} from "./second-room-browser.mjs";
 import {finalTraining} from "../src/lib/experiments/finalTraining.ts";
+import {capstoneTraining} from "../src/lib/experiments/capstoneTraining.ts";
 const features={
   "train-final-product": "xTimesY",
   "train-final-bowl": "xSquared",
@@ -53,11 +54,16 @@ function verifySurface(key,points){
   default: throw Error("Unverified regression target: "+key);
  }
 }
-await checkRooms(finalTraining,async(f,c)=>{
+const isCapstone=process.argv.includes("--capstone");
+if(isCapstone)process.argv.splice(process.argv.indexOf("--capstone"),1);
+await checkRooms(isCapstone?capstoneTraining:finalTraining,async(f,c)=>{
  await f.locator('canvas.selected[data-regdataset="course-surface"]').waitFor();
  const read=()=>f.evaluate(()=>avPlaygroundEvidence());const a=await read();
  const sample=await f.evaluate(()=>avCourseSurface(90,0));assert.ok(new Set(sample.map(p=>p.label)).size>3);assert.ok(sample.every(p=>Number.isFinite(p.label)));
- verifySurface(c.id.slice("train-final-".length),sample);
+ if(isCapstone){
+  const supported=await f.evaluate(key=>avCourseSurface(400,0).every(p=>Math.abs(p.label-capstoneSurfaceTargets[key](p.x,p.y))<1e-9),"cap-"+c.id.slice("train-cap-".length));
+  assert.ok(supported);
+ }else verifySurface(c.id.slice("train-final-".length),sample);
  await f.locator("#next-step-button").click();await f.waitForFunction(()=>avPlaygroundEvidence().epoch===1);const b=await read();assert.notEqual(a.lossTrain,b.lossTrain);
- await f.locator("#canvas-"+features[c.id]).click();await f.locator("#next-step-button").click();await f.waitForFunction(()=>avPlaygroundEvidence().epoch===1);const d=await read();assert.notEqual(b.lossTest,d.lossTest);return {n:a.trainSize+a.testSize,initial:a.lossTrain,updated:b.lossTrain,reconfigured:d.lossTest};
+ await f.locator("#canvas-"+(c.feature??features[c.id])).click();await f.locator("#next-step-button").click();await f.waitForFunction(()=>avPlaygroundEvidence().epoch===1);const d=await read();assert.notEqual(b.lossTest,d.lossTest);return {n:a.trainSize+a.testSize,initial:a.lossTrain,updated:b.lossTrain,reconfigured:d.lossTest};
 });

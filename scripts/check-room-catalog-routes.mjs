@@ -92,17 +92,19 @@ try {
       await inspect(item);
     }
   }
+  const capstone=args.includes("--capstone"), rooms=args.filter(arg=>arg!=="--capstone");
   for (const room of labSpaces) {
-    if (args.length && !args.includes(room.id)) continue;
+    if (rooms.length && !rooms.includes(room.id)) continue;
     const cases = labDirectory.filter(item=>item.space===room.id);
     await inspectLibrary(room,cases);
     if (process.env.AV_AUDIT_LIBRARY_ONLY === "1") continue;
+    const targets=capstone?cases.filter(c=>/(^cap-|-cap-)/.test(c.id)):cases;
     let passed = 0;
-    for (let index=0;index<cases.length;index+=2) {
-      const results = await Promise.all(cases.slice(index,index+2).map(inspect));
+    for (let index=0;index<targets.length;index+=2) {
+      const results = await Promise.all(targets.slice(index,index+2).map(inspect));
       passed += results.filter(Boolean).length;
     }
-    console.log(room.id,passed+"/"+cases.length,"browser routes and workspace mounts");
+    console.log(room.id,passed+"/"+targets.length,"browser routes and workspace mounts");
   }
   assert.deepEqual(failures,[]);
 } finally { await browser.close(); }

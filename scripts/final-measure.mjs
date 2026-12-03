@@ -3,7 +3,7 @@ import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {createInterface} from "node:readline";
 import {resolve} from "node:path";
 const [suite,...ids]=process.argv.slice(2);
-if(!/^(check-[a-z-]+|verify-final-[a-z-]+)$/.test(suite))throw Error("Unknown test suite");
+if(!/^(check-[a-z-]+|verify-(final|capstone)-[a-z-]+)$/.test(suite))throw Error("Unknown test suite");
 const directory=resolve(".algoverse-dev","final-course-audit");
 await mkdir(directory,{recursive:true});
 const scope=process.env.AV_AUDIT_SHARD || "";

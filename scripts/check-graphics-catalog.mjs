@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { chromium } from "playwright-core";
 import {secondGraphics} from "../src/lib/experiments/secondRoundGraphics.ts";
 import {finalGraphics} from "../src/lib/experiments/finalGraphics.ts";
+import {capstoneGraphics} from "../src/lib/experiments/capstoneGraphics.ts";
 
 const base = "http://localhost:3000";
 const room = `${base}/experiments/room/graphics`;
@@ -72,7 +73,7 @@ try {
     await page.locator("[data-workspace-switch]").click();
     await page.locator("[data-room-library]").click();
     const list = page.locator(".room-library");
-    const otherResearch = [...Object.values(secondGraphics), ...Object.values(finalGraphics)].map(lesson => lesson.id);
+    const otherResearch = [...Object.values(secondGraphics), ...Object.values(finalGraphics), ...Object.values(capstoneGraphics)].map(lesson => lesson.id);
     const researchHeading = "Advanced rendering " + (advanced.size + otherResearch.length);
     await list.getByRole("heading",{name:researchHeading,exact:true}).waitFor();
     assert.deepEqual(await list.locator("h3").allTextContents(),["Rendering principles 14","Intermediate rendering 13",researchHeading]);

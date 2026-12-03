@@ -18,11 +18,17 @@
     "arrival-boundary": { algorithm:"rr", workload:[[0,6,2,0],[0,4,1,0],[2,2,2,0]] },
   };
   const isFinal = lesson?.startsWith("final-") && typeof finalSchedules !== "undefined";
-  const example = isFinal ? finalSchedules[lesson] : examples[lesson];
+  const isCapstone = lesson?.startsWith("cap-") && typeof capstoneSchedules !== "undefined";
+  const example = isFinal ? finalSchedules[lesson] : isCapstone ? capstoneSchedules[lesson] : examples[lesson];
   if (isFinal && example) {
     const key = example.algorithm;
     const [label,name,zh,en] = finalPolicyInfo[key];
     ALGORITHMS.push({key,label,name,desc:window.avLanguage==="zh"?zh:en,needsQuantum:["mlfq","boost"].includes(key),fn:(jobs,q)=>scheduleCourseJobs(jobs,q,key)});
+  }
+  if (isCapstone && example) {
+    const key=example.algorithm;
+    const [label,name,zh,en]=capstonePolicyInfo[key];
+    ALGORITHMS.push({key,label,name,desc:window.avLanguage==="zh"?zh:en,needsQuantum:["switch","weighted","duty"].includes(key),fn:(jobs,q)=>scheduleCapstoneJobs(jobs,q,key)});
   }
   if (!example || typeof runSimulation !== "function") return;
   processes = example.workload.map(([arrival,burst,priority,queue],index)=>({

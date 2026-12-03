@@ -2,6 +2,7 @@
 (()=>{
  const key=new URLSearchParams(location.search).get("surface");
  const targets={
+  ...globalThis.capstoneSurfaceTargets,
   "product":(x,y)=>x*y/30,
   "bowl":(x,y)=>(x*x+0.4*y*y)/40-.45,
   "hinge":(x,y)=>Math.max(0,x-y*.3)/7-.35,
@@ -27,7 +28,9 @@
  window.avCourseSurface=(count,noise)=>{
   const points=[];
   while(points.length<count){
-   const x=Math.random()*11-5.5;let y=Math.random()*11-5.5;
+   let x=Math.random()*11-5.5, y=Math.random()*11-5.5;
+   const transform=globalThis.capstoneSurfaceCoordinates?.[key];
+   if(transform)[x,y]=transform(x,y);
    if(key==="hole"&&x*x+y*y<5)continue;
    if(key==="collinear")y=x;
    if(key==="scale")y*=.08;

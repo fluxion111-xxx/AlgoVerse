@@ -11,7 +11,8 @@ registerHooks({resolve(id,context,next){
  return next(id,context);
 }});
 const {labSpaces}=await import("../src/lib/labSpaces.ts");
-const {labDirectory}=await import("../src/lib/experimentCatalog.ts");
+const {labDirectory:published}=await import("../src/lib/experimentCatalog.ts");
+const labDirectory=published.filter(c=>!/(^cap-|-cap-)/.test(c.id));
 const {labCaseLevel}=await import("../src/lib/experiments/labCaseLevel.ts");
 const {nativeLessons}=await import("../src/app/experiments/professional.ts");
 const {nativeCaseLibrary}=await import("../src/lib/experiments/nativeCaseLibrary.ts");

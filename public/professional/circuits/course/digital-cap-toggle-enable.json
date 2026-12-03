@@ -1,0 +1,266 @@
+{
+  "formatVersion": "v1",
+  "canonicalHash": "d67407f2b8588cc841c20a6d7de4884793f64c0d924ca56b497dd43166634ec7",
+  "projectMetadata": {
+    "name": "digital-cap-toggle-enable",
+    "timePeriod": 500,
+    "clockEnabled": true,
+    "focussedCircuit": "1",
+    "orderedTabs": [
+      "1"
+    ]
+  },
+  "circuits": {
+    "1": {
+      "canonicalHash": "cf011f2792ffca7490c9a97a60d7d1da1cefbf4562e09304ba15bd78104d5d16",
+      "projectMetadata": {
+        "name": "digital-cap-toggle-enable",
+        "restrictedElementsUsed": []
+      },
+      "netlist": {
+        "components": [
+          {
+            "id": "Input_0",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 20,
+                  "id": "Input_0"
+                }
+              ]
+            },
+            "label": "CLK",
+            "defaultState": 0
+          },
+          {
+            "id": "Input_1",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 40,
+                  "id": "Input_1"
+                }
+              ]
+            },
+            "label": "Run",
+            "defaultState": 0
+          },
+          {
+            "id": "Output_0",
+            "type": "Output",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "LEFT",
+                1,
+                {
+                  "x": 100,
+                  "y": 20,
+                  "id": "Output_0"
+                }
+              ]
+            },
+            "label": "Phase"
+          },
+          {
+            "id": "DflipFlop_0",
+            "type": "DflipFlop",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 10,
+              "constructorParamaters": [
+                "RIGHT",
+                1
+              ]
+            },
+            "label": "Q",
+            "defaultState": 0
+          },
+          {
+            "id": "XorGate_0",
+            "type": "XorGate",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                2,
+                1
+              ]
+            },
+            "label": ""
+          }
+        ],
+        "nets": [
+          {
+            "id": "net_0",
+            "bitWidth": 1,
+            "connections": [
+              "Input_0.output1",
+              "DflipFlop_0.clockInp"
+            ]
+          },
+          {
+            "id": "net_1",
+            "bitWidth": 1,
+            "connections": [
+              "DflipFlop_0.qOutput",
+              "XorGate_0.inp_0",
+              "Output_0.inp1"
+            ]
+          },
+          {
+            "id": "net_2",
+            "bitWidth": 1,
+            "connections": [
+              "Input_1.output1",
+              "XorGate_0.inp_1"
+            ]
+          },
+          {
+            "id": "net_3",
+            "bitWidth": 1,
+            "connections": [
+              "XorGate_0.output1",
+              "DflipFlop_0.dInp"
+            ]
+          }
+        ]
+      },
+      "layout": {
+        "subcircuitSymbol": {
+          "width": 100,
+          "height": 60,
+          "titleX": 50,
+          "titleY": 13,
+          "titleEnabled": true
+        },
+        "Input_0": {
+          "x": 50,
+          "y": 90,
+          "labelDirection": "RIGHT"
+        },
+        "Input_1": {
+          "x": 50,
+          "y": 150,
+          "labelDirection": "RIGHT"
+        },
+        "Output_0": {
+          "x": 290,
+          "y": 70,
+          "labelDirection": "RIGHT"
+        },
+        "DflipFlop_0": {
+          "x": 140,
+          "y": 80,
+          "labelDirection": "LEFT"
+        },
+        "XorGate_0": {
+          "x": 300,
+          "y": 140,
+          "labelDirection": "RIGHT"
+        },
+        "intermediateNodes": {
+          "net_1": {
+            "nodes": [
+              {
+                "x": 240,
+                "y": 70
+              },
+              {
+                "x": 240,
+                "y": 130
+              }
+            ],
+            "connections": [
+              [
+                "DflipFlop_0.qOutput",
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                "XorGate_0.inp_0"
+              ],
+              [
+                0,
+                "Output_0.inp1"
+              ]
+            ]
+          },
+          "net_3": {
+            "nodes": [
+              {
+                "x": 340,
+                "y": 140
+              },
+              {
+                "x": 340,
+                "y": 40
+              },
+              {
+                "x": 80,
+                "y": 40
+              },
+              {
+                "x": 80,
+                "y": 70
+              }
+            ],
+            "connections": [
+              [
+                "XorGate_0.output1",
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                "DflipFlop_0.dInp"
+              ]
+            ]
+          }
+        }
+      },
+      "visual": {
+        "canvas": {
+          "ox": 270,
+          "oy": 110,
+          "scale": 1
+        }
+      },
+      "verilogMetadata": {
+        "isVerilogCircuit": false,
+        "isMainCircuit": false,
+        "code": "",
+        "subCircuitScopeIds": []
+      }
+    }
+  }
+}

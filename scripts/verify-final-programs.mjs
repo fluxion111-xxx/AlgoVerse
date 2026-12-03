@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { finalPrograms } from "../src/lib/experiments/finalPrograms.ts";
+import { capstonePrograms } from "../src/lib/experiments/capstonePrograms.ts";
 
 const outputs = [
   [
@@ -70,8 +71,10 @@ const context = await browser.newContext();
 await context.addCookies([{name:"av-room-language",value:"en",url}]);
 const failures = [];
 try {
- for (const [i, lesson] of finalPrograms.entries()) {
-  if(process.argv.length>2 && !process.argv.includes(lesson.id)) continue;
+ const capstone=process.argv.includes('--capstone');
+ const selected=process.argv.slice(2).filter(arg=>arg!=='--capstone');
+ for (const [i, lesson] of (capstone?capstonePrograms:finalPrograms).entries()) {
+  if(selected.length && !selected.includes(lesson.id)) continue;
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
   const response = expected => page.waitForResponse(r=>r.url().endsWith("/api/experiments/program") && r.request().method()==="POST" && r.request().postDataJSON()?.source===expected,{timeout:80000}).then(r=>r.json());
@@ -90,7 +93,7 @@ try {
    assert.equal(b.state,"ok",b.stderr || JSON.stringify(b).slice(0,450));
    for (const [k,run] of [a,b].entries()) {
     assert.ok(run.steps.length>1);
-    const match=outputs[i][k];
+    const match=(capstone?lesson.expected:outputs[i])[k];
     if(typeof match==="string") assert.equal(run.stdout.trim(),match);
     else assert.match(run.stdout.trim(),match);
    }

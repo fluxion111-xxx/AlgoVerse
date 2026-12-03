@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright-core";
 import {finalGraphics} from "../src/lib/experiments/finalGraphics.ts";
+import {capstoneGraphics} from "../src/lib/experiments/capstoneGraphics.ts";
 const browser=await chromium.launch({channel:"chrome",args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 const url="http://localhost:3000",context=await browser.newContext({viewport:{width:1400,height:920}});
 await context.addCookies([{name:"av-room-language",value:"en",url}]);
 const failures=[];
-try{for(const g of Object.values(finalGraphics)){
- if(process.argv.length>2&&!process.argv.includes(g.id))continue;
+const selected=process.argv.slice(2).filter(arg=>arg!=="--capstone");
+try{for(const g of Object.values(process.argv.includes("--capstone")?capstoneGraphics:finalGraphics)){
+ if(selected.length&&!selected.includes(g.id))continue;
  const p=await context.newPage(),errors=[];
  p.on("pageerror",e=>errors.push(e.message));
  try{

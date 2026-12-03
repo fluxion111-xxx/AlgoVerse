@@ -2,6 +2,7 @@ import type { GraphicsText } from "./advancedGraphics";
 import { graphicsReuseCatalog } from "./graphicsReuseCases";
 import { secondGraphics } from "./secondRoundGraphics";
 import {finalGraphics} from "./finalGraphics";
+import {capstoneGraphics} from "./capstoneGraphics";
 
 type Slider = readonly [GraphicsText, number, number, number, number];
 export type ResearchLesson = {
@@ -13,6 +14,7 @@ export const researchGraphics = {
   ...graphicsReuseCatalog,
   ...secondGraphics,
   ...finalGraphics,
+  ...capstoneGraphics,
   decal: {
     id:"render-projected-decal", topicIds:["orthographic-versus-perspective","gpu-draw-call-index-contract"],
     title:["曲面贴花与投影裁剪","Surface decals and projector clipping"],

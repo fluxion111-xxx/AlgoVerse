@@ -71,7 +71,7 @@ function build(id, inputs, outputs, design, routed) {
     const start = port(source);
     const end = Math.min(...targets.map(target=>port(target).x));
     let lane = Math.floor((start.x+end)/20)*10;
-    if (id.includes("-final-") && inputs[0]==="CLK") {
+    if (/^digital-(final|cap)-/.test(id) && inputs[0]==="CLK") {
       const forbidden=new Set(Object.values(layout).flatMap(c=>Object.values(c.portPositions).map(p=>c.x+p.x)));
       while(forbidden.has(lane)||used.has(lane))lane+=10;
     }
@@ -235,7 +235,7 @@ try {
   await page.waitForFunction(()=>window.importCanonical && window.globalScope);
   for (const [id,project] of Object.entries(cases)) {
     if (process.argv.length > 2 && !process.argv.slice(2).includes(id)) continue;
-    const sequential = id.startsWith("digital-final-") && project.circuits["1"].netlist.components.some(c=>c.type==="DflipFlop");
+    const sequential = /^digital-(final|cap)-/.test(id) && project.circuits["1"].netlist.components.some(c=>c.type==="DflipFlop");
     const check = page.waitForEvent("console",{ predicate: message=>message.text().includes("actual hash:") });
     const result = await page.evaluate(init=>window.importCanonical(init),project);
     const scope = (await check).text().match(/actual hash:\s*([a-f0-9]{64})/i)?.[1];

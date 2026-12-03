@@ -3,9 +3,10 @@ import git from "isomorphic-git";
 import { Volume, createFsFromVolume } from "memfs";
 import type { RuntimeTrial } from "../runtimeTrial";
 import {gitInvestigations} from "../experiments/finalGit";
+import {capstoneGitInvestigations} from "../experiments/capstoneGit";
 export async function runGit(source: string,lesson?:string,variant=0) {
   const edits=parseGitActions(source);
-  const course=gitInvestigations.find(c=>c.id===lesson);
+  const course=[...gitInvestigations,...capstoneGitInvestigations].find(c=>c.id===lesson);
   if(lesson&&(!course||![0,1].includes(variant)))throw Error("Invalid course selection");
   const ops=course?[...course.prefix,...course.variants[variant],...edits]:edits;
   const fs = createFsFromVolume(new Volume());
@@ -53,6 +54,87 @@ export async function runGit(source: string,lesson?:string,variant=0) {
     const [op, arg] = item;
     note="";
     switch (op) {
+      case "refs-state": {
+        const refs=arg.split(" ");
+        const result=await Promise.all(refs.map(async ref=>(await git.log({...ctx,ref})).length>1?"advanced":"base"));
+        note=result.join("/");
+        break;
+      }
+      case "read-two": {
+        const oid=await git.resolveRef({...ctx,ref:"HEAD"});
+        const blobs=await Promise.all([filepath,"copy.txt"].map(filepath=>git.readBlob({...ctx,oid,filepath})));
+        note=blobs.map(value=>new TextDecoder().decode(value.blob)).join(" | ");
+        break;
+      }
+      case "compare-ref-object": {
+        const tips=await Promise.all(["main","side"].map(ref=>git.resolveRef({...ctx,ref})));
+        const values=arg==="tree"?await Promise.all(tips.map(async oid=>(await git.readCommit({...ctx,oid})).commit.tree)):tips;
+        note=String(values[0]===values[1]);
+        break;
+      }
+      case "stage-copy": {
+        try { await git.add({...ctx,filepath:"copy.txt",force:arg==="force"}); }
+        catch(error) { if(!(error instanceof Error)||error.name!=="IgnoredError")throw error; }
+        note=(await git.listFiles(ctx)).includes("copy.txt")?"staged":"untracked";
+        break;
+      }
+      case "parents-note":{
+        const oid=await git.resolveRef({...ctx,ref:"HEAD"});
+        const {commit}=await git.readCommit({...ctx,oid});
+        note=commit.parent.length+" parent"+(commit.parent.length===1?"":"s");
+        break;
+      }
+      case "relative-blob":{
+        const head=await git.resolveRef({...ctx,ref:arg});
+        const refs=await Promise.all(["main","side"].map(ref=>git.resolveRef({...ctx,ref})));
+        const [base]=await git.findMergeBase({...ctx,oids:refs});
+        const histories=await Promise.all([base,head].map(oid=>git.readBlob({...ctx,oid,filepath})));
+        note=histories.map(item=>new TextDecoder().decode(item.blob)).join(" → ");
+        break;
+      }
+      case "detach": {
+        const oid = await git.resolveRef({...ctx,ref:arg});
+        await git.checkout({...ctx,ref:oid});
+        break;
+      }
+      case "leave": {
+        const tip=await git.resolveRef({...ctx,ref:"HEAD"});
+        if(arg)await git.branch({...ctx,ref:arg,object:tip});
+        await git.checkout({...ctx,ref:"main",force:true});
+        const refs=await git.listBranches(ctx);
+        const current=await Promise.all(refs.map(ref=>git.resolveRef({...ctx,ref})));
+        note=current.filter(oid=>oid===tip).length+" detached refs";
+        break;
+      }
+      case "relation": {
+        const [ref,base]=arg.split(" ");
+        const [oid,ancestor]=await Promise.all([ref,base].map(ref=>git.resolveRef({...ctx,ref})));
+        note=String(await git.isDescendent({...ctx,oid,ancestor}));
+        break;
+      }
+      case "log-scope": note=String((await git.log({...ctx,filepath:arg==="path"?filepath:undefined})).length); break;
+      case "compare-base-tree": {
+        const trees=await Promise.all(["HEAD","side"].map(async ref=>(await git.readCommit({...ctx,oid:await git.resolveRef({...ctx,ref})})).commit.tree));
+        note=String(trees[0]===trees[1]);
+        break;
+      }
+      case "inverse": {
+        const tip=await git.resolveRef({...ctx,ref:"HEAD"});
+        const {commit:target}=await git.readCommit({...ctx,oid:tip});
+        const {blob}=await git.readBlob({...ctx,oid:target.parent[0],filepath});
+        fs.writeFileSync(path,Buffer.from(blob));
+        await git.add({...ctx,filepath});
+        await commit("Reverse the single tracked change");
+        break;
+      }
+      case "ignore": fs.writeFileSync(dir+"/.gitignore",arg);break;
+      case "ignore-read": {
+        const ignored=await git.isIgnored({...ctx,filepath:arg});
+        const staged=await git.listFiles(ctx);
+        note=String(ignored)+(staged.includes(arg)?" tracked":" untracked");
+        break;
+      }
+
       case "combine": {
         const theirs=arg==="main"?"main":"side";
         try {

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import {checkRooms} from "./second-room-browser.mjs";
 import {finalCircuits} from "./final-circuit-projects.mjs";
-await checkRooms(finalCircuits.map(c=>({...c,space:"circuits"})),async(f,c)=>{
+import {capstoneCircuits} from "./capstone-circuit-projects.mjs";
+const selected = process.argv.includes("--capstone") ? capstoneCircuits : finalCircuits;
+if (process.argv.includes("--capstone")) process.argv.splice(process.argv.indexOf("--capstone"),1);
+await checkRooms(selected.map(c=>({...c,space:"circuits"})),async(f,c)=>{
  await f.waitForFunction(id=>document.body?.dataset.courseProject===id,c.id);
  const close=f.getByText("Close",{exact:true}).last();if(await close.isVisible())await close.click();
  await f.locator("#driver-page-overlay").waitFor({state:"hidden"});

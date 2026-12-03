@@ -3,22 +3,28 @@ import { visualAnalysisCases } from "./visualAnalysisCases";
 import { nativeDatabaseCases } from "./nativeDatabaseCases";
 import { secondSqlCourses } from "./secondRoundSql";
 import {finalSqlCourses} from "./finalSql";
+import {capstoneSqlCourses} from "./capstoneSql";
 import { nativePrograms } from "./nativePrograms";
 import { gitGraphCases, gitReuseCases } from "./gitGraphCases";
 import {finalGit} from "./finalGit";
+import {capstoneGit} from "./capstoneGit";
 import { secondGit } from "./secondRoundGit";
 import { finalParser } from "./finalParser";
+import { capstoneParser } from "./capstoneParser";
 import { secondParser } from "./secondRoundParser";
 import { finalStructures } from "./finalStructures";
+import { capstoneStructures } from "./capstoneStructures";
 import { secondStructures } from "./secondRoundStructures";
 import { nativeStructureCases } from "./nativeStructureCases";
 import { systemGraphCases } from "./systemGraphCases";
 import { systemReuseCases } from "./systemReuseCases";
 import { finalSystems } from "./finalSystems";
+import { capstoneSystemCourses } from "./capstoneSystems";
 import { secondCpu } from "./secondRoundSystems";
 import { nativeRaftCases } from "./nativeRaftCases";
 import { raftReuseCases } from "./raftReuseCases";
 import {finalEvents} from "./finalEvents";
+import {capstoneEvents} from "./capstoneEvents";
 import { secondRaft } from "./secondRoundRaft";
 import { nativeModelCases } from "./nativeModelCases";
 import { nativeCircuitCases } from "./nativeCircuitCases";
@@ -29,15 +35,18 @@ import type { CaseLevel } from "./caseLevels";
 import { structureDeepCases } from "./structureDeepCases";
 import { networkDeepCases } from "./networkDeepCases";
 import { finalNetworks } from "./finalNetworks";
+import { capstoneNetworks } from "./capstoneNetworks";
 import { secondNetworks } from "./secondRoundNetworks";
 import { databaseDeepCases, databaseReuseCases } from "./databaseDeepCases";
 import { circuitDeepCases } from "./circuitDeepCases";
 import { secondRoundCircuits } from "./secondRoundCircuits";
 import { finalCircuits } from "./finalCircuits";
+import { capstoneCircuits } from "./capstoneCircuits";
 import { analysisDeepCases, parserReuseCases } from "./analysisDeepCases";
 import { trainingDeepCases } from "./trainingDeepCases";
 import { secondTraining } from "./secondRoundTraining";
 import {finalTraining} from "./finalTraining";
+import {capstoneTraining} from "./capstoneTraining";
 
 export type NativeCase = {
   id: string; space: "structures" | "networks" | "programming" | "compiler" | "graphics" | "database" | "git" | "events" | "circuits" | "systems" | "learning";
@@ -69,6 +78,7 @@ export const nativeCaseLibrary: readonly NativeCase[] = [
   ...nativeDatabaseCases,
   ...secondSqlCourses,
   ...finalSqlCourses,
+  ...capstoneSqlCourses,
   ...databaseDeepCases,
   ...databaseReuseCases,
   ...nativePrograms,
@@ -76,33 +86,41 @@ export const nativeCaseLibrary: readonly NativeCase[] = [
   ...gitReuseCases,
   ...secondGit,
   ...finalGit,
+  ...capstoneGit,
   ...nativeStructureCases,
   ...structureDeepCases,
   ...secondStructures,
   ...finalStructures,
+  ...capstoneStructures,
   ...networkDeepCases,
   ...secondNetworks,
   ...finalNetworks,
+  ...capstoneNetworks,
   ...systemGraphCases,
   ...systemReuseCases,
   ...secondCpu,
   ...finalSystems,
+  ...capstoneSystemCourses,
   ...nativeRaftCases,
   ...raftReuseCases,
   ...secondRaft,
   ...finalEvents,
+  ...capstoneEvents,
   ...nativeModelCases,
   ...nativeCircuitCases,
   ...circuitDeepCases,
   ...secondRoundCircuits,
   ...finalCircuits,
+  ...capstoneCircuits,
   ...analysisDeepCases,
   ...parserReuseCases,
   ...secondParser,
   ...finalParser,
+  ...capstoneParser,
   ...trainingDeepCases,
   ...secondTraining,
   ...finalTraining,
+  ...capstoneTraining,
   { id: "stack-push-pop", space: "structures", title: "数组栈与栈顶移动", english: "Array stack: push and pop",
     englishDescription: "Push two values, pop one and follow the top index.", stepsEn: ["Push 4, then 9.", "Pop once and check the returned value and the new top.", "Keep popping until the stack is empty."],
     description: "先压入两个值，再弹出。观察栈顶如何移动。", runtime: structures, path: "structures/index.html?algorithm=Stack.Array",

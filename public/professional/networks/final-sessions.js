@@ -17,7 +17,7 @@ const finalNetCases = {
   "final-tcp-sequence": {"base":"tcp-handshake","title":"字节流的累计确认边界","english":"Cumulative ACKs for application bytes","host":"Client","commands":["nc 10.0.0.2 9900 abc","nc 10.0.0.2 9900 abcdefghijk"]}
 };
 function finalNetworkSession(id) {
-  const lesson=finalNetCases[id], file=JSON.parse(window.__labs.build(lesson.base)), st=file.state;
+  const lesson=finalNetCases[id]??capstoneNetCases[id], file=JSON.parse(window.__labs.build(lesson.base)), st=file.state;
   const byName=name=>Object.values(st.nodes).find(n=>n.name===name);
   const links=Object.values(st.links);
   for (const link of links) {

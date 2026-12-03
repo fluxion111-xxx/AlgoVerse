@@ -1,3 +1,5 @@
+import {capstoneCircuits} from "./capstone-circuit-projects.mjs";
+
 export const finalCircuits=[
   {"id":"digital-final-sticky","inputs":["Fault","Clear"],"state":["Q"],"next":["(Q|Fault)&!Clear"],"outputs":["Alarm"],"equations":["Q"],"trace":["10:1","00:1","11:0","00:0"]},
   {"id":"digital-final-handshake","inputs":["Send","Ack"],"state":["Req"],"next":["Req^Send"],"outputs":["Phase","Busy"],"equations":["Req","Req^Ack"],"trace":["10:11","00:11","01:10","11:01"]},
@@ -21,7 +23,7 @@ export const finalCircuits=[
   {"id":"digital-final-bus-fight","inputs":["EA","EB","A","B"],"state":[],"next":[],"outputs":["Conflict","Float"],"equations":["(EA&EB)&(A^B)","!(EA|EB)"],"trace":["1111:00","1110:10","0010:01","1001:00"]},
 ];
 export function buildFinalCircuits(addProject){
- for(const c of finalCircuits){
+ for(const c of [...finalCircuits,...capstoneCircuits]){
   const inputs=c.state.length?["CLK",...c.inputs]:c.inputs;
   addProject(c.id,inputs,c.outputs,(pins,out,gate,allocate)=>{
    const wires=new Map(inputs.map((name,i)=>[name,{pin:pins[i],stage:-1}]));

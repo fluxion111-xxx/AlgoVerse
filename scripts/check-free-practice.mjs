@@ -141,12 +141,20 @@ const checks = {
     await restore(page, project);
     await frame.waitForFunction(() => globalScope.Input.length > 1 && globalScope.Output.length > 0);
     if (await frame.locator("#driver-page-overlay").isVisible() && await close.isVisible()) await close.click();
-    const toggle = async label => canvas.click({ position:await frame.evaluate(label=>{
-      const pin=globalScope.Input.find(candidate=>candidate.label===label);
-      return {x:pin.x*globalScope.scale+globalScope.ox,y:pin.y*globalScope.scale+globalScope.oy};
-    },label),delay:100 });
+    const toggle = async label => {
+      const position=await frame.evaluate(label=>{
+        const pin=globalScope.Input.find(candidate=>candidate.label===label);
+        return {x:pin.x*globalScope.scale+globalScope.ox,y:pin.y*globalScope.scale+globalScope.oy};
+      },label);
+      await canvas.hover({position});
+      await frame.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      await canvas.click({position,delay:100});
+    };
     await toggle("A");
-    await frame.waitForFunction(() => globalScope.Output[0]?.state===1);
+    await frame.waitForFunction(() => globalScope.Output[0]?.state===1).catch(async error=>{
+      const pins=await frame.evaluate(()=>({input:globalScope.Input.map(p=>[p.label,p.state]),output:globalScope.Output.map(p=>[p.label,p.state]),viewport:[globalScope.scale,globalScope.ox,globalScope.oy]}));
+      throw new Error(error.message+" "+JSON.stringify(pins));
+    });
     await toggle("select");
     await frame.waitForFunction(() => globalScope.Output[0]?.state===0);
     const edited = await save(page);
@@ -518,7 +526,23 @@ async function verifyTopics(page, room, root) {
     if (index) await picker.selectOption(theme.id);
     await root.locator(`[data-inquiry="${theme.id}"]`).waitFor();
     assert.ok(await root.getByText(theme.prompt[1], {exact:true}).isVisible());
-    if (room === "programming") {
+    if (index===3) {
+      if(room==="programming") {
+        const bench=root.locator(`[data-program-lesson="${theme.program}"]`);
+        await bench.locator(".trace-board").waitFor({timeout:50000});
+        await bench.getByRole("slider",{name:"Select debug step"}).fill("2");
+      }else{
+        const frame=await native(root);
+        if(room==="learning")await frame.locator("#next-step-button").click();
+        if(room==="events")await frame.locator('[data-raft-action="step"]').click();
+        if(room==="compiler")await frame.waitForFunction(()=>window.avParserState?.().code.includes("for(let i"));
+        if(room==="structures") {
+          await frame.locator("[data-course-graph]").selectOption("1");
+          await frame.evaluate(()=>{currentAlgorithm.startField.value="0";currentAlgorithm.startButton.click();});
+        }
+        if(room==="systems")await frame.locator("#ganttTrack .gantt-block").first().waitFor();
+      }
+    } else if (room === "programming") {
       const bench = root.locator(`[data-program-lesson="${theme.program}"]`);
       await bench.locator(".trace-board").waitFor({ timeout:50000 });
       const step = bench.getByRole("slider", {name:"Select debug step"});
@@ -643,7 +667,7 @@ try {
         if (workbenches.has(room)) await verifyTutor(page,room,root);
       }
       assert.deepEqual(errors,[]);
-      console.log("PASS",room,topicRun ? "all three inquiry themes and tutor observations" : "custom operations and persistence");
+      console.log("PASS",room,topicRun ? "all inquiry themes and tutor observations" : "custom operations and persistence");
     } catch (error) {
       failures.push(room);
       const state = await active(page).evaluate(node => ({

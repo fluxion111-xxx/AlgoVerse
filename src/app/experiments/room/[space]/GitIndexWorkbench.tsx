@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import type { runGit } from "@/lib/studios/git";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
 import {gitInvestigations} from "@/lib/experiments/finalGit";
+import {capstoneGitInvestigations} from "@/lib/experiments/capstoneGit";
 import "./git-index.css";
 
 type Snapshot = Awaited<ReturnType<typeof runGit>>;
@@ -22,7 +23,7 @@ export function GitIndexWorkbench({ language, observation, lesson }: {
   lesson?: string; language: RoomLanguage; observation: RefObject<Record<string, string>>;
 }) {
   const labels = copy[language];
-  const course=gitInvestigations.find(c=>c.id===lesson);
+  const course=[...gitInvestigations,...capstoneGitInvestigations].find(c=>c.id===lesson);
   const [variant,setVariant]=useState(0);
   const initial=course?empty:starter;
   const [ops,setOps]=useState(initial);
