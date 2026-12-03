@@ -66,6 +66,7 @@ function planFacts(plan: Plan, language: "zh" | "en") {
   } catch { return []; }
 }
 const initialDatabase = "sample";
+const emptyDatabase = "temporary-blank";
 const queryKinds = new Set(["exec", "assistant", "seed", "change"]);
 function serializedControls(rows: unknown[]) {
   const result = [];
@@ -82,12 +83,13 @@ function loadDatabases(key: string): LocalDatabase[] {
   } catch { return []; }
 }
 
-export function DatabaseTerminal({ language, observationRef, starterSql, runRef, lessonId, owner, guideTools }: {
+export function DatabaseTerminal({ language, observationRef, starterSql, runRef, lessonId, owner, guideTools, free }: {
   language: "zh" | "en";
   observationRef: React.RefObject<Record<string, string>>;
   starterSql?: string;
   runRef: React.RefObject<((command: DatabaseCommand) => Promise<void>) | null>;
   lessonId?: string;
+  free?: boolean;
   owner?: string;
   guideTools?: React.RefObject<DatabaseGuideTools | null>;
 }) {
@@ -122,12 +124,13 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
   const requestSql = useRef<Parameters<NonNullable<ReplProps["registerRun"]>>[0]>(null);
   const [runnerReady, setRunnerReady] = useState(false);
   const guideEvidence = useRef<{ seenOrders?: boolean; bucketIndex: boolean; queryRows?: number; plan?: GuidePlan }>({ bucketIndex: false });
-  const storage = active === initialDatabase ? undefined : "av-dblab-" + (owner ?? "guest") + "-" + active;
+  const storage = active === initialDatabase || active === emptyDatabase ? undefined : "av-dblab-" + (owner ?? "guest") + "-" + active;
+  const draftKey = free && storage ? storageKey + ":draft:" + active : undefined;
   const exercise = storage ? undefined : databasePlanExercises[lessonId ?? ""];
   const savepointLesson = lessonId === "sql-savepoint-recovery";
   const relation = storage ? undefined : relationFixtures[lessonId ?? ""];
-  const dataset = storage ? "blank" : relation ?? (savepointLesson || lessonId === "transaction-concurrency" ? "accounts" : lessonId === "sql-window-rank-peers" ? "scores" : "orders");
-  const initialSql = storage ? "" : starterSql ?? (dataset === "accounts" ? "SELECT * FROM accounts ORDER BY id;" : "SELECT COUNT(*) FROM orders;");
+  const dataset = storage || active === emptyDatabase ? "blank" : relation ?? (savepointLesson || lessonId === "transaction-concurrency" ? "accounts" : lessonId === "sql-window-rank-peers" ? "scores" : "orders");
+  const initialSql = dataset === "blank" ? "" : starterSql ?? (dataset === "accounts" ? "SELECT * FROM accounts ORDER BY id;" : "SELECT COUNT(*) FROM orders;");
   const selected = (entry: TableName) => table?.name === entry.name && table?.schema === entry.schema;
 
   useEffect(() => {
@@ -238,7 +241,7 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
       setBusy(false);
       setError("connection");
     };
-    request("init", "", { storage, dataset }).then(async () => {
+    request("init", "", { storage, dataset, free }).then(async () => {
       await refreshCatalog();
       if (closed) return;
       if (dataset === "accounts") {
@@ -256,15 +259,26 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
         repl: {waitReady: Promise.resolve(), classroomMetaCommands: true, exec: (sql) => request("exec", sql), query: (sql) => request("schema", sql)},
         assistantExec: (sql) => request("assistant", sql),
       });
+      if (draftKey) {
+        try {
+          const draft = localStorage.getItem(draftKey);
+          if (draft !== null && draft.length <= 12000) loadExample({ sql: draft, key: crypto.randomUUID() });
+        } catch { /* The database stays available when draft storage is disabled. */ }
+      }
     }).catch((reason) => { if (!closed) setError(reason.message); });
     return () => close("Session closed");
-  }, [dataset, epoch, initialSql, observationRef, storage]);
+  }, [dataset, draftKey, epoch, free, initialSql, observationRef, storage]);
 
   const registerRun = useCallback<NonNullable<ReplProps["registerRun"]>>((run) => {
     requestSql.current = run;
     setRunnerReady(Boolean(run));
   }, []);
-  const onDraft = useCallback((draft: string) => { observationRef.current.draft = draft.slice(0, 2048); }, [observationRef]);
+  const onDraft = useCallback((draft: string) => {
+    observationRef.current.draft = draft.slice(0, 2048);
+    if (draftKey && draft.length <= 12000) {
+      try { localStorage.setItem(draftKey, draft); } catch { /* Ignore browser storage limits. */ }
+    }
+  }, [draftKey, observationRef]);
   const onInspect = useCallback((name: TableName, page: TablePage) => {
     if (name.schema !== "public" || name.name !== "orders") return;
     guideEvidence.current.seenOrders = page.rows.length > 0;
@@ -401,7 +415,9 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
       <aside className="db-explorer" aria-label={copy.databases}>
         <div className="db-explorer-title"><h3>{copy.databases}</h3><button type="button" className="db-icon" aria-label={copy.new} title={copy.new} disabled={busy} onClick={() => {setName(""); setFormError(""); openForm("database");}}><WorkbenchIcon icon="plus" width={16} /></button></div>
         <label className="db-database-picker"><span>{copy.databases}</span><select data-guide-control="database-picker" aria-label={copy.databases} value={active} disabled={busy} onChange={(e) => chooseDatabase(e.target.value)}>
-          <option value={initialDatabase}>{label}</option>{local.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          <option value={initialDatabase}>{label}</option>
+          {free && <option value={emptyDatabase}>{language === "en" ? "Empty temporary database" : "空白临时库"}</option>}
+          {local.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
         </select></label>
         <div className="db-explorer-title"><h3>{copy.tables} <small>{catalog.length}</small></h3>{session && <button type="button" className="db-icon" aria-label={copy.newTable} title={copy.newTable} disabled={busy} onClick={() => openForm("table")}><WorkbenchIcon icon="plus" width={16} /></button>}</div>
         {catalog.length ? <ul>{catalog.map((entry) => <li key={entry.schema + "." + entry.name}><button type="button" data-guide-control={entry.schema === "public" && entry.name === "orders" ? "orders" : undefined} aria-pressed={selected(entry)} onClick={() => {setTable(entry); setView("data");}}><small>{entry.schema}.</small>{entry.name}</button></li>)}</ul> : session && view !== "diagram" && <p>{copy.noTables}</p>}

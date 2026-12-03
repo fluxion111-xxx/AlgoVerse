@@ -51,6 +51,11 @@
 .render-advanced summary, .render-advanced aside a { cursor:pointer; font-size:.83rem; color:#e2d0ae; }
 .render-advanced details p { margin:.35rem 0 0; font-size:.84rem; }
 .render-advanced pre { white-space:pre-wrap; overflow-wrap:anywhere; color:#e4e8d1; }
+.free-render-studio aside details { display:grid; border-top:1px solid #806e5766; padding:.7rem 0; }
+.free-render-studio aside details label { margin:.36rem 0; }
+.free-render-studio aside fieldset { min-width:0; margin:.5rem 0; padding:.25rem .55rem; border:1px solid #806e5766; }
+.free-render-studio aside input[type="number"] { min-width:0; width:5.3rem; background:#25342e; color:#ede6d7; padding:.25rem; border:1px solid #8e806a; font:inherit; }
+.free-render-studio aside .render-advanced-actions select { max-width:100%; }
 @media(max-width:750px) {
   .render-advanced { grid-template-columns:minmax(0,1fr); }
   .render-advanced-canvas { height:max(265px, 48dvh); }

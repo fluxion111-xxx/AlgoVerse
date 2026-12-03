@@ -310,10 +310,10 @@ raft.timeout = function(model, server) {
   rules.startNewElection(model, server);
 };
 
-raft.clientRequest = function(model, server) {
+raft.clientRequest = function(model, server, value) {
   if (server.state == 'leader') {
     server.log.push({term: server.term,
-                     value: 'v'});
+                     value: typeof value === 'string' ? value : 'v'});
   }
 };
 

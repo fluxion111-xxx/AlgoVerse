@@ -64,7 +64,7 @@ Algorithm.Sort.Comparison = class ComparisonSort extends Algorithm.Sort {
     }
 
     sizeChanged() {
-        this.resetAll();
+        this.resetAll(this.customValues);
     }
 
     addControls() {
@@ -85,7 +85,19 @@ Algorithm.Sort.Comparison = class ComparisonSort extends Algorithm.Sort {
         this.sortButton.onclick = this.runSortCallback.bind(this);
     }
 
-    resetAll() {
+    resetAll(input) {
+        this.customValues = Array.isArray(input) ? input.slice() : undefined;
+        const customOption = this.sizeSelect.querySelector("[data-custom-size]");
+        if (this.customValues) {
+            const count = String(input.length);
+            if (customOption && customOption.value !== count) customOption.remove();
+            if (![...this.sizeSelect.options].some(option => option.value === count)) {
+                const option = new Option(count, count);
+                option.dataset.customSize = "";
+                this.sizeSelect.add(option);
+            }
+            this.sizeSelect.value = count;
+        } else if (customOption && customOption.value !== this.sizeSelect.value) customOption.remove();
         this.animationManager.resetAll();
         this.nextIndex = 0;
 
@@ -134,7 +146,7 @@ Algorithm.Sort.Comparison = class ComparisonSort extends Algorithm.Sort {
             xPos = xPos + this.info.width;
             this.barPositionsX[i] = xPos;
             this.obscureObject[i] = false;
-            this.oldArrayData[i] = this.arrayData[i] = Math.floor(1 + Math.random() * this.MAX_VALUE);
+            this.oldArrayData[i] = this.arrayData[i] = this.customValues?.[i] ?? Math.floor(1 + Math.random() * this.MAX_VALUE);
 
             const rectID = this.nextIndex++;
             const barHeight = this.arrayData[i] * this.info.scaleFactor;

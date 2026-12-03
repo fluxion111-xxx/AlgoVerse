@@ -103,11 +103,24 @@
 
 <script>
 var currentAlgorithm, DEBUG; // For debugging purposes
+const practiceMode = new URL(location.href).searchParams.get("practice") === "1";
+let practiceAnimations;
 
-function initAlgorithm() {
+function initAlgorithm(chosen) {
     DEBUG = new URL(window.location).searchParams.get("debug");
-    const aniManager = initCanvas();
-    const algoName = new URL(window.location).searchParams.get("algorithm");
+    if (practiceAnimations && currentAlgorithm) {
+        for (const [event, handler] of [["AnimationStarted","disableUI"],["AnimationEnded","enableUI"],["AnimationUndo","undo"],["CanvasSizeChanged","sizeChanged"]]) {
+            practiceAnimations.removeListener(event, currentAlgorithm, currentAlgorithm[handler]);
+        }
+        practiceAnimations.resetAll();
+        document.getElementById("algorithmSpecificControls").replaceChildren();
+    }
+    const aniManager = practiceAnimations ?? initCanvas();
+    if (practiceMode && !practiceAnimations) {
+        practiceAnimations = aniManager;
+        window.addEventListener("av-language", () => aniManager.objectManager.draw());
+    }
+    const algoName = chosen ?? new URL(window.location).searchParams.get("algorithm");
     const algoSelect = document.getElementById("algorithmSelector");
     algoSelect.value = algoName;
     currentAlgorithm = (() => {
@@ -120,11 +133,12 @@ function initAlgorithm() {
         }
         return new algoClass(aniManager);
     })();
+    if (practiceMode) window.dispatchEvent(new Event("av-structure-selected"));
     if (!currentAlgorithm) {
         algoSelect.value = "";
         return null;
     }
-    if (algoName === "Tree.BST") {
+    if (!practiceMode && algoName === "Tree.BST") {
         currentAlgorithm.implementAction(currentAlgorithm.insertAction.bind(currentAlgorithm), "4", "2", "6", "1");
         aniManager.skipForward();
     }
@@ -162,11 +176,12 @@ function initAlgorithm() {
         aniManager.skipForward();
         currentAlgorithm.changeField.value = "8";
     }
-    window.addEventListener("av-language", () => aniManager.objectManager.draw());
+    if (!practiceMode) window.addEventListener("av-language", () => aniManager.objectManager.draw());
 }
 
 function selectAlgorithm() {
     const algoName = document.getElementById("algorithmSelector").value;
+    if (practiceMode && algoName) { initAlgorithm(algoName); return; }
     if (algoName) {
         const params = new URLSearchParams(window.location.search);
         params.set("algorithm", algoName);

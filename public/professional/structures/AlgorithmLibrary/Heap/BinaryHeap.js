@@ -333,6 +333,13 @@ Algorithm.Heap.Binary = class BinaryHeap extends Algorithm.Heap {
                 this.arrayData[j] = i + 1;
             }
             this.currentHeapSize = this.ARRAY_SIZE - 1;
+            if (new URLSearchParams(location.search).get("practice") === "1") {
+                // Keep the original shuffled input so restoring a file replays the same heap.
+                const action = this.actionHistory.at(-1);
+                if (action?.[0].name === "bound buildHeap" && action[1][0] === this.RANDOM_ARRAY) {
+                    action[1][0] = this.arrayData.slice(1, this.currentHeapSize + 1);
+                }
+            }
         } else { // data === this.REVERSED_ARRAY
             for (let i = 1; i < this.ARRAY_SIZE; i++) {
                 this.arrayData[i] = this.ARRAY_SIZE - i;

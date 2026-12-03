@@ -129,7 +129,9 @@ $('#ring', svg).attr(ringSpec);
 var serverModal;
 var messageModal;
 
-state.current.servers.forEach(function (server) {
+render.rebuildServers = function() {
+  $('#servers', svg).empty();
+  state.current.servers.forEach(function (server) {
   var s = serverSpec(server.id);
   $('#servers', svg).append(
     SVG('g')
@@ -152,7 +154,9 @@ state.current.servers.forEach(function (server) {
                    .attr('class', 'term')
                    .attr({x: s.cx, y: s.cy}))
         ));
-});
+  });
+};
+render.rebuildServers();
 
 var MESSAGE_RADIUS = 8;
 
@@ -207,7 +211,9 @@ var timeSlider;
 
 render.clock = function() {
   if (!sliding) {
-    timeSlider.slider('setAttribute', 'max', state.getMaxTime());
+    var start = state.getMinTime();
+    timeSlider.slider('setAttribute', 'min', start);
+    timeSlider.slider('setAttribute', 'max', Math.max(start + 1, state.getMaxTime()));
     timeSlider.slider('setValue', state.current.time, false);
   }
 };
@@ -303,6 +309,7 @@ render.servers = function(serversSame) {
 render.entry = function(spec, entry, committed) {
   return SVG('g')
     .attr('class', 'entry ' + (committed ? 'committed' : 'uncommitted'))
+    .append(SVG('title').text(entry.value))
     .append(SVG('rect')
       .attr(spec)
       .attr('stroke-dasharray', committed ? '1 0' : '5 5')
@@ -648,7 +655,7 @@ render.update = function() {
 })();
 
 $(window).keyup(function(e) {
-  if (e.target.id == "title")
+  if (e.target.id == "title" || e.target.id == "av-raft-payload")
     return;
   var leader = getLeader();
   if (e.keyCode == ' '.charCodeAt(0) ||

@@ -13,7 +13,8 @@ export type Foundation = {
   language: ProgramLanguage;
   level: CaseLevel;
   choices: readonly [Copy, Copy];
-  source: (alternate: boolean) => string;
+  source: (alternate: boolean, readInput?: boolean) => string;
+  inquiryInputs?: readonly [string, string];
 };
 
 export const programFoundations: Foundation[] = [
@@ -71,23 +72,32 @@ print(grid)
   { id: "python-factorial-return", title: ["递归阶乘如何返回", "Follow factorial returns"], topic: "runtime-factorial-return-stack-trace",
     task: ["找到递归终点。看每层如何乘回去。", "Find the base case and follow the product back up the stack."],
     view: "calls", language: "python", level: "基础", choices: [["求 4 的阶乘", "Factorial of 4"], ["求 0 的阶乘", "Factorial of 0"]],
-    source: zero => `def factorial(n):
+    inquiryInputs: ["4", "0"],
+    source: (zero, readInput) => `def factorial(n):
     if n == 0:
         return 1
     partial = factorial(n - 1)
     product = n * partial
     return product
 
-answer = factorial(${zero ? 0 : 4})
-print(answer)
+${readInput ? `depth = int(input())
+if 0 <= depth <= 10:
+    print(factorial(depth))
+else:
+    print("Enter a depth from 0 to 10.")` : `answer = factorial(${zero ? 0 : 4})\nprint(answer)`}
 ` },
   { id: "c-array-pointer", title: ["指针移动到哪一格", "Which cell does the pointer target?"], topic: "c-array-decay-length",
     task: ["改指针偏移。比较目标格和读取值。", "Change the pointer offset and compare the target cell and read value."],
     view: "cells", language: "c", level: "进阶", choices: [["向后 1 格", "Advance one cell"], ["向后 3 格", "Advance three cells"]],
-    source: farther => `#include <stdio.h>
+    inquiryInputs: ["1", "3"],
+    source: (farther, readInput) => `#include <stdio.h>
 int main(void) {
     int numbers[] = {7, 11, 23, 37};
-    int index = ${farther ? 3 : 1};
+    ${readInput ? `int index;
+    if (scanf("%d", &index) != 1 || index < 0 || index > 3) {
+        puts("Enter an index from 0 to 3.");
+        return 1;
+    }` : `int index = ${farther ? 3 : 1};`}
     int *cursor = numbers + index;
     int value = *cursor;
     printf("%d\\n", value);
@@ -227,7 +237,8 @@ int main(void) {
   { id: "cpp-copy-constructor", title: ["拷贝构造与引用别名", "Copy construction versus aliasing"], topic: "cpp-copy-move",
     task: ["改第二个变量，检查原对象是否跟着改变。", "Change the second binding and check whether the original changes."],
     view: "references", language: "cpp", level: "进阶", choices: [["构造副本", "Copy the object"], ["绑定引用", "Bind a reference"]],
-    source: other => `#include <cstdio>
+    inquiryInputs: ["3", "3"],
+    source: (other, readInput) => `#include <cstdio>
 struct Counter {
     int value;
     explicit Counter(int value) : value(value) {}
@@ -236,7 +247,12 @@ struct Counter {
     }
 };
 int main() {
-    Counter original(3);
+    ${readInput ? `int start;
+    if (std::scanf("%d", &start) != 1 || start < -1000 || start > 1000) {
+        std::puts("Enter a value from -1000 to 1000.");
+        return 1;
+    }
+    Counter original(start);` : 'Counter original(3);'}
     Counter${other ? "&" : ""} second = original;
     second.value += 5;
     std::printf("%d %d\\n", original.value, second.value);

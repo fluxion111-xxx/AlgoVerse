@@ -1,3 +1,8 @@
+/* Keep controls under the pointer when focus returns from an embedded engine. */
+html:has(.professional-room) { scroll-behavior: auto; }
+.professional-room:has(.room-tools .room-toolbar-menu) .room-surface > iframe {
+  pointer-events: none;
+}
 .room-tools {
   position: sticky;
   top: var(--room-site-top);
@@ -99,6 +104,9 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
 .room-library a span + small { white-space:nowrap; }
 .room-settings-menu { width: min(16rem, calc(100vw - 74px)); inset-inline: auto -36px; }
 .room-settings-menu select { background: #262626; color: #f2f2f2; border: 1px solid #555; border-radius: 4px; padding: .32rem; font: inherit; }
+.room-practice-files { display:grid; gap:.35rem; margin-top:.5rem; padding-top:.65rem; border-top:1px solid #998c735e; }
+.room-practice-files button { padding:.45rem .55rem; text-align:left; color:inherit; background:linear-gradient(160deg,#35413b,#222c27); border:1px solid #998c735e; cursor:pointer; font:inherit; }
+.room-practice-files button:disabled { opacity:.6; cursor:wait; }
 @media (max-width: 680px) {
   .room-picker-context { display: none; }
 }
@@ -110,6 +118,7 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
 .professional-room {
   --room-site-top: 68px;
   --room-toolbar-height: 48px;
+  --room-panel-width: min(42rem, 100vw);
   --room-overlay-top: calc(var(--room-site-top) + var(--room-toolbar-height));
   background: linear-gradient(115deg, #161616, #090909);
   color: #eee;
@@ -117,7 +126,7 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
 .professional-room iframe {
   display: block;
   width: 100%;
-  height: calc(100dvh - var(--room-overlay-top));
+  height: calc(100dvh - var(--room-overlay-top) - var(--room-inquiry-height, 0px));
   min-height: 420px;
   border: 0;
   background: #191919;
@@ -134,11 +143,28 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
 .room-surface {
   position: relative;
 }
+/* The native frame must not receive clicks through the fixed reading panel.
+   Its exposed canvas stays interactive even while an embedded page loads. */
+.room-surface:has(> .workbench-panel) > iframe {
+  clip-path: inset(0 var(--room-panel-width) 0 0);
+}
+.room-inquiry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem 1.2rem;
+  padding: .45rem clamp(8px, 1.7vw, 26px);
+  font-size: .85rem;
+  border-bottom: 1px solid #ffffff20;
+}
+.room-inquiry label { display: inline-flex; align-items: baseline; gap: .55rem; }
+.room-inquiry select { color-scheme: dark; padding: .2rem; font: inherit; max-width: 62vw; }
+.room-inquiry small { opacity: .85; }
 [data-workbench-active] { min-width: 0; }
 .workbench-embedded .av-header, .workbench-embedded .av-footer { display: none !important; }
 .workbench-panel {
   position: fixed; top: var(--room-overlay-top); right: 0; bottom: 0; z-index: 28;
-  width: min(42rem, 100vw); display: flex; flex-direction: column;
+  width: var(--room-panel-width); display: flex; flex-direction: column;
   background: linear-gradient(150deg, #1c1c1c, #141414 65%); border-inline-start: 1px solid #ffffff20;
   box-shadow: -12px 0 32px #0006;
 }

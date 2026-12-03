@@ -15,6 +15,12 @@
   const treeForDatabase = path === "structures" && params.get("avroom") === "database" && params.get("algorithm") === "Tree.BPlusTree";
   const room = treeForDatabase ? "database" : ({ "camera-lab": "graphics", "training-lab": "learning", "notebook-lab": "programming", "execution-lab": "programming", "parser-lab": "compiler" }[path] ?? path);
   const host = new URL(location.href).origin;
+  const practice = new URLSearchParams(location.search).get("practice") === "1";
+  if (practice) document.addEventListener("DOMContentLoaded", () => {
+    const script = document.createElement("script");
+    script.src = "/professional/practice.js";
+    document.head.append(script);
+  }, { once: true });
   const id = (key) => document.getElementById(key);
   const text = (selector) =>
     document.querySelector(selector)?.textContent?.trim();
@@ -192,6 +198,7 @@
       if (!s) return {};
       return {
         time: s.time,
+        ...(practice && { messageLatencyMs: [MIN_RPC_LATENCY / 1000, MAX_RPC_LATENCY / 1000] }),
         fixture: window.avRaftFixtureEvidence?.(),
         servers: s.servers.map((n) => ({
           id: n.id,
@@ -425,6 +432,19 @@
     )
       return;
     const m = event.data;
+    if (practice && m.op === "practice-file" && event.ports.length === 1) {
+      const port = event.ports[0];
+      void (async () => {
+        try {
+          const adapter = window.avPracticeAdapter;
+          if (!adapter || !["read", "restore"].includes(m.action)) throw Error("Practice workspace unavailable");
+          const data = m.action === "read" ? await adapter.read() : await adapter.restore(m.data);
+          port.postMessage({ ok: true, data });
+        } catch { port.postMessage({ ok: false }); }
+        finally { port.close(); }
+      })();
+      return;
+    }
     if (m.op === "guide-clear") { window.avGuideClear?.(); return; }
     if (m.op === "guide" && event.ports.length === 1) {
       const port = event.ports[0];

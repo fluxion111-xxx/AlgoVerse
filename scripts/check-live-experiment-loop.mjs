@@ -1,25 +1,8 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
+import { POST } from "./room-assistant-test-handler.mjs";
 import { chromium } from "playwright-core";
 
 const base = "http://localhost:3000";
-// Dispatch intercepted requests through the production API handler. Only the
-// local Arlo session/model transport is replaced, with no provider requests.
-registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === "server-only") return { shortCircuit: true, url: "data:text/javascript,export {}" };
-    if (specifier === "next/headers") return { shortCircuit: true,
-      url: "data:text/javascript,export const cookies=()=>new Map([['refreshToken',{value:'live-room-browser-test'}]]); export const headers=()=>new Headers()" };
-    if (specifier.startsWith("@/")) return next(new URL("../src/" + specifier.slice(2) + ".ts", import.meta.url).href, context);
-    if (specifier.startsWith(".") && !/\.\w+$/.test(specifier) && context.parentURL?.includes("/src/")) {
-      return next(new URL(specifier + ".ts", context.parentURL).href, context);
-    }
-    return next(specifier, context);
-  },
-});
-process.env.ALGOVERSE_UNIFIED_LOCAL = "true";
-process.env.NODE_ENV = "development";
-const { POST } = await import("../src/app/api/experiments/assistant/route.ts");
 const user = "a1".repeat(12);
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
@@ -180,7 +163,7 @@ async function guideActions(page, room, steps) {
   assert.ok(sawDialogue);
   const source = page.url();
   await page.locator("[data-workbench-active] [data-workspace-switch]").click();
-  await page.getByRole("link", {name:"Free practice", exact:true}).click();
+  await page.getByRole("link", {name:"Free workbench", exact:true}).click();
   await page.waitForURL(`**/experiments/room/${room}?mode=explore`);
   await page.getByRole("button", {name:"Previous experiment", exact:true}).click();
   await page.waitForURL(source);

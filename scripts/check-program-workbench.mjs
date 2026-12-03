@@ -32,18 +32,17 @@ async function launch(label, state, name) {
 
 try {
   await page.goto(origin + "/experiments/room/programming", {waitUntil:"domcontentloaded", timeout:60_000});
-  await bench.getByRole("complementary", { name: "Try a run first" }).waitFor();
-  await bench.getByRole("button", { name: "Close guide" }).click();
   await active.getByRole("button", { name: "Open beginner guide" }).click();
   await bench.getByRole("complementary", { name: "Try a run first" }).waitFor();
   await bench.getByRole("button", { name: "Close guide" }).click();
   assert.equal(await active.locator(".room-surface > iframe").count(), 0);
   assert.equal(await editor.count(), 0);
-  await button("2").click();
+  await bench.locator(".trace-board").waitFor({timeout:45_000});
+  await button("Factorial of 4").click();
   const sample = await launch("Run debugger", "ok");
   assert.ok(sample.steps.length > 1);
   await button("Keep result A").click();
-  await button("5").click();
+  await button("Factorial of 0").click();
   const alternate = await launch("Run debugger", "ok");
   assert.notEqual(alternate.stdout, sample.stdout);
   await bench.getByText("Different stdout", { exact: true }).waitFor();

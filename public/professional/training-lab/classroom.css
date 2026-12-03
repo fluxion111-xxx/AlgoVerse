@@ -36,3 +36,9 @@
 @media (max-width: 700px) {
   .evaluation-body { grid-template-columns: 1fr; }
 }
+.playground-practice-data { padding:.65rem 1rem; background:linear-gradient(115deg,#f1eee4,#e2e9df); color:#273932; }
+.playground-practice-data summary { cursor:pointer; }
+.playground-practice-data label { display:grid; margin-top:.45rem; }
+.playground-practice-data textarea { width:min(100%,31rem); padding:.4rem; font:inherit; resize:vertical; }
+.playground-practice-data button { color:#f7f1e6; background:#345548; border:1px solid #244236; padding:.35rem .65rem; margin:.35rem .35rem 0 0; }
+.playground-practice-data p { margin:.4rem 0 0; }

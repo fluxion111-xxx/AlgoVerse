@@ -1,6 +1,6 @@
 (() => {
   const params = new URLSearchParams(location.search);
-  if (!params.has("avlang") || params.has("level")) return;
+  if (!params.has("avlang") || params.has("level") || params.get("practice") === "1") return;
   const lesson = params.get("lesson");
   const texts = {
     cherry:["挑选 topic 提交","Cherry-pick topic","git cherry-pick topic"],

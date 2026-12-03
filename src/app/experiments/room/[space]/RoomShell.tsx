@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import type { RoomObservation } from "@/lib/experiments/roomObservation";
-import { clearNativeGuide, observeNativeRoom, readNativeGuide, runLiveRoom, runNativeGuide } from "@/lib/experiments/roomChannel";
+import { clearNativeGuide, nativePracticeFile, observeNativeRoom, readNativeGuide, runLiveRoom, runNativeGuide } from "@/lib/experiments/roomChannel";
 import { isLiveRoom, type DatabaseCommand, type LiveRoomCommand } from "@/lib/experiments/liveRoom";
 import { RoomTutor } from "./RoomTutor";
 import { RoomGuide } from "./RoomGuide";
@@ -30,10 +30,14 @@ import { TaskObservation } from "@/lib/experiments/taskObservation";
 import { CourseLanguage } from "../../lab/[id]/CourseLanguage";
 import type { ProgramAdapter } from "./ProgramWorkbench";
 import type { NativeLesson } from "../../professional";
+import type { PracticeAdapter } from "@/lib/experiments/practiceFiles";
+import { inquiryHref, inquiryThemes } from "@/lib/experiments/inquiryThemes";
+import { PracticeFiles } from "./PracticeFiles";
 const ProgramWorkbench = dynamic(() => import("./ProgramWorkbench"), { ssr: false });
 const DatabaseTerminal = dynamic(() => import("./DatabaseTerminal").then(module => module.DatabaseTerminal), { ssr: false });
 const RenderStudio = dynamic(() => import("./RenderStudio"), { ssr: false });
 const AdvancedRenderStudio = dynamic(() => import("./AdvancedRenderStudio"), { ssr: false });
+const FreeRenderStudio = dynamic(() => import("./FreeRenderStudio"), { ssr: false });
 const ClockWorkbench = dynamic(() => import("./ClockWorkbench").then(module => module.ClockWorkbench));
 const CykWorkbench = dynamic(() => import("./CykWorkbench").then(module => module.CykWorkbench));
 const PageWorkbench = dynamic(() => import("./PageWorkbench").then(module => module.PageWorkbench));
@@ -54,6 +58,7 @@ export type RoomShellProps = {
   reading?: string;
   task?: string;
   selectedTask?: string;
+  inquiry?: string;
   topic?: string;
   nativeName: string;
   native: boolean;
@@ -82,6 +87,7 @@ export function RoomShell({
   reading,
   task,
   selectedTask,
+  inquiry,
   topic,
   nativeName,
   native,
@@ -116,6 +122,7 @@ export function RoomShell({
   const currentGuide = useRef<(() => GuideTarget | undefined) | undefined>(undefined);
   const registerGuide = useCallback((read: (() => GuideTarget | undefined) | undefined) => { currentGuide.current = read; }, []);
   const frame = useRef<HTMLIFrameElement>(null),
+    practice = useRef<PracticeAdapter | null>(null),
     program = useRef<ProgramAdapter | null>(null),
     sqlRun = useRef<((command: DatabaseCommand) => Promise<void>) | null>(null),
     sqlGuide = useRef<DatabaseGuideTools | null>(null),
@@ -125,6 +132,7 @@ export function RoomShell({
     if (!path) return "";
     const url = new URL(path, "http://localhost/professional/");
     url.searchParams.set("avlang", initialLanguage);
+    if (kind === "free") url.searchParams.set("practice", "1");
     if (room === "git")
       url.searchParams.set(
         "locale",
@@ -140,23 +148,76 @@ export function RoomShell({
     if (workspaceActive) setLanguage(readRoomLanguage());
   }, [workspaceActive]);
   useLayoutEffect(() => {
+    const engine = frame.current;
+    const tutor = shell.current?.querySelector("#room-tutor");
+    if (!workspaceActive || !open || !engine || !tutor) return;
+    const measure = () => {
+      const canvas = engine.getBoundingClientRect();
+      const panel = tutor.getBoundingClientRect();
+      const left = Math.max(0, Math.min(canvas.width, panel.left - canvas.left));
+      const top = Math.max(0, Math.min(canvas.height, panel.top - canvas.top));
+      const bottom = Math.max(0, Math.min(canvas.height, panel.bottom - canvas.top));
+      engine.style.clipPath = `polygon(0 0,100% 0,100% ${top}px,${left}px ${top}px,${left}px ${bottom}px,100% ${bottom}px,100% 100%,0 100%)`;
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(tutor);
+    resize.observe(engine);
+    window.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("scroll", measure);
+      engine.style.removeProperty("clip-path");
+    };
+  }, [workspaceActive, open]);
+  useLayoutEffect(() => {
     const main = shell.current;
     const toolbar = main?.querySelector("[data-room-toolbar]");
     if (!workspaceActive || !main || !toolbar) return;
     const header = document.querySelector(".av-header");
+    const themeBar = main.querySelector(".room-inquiry");
     function measure() {
       main?.style.setProperty("--room-site-top", `${header?.getBoundingClientRect().height ?? 0}px`);
       main?.style.setProperty("--room-toolbar-height", `${toolbar?.getBoundingClientRect().height ?? 48}px`);
+      if (themeBar) main?.style.setProperty("--room-inquiry-height", `${themeBar.getBoundingClientRect().height}px`);
     }
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(toolbar);
+    if (themeBar) observer.observe(themeBar);
     if (header) observer.observe(header);
     return () => observer.disconnect();
   }, [workspaceActive]);
   const copy = roomCopy[language];
   const en = language === "en";
+  const themes = inquiryThemes(room);
+  const theme = themes.find(item => item.id === inquiry);
   const programWorkspace = room === "programming" && (kind === "free" || caseView === "program") && !path && !task;
+  function practiceAdapter(): PracticeAdapter | null {
+    if (practice.current) return practice.current;
+    const iframe = frame.current;
+    const target = iframe?.contentWindow;
+    if (!iframe || !target) return null;
+    return {
+      read: () => nativePracticeFile(target, "read"),
+      async restore(data) { await nativePracticeFile(target, "restore", data); },
+      reset() {
+        return new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            iframe.removeEventListener("load", loaded);
+            reject(Error("Practice workspace reloading timed out"));
+          }, 15000);
+          function loaded() { clearTimeout(timeout); resolve(); }
+          iframe.addEventListener("load", loaded, { once: true });
+          // Playground edits its hash in place. Alternate the document URL so a
+          // reset reconstructs the model as well as the visible parameters.
+          const restart = new URL(src, location.origin);
+          if (restart.hash && !new URL(iframe.src).searchParams.has("avreset")) restart.searchParams.set("avreset", "1");
+          iframe.src = restart.href;
+        });
+      },
+    };
+  }
   function change(l: Language) {
     saveRoomLanguage(l);
     setLanguage(l);
@@ -237,9 +298,13 @@ export function RoomShell({
   const beginnerHref = starterTask ? `/experiments/room/${room}/${starterTask}?guide=1` : undefined;
   useEffect(() => {
     if (!hasGuide) return;
+    if (kind === "free") {
+      setGuideOpen(Boolean(openGuideOnMount));
+      return;
+    }
     try { setGuideOpen(Boolean(openGuideOnMount) || localStorage.getItem(guideKey) !== "dismissed"); }
     catch { setGuideOpen(true); }
-  }, [hasGuide, guideKey, openGuideOnMount]);
+  }, [hasGuide, guideKey, kind, openGuideOnMount]);
   const readGuide = useCallback(async (target: GuideTarget) => {
     if (guideRoom === "database") return sqlGuide.current?.read();
     const content = frame.current?.contentWindow;
@@ -343,6 +408,8 @@ export function RoomShell({
   return (
     <main ref={shell} className="professional-room" lang={en ? "en" : "zh-CN"} onClickCapture={followInternal}>
       <RoomToolbar room={room} name={name} path={path} language={language} hydrated={hydrated} kind={kind}
+        practiceFiles={kind === "free" && room !== "database" && room !== "networks"
+          ? <PracticeFiles room={room} inquiry={inquiry} language={language} adapter={practiceAdapter} /> : undefined}
         tasks={tasks} selectedTask={selectedTask} exploreHref={exploreHref} guidedHref={guidedHref} databaseSupplement={databaseSupplement}
         change={change} previous={previousWorkspace} detailsOpen={Boolean(panel)} details={(event) => {
           if (panel) closeOverlay();
@@ -361,6 +428,18 @@ export function RoomShell({
           if (open) closeOverlay();
           else { lastPanelTrigger.current = event.currentTarget; showOverlay("tutor"); }
         } : undefined} />
+      {theme && <section className="room-inquiry" data-inquiry={theme.id}>
+        <label>{en ? "Inquiry topic" : "探究主题"}
+          <select value={theme.id} onChange={event => {
+            const href = inquiryHref(room, event.target.value);
+            if (navigateWorkspace) navigateWorkspace(href); else window.location.assign(href);
+          }}>
+            {themes.map(item => <option key={item.id} value={item.id}>{item.title[en ? 1 : 0]}</option>)}
+          </select>
+        </label>
+        <span>{theme.prompt[en ? 1 : 0]}</span>
+        {room === "compiler" && <small>{en ? "Esprima JavaScript · static analysis only" : "仅解析 Esprima 支持的 JS。图中展示静态关系。"}</small>}
+      </section>}
       <div className="room-surface" data-lesson={lesson?.id} data-migration={lesson ? lesson.limited ? "workspace" : native ? "native" : "pending" : undefined}>
         {compatible && guideRoom && <RoomGuide active={guideOpen} visible={workspaceActive && !panel} frame={frame} room={guideRoom} language={language} read={readGuide} clear={clearGuide}
           close={() => { setGuideOpen(false); rememberGuide(); }} complete={rememberGuide}
@@ -379,7 +458,9 @@ export function RoomShell({
             {children}
           </TaskObservation.Provider>
         ) : programWorkspace ? (
-          <ProgramWorkbench active={workspaceActive} language={language} lesson={selectedTask} guide={guideOpen} closeGuide={() => { setGuideOpen(false); rememberGuide(); }} adapter={program} />
+          <ProgramWorkbench active={workspaceActive} language={language} lesson={selectedTask ?? theme?.program} guide={guideOpen} closeGuide={() => { setGuideOpen(false); rememberGuide(); }} adapter={program} practice={kind === "free" ? practice : undefined} />
+        ) : kind === "free" && room === "graphics" ? (
+          <FreeRenderStudio language={language} active={workspaceActive} observation={observation} practice={practice} />
         ) : caseView === "render-studio" ? (
           <RenderStudio lesson={selectedTask} language={language} observation={observation} active={workspaceActive} />
         ) : caseView === "render-advanced" ? (
@@ -418,7 +499,7 @@ export function RoomShell({
             referrerPolicy="no-referrer"
           />
         ) : native && room === "database" ? (
-          <DatabaseTerminal language={language} observationRef={sql} starterSql={starterSql} runRef={sqlRun} lessonId={selectedTask} owner={databaseOwner} guideTools={compatible ? sqlGuide : undefined} />
+          <DatabaseTerminal language={language} observationRef={sql} starterSql={starterSql} runRef={sqlRun} lessonId={selectedTask} owner={databaseOwner} guideTools={compatible ? sqlGuide : undefined} free={kind === "free"} />
         ) : (
           <section className="room-migration-pending">
             <p>{en ? "The matching teaching environment is still pending." : "对应的专业实验尚未迁入。"}</p>
@@ -433,6 +514,7 @@ export function RoomShell({
               task={selectedTask ?? task}
               native={!task}
               topic={topic}
+              inquiry={inquiry}
               observe={observe}
               execute={live ? execute : undefined}
               guidePrompt={guidePrompt}

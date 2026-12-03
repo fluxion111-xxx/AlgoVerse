@@ -47,7 +47,6 @@ export const roomCopy = {
     debug: "分析错误",
     compare: "对比实验",
     records: "学习记录",
-    freePractice: "自由练习",
     backToCourseTask: "返回课程实验",
     hypothesis: "验证猜想",
     analyze: "分析结果",
@@ -108,7 +107,6 @@ export const roomCopy = {
     debug: "Explain an error",
     compare: "Compare runs",
     records: "Learning records",
-    freePractice: "Free practice",
     backToCourseTask: "Back to course task",
     rooms: {
       programming: "Program execution",

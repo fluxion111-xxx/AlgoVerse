@@ -68,6 +68,13 @@ export function observeNativeRoom(target: Window, room: string) {
   );
 }
 
+export async function nativePracticeFile(target: Window, action: "read" | "restore", data?: unknown) {
+  const response = await request(target, { op: "practice-file", action, data }, value => {
+    if (value && typeof value === "object" && "ok" in value && value.ok === true) return value as { ok: true; data?: unknown };
+  }, 8000);
+  return response.data;
+}
+
 // Apply one approved action to the active frame and return its measured state.
 export function controlNativeRoom(target: Window, room: string, command: NativeRoomCommand) {
   if (commandRoom[command.kind] !== room) {

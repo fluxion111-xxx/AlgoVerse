@@ -29,6 +29,9 @@ var makeState = function(initial) {
   };
   var self = {
     current: initial,
+    getMinTime: function() {
+      return checkpoints[0]?.time ?? 0;
+    },
     getMaxTime: function() {
       return maxTime;
     },
@@ -43,6 +46,8 @@ var makeState = function(initial) {
       timers = [];
     },
     rewind: function(time) {
+      if (checkpoints.length && time < checkpoints[0].time)
+        time = checkpoints[0].time;
       self.current = util.clone(checkpoints[prev(time)]);
       self.current.time = time;
       runTimers(time);
@@ -79,7 +84,6 @@ var makeState = function(initial) {
       checkpoints = o.checkpoints
       maxTime = o.maxTime;
       self.current = util.clone(checkpoints[0]);
-      self.current.time = 0;
       timers = [];
     },
     clear: function() {

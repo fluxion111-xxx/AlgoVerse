@@ -7,7 +7,7 @@ const allowed: Record<string, string> = {
     "epoch lossTrain lossTest learningRate activation problem regularization layers batchSize noise trainingShare updates trainSize testSize evaluation settings",
   graphics: "status angle camera projection viewport draws surface baseline",
   git: "command history graph level",
-  events: "status time servers messages fixture",
+  events: "status time servers messages fixture messageLatencyMs",
   compiler: "code status tokens syntax options analysis selectedText",
   structures: "algorithm tree array inputs commands animation",
   systems: "algorithm processes quantum lastRun error stats averages playback",

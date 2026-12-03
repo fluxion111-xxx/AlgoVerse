@@ -33,7 +33,7 @@ window.ga = function () {};
 if (!location.hash) location.hash = "problem=classification&dataset=xor&seed=0.31415";
 const evaluationMode = new URLSearchParams(location.search).get("evaluation");
 if (["threshold", "roc", "pr"].includes(evaluationMode)) document.documentElement.dataset.evaluation = evaluationMode;
-</script></head>
+</script><script src="practice-training.js"></script></head>
 <body>
 
   <!-- Header -->

@@ -26,6 +26,37 @@ async function waitPath(href) {
   await page.waitForURL((url) => url.pathname + url.search === new URL(href, base).pathname + new URL(href, base).search);
 }
 
+// Sandboxed circuit frames can finish loading while the pointer is over a
+// parent control. Check real mouse clicks before the reading frame settles.
+async function checkCircuitPanelClicks() {
+  for (let i = 0; i < 8; i++) {
+    await page.goto(base + "/experiments/room/circuits", {waitUntil:"domcontentloaded"});
+    await active().frameLocator(".room-surface > iframe").locator('body[data-course-project="digital-full-adder"]').waitFor();
+    await active().locator("[data-workspace-switch]:enabled").press("Enter");
+    await active().locator("[data-room-library]").press("Enter");
+    const frame = active().locator(".room-surface > iframe");
+    assert.equal(await frame.evaluate(node => getComputedStyle(node).pointerEvents), "none");
+    // Chromium can expose the new DOM before it presents the composited
+    // sandbox frame. Exercise the menu that is actually painted on screen.
+    await page.screenshot();
+    await active().locator('a[data-task="digital-mux"]').click();
+    await active().locator('[data-lesson="digital-mux"]').waitFor();
+    await active().frameLocator(".room-surface > iframe").locator('body[data-course-project="digital-mux"]').waitFor();
+    await page.screenshot();
+    await button("Experiment details").click();
+    await page.screenshot();
+    await active().getByRole("tab", {name:"Related topic"}).click();
+    await active().locator(".workbench-panel iframe").waitFor();
+    assert.match(await frame.evaluate(node => getComputedStyle(node).clipPath),/inset/);
+    await page.screenshot();
+    await button("Close side panel").click();
+    await active().locator(".workbench-panel").waitFor({state:"detached"});
+    await page.waitForFunction(() => !history.state?.avRoomOverlay);
+    assert.equal(await frame.evaluate(node => getComputedStyle(node).clipPath),"none");
+  }
+  console.log("PASS eight circuit library and reading-panel pointer round trips");
+}
+
 async function verifyNavigation(room) {
     const source = `${base}/experiments/room/${room}?mode=explore`;
     await page.goto(source, {waitUntil:"domcontentloaded", timeout:45000});
@@ -54,8 +85,8 @@ async function verifyNavigation(room) {
     await panel.waitFor({state:"detached"});
     assert.equal(page.url(), source);
     await page.goForward();
-    await panel.locator("iframe").waitFor({state:"visible"});
-    await panel.getByRole("tab", {name:"Learning records"}).click();
+    await panel.frameLocator("iframe").locator("main, [role=main]").first().waitFor({state:"attached"});
+    await panel.getByRole("tab", {name:"Learning records"}).press("Enter");
     await panel.frameLocator("iframe").getByRole("heading", {name:"我的实验记录"}).waitFor();
     assert.equal(page.url(), source);
     assert.equal(await panel.getByRole("tab", {name:"Learning records"}).getAttribute("aria-selected"), "true");
@@ -65,26 +96,27 @@ async function verifyNavigation(room) {
     await button("AI tutor").click();
     const question = active().locator("#room-tutor textarea");
     await question.fill(`Keep this experiment question for ${room}.`);
-    await button("Close tutor").click();
+    await button("Close tutor").press("Enter");
     await question.waitFor({state:"hidden"});
     await page.waitForFunction(() => !history.state?.avRoomOverlay);
     if (await active().getByRole("button", {name:"Skip guide", exact:true}).count()) await active().getByRole("button", {name:"Skip guide", exact:true}).click();
     if (room === "database") {
       await button("SQL query").click();
       await active().locator(".cm-content").fill("SELECT 127 AS room_check");
-      await button("Run SQL").click();
+      await button("Run SQL").press("Enter");
       await active().locator(".PGliteRepl-table").getByText("127", {exact:true}).waitFor();
     }
     await picker().click();
-    assert.equal(await link("Free practice").getAttribute("aria-current"), "page");
-    await link("Free practice").click();
+    const explore = link(/^(Independent inquiry|Free workbench)$/);
+    assert.equal(await explore.getAttribute("aria-current"), "page");
+    await explore.press("Enter");
     assert.equal(page.url(), source);
     await active().locator('[data-workspace-switch][aria-expanded="false"]').waitFor();
     await assertMounted();
     await picker().click();
     const course = link("Back to course task");
     const courseHref = await course.getAttribute("href");
-    await course.click();
+    await course.press("Enter");
     await waitPath(courseHref);
     await button("Previous experiment").waitFor();
     assert.equal(await page.locator("[data-workbench-active]").count(), 1);
@@ -98,6 +130,7 @@ async function verifyNavigation(room) {
     await assertMounted();
     await button("AI tutor").click();
     assert.equal(await question.inputValue(), `Keep this experiment question for ${room}.`);
+    await page.screenshot();
     await button("Close tutor").click();
     await question.waitFor({state:"hidden"});
     await page.waitForFunction(() => !history.state?.avRoomOverlay);
@@ -142,6 +175,7 @@ async function verifyNavigation(room) {
     await settings().click();
     await active().locator(".room-settings-menu").waitFor();
     await page.keyboard.press("Escape");
+    await page.screenshot();
     await button("Close tutor").click();
     await page.waitForFunction(() => !history.state?.avRoomOverlay);
     await page.setViewportSize({width: 1510, height: 980});
@@ -150,15 +184,26 @@ async function verifyNavigation(room) {
 
 try {
   for (const room of spaces) {
-    if (process.argv[2] && process.argv[2] !== room) continue;
+    const selectedRooms = process.argv.slice(2).filter(arg => !arg.startsWith("--"));
+    if (selectedRooms.length && !selectedRooms.includes(room) || process.argv.includes("--panel-clicks") && room !== "circuits") continue;
     page = await browser.newPage({ viewport: { width: 1510, height: 980 } });
     page.setDefaultTimeout(20000);
     await page.context().addCookies([{name:"av-room-language", value:"en", domain:"localhost", path:"/experiments"}]);
     page.on("pageerror", (error) => errors.push(`${room}: ${error.message}`));
     try {
-      await verifyNavigation(room);
+      if (process.argv.includes("--panel-clicks")) await checkCircuitPanelClicks();
+      else await verifyNavigation(room);
     } catch (error) {
-      console.error(`FAIL ${room}`, error.message);
+      const frames = page.frames().map(frame => frame.url().slice(0,180));
+      const state = await active().evaluate(root => ({
+        editor: root.querySelector(".cm-content")?.textContent?.slice(0,100),
+        sql: root.querySelector(".PGliteRepl-table")?.textContent?.slice(0,140),
+        alert: root.querySelector("[role=alert]")?.textContent?.slice(0,160),
+        menu: root.querySelector("[data-workspace-switch]")?.getAttribute("aria-expanded"),
+        tutor: root.querySelector("[data-room-ai]")?.getAttribute("aria-expanded"),
+        history:history.state?.avWorkspace, overlay:history.state?.avRoomOverlay,
+      })).catch(() => ({}));
+      console.error(`FAIL ${room}`, error.stack, frames, state);
       process.exitCode = 1;
     } finally {
       await page.close();

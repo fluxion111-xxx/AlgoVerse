@@ -16,6 +16,7 @@ import { getExperimentEngine } from "@/lib/experimentEngines";
 import { labCaseLevel } from "@/lib/experiments/labCaseLevel";
 import { englishTasks } from "@/lib/experiments/taskNames";
 import { graphicsTrack } from "@/lib/experiments/advancedGraphics";
+import { inquiryHref, inquiryThemes } from "@/lib/experiments/inquiryThemes";
 
 const casesById = new Map(nativeCaseLibrary.map(item => [item.id, item]));
 
@@ -38,7 +39,7 @@ function caseLanguage(space: string, id: string) {
   return "C";
 }
 
-export type WorkspaceSearch = CourseTaskSearch & { mode?: string; roomBody?: string; guide?: string };
+export type WorkspaceSearch = CourseTaskSearch & { mode?: string; roomBody?: string; guide?: string; inquiry?: string };
 
 function describeRoom({
   space,
@@ -54,49 +55,55 @@ function describeRoom({
   if (!room || !environment) return;
   const tasks = labDirectory.filter((lab) => lab.space === space);
   const hasNativeEnvironment = Boolean(environment.path || space === "database");
+  const archived = Boolean(query.runId || query.sessionId || query.proposal || query.research);
+  const notebook = space === "programming" && !task && query.mode === "notebook" && !archived;
+  const practiceRequested = query.mode === "explore" || (query.mode === undefined && space === "programming");
+  const free = notebook || (practiceRequested && !task && hasNativeEnvironment && !archived);
+  const themes = free && !notebook ? inquiryThemes(space) : [];
+  const inquiry = query.inquiry === undefined ? themes[0] : themes.find(item => item.id === query.inquiry);
+  if (query.inquiry !== undefined && !inquiry) return;
   const selected = tasks.find(
     (lab) => lab.id === (task ?? environment.defaultTask ?? tasks[0]?.id),
   );
-  if (!selected) return;
+  if (!free && !selected) return;
   // Older knowledge bookmarks used topics from the archived engines. Resolve those
   // bookmarks to the current exercise without advertising a mismatched subject.
   const bookmarkedTopics: Record<string, string[]> = {
     "transaction-concurrency": ["snapshot-write-skew", "mvcc-row-versions"],
     "hash-collisions": ["open-addressing"],
   };
-  if (query.topic !== undefined && !selected.topics.some(({ topic }) => topic.id === query.topic)
+  if (!free && selected && query.topic !== undefined && !selected.topics.some(({ topic }) => topic.id === query.topic)
       && !bookmarkedTopics[selected.id]?.includes(query.topic)) return;
-  const lesson = nativeLessons[selected.id];
+  const lesson = selected && nativeLessons[selected.id];
   const professionalRoom = space !== "programming" && isLiveRoom(space);
-  const catalogCase = casesById.get(selected.id);
-  const nativeOnly = Boolean(catalogCase) && !getExperimentEngine(selected.id);
-  const archived = Boolean(query.runId || query.sessionId || query.proposal || query.research);
+  const catalogCase = selected && casesById.get(selected.id);
+  const nativeOnly = Boolean(catalogCase) && !getExperimentEngine(selected?.id ?? "");
   if (nativeOnly && archived) return;
   const legacy = (!nativeOnly && !professionalRoom && query.mode === "legacy") || archived;
-  const notebook = space === "programming" && !task && query.mode === "notebook" && !legacy;
-  const practiceRequested = query.mode === "explore" || (query.mode === undefined && space === "programming");
-  const free = notebook || (practiceRequested && !task && hasNativeEnvironment && !legacy);
   const graphicsPractice = space === "graphics" && free;
   const freePath = notebook ? "notebook-lab/lab/index.html?path=recursion.ipynb"
-    : free && space === "networks" ? "networks/index.html" : environment.path;
+    : space === "networks" ? "networks/index.html"
+    : space === "circuits" ? "circuits/index.html"
+    : inquiry?.path ?? environment.path;
   const native = !legacy && (free || !!lesson || professionalRoom);
   const context = free ? undefined : selected;
   const entry =
     context?.topics.find((e) => e.topic.id === query.topic) ??
     context?.topics[0] ??
-    getKnowledgeTopic(environment.topic);
-  const taskHref = roomHref(space, selected.id, context ? entry?.topic.id : undefined);
-  const bPlusTree = !legacy && !free && space === "database" && selected.id === "b-plus-tree";
+    getKnowledgeTopic(inquiry?.topic) ?? getKnowledgeTopic(environment.topic);
+  const taskHref = selected && roomHref(space, selected.id, context ? entry?.topic.id : undefined);
+  const bPlusTree = !legacy && !free && space === "database" && selected?.id === "b-plus-tree";
   const showTree = bPlusTree && query.mode === "tree";
-  const treeHref = bPlusTree ? showTree ? taskHref : `${taskHref}${taskHref.includes("?") ? "&" : "?"}mode=tree` : undefined;
-  const legacyHref = `${taskHref}${taskHref.includes("?") ? "&" : "?"}mode=legacy`;
+  const treeHref = bPlusTree && taskHref ? showTree ? taskHref : `${taskHref}${taskHref.includes("?") ? "&" : "?"}mode=tree` : undefined;
+  const legacyHref = taskHref && `${taskHref}${taskHref.includes("?") ? "&" : "?"}mode=legacy`;
   const guide = context && getStudioTask(context.id);
   const descriptor: Omit<RoomShellProps, "initialLanguage" | "databaseOwner"> = {
     room: space,
     name: room.name,
     kind: legacy ? "archive" : showTree ? "tree" : notebook ? "notebook" : free ? "free" : "course",
     selectedTask: context?.id,
-    task: legacy ? selected.id : undefined,
+    inquiry: inquiry?.id,
+    task: legacy ? selected?.id : undefined,
     topic: entry?.topic.id,
     path: native && !graphicsPractice && !(space === "programming" && free && !notebook) ? showTree ? "structures/index.html?algorithm=Tree.BPlusTree" : free || !lesson ? freePath : lesson.path : undefined,
     nativeName: notebook ? "JupyterLite · Python" : graphicsPractice ? "Three.js · WebGL2" : (!free && lesson?.title) || environment.name,
@@ -117,7 +124,7 @@ function describeRoom({
       level: labCaseLevel(space, t.id, t.topics[0]?.topic.teaching?.difficulty ?? t.topics[0]?.topic.difficulty),
       track: space === "graphics" ? graphicsTrack(t.id) : undefined })),
   };
-  return { descriptor, task: selected.id, legacy };
+  return { descriptor, task: selected?.id ?? "", legacy };
 }
 
 export async function getRoomWorkspace(params: Parameters<typeof describeRoom>[0]) {
@@ -143,8 +150,8 @@ export function getRoomShortcuts(initial: RoomShellProps) {
   if (initial.kind === "archive") return undefined;
   const { room: space, tasks, exploreHref } = initial;
   const result: Record<string, RoomShortcut> = {};
-  function add(href: string, task?: string, mode?: string) {
-    const workspace = describeRoom({ space, task, query: { mode } }, tasks);
+  function add(href: string, task?: string, mode?: string, inquiry?: string) {
+    const workspace = describeRoom({ space, task, query: { mode, inquiry } }, tasks);
     if (!workspace || workspace.legacy) return;
     const { room, name, tasks: _tasks, exploreHref, ...rest } = workspace.descriptor;
     result[href] = rest;
@@ -156,6 +163,7 @@ export function getRoomShortcuts(initial: RoomShellProps) {
   }
   add(roomHref(space));
   if (exploreHref) add(exploreHref, undefined, "explore");
+  for (const theme of inquiryThemes(space)) add(inquiryHref(space, theme.id), undefined, "explore", theme.id);
   if (space === "programming") add(roomHref(space) + "?mode=notebook", undefined, "notebook");
   for (const task of tasks) add(task.href, task.id);
   return result;

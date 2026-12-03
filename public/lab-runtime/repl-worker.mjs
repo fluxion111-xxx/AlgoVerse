@@ -3,6 +3,7 @@ import { guidePlan, guideSelect, validateLiveReadSql, validateStudioSql } from "
 import { changeTable, createTableWithRows, inspectCatalog, inspectRelationships, readTable } from "./database-operations.mjs";
 let db;
 let fixture = true;
+let freePractice = false;
 let queue = Promise.resolve();
 const schemaSql = "SELECT table_schema AS schema, table_name AS table, array_agg(column_name ORDER BY ordinal_position) AS columns FROM information_schema.columns WHERE table_schema='public' GROUP BY table_schema,table_name ORDER BY table_name";
 self.onmessage = ({ data }) => {
@@ -13,6 +14,7 @@ async function execute({ key, kind, sql, input }) {
     let value, trial, affected;
     if (kind === "init") {
       const { storage, dataset } = input;
+      freePractice = input.free === true;
       if (storage) {
         await new Promise((resolve, reject) => {
           navigator.locks.request(storage, { ifAvailable: true }, (lock) => {
@@ -77,7 +79,8 @@ async function execute({ key, kind, sql, input }) {
       }
       if (!query) {
         if (typeof sql !== "string" || sql.length > 12000) throw Error("SQL exceeds 12000 characters");
-        value = [await db.query(sql, [], { rowMode: "array" })];
+        value = freePractice && kind === "exec" ? await db.exec(sql, { rowMode: "array" })
+          : [await db.query(sql, [], { rowMode: "array" })];
         fixture = false;
       } else {
         if (query.index) await db.exec(query.index);

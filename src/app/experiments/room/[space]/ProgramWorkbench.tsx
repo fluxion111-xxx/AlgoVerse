@@ -13,6 +13,7 @@ import { programLanguages, programSourceLimit, programStdinLimit, type ProgramLa
 import type { ProgramCommand } from "@/lib/experiments/liveRoom";
 import type { RoomObservation } from "@/lib/experiments/roomObservation";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
+import type { PracticeAdapter } from "@/lib/experiments/practiceFiles";
 import { programCopy } from "./programCopy";
 import { nativePrograms, tracedExercise } from "@/lib/experiments/nativePrograms";
 import { programFoundation, type TraceView } from "@/lib/experiments/programFoundations";
@@ -100,18 +101,20 @@ function errorKey(value: unknown): Failure {
   return value === "local-only" || value === "busy" || value === "invalid" ? value : "unavailable";
 }
 
-export default function ProgramWorkbench({ language, guide, closeGuide, adapter, lesson, active }: {
+export default function ProgramWorkbench({ language, guide, closeGuide, adapter, lesson, active, practice }: {
   language: RoomLanguage; guide: boolean; closeGuide: () => void; adapter: RefObject<ProgramAdapter | null>; lesson?: string; active: boolean;
+  practice?: RefObject<PracticeAdapter | null>;
 }) {
   const copy = programCopy[language];
-  const exercise = tracedExercise(lesson);
+  const exercise = tracedExercise(lesson, Boolean(practice));
   const metadata = nativePrograms.find(item => item.id === lesson);
   const [state, write] = useState<State>(() => ({
     language: exercise?.language ?? "python",
     drafts: exercise ? { ...starter, [exercise.language]: exercise.variants[0].source } : starter,
-    stdin: "", revision: 0, busy: false, failure: "ready", step: 0,
+    stdin: exercise?.variants[0].stdin ?? "", revision: 0, busy: false, failure: "ready", step: 0,
   }));
   const live = useRef(state);
+  const initialDraft = useRef(state);
   const request = useRef<AbortController | null>(null);
   const editor = useRef<EditorView | null>(null);
   const [channel, setChannel] = useState<Channel>("output");
@@ -124,11 +127,13 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
   const [viewChoice, chooseView] = useState<TraceView>();
   const [baseline, pinBaseline] = useState<{ language: ProgramLanguage; result: ProgramResult }>();
   const source = state.drafts[state.language];
-  const guidedLesson = lesson && exercise?.variants.some(variant => variant.source === source) ? lesson : undefined;
+  const themeLanguage = exercise?.language === state.language;
+  const guidedLesson = lesson && themeLanguage && exercise?.variants.some(variant => variant.source === source) ? lesson : undefined;
+  const sceneTitle = metadata && (!practice || guidedLesson) ? (language === "en" ? metadata.english : metadata.title) : undefined;
   const present = state.result?.steps[state.step];
   const frame = present?.frames[frameIndex];
   const vars = frame?.variables ?? [];
-  const preferredView = programFoundation(lesson)?.view
+  const preferredView = programFoundation(practice ? guidedLesson : lesson)?.view
     ?? (lesson === "c-string-terminator" || lesson === "c-struct-array-stride" ? "cells"
       : lesson === "cpp-scope-destruction" || lesson === "cpp-virtual-dispatch" || lesson === "python-exception-unwind" ? "calls"
       : present?.frames.some(item => item.variables.some(variable => variable.target)) || lesson?.startsWith("python-nested") || lesson === "python-rebind-mutate" ? "references"
@@ -158,6 +163,40 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
     live.current = { ...live.current, ...patch, revision: live.current.revision + 1 };
     write(live.current);
   }, []);
+  useEffect(() => {
+    if (!practice) return;
+    function load(next: Pick<State, "language" | "drafts" | "stdin">) {
+      if (live.current.busy) throw Error("Stop the running program first");
+      update({ ...next, step: 0, failure: "ready", result: undefined, mode: undefined, prediction: undefined });
+      setPlaying(false);
+      setFrame(0);
+      setChannel("output");
+      pinBaseline(undefined);
+      setEditing(true);
+    }
+    practice.current = {
+      read() {
+        const { language, drafts, stdin, result } = live.current;
+        return { language, drafts, stdin, result: result && {
+          engine: result.engine, state: result.state, stdout: result.stdout, stderr: result.stderr, sampledSteps: result.steps.length,
+        } };
+      },
+      restore(data) {
+        const file = data as Partial<State> | null;
+        if (!file || !file.language || !programLanguages.includes(file.language) ||
+            typeof file.stdin !== "string" || [...file.stdin].length > programStdinLimit ||
+            !file.drafts || !programLanguages.every(key => typeof file.drafts?.[key] === "string" && [...file.drafts[key]].length <= programSourceLimit)) {
+          throw Error("Invalid program practice file");
+        }
+        load({ language: file.language, drafts: file.drafts, stdin: file.stdin });
+      },
+      reset: () => {
+        const { language, drafts, stdin } = initialDraft.current;
+        load({ language, drafts, stdin });
+      },
+    };
+    return () => { practice.current = null; };
+  }, [practice, update]);
   function choose(next: ProgramLanguage) {
     if (next === live.current.language) return;
     update({ language: next, result: undefined, failure: "ready", step: 0, mode: undefined });
@@ -213,7 +252,7 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
     const draft = state.drafts[language];
     const measured = result?.steps[step];
     return { room: "programming", fields: {
-      language, ...(lesson && {lesson}), source: draft.length <= 2600 ? draft : draft.slice(0, 2600) + "\n[preview truncated]", revision: String(state.revision),
+      language, ...(lesson && exercise?.language === language && exercise.variants.some(variant => variant.source === draft) && {lesson}), source: draft.length <= 2600 ? draft : draft.slice(0, 2600) + "\n[preview truncated]", revision: String(state.revision),
       status: state.busy ? "running" : result?.state ?? state.failure,
       controls: JSON.stringify({ language, actions: ["compile", "run", "debug", "edit"], sourceLength: draft.length, prediction: state.prediction }),
       engine: result?.engine || engines[language],
@@ -221,7 +260,7 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
       ...(measured && { step: `${step + 1}/${result?.steps.length}`, line: String(measured.line), frames: JSON.stringify(measured.frames.slice(0, 4).map((frame) => ({ name: frame.name, line: frame.line,
         variables: frame.variables.slice(0, 3).map((variable) => ({ name: variable.name, value: variable.value.slice(0, 90), address: variable.address, target: variable.target })) }))) }),
     } };
-  }, [lesson]);
+  }, [lesson, exercise]);
   useEffect(() => {
     adapter.current = { read, async execute(command, revision) {
       if (revision !== String(live.current.revision) || command.language !== live.current.language || live.current.busy) throw Error("Program changed after review");
@@ -271,10 +310,10 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
   }
   const resultText = state.result ? state.result[channel === "output" ? "stdout" : channel === "error" ? "stderr" : "diagnostics"] : "";
   const status = state.busy ? copy.running : state.result ? state.result.state === "ok" && state.mode === "compile" ? copy.checked : copy[state.result.state] : copy[state.failure];
-  return <section className="program-workbench" aria-label={metadata ? (language === "en" ? metadata.english : metadata.title) : copy.title} data-program-workbench data-program-lesson={lesson}>
+  return <section className="program-workbench" aria-label={sceneTitle ?? copy.title} data-program-workbench data-program-lesson={lesson}>
     <header className="program-controls">
       <div className="program-languages" aria-label={copy.language}>
-        {exercise ? <strong>{names[exercise.language]}</strong> : programLanguages.map((item) => <button type="button" key={item} aria-pressed={item === state.language} disabled={state.busy} onClick={() => choose(item)}>{names[item]}</button>)}
+        {exercise && !practice ? <strong>{names[exercise.language]}</strong> : programLanguages.map((item) => <button type="button" key={item} aria-pressed={item === state.language} disabled={state.busy} onClick={() => choose(item)}>{names[item]}</button>)}
       </div>
       <div className="program-actions">
         <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>{labels.code}</button>
@@ -288,14 +327,20 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
     </aside>}
     <div className="program-body">
       <section className="program-inspector" aria-label={labels.stage} data-program-visual>
-        <div className="program-inspector-head"><h2>{metadata ? (language === "en" ? metadata.english : metadata.title) : labels.stage}</h2><small>{labels.model} · {engines[state.language]}</small></div>
-        {exercise && <><p>{language === "en" ? metadata?.englishDescription : metadata?.description}</p>
+        <div className="program-inspector-head"><h2>{sceneTitle ?? labels.stage}</h2><small>{labels.model} · {engines[state.language]}</small></div>
+        {exercise && themeLanguage && <>{!practice && <p>{language === "en" ? metadata?.englishDescription : metadata?.description}</p>}
           <div className="program-languages" aria-label={labels.variants}>{exercise.variants.map(variant =>
-            <button key={variant.label[0]} type="button" aria-pressed={source === variant.source} disabled={state.busy}
-              onClick={() => changeCode(variant.source)}>{variant.label[languageIndex]}</button>)}</div>
+            <button key={variant.label[0]} type="button" aria-pressed={source === variant.source && (variant.stdin === undefined || variant.stdin === state.stdin)} disabled={state.busy}
+              onClick={() => {
+                changeCode(variant.source);
+                if (variant.stdin !== undefined && variant.stdin !== live.current.stdin) {
+                  update({ stdin: variant.stdin, result: undefined, step: 0, mode: undefined, failure: "ready" });
+                  setFrame(0); setPlaying(false);
+                }
+              }}>{variant.label[languageIndex]}</button>)}</div>
         </>}
-        {!exercise && <p>{language === "en" ? "Free practice shows sampled lines, frames and values. Structure details depend on the language."
-          : "自由练习展示实测源码行、调用帧和变量。复杂结构只能查看采样值。"}</p>}
+        {(!exercise || practice && !guidedLesson) && <p>{language === "en" ? "Trace the edited program to inspect sampled lines, stack frames and values."
+          : "运行后查看采样行。可逐帧检查变量。"}</p>}
         {!exercise && matchingSeed !== undefined && <div className="program-seed" aria-label={labels.variants}>
           <span>{labels.input}</span><div className="program-languages">{seedOptions.map((item) => <button type="button" key={item} aria-pressed={item === matchingSeed} disabled={state.busy} onClick={() => changeCode(draftFor(item))}>{item}</button>)}</div>
         </div>}
@@ -352,6 +397,7 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
         <CodeMirror key={state.language} value={source} theme={editorTheme} height="var(--program-editor-height)" editable={!state.busy}
           extensions={editorExtensions} onCreateEditor={(view) => { editor.current = view; }} onChange={changeCode} />
         <div className="program-actions program-secondary-actions">
+          {practice && <button type="button" disabled={!source || state.busy} onClick={() => changeCode("")}>{language === "en" ? "Clear source" : "清空源码"}</button>}
           <button type="button" disabled={!canSend} onClick={() => void run("compile")}>{state.language === "python" ? copy.pythonCompile : copy.compile}</button>
           <button type="button" disabled={!canSend} onClick={() => void run("run")}>{copy.run}</button>
         </div>
@@ -366,7 +412,7 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
           <pre aria-label={copy[channel]} data-program-output={channel}>{resultText || copy.emptyOutput}</pre>
           {state.failure === "unavailable" && <p>{copy.setup}</p>}
         </div>
-        {exercise && state.result?.state === "ok" && state.mode !== "compile" && <div className="program-run-summary">
+        {exercise && (!practice || guidedLesson) && state.result?.state === "ok" && state.mode !== "compile" && <div className="program-run-summary">
           <h3>{language === "en" ? "Run summary" : "本轮结果"}</h3>
           <ProgramLessonEvidence lesson={lesson} result={state.result} language={language} />
         </div>}

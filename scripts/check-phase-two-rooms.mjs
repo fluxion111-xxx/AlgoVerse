@@ -85,7 +85,7 @@ const checks = {
     await page.keyboard.press("ArrowRight");
     assert.equal(Math.round(Number((await action(page)).fields.angle)), 76);
     await page.locator("[data-workbench-active] [data-workspace-switch]").click();
-    await page.getByRole("link", { name: "Free practice" }).click();
+    await page.getByRole("link", { name: "Free workbench", exact: true }).click();
     await page.waitForURL("**?mode=explore");
     await page.locator("[data-workbench-active] [data-workspace-switch]").click();
     await page.getByRole("link", { name: "Back to course task" }).click();

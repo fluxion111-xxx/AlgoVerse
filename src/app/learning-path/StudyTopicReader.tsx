@@ -1,4 +1,5 @@
 import { environments } from "../experiments/professional";
+import { practiceName } from "@/lib/experiments/inquiryThemes";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { TopicTextbook } from "@/app/knowledge/ResourceReader";
@@ -99,7 +100,7 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId, inCour
       attempts={Object.values(progress.practice[topic.id] ?? {})} /></div>
     </>}
     {Object.entries(environments).filter(([, env])=>env.path && env.topic===topic.id).map(([space,env])=>
-      <Link key={space} className="catalog-jump" href={"/experiments/room/"+space+"?mode=explore"}>自由练习 · {env.name}</Link>
+      <Link key={space} className="catalog-jump" href={"/experiments/room/"+space+"?mode=explore"}>{practiceName(space, false)} · {env.name}</Link>
     )}
     {labsForTopic(topic.id).map(lab => {
       const link = topic.experiments.find(x => x.engineId === lab.id);

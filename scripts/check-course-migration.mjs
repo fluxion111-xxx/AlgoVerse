@@ -417,7 +417,7 @@ try {
     if (options.has("--free") || options.has("--defaults")) {
       const defaults = options.has("--defaults");
       if (!defaults && room !== "programming") {
-        await active.getByRole("link", { name: "Free practice", exact: true }).press("Enter");
+        await active.getByRole("link", { name: /^(Independent inquiry|Free workbench)$/ }).press("Enter");
         await page.waitForURL((url) => url.pathname === `/experiments/room/${room}` && url.searchParams.get("mode") === "explore", {waitUntil:"domcontentloaded"});
       }
       const f = room === "database" || room === "programming" || (defaults && room === "events") || (!defaults && room === "graphics") ? active : await inside();
@@ -466,7 +466,7 @@ try {
           }
           await item.waitFor();
           const current = (await item.getAttribute("aria-current")) === "page";
-          await item.click();
+          await item.press("Enter");
           if (!current) await page.waitForURL(`**/experiments/room/${room}/${id}`, { waitUntil: "domcontentloaded" });
           await active.locator(`[data-lesson="${id}"]`).waitFor();
         }
@@ -479,9 +479,9 @@ try {
         assert.equal(await active.locator("[data-course-task]").count(), 0);
         if (!options.has("--engines")) {
           await active.locator("[data-room-details]").click();
-          await active.getByRole("tab", { name: "Related topic" }).click();
+          await active.getByRole("tab", { name: "Related topic" }).press("Enter");
           assert.match(await active.locator(".workbench-panel iframe").getAttribute("src"), /^\/knowledge\//);
-          await active.getByRole("button", { name: "Close side panel" }).click();
+          await active.getByRole("button", { name: "Close side panel" }).press("Enter");
           await active.locator(".workbench-panel").waitFor({ state: "detached" });
           await page.waitForFunction(() => !history.state?.avRoomOverlay);
         }

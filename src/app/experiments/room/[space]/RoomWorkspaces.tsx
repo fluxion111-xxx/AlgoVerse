@@ -22,17 +22,24 @@ export function RoomWorkspaces({ initial, shortcuts, children }: {
   const [status, setStatus] = useState<"loading" | "error">();
   const saved = useRef(spaces);
   const aliases = useRef(new Map<string, string>());
+  const lastInquiry = useRef(new Map<string, string>());
+  const lastCourse = useRef(new Map<string, string>());
   const entry = useRef(view);
   const session = useRef("");
   const pending = useRef<AbortController | null>(null);
   const [language, setLanguage] = useState(initial.initialLanguage);
 
   const select = useCallback((next: Entry, href?: string) => {
+    const selected = saved.current.find(space => space.id === next.id);
+    if (selected?.props.inquiry) lastInquiry.current.set(selected.props.room, href ?? selected.href);
+    if (selected?.props.kind === "course") lastCourse.current.set(selected.props.room, href ?? selected.href);
     entry.current = next;
     setView(next);
     setStatus(undefined);
     setLanguage(readRoomLanguage());
-    if (href) history.pushState({ avWorkspace: next }, "", href);
+    // The mounted room owns these entries, including its sidebar history.
+    // Keep the parent router's state when changing the displayed room URL.
+    if (href) history.pushState({ ...history.state, avRoomOverlay: undefined, avWorkspace: next }, "", href);
   }, []);
 
   const navigate = useCallback(async (href: string) => {
@@ -58,7 +65,7 @@ export function RoomWorkspaces({ initial, shortcuts, children }: {
     function open(props: RoomShellProps) {
       // A room landing route and its default task can identify the same live workspace.
       const existing = props.kind !== "archive" && saved.current.find(({ props: open }) =>
-        props.room === open.room && props.kind === open.kind && props.selectedTask === open.selectedTask && props.topic === open.topic);
+        props.room === open.room && props.kind === open.kind && props.inquiry === open.inquiry && props.selectedTask === open.selectedTask && props.topic === open.topic);
       if (existing) {
         aliases.current.set(key, existing.id);
         if (existing.id !== previous) select({ roomSession: session.current, id: existing.id, previous }, key);
@@ -99,7 +106,10 @@ export function RoomWorkspaces({ initial, shortcuts, children }: {
     session.current = crypto.randomUUID();
     const url = new URL(location.href);
     url.searchParams.delete("guide");
-    saved.current[0].href = url.pathname + url.search;
+    const landing = saved.current[0];
+    landing.href = url.pathname + url.search;
+    if (landing.props.inquiry) lastInquiry.current.set(landing.props.room, landing.href);
+    if (landing.props.kind === "course") lastCourse.current.set(landing.props.room, landing.href);
     const first = { roomSession: session.current, id: "initial" };
     entry.current = first;
     history.replaceState({ ...history.state, avWorkspace: first }, "", url);
@@ -132,7 +142,9 @@ export function RoomWorkspaces({ initial, shortcuts, children }: {
       {language === "en" ? status === "loading" ? "Opening workbench…" : "Could not open this workbench. Try again." : status === "loading" ? "正在打开工作台…" : "工作台加载失败。可再次尝试。"}
     </p>}
     {spaces.map(({ id, props, body }) => <div key={id} hidden={view.id !== id} data-workbench-active={view.id === id ? "" : undefined}>
-      <RetainedRoomShell {...props} workspaceId={id} workspaceActive={view.id === id} navigateWorkspace={navigate}
+      <RetainedRoomShell {...props} exploreHref={lastInquiry.current.get(props.room) ?? props.exploreHref}
+        guidedHref={props.kind === "free" ? lastCourse.current.get(props.room) ?? props.guidedHref : props.guidedHref}
+        workspaceId={id} workspaceActive={view.id === id} navigateWorkspace={navigate}
         previousWorkspace={view.id === id && view.previous ? back : undefined}>{body}</RetainedRoomShell>
     </div>)}
   </>;

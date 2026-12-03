@@ -1,6 +1,7 @@
 import { getKnowledgeTopic } from "@/lib/knowledge";
 import { courseForTopic } from "@/lib/learningCatalog";
 import {isRoomObservation} from "@/lib/experiments/roomObservation";
+import { inquiryThemes } from "@/lib/experiments/inquiryThemes";
 import {environments, nativeLessons} from "@/app/experiments/professional";
 import { containsPossibleAIKey } from "@/lib/aiSettings";
 import { labFrames } from "@/lib/experiments/labFrames";
@@ -105,17 +106,20 @@ export async function POST(request: Request) {
       }) : undefined;
       const task = lab ? getStudioTask(lab.id) : undefined;
       const topics=lab?.topics;
-      const selected = topics?.find(e=>e.topic.id===body.topic) ?? topics?.[0] ?? getKnowledgeTopic(env.topic);
-      if (body.topic!==undefined && body.topic!==(lab?selected?.topic.id:env.topic)) {
+      const inquiry = lab ? undefined : inquiryThemes(room).find(theme => theme.id === body.inquiry);
+      const selected = topics?.find(e=>e.topic.id===body.topic) ?? topics?.[0] ?? getKnowledgeTopic(inquiry?.topic) ?? getKnowledgeTopic(env.topic);
+      if ((body.inquiry !== undefined && !inquiry) || (body.topic !== undefined && body.topic !== selected?.topic.id)) {
         return aiJson({message:"知识点与实验不匹配。"},409);
       }
       const lesson = lab && !guided ? nativeLessons[lab.id] : undefined;
       const fields = body.observation.fields;
       let engine = lesson?.title ?? env.name;
+      if (room === "graphics" && !lab && fields.draws !== undefined) engine = "Three.js · WebGL2";
       if (room === "programming") engine = fields.engine ?? (fields.notebook ? "JupyterLite" : engine);
       if (room === "database" && fields.algorithm && !fields.controls) engine = "Chalmers · Data Structure Visualizations";
       const input={
         environment:engine, topic:selected?.topic.id??env.topic, intent:body.intent, question,
+        ...(inquiry && { inquiry: inquiry.title[body.language === "en" ? 1 : 0], inquiryQuestion: inquiry.prompt[body.language === "en" ? 1 : 0] }),
         ...(room === "programming" && !guided && {observationSource:lesson?.path?.startsWith("execution-lab/")
           ? "Recorded example trace; stepping through the example does not execute new source."
           : "Live local workspace. Only reported engine output or sampled frames are execution evidence."}),

@@ -78,7 +78,7 @@ type ProgramId = (typeof advancedPrograms)[number]["id"];
 type Labels = readonly [string, string];
 type Exercise = {
   language: "python" | "c" | "cpp";
-  variants: readonly { label: Labels; source: string }[];
+  variants: readonly { label: Labels; source: string; stdin?: string }[];
 };
 
 function copyLists(perRow: boolean) {
@@ -248,8 +248,14 @@ const foundations = new Map(programFoundations.map(item => [item.id, {
   language: item.language, variants: item.choices.map((label, index) => ({ label, source: item.source(index > 0) })),
 }]));
 
-export function tracedExercise(id?: string) {
-  return (id && foundations.get(id)) || programExercise(id);
+const inquiries = new Map(programFoundations.filter(item => item.inquiryInputs).map(item => [item.id, {
+  language: item.language, variants: item.choices.map((label, index) => ({
+    label, source: item.source(index > 0, true), stdin: item.inquiryInputs![index],
+  })),
+}]));
+
+export function tracedExercise(id?: string, inquiry = false): Exercise | undefined {
+  return (id && ((inquiry && inquiries.get(id)) || foundations.get(id))) || programExercise(id);
 }
 
 export function programLevel(id: string) {

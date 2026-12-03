@@ -24,6 +24,7 @@ export function RoomTutor({
   task,
   native,
   topic,
+  inquiry,
   observe,
   execute,
   guidePrompt,
@@ -34,6 +35,7 @@ export function RoomTutor({
   task?: string;
   native: boolean;
   topic?: string;
+  inquiry?: string;
   observe: LiveRoomAdapter["readState"];
   execute?: LiveRoomAdapter["execute"];
   guidePrompt?: { question: string; context?: GuideContext };
@@ -87,7 +89,7 @@ export function RoomTutor({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal: controller.signal,
-      body: JSON.stringify({ action, room, task, native: native && task ? true : undefined, topic, intent, question: prompt,
+      body: JSON.stringify({ action, room, task, native: native && task ? true : undefined, topic, inquiry, intent, question: prompt,
         language, observation: current, baseline: previous, guide: guidePrompt?.context,
         dialogue: dialogue.slice(-3).map((turn) => ({ question: turn.question.slice(0, 300), answer: turn.answer.slice(0, 700) })) }),
     });
