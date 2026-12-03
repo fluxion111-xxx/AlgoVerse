@@ -15,14 +15,18 @@
     "test:business": "node --test tests/business-store.integration.test.mjs",
     "business:acceptance": "node integration/business/checks.mjs",
     "resources": "node scripts/resources.mjs",
+    "program:prepare": "docker build --tag algoverse-program-runner:local integration/program-runner",
     "build": "next build",
     "start": "node scripts/dev-all.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@codemirror/lang-cpp": "6.0.3",
+    "@codemirror/lang-python": "6.2.1",
     "@electric-sql/pglite": "0.6.1",
     "@electric-sql/pglite-repl": "0.5.1",
     "@iconify/react": "^6.0.0",
+    "@uiw/react-codemirror": "4.23.5",
     "3vl": "1.0.1",
     "acorn": "8.15.0",
     "better-auth": "1.7.28",

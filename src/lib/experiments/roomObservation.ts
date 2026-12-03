@@ -1,14 +1,14 @@
 export type RoomObservation = { room: string; fields: Record<string, string> };
 const allowed: Record<string, string> = {
-  programming: "status notebook cellCount lastOutput lesson input step line globals frames",
+  programming: "status notebook cellCount lastOutput lesson input step line globals frames source language revision controls diagnostics engine",
   circuits: "circuit components signals wires message controls revision runId outputs",
-  database: "draft lastSql columns rows returnedRows error plan state algorithm tree array inputs commands animation controls revision runId affectedRows",
+  database: "draft lastSql columns rows returnedRows error plan state algorithm tree array inputs commands animation controls revision runId affectedRows inTransaction",
   learning:
     "epoch lossTrain lossTest learningRate activation problem regularization layers batchSize noise trainingShare settings",
-  graphics: "status angle camera projection viewport draws",
+  graphics: "status angle camera projection viewport draws surface baseline",
   git: "command history graph level",
-  events: "time servers messages",
-  compiler: "code status tokens syntax options",
+  events: "status time servers messages",
+  compiler: "code status tokens syntax options analysis selectedText",
   structures: "algorithm tree array inputs commands animation",
   systems: "algorithm processes quantum lastRun error stats averages playback",
   networks: "scenario checks time mode nodes links queued error selectedPacket controls revision runId probes counters wireLosses",

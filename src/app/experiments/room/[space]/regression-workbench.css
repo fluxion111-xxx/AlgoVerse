@@ -1,0 +1,17 @@
+.regression-room { display:grid; grid-template-columns:minmax(0,2.6fr) minmax(12rem,1fr); gap:1rem; min-height:68vh; padding:clamp(.7rem,2vw,1.65rem); }
+.regression-stage { --training-heldout-fill:#242927; min-width:0; padding:clamp(.75rem,2vw,1.35rem); background:radial-gradient(ellipse at 15% 8%,#2c312e,#181b19 74%); }
+.regression-stage h2 { margin:.25rem 0; font-size:1.4rem; }
+.regression-stage > figure { max-width:55rem; }
+.regression-room p { color:#c8cecb; font-size:.88rem; }
+.regression-controls { border-inline-start:1px solid #ffffff30; padding:.65rem .85rem; min-width:0; }
+.regression-controls label { display:grid; gap:.3rem; margin:.25rem 0 .75rem; }
+.regression-controls input { width:100%; }
+.regression-room :is(button, select, input[type=text]) { padding:.35rem .5rem; background:#252928; color:#eee; border:1px solid #737775; font:inherit; font-size:.85rem; }
+.regression-tabs,.regression-metrics { display:flex; flex-wrap:wrap; gap:.45rem; }
+.regression-room button { cursor:pointer; }
+.regression-room button[aria-pressed=true],.regression-room button:hover { background:#384843; border-color:#adcec3; }
+.regression-metrics div { padding:.5rem .7rem; background:#ffffff0a; }
+.regression-metrics dt,.regression-metrics span { color:#c4cfca; font-size:.76rem; }
+.regression-metrics dd { margin:0; }
+.regression-metrics span { margin-inline-start:.5rem; }
+@media(max-width:680px) { .regression-room { grid-template-columns:minmax(0,1fr); } .regression-controls { border-inline-start:0; } }

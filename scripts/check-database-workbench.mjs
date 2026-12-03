@@ -13,8 +13,9 @@ const button = (name) => page.getByRole("button", { name, exact: true });
 const editor = page.locator(".classroom-repl .cm-content");
 async function open(url) {
   const start = performance.now();
-  await page.goto(base + url);
-  await page.getByText("PostgreSQL ready", { exact: true }).waitFor();
+  const response = await page.goto(base + url, { waitUntil:"domcontentloaded", timeout:45000 });
+  assert.equal(response.status(), 200, url);
+  await page.getByText("PostgreSQL ready", { exact: true }).waitFor({timeout:35000});
   return Math.round(performance.now() - start);
 }
 async function run(sql, expected) {
@@ -41,11 +42,15 @@ async function createDatabase(name) {
   await dialog.getByRole("textbox", {name: "Database name"}).fill(name);
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   await page.getByText("The database is empty. Create a table here or use SQL.", {exact: true}).waitFor();
-  await editor.waitFor();
 }
 
 try {
   const initial = await open("/experiments/room/database/postgres-query-plan");
+  await page.getByRole("region", {name: "Relations"}).getByRole("button", {name: "Inspect table customers"}).waitFor();
+  assert.equal(await editor.isVisible(), false);
+  await page.getByText("No declared foreign keys.", {exact: true}).waitFor();
+  await button("Run sample execution plan").click();
+  await page.frameLocator("iframe.db-plan-frame").getByText("Seq Scan", { exact: false }).first().waitFor({state: "attached"});
   await page.getByRole("button", {name: /public\.\s*orders/}).click();
   const orders = page.getByRole("grid", {name: "orders Data"});
   await orders.waitFor();
@@ -57,6 +62,7 @@ try {
   await button("SQL query").click();
   await editor.fill("EXPLAIN ANALYZE SELECT id FROM orders WHERE bucket = 3");
   const visualFirst = await explain("Seq Scan");
+  await button("Keep this plan for comparison").click();
   await page.locator("[data-room-settings]").click();
   await page.getByRole("combobox", {name: "Language / 语言"}).selectOption("zh");
   const planFrame = page.frameLocator("iframe.db-plan-frame");
@@ -73,12 +79,18 @@ try {
   await page.getByRole("cell", {name: "orders_bucket_test", exact: true}).waitFor();
   await button("SQL query").click();
   const visualSecond = await explain("Index Scan");
+  const comparison = page.locator("[data-db-comparison]");
+  assert.match(await comparison.innerText(), /Baseline plan.*Seq Scan[\s\S]*Current plan.*Index Scan/);
   await button("Indexes").click();
   await page.getByRole("row", {name: /orders_bucket_test/}).getByRole("button", {name: "Drop", exact: true}).click();
   await page.locator(".db-table-view .db-actions").filter({hasText: "Drop this index?"}).getByRole("button", {name: "Drop", exact: true}).click();
   await page.getByRole("cell", {name: "orders_bucket_test", exact: true}).waitFor({state: "detached"});
   // The drop is confirmed against PostgreSQL, not just the UI's list.
   await run("SELECT COUNT(*) FROM pg_indexes WHERE indexname = 'orders_bucket_test'", "0");
+  await run("ALTER TABLE orders RENAME COLUMN customer_id TO buyer_id");
+  await button("Relations").click();
+  await page.getByRole("button", {name: "Inspect table orders"}).getByText(/buyer_id/).waitFor();
+  assert.equal(await page.locator(".db-relation-edge.inferred").count(), 0);
 
   await open("/experiments/room/database?mode=explore");
   await createDatabase("workbench_a");
@@ -102,24 +114,43 @@ try {
   await button("Save edits (1)").click();
   await grid.getByRole("gridcell", {name: "12", exact: true}).waitFor();
   const query = await run("SELECT SUM(amount) FROM measurements", "12");
+  await run("CREATE TABLE samples (id INT PRIMARY KEY, measurement_id INT REFERENCES measurements(id))");
+  await button("Relations").click();
+  const foreignKey = page.locator(".db-relation-edge").filter({hasText: "Foreign key"});
+  await foreignKey.getByRole("button", {name: "public.measurements.id", exact: true}).click();
+  await grid.getByRole("gridcell", {name: "12", exact: true}).waitFor();
   await createDatabase("workbench_b");
   const picker = page.getByRole("combobox", {name: "Databases"});
   await picker.selectOption({label: "workbench_a"});
-  await page.getByRole("button", {name: /public\.\s*measurements/}).waitFor();
+  await page.locator(".db-explorer").getByRole("button", {name: /public\.\s*measurements$/}).waitFor();
   await page.reload();
-  await page.getByRole("button", {name: /public\.\s*measurements/}).click();
+  await page.locator(".db-explorer").getByRole("button", {name: /public\.\s*measurements$/}).click();
   await grid.getByRole("gridcell", {name: "12", exact: true}).waitFor();
   await grid.getByRole("row", {name: /12/}).getByRole("checkbox").check();
   await button("Delete selected rows").click();
   await button("Drop").click();
   await page.getByText("This table is empty.", {exact: true}).waitFor();
   await open("/experiments/room/database/transaction-concurrency");
+  const timeline = page.getByRole("region", {name: "Transaction timeline"});
+  await timeline.getByText("100", {exact: true}).waitFor();
+  await timeline.getByRole("button", {name: "Begin transaction"}).click();
+  await timeline.getByText("Transaction open", {exact:true}).first().waitFor();
+  await timeline.getByRole("button", {name: "Debit account 1 by 10"}).click();
+  await timeline.getByText("90", {exact:true}).waitFor();
+  await timeline.getByRole("button", {name: "Roll back"}).click();
+  await timeline.getByRole("button", {name: "Read balances"}).click();
+  await timeline.locator("ol > li").last().getByText("100", {exact: true}).waitFor();
   await run("SELECT balance FROM accounts WHERE id = 1", "100");
   await run("BEGIN");
   await run("UPDATE accounts SET balance = 50 WHERE id = 1");
   await run("SELECT balance FROM accounts WHERE id = 1", "50");
   await run("ROLLBACK");
   await run("SELECT balance FROM accounts WHERE id = 1", "100");
+  await button("Relations").click();
+  await timeline.getByRole("button", {name: "Begin transaction"}).click();
+  await timeline.getByRole("button", {name: "Debit account 1 by 10"}).click();
+  await timeline.getByRole("button", {name: "Commit", exact: true}).click();
+  await run("SELECT balance FROM accounts WHERE id = 1", "90");
   await open("/experiments/room/database/b-plus-tree");
   await run("SELECT 44 AS switch_check", "44");
   await page.locator("[data-workbench-active] [data-workspace-switch]").click();
@@ -138,6 +169,9 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({initial, query, visualFirst, visualSecond, checked: "course data, paging, fields, SQL, index-create/drop, real plan before/after, create/switch/reopen databases, create table, insert/update/delete, language, mobile"}));
+} catch (error) {
+  console.error("Database view on failure", await page.locator("[data-workbench-active] .db-workbench").innerText({ timeout: 2000 }).catch(() => page.url()).then(text => text.slice(0, 1900)), errors);
+  throw error;
 } finally {
   await browser.close();
 }

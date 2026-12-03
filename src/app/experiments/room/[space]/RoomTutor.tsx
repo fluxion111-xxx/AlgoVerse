@@ -36,7 +36,7 @@ export function RoomTutor({
   topic?: string;
   observe: LiveRoomAdapter["readState"];
   execute?: LiveRoomAdapter["execute"];
-  guidePrompt?: { question: string; context: GuideContext };
+  guidePrompt?: { question: string; context?: GuideContext };
   close: () => void;
 }) {
   const copy = roomCopy[language];
@@ -58,7 +58,7 @@ export function RoomTutor({
     }>();
   const abort = useRef<AbortController | null>(null);
   useEffect(() => {
-    if (guidePrompt) { ask(guidePrompt.question); setMode(guidePrompt.context.issue ? "debug" : "guide"); }
+    if (guidePrompt) { ask(guidePrompt.question); setMode(guidePrompt.context?.issue ? "debug" : "guide"); }
   }, [guidePrompt]);
   useEffect(() => {
     let active = true;
@@ -143,6 +143,12 @@ export function RoomTutor({
     }
     if (controller.signal.aborted) return;
     setSample(after);
+    if (plan.command.kind === "program" && plan.command.mode === "edit") {
+      setNotice(copy.programEditApplied);
+      setEvidence([]);
+      setMode("guide");
+      return;
+    }
     pin(baseline ?? before);
     setEvidence(compareLiveResults(baseline ?? before, after));
     setMode("compare");
@@ -159,7 +165,7 @@ export function RoomTutor({
           <WorkbenchIcon icon="x" width={17} />
         </button>
       </header>
-      {guidePrompt && <p className="room-tutor-step">{guideCopy[language].title} · {guideCopy[language].steps[guidePrompt.context.step][0]}</p>}
+      {guidePrompt?.context && <p className="room-tutor-step">{guideCopy[language].title} · {guideCopy[language].steps[guidePrompt.context.step][0]}</p>}
       {dialogue.length > (answer ? 1 : 0) && <details><summary>{en ? "Earlier in this experiment" : "本实验的对话"}</summary>
         {dialogue.slice(0, answer ? -1 : undefined).map((turn, index) => <div key={index}><p>{turn.question}</p><p>{turn.answer}</p></div>)}
       </details>}
@@ -212,8 +218,9 @@ export function RoomTutor({
           {proposal && (
             <div>
               <p>{proposal.plan.purpose}</p>
-              <pre data-live-plan>{JSON.stringify(proposal.plan.command, null, 2)}</pre>
-              <button type="button" className="room-primary-action" disabled={busy} onClick={apply}>{copy.applyLiveRun}</button>{" "}
+              <pre data-live-plan>{proposal.plan.command.kind === "program" && proposal.plan.command.source
+                ? proposal.plan.command.source : JSON.stringify(proposal.plan.command, null, 2)}</pre>
+              <button type="button" className="room-primary-action" disabled={busy} onClick={apply}>{proposal.plan.command.kind === "program" && proposal.plan.command.mode === "edit" ? copy.applyProgramEdit : copy.applyLiveRun}</button>{" "}
               <button type="button" disabled={busy} onClick={() => propose(undefined)}>{copy.clear}</button>
             </div>
           )}

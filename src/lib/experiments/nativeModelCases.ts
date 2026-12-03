@@ -1,0 +1,26 @@
+export const nativeModelCases = [
+  { id:"pca-projection", space:"learning", view:"model-inspect", runtime:"AlgoVerse · Covariance eigendirection",
+    title:"PCA 主方向与投影", english:"PCA directions and projections",
+    description:"旋转手选轴，比较它与第一主轴保留的方差。移动样本点，观察两条轴怎样响应。",
+    englishDescription:"Rotate a chosen axis and compare its retained variance with the first principal component. Move points and recheck.",
+    topicIds:["pca-variance"], steps:["查看中心化后的样本点。","转动投影轴，比较保留方差。","移动样本，看主轴怎样改变。"],
+    stepsEn:["Inspect the centered samples.","Rotate the projection axis and compare retained variance.","Move a sample and observe the principal direction."] },
+  {
+    id: "convolution-window", space: "learning", view: "model-inspect", runtime: "AlgoVerse · 1D cross-correlation",
+    title: "卷积窗口、步幅与填充", english: "Convolution windows, stride and padding",
+    description: "选中一个输出，查看它使用的输入格与核系数。改变步幅或补零，再观察输出。",
+    englishDescription: "Select an output to follow its input window. Change the stride or zero padding and compare the output.",
+    topicIds: ["convolution-output-shape", "convolution-receptive-field"],
+    steps: ["选择第二个输出格。", "对照输入、核系数与逐项乘积。", "调大步幅，比较输出位置。"],
+    stepsEn: ["Select the second output cell.", "Match each input with its kernel coefficient and product.", "Increase stride and compare the output positions."],
+  },
+  {
+    id: "classification-threshold", space: "learning", view: "model-inspect", runtime: "AlgoVerse · Binary classification metrics",
+    title: "分类阈值与误报漏报", english: "Classification thresholds and errors",
+    description: "在同一组带标签的样本上移动两条阈值线，比较混淆矩阵、精确率和召回率。",
+    englishDescription: "Move two thresholds across the same labeled samples. Compare confusion matrices, precision and recall.",
+    topicIds: ["precision-recall", "confusion-matrix-miss-types", "anomaly-score-threshold"],
+    steps: ["点选一个真实正例。", "把阈值 B 移到它的分数上方。", "核对两组误报、漏报和召回率。"],
+    stepsEn: ["Select a positive example.", "Move threshold B above its score.", "Compare false alarms, missed positives and recall."],
+  },
+] as const;

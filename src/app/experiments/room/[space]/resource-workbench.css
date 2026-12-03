@@ -1,0 +1,25 @@
+.resource-workbench { display:grid; grid-template-columns:minmax(0,2.65fr) minmax(12rem,1fr); min-height:68vh; gap:1rem; padding:clamp(.65rem,2vw,1.65rem); }
+.resource-stage { min-width:0; padding:clamp(.75rem,2vw,1.35rem); background:radial-gradient(ellipse at 16% 9%,#2b312e,#171b19 74%); }
+.resource-stage h2 { margin:.25rem 0; font-size:1.4rem; }
+.resource-stage h3 { margin:.55rem 0; font-size:1rem; }
+.resource-stage p { font-size:.85rem; color:#c7ceca; }
+.resource-controls { border-inline-start:1px solid #ffffff32; padding:.65rem .85rem; min-width:0; }
+.resource-controls label { display:grid; gap:.3rem; margin:.35rem 0 .75rem; }
+.resource-workbench :is(button,select,input:not([type=range])) { padding:.4rem .52rem; color:#eee; background:#252928; border:1px solid #727773; font:inherit; font-size:.85rem; }
+.resource-workbench button { cursor:pointer; margin:.2rem; }
+.resource-workbench button:hover:not(:disabled) { background:#3c4944; }
+.resource-workbench button:disabled { opacity:.45; cursor:default; }
+.resource-blocks { display:flex; overflow:hidden; outline:1px solid #89938e; }
+.resource-blocks > div { display:grid; justify-items:center; gap:.24rem; min-width:0; padding:.45rem 0; background:#2b302e; box-shadow:inset -1px 0 #86908a; overflow:hidden; }
+.resource-blocks > div[data-occupied=true] { background:#3d5b4e; }
+.resource-blocks small { opacity:.75; }
+.resource-lane { margin:1.1rem 0; }
+.resource-progress,.resource-processes,.resource-pool { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin:.7rem 0; }
+.resource-processes > div,.resource-pool > div { display:grid; gap:.3rem; padding:.65rem; background:#ffffff09; border-inline-start:2px solid #a9aaa5; }
+.resource-processes > div[data-finished=true] { border-color:#abd2be; background:#365146; }
+.resource-pool meter { width:4.6rem; }
+@media(max-width:680px) { .resource-workbench { grid-template-columns:minmax(0,1fr); } .resource-controls { border-inline-start:0; } }
+.system-seek-chart,.system-wait-chart { display:block; width:100%; max-height:55vh; margin-block:1rem; }
+.system-seek-chart text,.system-wait-chart text { fill:#e1e5e1; font:14px system-ui; }
+.system-wait-chart [role=button] { cursor:pointer; }
+.system-wait-chart [role=button]:focus-visible { outline:2px solid #ddd; }

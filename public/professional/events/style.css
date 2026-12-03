@@ -238,3 +238,9 @@ a#time-button  {
 .slide .gray {
   color: #333;
 }
+
+.raft-case { margin:.75rem 0; max-width:745px; }
+.raft-case[hidden] { display:none; }
+.raft-case button { background:linear-gradient(#373b3a,#282a29); color:#f0f0ed; border:1px solid #737976; padding:.45rem .8rem; margin:0 .45rem .45rem 0; }
+.raft-case button:disabled { opacity:.5; }
+.raft-case output { color:inherit; display:flex; flex-wrap:wrap; gap:.35rem 1rem; font-size:.85em; }

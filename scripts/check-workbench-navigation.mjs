@@ -4,17 +4,14 @@ import { chromium } from "playwright-core";
 const base = "http://localhost:3000";
 const spaces = ["programming", "circuits", "database", "learning", "graphics", "git", "events", "compiler", "structures", "systems", "networks"];
 const browser = await chromium.launch({ channel: "chrome", headless: true });
-const page = await browser.newPage({ viewport: { width: 1510, height: 980 } });
-await page.context().addCookies([{name:"av-room-language", value:"en", domain:"localhost", path:"/experiments"}]);
-page.setDefaultTimeout(16000);
+let page;
 const active = () => page.locator("[data-workbench-active]");
 const button = (name) => active().getByRole("button", {name, exact:true});
 const link = (name) => active().getByRole("link", {name, exact:true});
-const surface = () => active().locator(".room-surface > iframe, .room-surface > .db-workbench");
+const surface = () => active().locator(".room-surface > iframe, .room-surface > .db-workbench, .room-surface > .program-workbench");
 const picker = () => active().locator("[data-workspace-switch]");
 const settings = () => active().locator("[data-room-settings]");
 const errors = [];
-page.on("pageerror", (error) => errors.push(error.message));
 
 async function closeAuxiliary() {
   await button("Close side panel").click();
@@ -28,11 +25,9 @@ async function waitPath(href) {
   await page.waitForURL((url) => url.pathname + url.search === new URL(href, base).pathname + new URL(href, base).search);
 }
 
-try {
-  for (const room of spaces) {
-    if (process.argv[2] && process.argv[2] !== room) continue;
+async function verifyNavigation(room) {
     const source = `${base}/experiments/room/${room}?mode=explore`;
-    await page.goto(source);
+    await page.goto(source, {waitUntil:"domcontentloaded", timeout:45000});
     await surface().waitFor();
     await surface().evaluate((node) => { window.checkedSurface = node; window.checkedEngine = node.contentWindow; });
     await active().locator(".room-tools").waitFor();
@@ -70,6 +65,7 @@ try {
     await question.waitFor({state:"hidden"});
     if (await active().getByRole("button", {name:"Skip guide", exact:true}).count()) await active().getByRole("button", {name:"Skip guide", exact:true}).click();
     if (room === "database") {
+      await button("SQL query").click();
       await active().locator(".cm-content").fill("SELECT 127 AS room_check");
       await button("Run SQL").click();
       await active().locator(".PGliteRepl-table").getByText("127", {exact:true}).waitFor();
@@ -140,8 +136,26 @@ try {
     await active().locator(".room-settings-menu").waitFor();
     await page.keyboard.press("Escape");
     await button("Close tutor").click();
+    await page.waitForFunction(() => !history.state?.avRoomOverlay);
     await page.setViewportSize({width: 1510, height: 980});
     console.log(`PASS ${room} panels, lesson switch, browser back/forward, previous workbench, mounted engine and tutor draft`);
+}
+
+try {
+  for (const room of spaces) {
+    if (process.argv[2] && process.argv[2] !== room) continue;
+    page = await browser.newPage({ viewport: { width: 1510, height: 980 } });
+    page.setDefaultTimeout(20000);
+    await page.context().addCookies([{name:"av-room-language", value:"en", domain:"localhost", path:"/experiments"}]);
+    page.on("pageerror", (error) => errors.push(`${room}: ${error.message}`));
+    try {
+      await verifyNavigation(room);
+    } catch (error) {
+      console.error(`FAIL ${room}`, error.message);
+      process.exitCode = 1;
+    } finally {
+      await page.close();
+    }
   }
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }

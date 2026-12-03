@@ -20,6 +20,8 @@
 .room-toolbar-left, .room-toolbar-picker { min-width: 0; }
 .room-toolbar-right { flex: none; }
 .room-toolbar-disclosure { position: relative; }
+body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibility:hidden; pointer-events:none; }
+.room-tools:has(.room-toolbar-menu) { z-index:32; }
 .professional-room .room-icon-control,
 .room-tools :is(.room-picker-trigger, .room-tutor-trigger) {
   display: inline-flex;
@@ -81,6 +83,18 @@
 }
 .room-toolbar-menu a:hover, .room-toolbar-menu a[aria-current] { background: #ffffff14; }
 .room-toolbar-menu a svg { flex: none; }
+.room-library-trigger { width: 100%; display:flex; justify-content:space-between; padding:.56rem; background:#ffffff09; color:inherit; font:inherit; text-align:start; border:0; cursor:pointer; }
+.room-library-trigger:hover { background:#ffffff18; }
+.room-library { width:min(30rem, calc(100vw - 92px)); padding:.65rem; }
+.room-library-title { display:flex; justify-content:space-between; padding:.15rem .12rem .65rem; }
+.room-library output,.room-library small { color:#b5b5b5; font-size:.72rem; }
+.room-library input,.room-library select { max-width:100%; color:inherit; background:#171717; padding:.4rem .5rem; border:1px solid #666; font:inherit; }
+.room-library input { width:100%; }
+.room-library-filters { display:flex; flex-wrap:wrap; gap:.65rem; margin:.6rem 0; }
+.room-library-filters label { display:flex; gap:.4rem; align-items:center; }
+.room-library ul { list-style:none; margin:0; padding:0; }
+.room-library strong,.room-library a span small { display:block; }
+.room-library a span + small { white-space:nowrap; }
 .room-settings-menu { width: min(16rem, calc(100vw - 74px)); inset-inline: auto -36px; }
 .room-settings-menu select { background: #262626; color: #f2f2f2; border: 1px solid #555; border-radius: 4px; padding: .32rem; font: inherit; }
 @media (max-width: 680px) {
@@ -260,3 +274,9 @@
   background: #e4e4e4;
   color: #101010;
 }
+.workbench-observe-guide { margin-block:1rem; padding-block:1rem; border-block-start:1px solid #ffffff24; }
+.workbench-observe-guide h4 { display:flex; align-items:baseline; justify-content:space-between; }
+.workbench-observe-guide small { color:#aeada8; font-weight:400; }
+.workbench-observe-guide button { font:inherit; color:inherit; background:transparent; border:0; border-bottom:1px solid #ffffff35; padding:.35rem .12rem; margin:.25rem .6rem .25rem 0; cursor:pointer; }
+.workbench-observe-guide button:disabled { opacity:.4; cursor:default; }
+.workbench-observe-guide button:hover:enabled,.workbench-observe-guide button:focus-visible { border-bottom-color:#e8e6e1; }

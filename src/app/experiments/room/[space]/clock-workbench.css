@@ -1,0 +1,25 @@
+.clock-workspace { display:grid; grid-template-columns:minmax(0,2.5fr) minmax(13rem,1fr); gap:1rem; min-height:68vh; padding:clamp(.65rem,2vw,1.75rem); }
+.clock-stage { padding:clamp(.7rem,2vw,1.35rem); background:radial-gradient(ellipse at 10% 15%,#282b2c,#171818 72%); min-width:0; }
+.clock-stage h2 { font-size:1.4rem; margin:.25rem 0; }
+.clock-workspace p { color:#c8cece; font-size:.88rem; }
+.clock-scroll { overflow:auto; margin:1.2rem 0; }
+.clock-lanes { display:grid; gap:8px; position:relative; }
+.clock-transfers { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.clock-lane { display:flex; gap:.5rem; align-items:center; min-height:60px; background:#ffffff08; border-inline-start:2px solid #a8c9c9; padding:.55rem; }
+.clock-lane { height:70px; }
+.clock-lane header { width:106px; min-width:106px; }
+.clock-lane header code { display:block; color:#b5cecb; }
+.clock-events { display:grid; grid-auto-columns:100px; gap:5px; position:relative; }
+.clock-playback { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; }
+.clock-workspace button,.clock-workspace select { color:#eee; background:#252929; border:1px solid #686c6c; padding:.32rem .56rem; cursor:pointer; font:inherit; font-size:.83rem; }
+.clock-workspace button:hover:not(:disabled),.clock-workspace button[aria-pressed=true] { background:#3c4a47; border-color:#b7d2cb; }
+.clock-workspace button[data-active=true] { border-bottom:2px solid #d6d6c1; }
+.clock-workspace button:disabled { cursor:default; opacity:.48; }
+.clock-events small,.clock-events span { display:block; text-align:left; }
+.clock-events small { color:#b8ceca; }
+.clock-workspace output { font:inherit; color:#c4d6d3; padding:.2rem; }
+.clock-controls { border-inline-start:1px solid #ffffff36; padding:.55rem .85rem; }
+.clock-controls label,.clock-packet { display:flex; align-items:center; justify-content:space-between; gap:.4rem; margin-bottom:.55rem; }
+.clock-controls h3 { font-size:1rem; margin-top:1.3rem; }
+.clock-packet { border-bottom:1px dashed #7a8a84; padding-bottom:.5rem; }
+@media(max-width:680px) { .clock-workspace { grid-template-columns:minmax(0,1fr); } .clock-controls{ border-inline-start:0; } }

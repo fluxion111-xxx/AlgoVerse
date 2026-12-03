@@ -10,8 +10,13 @@ const browser = await chromium.launch({
 async function openPractice(page, room, task) {
   const path = room === "programming" ? `${room}?mode=notebook` : `${room}/${task}`;
   await page.goto(`${origin}/experiments/room/${path}`);
-  const reading = await page.getByRole("link", { name: "相关知识点" }).getAttribute("href");
+  await page.locator("[data-room-details]").click();
+  await page.getByRole("tab", { name: "相关知识点" }).press("Enter");
+  const reading = await page.locator(".workbench-panel iframe").getAttribute("src");
   assert.match(reading, /^\/knowledge\//);
+  await page.getByRole("button", { name: "关闭侧栏" }).press("Enter");
+  await page.locator(".workbench-panel").waitFor({ state: "detached" });
+  await page.waitForFunction(() => !history.state?.avRoomOverlay);
   const iframe = page.locator(".room-surface iframe");
   await iframe.waitFor({ state: "visible" });
   const content = await (await iframe.elementHandle()).contentFrame();

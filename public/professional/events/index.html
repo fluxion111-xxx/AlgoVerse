@@ -14,6 +14,7 @@
     <script src="raft.js"></script>
     <script src="state.js"></script>
     <script src="script.js"></script>
+    <script src="classroom.js" defer></script>
     <link href="style.css" rel="stylesheet">
   </head>
   <body>
@@ -41,6 +42,11 @@
           <g class="logs"></g>
         </svg>
       </div>
+      <section id="raft-case" hidden class="raft-case" aria-label="Raft">
+        <p data-raft-hint></p>
+        <div data-raft-actions></div>
+        <output data-raft-nodes></output>
+      </section>
       <div class="row" style="margin-top: 20px">
         <a id="time-button" href="#"><span id="time-icon" class="glyphicon glyphicon-time" style="font-size: 24pt; vertical-align: middle" data-toggle="tooltip" title="Timeline; click to pause/play"></span></a>
         &nbsp;&nbsp;

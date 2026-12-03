@@ -75,7 +75,7 @@ export async function CourseTask({
   const entry = topics.find((e) => e.topic.id === origin);
   if (q.topic !== undefined && (!entry || q.topic !== origin)) notFound();
   const lead = entry ?? topics[0];
-  const title = lab?.title ?? runtime?.title ?? engine!.creator.title;
+  const title = id === "network-transmission" && engine ? engine.creator.title : lab?.title ?? runtime?.title ?? engine!.creator.title;
   const [history, savedDiagnosis, externalRounds] = await Promise.all([
     run ? getComparableExperimentRuns(run, true) : [],
     snapshot ? getDiagnosis(snapshot.id) : null,

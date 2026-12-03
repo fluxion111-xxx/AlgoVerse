@@ -21,7 +21,7 @@ process.env.ALGOVERSE_UNIFIED_LOCAL = "true";
 process.env.NODE_ENV = "development";
 const { POST } = await import("../src/app/api/experiments/assistant/route.ts");
 const user = "a1".repeat(12);
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
 async function nativeFrame(page) {
   const frame = page.locator(".room-surface iframe");
@@ -29,7 +29,7 @@ async function nativeFrame(page) {
   return (await frame.elementHandle()).contentFrame();
 }
 
-async function conversation(page, room, makeCommand, verify, { testStale = false, fromGuide = false } = {}) {
+async function conversation(page, room, makeCommand, verify, { testStale = false, fromGuide = false, editOnly = false } = {}) {
   let planned;
   const comparisons = [];
   await page.route("**/api/experiments/assistant", async (route) => {
@@ -54,7 +54,7 @@ async function conversation(page, room, makeCommand, verify, { testStale = false
         assert.equal(body.action, "room");
         assert.equal(body.intent, "compare");
         assert.equal(task.task, "experiment_comparison");
-        assert.ok(body.baseline && body.observation.fields.runId);
+        assert.ok(body.baseline && (room === "programming" ? body.observation.fields.engine : body.observation.fields.runId));
         assert.deepEqual(task.input.baseline, body.baseline.fields);
         comparisons.push(body);
         result = { answer: "Observed both real runs.", next: "Change one input." };
@@ -83,11 +83,18 @@ async function conversation(page, room, makeCommand, verify, { testStale = false
     await page.getByRole("button", { name: "Propose an operation" }).click();
     await page.locator("[data-live-plan]").waitFor();
   }
-  const apply = () => page.getByRole("button", { name: "Apply and run" }).click();
+  const apply = () => page.getByRole("button", { name: editOnly ? "Apply code edit" : "Apply and run" }).click();
   await plan();
+  if (editOnly) {
+    await apply();
+    await page.getByText("Code updated. Run it when ready.", { exact: true }).waitFor();
+    assert.equal(comparisons.length, 0);
+    await verify();
+    return;
+  }
   if (testStale) {
     // A manual edit after model planning invalidates the pending plan.
-    await page.locator(".cm-content").fill("SELECT 1");
+    await page.locator(".cm-content").fill(room === "programming" ? "print(3)\n" : "SELECT 1");
     await apply();
     await page.getByRole("alert").getByText(/Run did not complete/).waitFor();
     assert.equal(comparisons.length, 0);
@@ -144,6 +151,7 @@ async function guideActions(page, room, steps) {
   });
   await page.goto(`${base}/experiments/room/${room}`);
   for (const [index, expected] of steps.entries()) {
+    try {
     await page.locator(`#beginner-guide[data-guide-step="${expected}"]`).waitFor();
     // The action can only be planned after the guide has sampled the live engine.
     await page.locator('#beginner-guide[data-guide-ready="true"]').waitFor();
@@ -157,6 +165,14 @@ async function guideActions(page, room, steps) {
     assert.equal(completedRequests, index + 1);
     await page.getByRole("button", { name: "Close tutor", exact: true }).click();
     await page.locator("#room-tutor").waitFor({state:"hidden"});
+    } catch (error) {
+      const ui = await page.locator("[data-workbench-active]").evaluate(shell => ({
+        step: shell.querySelector("#beginner-guide")?.getAttribute("data-guide-step"),
+        tutor: shell.querySelector("[data-room-ai]")?.getAttribute("aria-expanded"),
+        task: shell.querySelector("[data-workspace-switch]")?.textContent?.trim(),
+      })).catch(() => ({}));
+      throw Error(`${room} / ${expected} [${JSON.stringify(ui)}] ${error.message}`, {cause:error});
+    }
   }
   await page.locator('#beginner-guide[data-guide-step="complete"]').waitFor();
   assert.ok(sawDialogue);
@@ -173,6 +189,61 @@ async function guideActions(page, room, steps) {
 }
 
 const checks = {
+  async programming(page) {
+    page.setDefaultTimeout(20000);
+    await page.goto(`${base}/experiments/room/programming`, { waitUntil: "domcontentloaded", timeout: 45000 });
+    const bench = page.locator("[data-program-workbench]");
+    await bench.getByRole("button", { name: "Source and input", exact: true }).click();
+    const editor = bench.locator(".cm-content");
+    await editor.fill("print(2)\n");
+    const initialRun = page.waitForResponse((response) => response.url().endsWith("/api/experiments/program"));
+    await bench.getByRole("button", { name: "Run", exact: true }).press("Enter");
+    const initialResult = await (await initialRun).json();
+    assert.equal(initialResult.stdout?.trim(), "2", JSON.stringify(initialResult));
+    await bench.locator('[data-program-status="ok"]').waitFor();
+    const proposal = "x = 6\nprint(x * 9)\n";
+    let runs = 0;
+    page.on("request", (request) => { if (request.url().endsWith("/api/experiments/program")) runs++; });
+    await conversation(page, "programming", (before) => {
+      assert.equal(before.fields.language, "python");
+      assert.equal(runs, 0);
+      return { kind: "program", language: "python", mode: "debug", source: proposal };
+    }, async (after, before) => {
+      assert.equal(before.fields.source, "print(3)\n");
+      assert.equal(after.fields.source, proposal);
+      assert.equal(after.fields.lastOutput.trim(), "54");
+      assert.ok(after.fields.line && JSON.parse(after.fields.frames).length);
+      assert.equal(runs, 1);
+      await bench.locator('[data-program-output="output"]').getByText("54", { exact: true }).waitFor();
+    }, { testStale: true });
+  },
+  async "programming-edit"(page) {
+    page.setDefaultTimeout(20000);
+    await page.goto(`${base}/experiments/room/programming`, { waitUntil: "domcontentloaded", timeout: 45000 });
+    const bench = page.locator("[data-program-workbench]");
+    await bench.locator("[data-program-visual]").waitFor();
+    assert.equal(await bench.locator(".cm-content").count(), 0);
+    let runs = 0;
+    page.on("request", (request) => { if (request.url().endsWith("/api/experiments/program")) runs++; });
+    await conversation(page, "programming", () => ({ kind: "program", language: "python", mode: "edit", source: "print(77)\n" }), async () => {
+      assert.equal((await page.locator("[data-program-workbench] .cm-content").innerText()).trim(), "print(77)");
+      assert.equal(runs, 0);
+    }, { editOnly: true });
+  },
+  async "programming-course"(page) {
+    await page.goto(`${base}/experiments/room/programming/python-nested-copy`, { waitUntil:"domcontentloaded", timeout:45000 });
+    const bench = page.locator("[data-program-lesson='python-nested-copy']");
+    await bench.locator("[data-observed='alias']").waitFor();
+    await conversation(page, "programming", before => {
+      assert.equal(before.fields.lesson, "python-nested-copy");
+      assert.match(before.fields.lastOutput, /row_shared True/);
+      return {kind:"program",mode:"debug",language:"python",source:before.fields.source.replace("source.copy()", "[row.copy() for row in source]")};
+    }, async after => {
+      assert.equal(after.fields.lesson, "python-nested-copy");
+      assert.match(after.fields.lastOutput, /row_shared False/);
+      await bench.locator("[data-observed='alias']").getByRole("img", {name:"The names refer to separate lists"}).waitFor();
+    });
+  },
   async "guide-actions-circuits"(page) { await guideActions(page, "circuits", ["input", "output", "wire", "signal", "verify"]); },
   async "guide-actions-database"(page) { await guideActions(page, "database", ["browse", "query", "baseline", "index", "compare"]); },
   async "guide-actions-networks"(page) { await guideActions(page, "networks", ["device", "link", "address", "send", "receive"]); },
@@ -200,6 +271,7 @@ const checks = {
   },
   async database(page) {
     await openBlankDatabase(page, "assistant_test");
+    await page.getByRole("button", { name: "SQL query", exact: true }).click();
     const editor = page.locator(".classroom-repl .cm-content");
     await editor.waitFor();
     for (const sql of ["CREATE TABLE measurements (amount integer)", "INSERT INTO measurements VALUES (4), (7)", "SELECT SUM(amount) FROM measurements"]) {
@@ -295,21 +367,118 @@ const checks = {
   },
 };
 
+// For the other rooms, inspect one actual course activity per engine via the
+// same API a student uses. The model fixture echoes one measured field.
+const observations = [
+  { room: "learning", task: "train-fit-residual", engine: "ml.js · Linear regression", field: "lossTrain",
+    prepare: page => page.getByRole("slider", { name: /Sample Y coordinate/ }).fill("0"),
+    verify: fields => assert.ok(Number.isFinite(Number(fields.lossTrain))) },
+  { room: "graphics", task: "camera-projection", engine: "WebGL2 Fundamentals · 3D Camera", field: "projection",
+    prepare: async page => (await nativeFrame(page)).locator("#projectionMode label").click(),
+    verify: fields => assert.equal(JSON.parse(fields.projection).mode, "orthographic") },
+  { room: "git", task: "git-index-worktree", engine: "isomorphic-git · Local repository", field: "command",
+    prepare: async page => {
+      await page.locator("[data-git-zone='1']").getByText("版本一", {exact:true}).waitFor();
+      await page.getByRole("button", {name:"Stage", exact:true}).click();
+      await page.locator("[data-git-zone='1']").getByText("版本二", {exact:true}).waitFor();
+    },
+    verify: fields => assert.equal(JSON.parse(fields.graph).index, "版本二") },
+  { room: "events", task: "message-lamport", engine: "Lamport clocks", field: "time",
+    prepare: page => page.locator("[data-clock-workbench]").getByRole("button", {name:"Next", exact:true}).click(),
+    verify: fields => assert.ok(Number(fields.time) > 0 && Object.keys(JSON.parse(fields.servers)).length >= 2) },
+  { room: "compiler", task: "syntax-cyk-membership", engine: "OpenDSA · OpenFLAP CYK", field: "status",
+    prepare: async page => {
+      await page.getByRole("button", {name:"abab", exact:true}).click();
+      for (let n=0; n<3; n++) await page.getByRole("button",{name:"Longer spans"}).click();
+      await page.getByText(/4 \/ 4 Not derivable from S/).waitFor();
+    },
+    verify: fields => assert.equal(JSON.parse(fields.syntax).accepted, false) },
+  { room: "structures", task: "pathfinding", engine: "Dijkstra / A*", field: "animation",
+    prepare: async page => {
+      await page.getByRole("button", {name:"Run both algorithms"}).click();
+      const progress = page.getByRole("slider", {name:"Search progress"});
+      await progress.fill(await progress.getAttribute("max"));
+      assert.ok(Number(await progress.inputValue()) > 0);
+    },
+    verify: fields => assert.equal(JSON.parse(fields.commands).length, 2) },
+  { room: "systems", task: "page-replacement", engine: "FIFO / LRU / OPT", field: "playback",
+    prepare: page => page.getByRole("slider", {name:"Reference progress"}).fill("12"),
+    verify: fields => assert.equal(JSON.parse(fields.lastRun).length, 3) },
+];
+
+async function readCourseState(page, test) {
+  let measured;
+  let responseError;
+  await page.route("**/api/experiments/assistant", async route => {
+    const request = route.request(), body = request.postDataJSON(), oldFetch = globalThis.fetch;
+    try {
+      const respond = async (url, options) => {
+        assert.equal(String(url), "http://127.0.0.1:3087/api/auth/algoverse");
+        const call = JSON.parse(options.body);
+        if (call.action === "session") return Response.json({user:{id:user}});
+        assert.equal(call.action, "ai-complete");
+        assert.equal(call.expectedUserId, user);
+        assert.equal(call.task, "experiment_diagnosis");
+        assert.equal(call.input.experiment.id, test.task);
+        assert.equal(call.input.environment, test.engine);
+        assert.equal(call.input.intent, "analyze");
+        assert.deepEqual(call.input.current, body.observation.fields);
+        test.verify(call.input.current);
+        measured = call.input.current[test.field];
+        assert.ok(measured);
+        return Response.json({model:{label:"local test double"}, text:JSON.stringify({answer:`Observed ${measured}`, next:"Change one input."})});
+      };
+      globalThis.fetch = (...args) => respond(...args).catch(error => {
+        responseError = error;
+        throw error;
+      });
+      const headers = new Headers(request.headers());
+      headers.set("host",new URL(request.url()).host);
+      headers.set("x-forwarded-for","127.0.0.1");
+      const response = await POST(new Request(request.url(), {method:"POST", headers, body:request.postData()}));
+      const json = await response.json();
+      if (!response.ok) responseError ??= new Error(`Assistant returned ${response.status}: ${JSON.stringify(json)}`);
+      await route.fulfill({status:response.status, json});
+    } finally { globalThis.fetch = oldFetch; }
+  });
+  await page.goto(`${base}/experiments/room/${test.room}/${test.task}`, {waitUntil:"domcontentloaded", timeout:45000});
+  await page.locator("[data-workspace-switch]:enabled").waitFor();
+  await test.prepare(page);
+  await page.getByRole("button", {name:"AI tutor", exact:true}).click();
+  const tutor = page.locator("#room-tutor");
+  await tutor.getByRole("combobox").selectOption("analyze");
+  await tutor.locator("textarea").fill("What does the current observation show?");
+  await tutor.getByRole("button", {name:"Send with current data", exact:true}).click();
+  try {
+    await tutor.getByText("Change one input.", {exact:true}).waitFor();
+  } catch (error) {
+    throw responseError ?? error;
+  }
+  await tutor.getByText(`Observed ${measured}`, {exact:true}).waitFor();
+}
+
 try {
+  for (const test of observations) checks[`observation-${test.room}`] = page => readCourseState(page, test);
   for (const [room, run] of Object.entries(checks)) {
-    if (process.argv[2] && room !== process.argv[2]) continue;
+    if (process.argv[2] && !process.argv[2].split(",").includes(room)) continue;
     const page = await browser.newPage({ viewport: { width: 1510, height: 930 } });
-    page.setDefaultTimeout(10000);
+    page.setDefaultTimeout(20000);
     await page.context().addCookies([{ name: "av-room-language", value: "en", url: base }]);
     try {
       await run(page);
+      if (room.startsWith("observation-")) {
+        console.log(`PASS ${room}: manual operation and its real experimental state reached the correct course, engine and AI task`);
+        continue;
+      }
       await page.locator("[data-workbench-active] [data-room-settings]").click();
       await page.getByRole("combobox", { name: "Language / 语言" }).selectOption("zh");
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "拟定实验操作" }).waitFor();
-      console.log(`PASS ${room}: the assistant proposal operated on the visible engine and compared its real results`);
+      console.log(room === "programming-edit" ? "PASS programming-edit: confirmation updated the visible editor without starting a run"
+        : `PASS ${room}: the assistant proposal operated on the visible engine and compared its real results`);
     } catch (error) {
-      console.error(`FAIL ${room}`, error.message, (await page.locator("#room-tutor [role=alert]").allTextContents()).join(" "));
+      const alerts = await page.locator("#room-tutor [role=alert]").allTextContents().catch(() => []);
+      console.error(`FAIL ${room}`, error.message, alerts.join(" "));
       process.exitCode = 1;
     } finally {
       await page.close();

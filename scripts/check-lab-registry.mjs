@@ -15,6 +15,8 @@ const { labDirectory, labHref, labsForTopic, findLabs, unitOf } = await import(
   "../src/lib/experimentCatalog.ts"
 );
 const { studioTasks } = await import("../src/lib/labTasks/index.ts");
+const { englishTasks } = await import("../src/lib/experiments/taskNames.ts");
+const { nativeCaseLibrary } = await import("../src/lib/experiments/nativeCaseLibrary.ts");
 const { labSpaces } = await import("../src/lib/labSpaces.ts");
 const { registeredEngines } = await import("../src/lib/experimentEngines.ts");
 const { courseForTopic, courseTopicHref } = await import("../src/lib/learningCatalog.ts");
@@ -25,9 +27,17 @@ const ids = new Set(labDirectory.map((l) => l.id)),
   chapters = new Set();
 assert.equal(ids.size, labDirectory.length);
 for (const task of studioTasks) assert.ok(ids.has(task.id), task.id);
+for (const entry of nativeCaseLibrary) {
+  assert.ok(ids.has(entry.id), "Unlisted native case: " + entry.id);
+  assert.ok(entry.englishDescription?.trim(), "Missing English introduction: " + entry.id);
+  assert.equal(entry.stepsEn?.length, entry.steps.length, "Missing bilingual instructions: " + entry.id);
+  for (const id of entry.topicIds) assert.ok(labsForTopic(id).some(lab => lab.id === entry.id), `${entry.id} → ${id}`);
+}
 let links = 0;
 for (const lab of labDirectory) {
   assert.ok(labSpaces.some((s) => s.id === lab.space));
+  assert.ok(englishTasks[lab.id], "Missing English title: " + lab.id);
+  for (const query of [lab.title, englishTasks[lab.id]]) assert.ok(findLabs({q:query,space:lab.space}).some(item=>item.id===lab.id), "Unsearchable title: " + query);
   for (const entry of lab.topics) {
     assert.ok(labsForTopic(entry.topic.id).some((l) => l.id === lab.id));
     assert.ok(findLabs({ unit: unitOf(entry), space: lab.space }).some((l) => l.id === lab.id));
@@ -50,9 +60,13 @@ async function checkBatches(values, check) {
   for (let i = 0; i < values.length; i += 4) await Promise.all(values.slice(i, i + 4).map(check));
 }
 await checkBatches(registeredEngines, async (e) => {
-  const r = await fetch(base + e.route, { redirect: "manual", signal: AbortSignal.timeout(45000) });
+  const url = new URL(e.route, base);
+  url.searchParams.set("runId", "bookmark-regression");
+  const r = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(45000) });
   assert.ok([307, 308].includes(r.status), e.route + " " + r.status);
-  assert.equal(new URL(r.headers.get("location"), base).pathname, labHref(e.id));
+  const target = new URL(r.headers.get("location"), base);
+  assert.equal(target.pathname, labHref(e.id));
+  assert.equal(target.searchParams.get("runId"), "bookmark-regression", e.route);
   await r.body?.cancel();
 });
 await checkBatches(labDirectory, async (l) => {

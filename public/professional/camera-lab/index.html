@@ -6,7 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>WebGL2 - 3D Camera</title>
 <link type="text/css" href="resources/webgl-tutorials.css" rel="stylesheet" />
-<style>#projectionMode label { pointer-events: auto; cursor: pointer; }</style>
+<style>
+#projectionMode label { pointer-events:auto; cursor:pointer; }
+#surface-tools { clear:both; pointer-events:auto; max-width:230px; margin:.4rem 0 0 auto; padding:.4rem .6rem; color:#eee; background:linear-gradient(135deg,#242726f5,#181a19ef); text-shadow:none; font:13px/1.4 system-ui; }
+#surface-tools summary,#surface-tools button { cursor:pointer; }
+#surface-tools label { display:flex; align-items:center; justify-content:space-between; gap:.4rem; margin:.45rem 0; }
+#surface-tools select,#surface-tools input[type=range] { max-width:100px; }
+#surface-tools button { background:#343936; color:#fff; border:1px solid #747e77; padding:.25rem .45rem; }
+#baseline-view { position:absolute; left:12px; bottom:12px; max-width:36vw; margin:0; padding:.3rem; background:#171b19e8; color:#fff; font:12px/1.4 system-ui; }
+#baseline-view canvas { width:100%; height:auto; max-width:240px; background:#fff; }
+#baseline-view figcaption { padding:.25rem; }
+</style>
 <script src="/professional/bridge.js"></script>
 </head>
 <body>
@@ -20,8 +30,18 @@
     <div id="cameraAngle"></div>
     <div id="lessonParameter"></div>
     <div id="projectionMode"></div>
+    <details id="surface-tools"><summary>Surface &amp; comparison</summary>
+      <div id="render-options"></div>
+      <label><span id="surface-name">Surface</span><select id="surface-mode"><option value="0">Vertex colors</option><option value="1">Matte</option><option value="2">Checker</option><option value="3">Texture map</option></select></label>
+      <label><span id="light-name">Light angle</span><input id="light-angle" type="range" min="-180" max="180" value="35"></label>
+      <label><span id="object-name">Object rotation</span><input id="object-angle" type="range" min="-180" max="180" value="0"></label>
+      <label><span id="shadow-name">Planar shadow</span><input id="planar-shadow" type="checkbox"></label>
+      <button type="button" id="pin-render">Pin current frame</button>
+      <button type="button" id="clear-render" hidden>Clear</button>
+    </details>
   </div>
 </div>
+<figure id="baseline-view" hidden><canvas id="baseline-canvas"></canvas><figcaption></figcaption></figure>
 </body>
 <!--
 for most samples webgl-utils only provides shader compiling/linking and
@@ -32,6 +52,7 @@ for webgl-utils, m3, m4, and webgl-lessons-ui.
 -->
 <script src="resources/webgl-utils.js"></script>
 <script src="resources/webgl-lessons-ui.js"></script>
+<script src="render-options.js"></script>
 <script>
 "use strict";
 
@@ -44,14 +65,25 @@ in vec4 a_color;
 
 // A matrix to transform the positions by
 uniform mat4 u_matrix;
+uniform mat4 u_world;
+uniform bool u_shadow;
+uniform vec3 u_light;
 
 // a varying the color to the fragment shader
 out vec4 v_color;
+out vec3 v_local;
+out vec3 v_world;
 
 // all shaders have a main function
 void main() {
   // Multiply the position by the matrix.
-  gl_Position = u_matrix * a_position;
+  vec4 world = u_world * a_position;
+  v_world = world.xyz;
+  v_local = a_position.xyz;
+  if (u_shadow) {
+    world.xyz -= u_light * ((world.y + 82.0) / u_light.y);
+  }
+  gl_Position = u_matrix * world;
 
   // Pass the color to the fragment shader.
   v_color = a_color;
@@ -64,12 +96,36 @@ precision highp float;
 
 // the varied color passed from the vertex shader
 in vec4 v_color;
+in vec3 v_local;
+in vec3 v_world;
+uniform vec3 u_light;
+uniform bool u_shadow;
+uniform int u_surface;
+uniform sampler2D u_image;
+uniform float u_repeats;
 
 // we need to declare an output for the fragment shader
 out vec4 outColor;
 
 void main() {
   outColor = v_color;
+  if (u_shadow) {
+    outColor = vec4(.25,.28,.27,1.);
+  } else if (u_surface != 0) {
+    vec3 normal = normalize(cross(dFdx(v_world), dFdy(v_world)));
+    float light = .28 + .72 * max(0., dot(normal, normalize(u_light)));
+    vec3 material = v_color.rgb;
+    if (u_surface == 2) {
+      vec3 tile = floor((v_local + .05) / 14.);
+      material = mix(vec3(.20,.34,.32),vec3(.87,.85,.72),mod(tile.x + tile.y + tile.z,2.));
+    }
+    if (u_surface == 3) {
+      vec3 axis = abs(normalize(cross(dFdx(v_local),dFdy(v_local))));
+      vec2 coords = axis.z > .5 ? v_local.xy : (axis.x > .5 ? v_local.zy : v_local.xz);
+      material = texture(u_image, coords * u_repeats / 100.).rgb;
+    }
+    outColor = vec4(material * light,1.);
+  }
 }
 `;
 
@@ -95,6 +151,10 @@ function main() {
 
   // look up uniform locations
   var matrixLocation = gl.getUniformLocation(program, "u_matrix");
+  var worldLocation = gl.getUniformLocation(program, "u_world");
+  var lightLocation = gl.getUniformLocation(program, "u_light");
+  var surfaceLocation = gl.getUniformLocation(program, "u_surface");
+  var shadowLocation = gl.getUniformLocation(program, "u_shadow");
 
   // Create a buffer
   var positionBuffer = gl.createBuffer();
@@ -157,10 +217,46 @@ function main() {
   var nearPlane = 1;
   var clipping = new URLSearchParams(location.search).get("lesson") === "clip";
   var orthographic = false;
+  const elem = id => document.getElementById(id);
+  const lesson = new URLSearchParams(location.search).get("lesson");
+  const extra = renderOptions(gl, program, lesson, drawScene);
+  if (["lighting","filtering","winding","transforms","depth"].includes(lesson)) {
+    elem("surface-mode").value = lesson === "filtering" ? "3" : lesson === "lighting" ? "1" : "0";
+    if (lesson === "transforms") elem("object-angle").value = "42";
+    if (lesson === "depth" || lesson === "filtering") cameraAngleRadians = degToRad(22);
+    elem("surface-tools").open = true;
+  }
+  const surface = () => ({
+    mode: ["vertex","matte","checker","texture"][Number(elem("surface-mode").value)],
+    light: Number(elem("light-angle").value), rotation: Number(elem("object-angle").value), shadow: elem("planar-shadow").checked,
+  });
+  let baseline;
+  const translations = {
+    zh: ["材质与对照","物体表面","顶点色","漫反射","棋盘纹理","灯光角度","物体旋转","平面投影阴影","保存当前画面","清除对照","基线"],
+    en: ["Surface & comparison","Surface","Vertex colors","Matte","Checker texture","Light angle","Object rotation","Planar shadow","Pin current frame","Clear baseline","Baseline"],
+  };
+  let language = "zh";
+  function caption() {
+    if (!baseline) return;
+    const t = translations[language];
+    const material = baseline.surface.mode === "texture" ? (language==="en"?"Texture map":"纹理贴图") : t[2 + ["vertex","matte","checker"].indexOf(baseline.surface.mode)];
+    elem("baseline-view").querySelector("figcaption").textContent = t[10] + " · " + material + " · " + t[6] + " " + baseline.surface.rotation + "°";
+  }
 
   var observation;
   drawScene();
   window.avCameraState = () => observation;
+  for (const id of ["surface-mode","light-angle","object-angle","planar-shadow"]) elem(id).addEventListener("input", drawScene);
+  elem("pin-render").onclick = () => {
+    drawScene();
+    const snapshot = elem("baseline-canvas");
+    const scale = Math.min(1, 360 / canvas.width, 240 / canvas.height);
+    snapshot.width = Math.max(1, Math.round(canvas.width * scale)); snapshot.height = Math.max(1, Math.round(canvas.height * scale));
+    snapshot.getContext("2d").drawImage(canvas, 0, 0, snapshot.width, snapshot.height);
+    baseline = { angle: observation.angle, projection: observation.projection, surface: observation.surface, pipeline: {...extra.settings} };
+    elem("baseline-view").hidden = false; elem("clear-render").hidden = false; caption(); drawScene();
+  };
+  elem("clear-render").onclick = () => { baseline = undefined; elem("baseline-view").hidden = true; elem("clear-render").hidden = true; drawScene(); };
 
   // Setup a ui.
   webglLessonsUI.setupSlider("#cameraAngle", {value: radToDeg(cameraAngleRadians), slide: updateCameraAngle, min: -360, max: 360});
@@ -191,6 +287,14 @@ function main() {
     slider.dispatchEvent(new Event("input"));
   };
   window.avApplyLanguage = (lang) => {
+    language = lang === "en" ? "en" : "zh";
+    const t = translations[language];
+    elem("surface-tools").querySelector("summary").textContent = t[0];
+    elem("surface-name").textContent = t[1];
+    [...elem("surface-mode").options].forEach((option,i) => option.textContent = i===3?(language==="en"?"Texture map":"纹理贴图"):t[2+i]);
+    extra.localize(language);
+    ["light-name","object-name","shadow-name","pin-render","clear-render"].forEach((id,i) => elem(id).textContent = t[5+i]);
+    caption();
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     document.querySelectorAll(".description [lang]").forEach((element) => {
       element.hidden = element.lang !== document.documentElement.lang;
@@ -232,6 +336,7 @@ function main() {
 
     // Tell it to use our program (pair of shaders)
     gl.useProgram(program);
+    extra.prepare();
 
     // Bind the attribute/buffer set we want.
     gl.bindVertexArray(vao);
@@ -257,32 +362,45 @@ function main() {
     // create a viewProjection matrix. This will both apply perspective
     // AND move the world so that the camera is effectively the origin
     var viewProjectionMatrix = m4.multiply(projectionMatrix, viewMatrix);
+    const settings = surface();
+    const lightAngle = degToRad(settings.light);
+    gl.uniform3f(lightLocation, Math.cos(lightAngle), 1.3, Math.sin(lightAngle));
+    gl.uniform1i(surfaceLocation, Number(elem("surface-mode").value));
+    gl.uniformMatrix4fv(matrixLocation, false, viewProjectionMatrix);
 
     observation = {
       angle: radToDeg(cameraAngleRadians),
       camera: cameraMatrix.slice(12, 15),
-      projection: { mode: orthographic ? "orthographic" : "perspective", fieldOfView: orthographic ? null : 60, aspect, zNear, zFar },
+      projection: { mode: orthographic ? "orthographic" : "perspective", fieldOfView: orthographic ? null : 60, aspect, zNear, zFar, pipeline:{...extra.settings} },
       viewport: [gl.canvas.width, gl.canvas.height],
-      draws: numFs,
+      draws: settings.shadow ? numFs * 2 : numFs,
+      surface: settings, baseline: baseline || null,
     };
 
     // Draw 'F's in a circle
-    for (var ii = 0; ii < numFs; ++ii) {
+    function drawObjects(shadow) {
+      gl.uniform1i(shadowLocation, shadow ? 1 : 0);
+      for (var ii = 0; ii < numFs; ++ii) {
       var angle = ii * Math.PI * 2 / numFs;
 
       var x = Math.cos(angle) * radius;
       var z = Math.sin(angle) * radius;
-      var matrix = m4.translate(viewProjectionMatrix, x, 0, z);
+      var matrix = m4.yRotate(m4.translation(x, 0, z), degToRad(settings.rotation));
+      if (extra.settings.orbitFirst) matrix = m4.translate(m4.yRotation(degToRad(settings.rotation)),x,0,z);
+      if (extra.settings.mirror) matrix = m4.scale(matrix,-1,1,1);
 
       // Set the matrix.
-      gl.uniformMatrix4fv(matrixLocation, false, matrix);
+      gl.uniformMatrix4fv(worldLocation, false, matrix);
 
       // Draw the geometry.
       var primitiveType = gl.TRIANGLES;
       var offset = 0;
       var count = 16 * 6;
       gl.drawArrays(primitiveType, offset, count);
+      }
     }
+    if (settings.shadow) { gl.disable(gl.CULL_FACE); drawObjects(true); gl.enable(gl.CULL_FACE); }
+    drawObjects(false);
   }
 }
 

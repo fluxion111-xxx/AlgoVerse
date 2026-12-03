@@ -16,7 +16,7 @@ function plotAxis(values: number[], start: number, end: number) {
   return (value: number) => start + (value - min + pad) / (max - min + pad * 2) * (end - start);
 }
 
-function TrainingPlot({ trial, curve }: { trial: RuntimeTrial; curve: boolean }) {
+export function TrainingPlot({ trial, curve, en, selected }: { trial: RuntimeTrial; curve: boolean; en?: boolean; selected?: number }) {
   let input: TrainingInput;
   try { input = parseTrainingSource(String(trial.parameters.source)); } catch { return null; }
   const rounds = trial.steps.map(row => row.map(Number));
@@ -30,8 +30,8 @@ function TrainingPlot({ trial, curve }: { trial: RuntimeTrial; curve: boolean })
   if (![...xs,...ys].every(Number.isFinite)) return null;
   const x = plotAxis(xs, 55, 460), y = plotAxis(ys, 211, 16);
   return <figure className={styles.plot}>
-    <figcaption>{curve ? "样本数与均方误差" : "样本与拟合直线"}</figcaption>
-    <svg viewBox="0 0 490 250" role="img" aria-label={curve ? "训练误差与固定留出误差" : "样本、拟合直线与预测点"}>
+    <figcaption>{curve ? en ? "Sample count and mean squared error" : "样本数与均方误差" : en ? "Samples and fitted line" : "样本与拟合直线"}</figcaption>
+    <svg viewBox="0 0 490 250" role="img" aria-label={curve ? en ? "Training and holdout error" : "训练误差与固定留出误差" : en ? "Samples, fitted line and prediction" : "样本、拟合直线与预测点"}>
       {[25,81,137,193].map(v => <line key={v} x1="44" x2="472" y1={v} y2={v} stroke="currentColor" opacity=".15" strokeDasharray="2 5" />)}
       <path d="M44 12 V216 H474" fill="none" stroke="currentColor" opacity=".6" />
       <g fill="currentColor" fontSize="11"><text x="41" y="22" textAnchor="end">{num(Math.max(...ys))}</text>
@@ -41,10 +41,15 @@ function TrainingPlot({ trial, curve }: { trial: RuntimeTrial; curve: boolean })
         <polyline points={rounds.map(row => x(row[0])+","+y(row[index])).join(" ")} fill="none" strokeWidth="1.8" strokeDasharray={i ? "5 4" : undefined} />
         {rounds.map(row => <circle key={row[0]} cx={x(row[0])} cy={y(row[index])} r={i ? 3.2 : 2.2} fill={i ? "#202020" : "currentColor"} />)}</g>)
         : <><line x1={x(lo)} x2={x(hi)} y1={y(predict(lo))} y2={y(predict(hi))} stroke="currentColor" strokeWidth="1.8" />
-          {samples.map(([px,py],i) => <circle key={i} cx={x(px)} cy={y(py)} r="4.2" fill={i < trainCount ? "currentColor" : "#f7f6f0"} stroke="currentColor"><title>{i+1} · ({px}, {py})</title></circle>)}
+          {samples.map(([px,py],i) => <g key={i}>
+            {selected === i && <line x1={x(px)} x2={x(px)} y1={y(py)} y2={y(predict(px))} stroke="#d0ad87" strokeDasharray="3 2" />}
+            <circle cx={x(px)} cy={y(py)} r={selected === i ? 6 : 4.2} fill={i < trainCount ? "currentColor" : "var(--training-heldout-fill, #f7f6f0)"}
+              stroke={selected === i ? "#d0ad87" : "currentColor"} strokeWidth={selected === i ? 2 : 1}><title>{i+1} · ({px}, {py})</title></circle>
+          </g>)}
           <path d={`M${x(predictAt)-5} ${y(predict(predictAt))-5}l10 10m-10 0l10 -10`} stroke="currentColor" strokeWidth="2" /></>}
     </svg>
-    <small>{curve ? "实线为训练，虚线为留出。" : "实点训练，空心点留出。叉号是预测。"}</small>
+    <small>{curve ? en ? "Solid: training. Dashed: holdout." : "实线为训练，虚线为留出。"
+      : en ? "Solid dots: training. Hollow: holdout. Cross: prediction." : "实点训练，空心点留出。叉号是预测。"}</small>
   </figure>;
 }
 

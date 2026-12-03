@@ -49,7 +49,7 @@ function placement(anchors: GuideRect[], width: number, height: number) {
   const controls = targets.filter((box) => box.width < viewport.width * .8 || box.height < viewport.height * .6);
   const toolbar = Array.from(document.querySelectorAll<HTMLElement>(".av-header, [data-workbench-active] .room-tools, [data-workbench-active] .PGliteRepl-toolbar, [data-workbench-active] .db-tabs"))
     .map((element) => element.getBoundingClientRect()).filter((box) => box.width && box.height);
-  const databaseControls = Array.from(document.querySelectorAll("[data-workbench-active] .db-table-view"))
+  const databaseControls = Array.from(document.querySelectorAll("[data-workbench-active] :is(.db-table-view, .db-plan-toolbar, .db-plan-comparison, [data-guide-avoid])"))
     .map((element) => element.getBoundingClientRect()).filter((box) => box.width && box.height);
   const avoid = [...(controls.length ? controls : targets), ...toolbar, ...databaseControls, ...(tutor?.width && tutor.height ? [tutor] : [])];
   const overlap = (x: number, y: number, box: GuideRect) => Math.max(0, Math.min(x + width, box.left + box.width + 5) - Math.max(x, box.left - 5)) *

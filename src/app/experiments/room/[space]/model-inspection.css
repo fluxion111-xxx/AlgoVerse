@@ -1,0 +1,29 @@
+.model-inspection .model-stage { align-content:start; }
+.model-inspection h3 { font-size:.94rem; font-weight:550; }
+.inspection-track { margin:1.25rem 0; }
+.inspection-track h3 { margin:.45rem 0; }
+.inspection-track h3 small { color:#b6bdb9; margin-left:.5rem; }
+.inspection-track > div { display:flex; flex-wrap:wrap; gap:.28rem; }
+.inspection-track button,.inspection-zero { min-width:2.3rem; min-height:2.3rem; display:grid; place-items:center; }
+.inspection-zero { color:#bbc5bf; border:1px dashed #7b8b83; font-variant-numeric:tabular-nums; }
+.inspection-track [data-window=true] { background:#394e45; border-color:#b0c7b7; }
+.inspection-track [aria-pressed=true] { box-shadow:inset 0 -3px #eee6d6; }
+.model-inspection .inspection-equation { font-size:1.2rem; font-variant-numeric:tabular-nums; }
+.inspection-scores { position:relative; margin:1.8rem 1.1rem 1rem; }
+.inspection-guides { position:absolute; inset:0; pointer-events:none; }
+.inspection-guides i { position:absolute; top:0; bottom:0; border-left:1px dashed #deceab; }
+.inspection-guides i[data-threshold=B] { border-left:2px dotted #a1ccbe; }
+.inspection-guides i span { position:absolute; bottom:100%; right:.15rem; font:normal .72rem ui-monospace,monospace; }
+.inspection-guides i[data-threshold=B] span { left:.15rem; right:auto; }
+.model-inspection .inspection-sample { position:relative; display:block; width:100%; height:1.6rem; padding:0; background:transparent; border:0; }
+.model-inspection .inspection-sample:hover { background:#ffffff0b; }
+.inspection-sample span { position:absolute; top:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:1.25rem; height:1.25rem; border-radius:50%; border:1px solid #bdc8c0; background:#242d27; color:#e9eee9; font-size:.68rem; }
+.inspection-sample span[data-positive=true] { background:#c6d4c9; color:#1a211c; }
+.inspection-sample[aria-pressed=true] span { outline:1px solid #e4d2a9; outline-offset:2px; }
+.inspection-matrices { display:flex; flex-wrap:wrap; gap:clamp(.7rem,2vw,1.4rem); }
+.inspection-matrices section { flex:1 1 11rem; }
+.inspection-matrices dl { display:grid; grid-template-columns:1fr 1fr; gap:.2rem; }
+.inspection-matrices dl div { padding:.45rem; border:1px solid #748179; background:#202824; }
+.inspection-matrices dl div[data-selected=true] { background:#38493e; border-color:#c7d3bd; }
+.inspection-matrices dt { font-size:.74rem; }
+.inspection-matrices dd { margin:.15rem 0 0; font-variant-numeric:tabular-nums; }

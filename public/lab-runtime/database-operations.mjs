@@ -43,12 +43,27 @@ export async function createTableWithRows(db, command) {
   return { table: seed.table, count: seed.rows.length, sql: create };
 }
 
-const tablesSql = `SELECT n.nspname AS schema, c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+const tablesSql = `SELECT n.nspname AS schema, c.relname AS name,
+  ARRAY(SELECT a.attname::text FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum) AS columns
+  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
   WHERE c.relkind IN ('r','p') AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg\\_%'
   ORDER BY n.nspname,c.relname`;
 
 export async function inspectCatalog(db) {
   return (await db.query(tablesSql)).rows;
+}
+
+export async function inspectRelationships(db) {
+  return (await db.query(`SELECT ns.nspname AS schema, c.relname AS name, a.attname AS column,
+    pns.nspname AS "targetSchema", pc.relname AS "targetName", pa.attname AS "targetColumn"
+    FROM pg_constraint co
+    JOIN pg_class c ON c.oid = co.conrelid JOIN pg_namespace ns ON ns.oid = c.relnamespace
+    JOIN pg_class pc ON pc.oid = co.confrelid JOIN pg_namespace pns ON pns.oid = pc.relnamespace
+    CROSS JOIN LATERAL unnest(co.conkey, co.confkey) WITH ORDINALITY AS key(src, dst, position)
+    JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = key.src
+    JOIN pg_attribute pa ON pa.attrelid = pc.oid AND pa.attnum = key.dst
+    WHERE co.contype = 'f' AND ns.nspname NOT LIKE 'pg\\_%'
+    ORDER BY ns.nspname, c.relname, co.conname, key.position LIMIT 80`)).rows;
 }
 
 async function inspectTable(db, { schema, name }) {

@@ -1,4 +1,5 @@
 import { studioTasks } from "./labTasks/index";
+import { nativeCaseLibrary } from "./experiments/nativeCaseLibrary";
 export const nativeSpaces: Readonly<Record<string, string>> = {
   pathfinding: "structures",
   sorting: "structures",
@@ -18,6 +19,7 @@ export const nativeSpaces: Readonly<Record<string, string>> = {
   "dynamic-routing": "networks",
   "memory-allocation": "systems",
   "transaction-concurrency": "database",
+  ...Object.fromEntries(nativeCaseLibrary.map(({ id, space }) => [id, space])),
 };
 export const withheldLabReasons = {
   "variable-scope": "旧回放只显示输入值。",

@@ -1,0 +1,325 @@
+{
+  "formatVersion": "v1",
+  "canonicalHash": "cab28aa9d2c43094685592124efbc9ede9bb13e84e4715cd897881e25ca089cd",
+  "projectMetadata": {
+    "name": "Untitled",
+    "timePeriod": 500,
+    "clockEnabled": true,
+    "focussedCircuit": "17032734364",
+    "orderedTabs": [
+      "17032734364"
+    ]
+  },
+  "circuits": {
+    "17032734364": {
+      "canonicalHash": "95952ac50f9fbfa7908bfcc45169e48e1338db088513fb7e103c44d49f09460b",
+      "projectMetadata": {
+        "name": "digital-dff-sampling",
+        "restrictedElementsUsed": []
+      },
+      "netlist": {
+        "components": [
+          {
+            "id": "Input_0",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 20,
+                  "id": "6UKLG4hqEluyNzdTGiOG"
+                }
+              ]
+            },
+            "label": "CLK",
+            "defaultState": 0
+          },
+          {
+            "id": "Input_1",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 40,
+                  "id": "5tpGWKmuGzxiWdMIXkHs"
+                }
+              ]
+            },
+            "label": "AUTO",
+            "defaultState": 0
+          },
+          {
+            "id": "Input_2",
+            "type": "Input",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                {
+                  "x": 0,
+                  "y": 60,
+                  "id": "LFcEZbfhigPhvxeaUiYc"
+                }
+              ]
+            },
+            "label": "D",
+            "defaultState": 0
+          },
+          {
+            "id": "Output_0",
+            "type": "Output",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "LEFT",
+                1,
+                {
+                  "x": 100,
+                  "y": 20,
+                  "id": "RbWrhlQqmngyzf9DX0fn"
+                }
+              ]
+            },
+            "label": "Q"
+          },
+          {
+            "id": "Clock_0",
+            "type": "Clock",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 0,
+              "constructorParamaters": [
+                "RIGHT"
+              ]
+            },
+            "label": "OSC"
+          },
+          {
+            "id": "DflipFlop_0",
+            "type": "DflipFlop",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 10,
+              "constructorParamaters": [
+                "RIGHT",
+                1
+              ]
+            },
+            "label": "DFF",
+            "defaultState": 0
+          },
+          {
+            "id": "Multiplexer_0",
+            "type": "Multiplexer",
+            "bitWidth": 1,
+            "properties": {
+              "propagationDelay": 10,
+              "constructorParamaters": [
+                "RIGHT",
+                1,
+                1
+              ]
+            }
+          }
+        ],
+        "nets": [
+          {
+            "id": "net_0",
+            "bitWidth": 1,
+            "connections": [
+              "Input_0.output1",
+              "Multiplexer_0.inp_0"
+            ]
+          },
+          {
+            "id": "net_1",
+            "bitWidth": 1,
+            "connections": [
+              "Input_1.output1",
+              "Multiplexer_0.controlSignalInput"
+            ]
+          },
+          {
+            "id": "net_2",
+            "bitWidth": 1,
+            "connections": [
+              "Input_2.output1",
+              "DflipFlop_0.dInp"
+            ]
+          },
+          {
+            "id": "net_3",
+            "bitWidth": 1,
+            "connections": [
+              "Output_0.inp1",
+              "DflipFlop_0.qOutput"
+            ]
+          },
+          {
+            "id": "net_4",
+            "bitWidth": 1,
+            "connections": [
+              "Clock_0.output1",
+              "Multiplexer_0.inp_1"
+            ]
+          },
+          {
+            "id": "net_5",
+            "bitWidth": 1,
+            "connections": [
+              "DflipFlop_0.clockInp",
+              "Multiplexer_0.output1"
+            ]
+          }
+        ]
+      },
+      "layout": {
+        "subcircuitSymbol": {
+          "width": 100,
+          "height": 80,
+          "titleX": 50,
+          "titleY": 13,
+          "titleEnabled": true
+        },
+        "Input_0": {
+          "x": 220,
+          "y": 290,
+          "labelDirection": "LEFT",
+          "portPositions": {
+            "output1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "Input_1": {
+          "x": 320,
+          "y": 410,
+          "labelDirection": "LEFT",
+          "portPositions": {
+            "output1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "Input_2": {
+          "x": 390,
+          "y": 185,
+          "labelDirection": "LEFT",
+          "portPositions": {
+            "output1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "Output_0": {
+          "x": 810,
+          "y": 235,
+          "labelDirection": "RIGHT",
+          "portPositions": {
+            "inp1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "Clock_0": {
+          "x": 220,
+          "y": 345,
+          "labelDirection": "LEFT",
+          "portPositions": {
+            "output1": {
+              "x": 10,
+              "y": 0
+            }
+          }
+        },
+        "DflipFlop_0": {
+          "x": 610,
+          "y": 245,
+          "labelDirection": "LEFT",
+          "portPositions": {
+            "clockInp": {
+              "x": -20,
+              "y": 10
+            },
+            "dInp": {
+              "x": -20,
+              "y": -10
+            },
+            "qOutput": {
+              "x": 20,
+              "y": -10
+            },
+            "qInvOutput": {
+              "x": 20,
+              "y": 10
+            },
+            "reset": {
+              "x": 10,
+              "y": 20
+            },
+            "preset": {
+              "x": 0,
+              "y": 20
+            },
+            "en": {
+              "x": -10,
+              "y": 20
+            }
+          }
+        },
+        "Multiplexer_0": {
+          "x": 420,
+          "y": 315,
+          "labelDirection": "LEFT",
+          "portPositions": {
+            "inp_0": {
+              "x": -10,
+              "y": -10
+            },
+            "inp_1": {
+              "x": -10,
+              "y": 10
+            },
+            "output1": {
+              "x": 10,
+              "y": 0
+            },
+            "controlSignalInput": {
+              "x": 0,
+              "y": 20
+            }
+          }
+        }
+      },
+      "visual": {
+        "canvas": {
+          "scale": 1,
+          "ox": 80,
+          "oy": 20
+        }
+      },
+      "verilogMetadata": {
+        "isVerilogCircuit": false,
+        "isMainCircuit": false,
+        "code": "// Write Some Verilog Code Here!",
+        "subCircuitScopeIds": []
+      }
+    }
+  }
+}

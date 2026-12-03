@@ -9,6 +9,9 @@ import type { DatabaseCommand } from "@/lib/experiments/liveRoom";
 import { beginnerExplain, beginnerPlanSql, beginnerSelect, isBeginnerSelect, readBeginnerPlan, type DatabaseGuideTools, type GuidePlan } from "@/lib/experiments/onboarding";
 import type { ClassroomDatabase, ReplProps } from "@/components/experiments/vendor/pglite-repl/Repl.js";
 import { WorkbenchIcon } from "@/components/experiments/WorkbenchIcon";
+import { readWindowRanks } from "@/lib/experiments/nativeDatabaseCases";
+import { DatabaseRankGraph, rankingRows, type RankRow } from "./DatabaseRankGraph";
+import { DatabaseRelationsCase, relationFixtures } from "./DatabaseRelationsCase";
 import { databaseName } from "../../../../../public/lab-runtime/database-operations.mjs";
 import { CreateTable, DatabaseExplorer, type DatabaseRequest, type TableName, type TablePage } from "./DatabaseExplorer";
 import { databaseCopy } from "./databaseCopy";
@@ -19,7 +22,48 @@ const Repl = dynamic(() => import("@/components/experiments/vendor/pglite-repl/R
 type LocalDatabase = { id: string; name: string };
 type Session = { request: DatabaseRequest; repl: ClassroomDatabase; assistantExec: (sql: string) => Promise<unknown> };
 type Plan = { key: string; plan: string; sql: string };
-const tabs = ["query", "data", "schema", "indexes", "plan"] as const;
+type Relationship = TableName & { column: string; targetSchema: string; targetName: string; targetColumn: string };
+type CatalogTable = TableName & { columns: string[] };
+type Balance = { id: number; amount: number };
+type TransactionEvent = { id: number; sql: string; inTransaction: boolean; error?: string; balances: Balance[] };
+const balanceQuery = "SELECT id, balance FROM public.accounts ORDER BY id";
+const accountOperations = ["BEGIN", "UPDATE public.accounts SET balance = balance - 10 WHERE id = 1 AND balance >= 10 RETURNING id, balance", balanceQuery, "ROLLBACK", "COMMIT", "SAVEPOINT first_debit", "ROLLBACK TO SAVEPOINT first_debit"] as const;
+const transactionCopy = {
+  zh: { title: "事务时间轴", hint: "开始事务，调整账户余额，比较提交和回滚后的查询结果。", saveHint:"第一次扣款后设保存点。再次扣款，再返回保存点，观察哪些改动仍在。", read: "本次读取的余额", open: "事务中", idle: "未开启事务", actions: ["开始事务", "从账户 1 扣 10", "查看余额", "回滚", "提交", "设保存点", "回到保存点"] },
+  en: { title: "Transaction timeline", hint: "Start a transaction, change the balance, then compare what you can read after a commit or rollback.", saveHint:"Create a savepoint after the first debit. Debit again, roll back to the savepoint and inspect which change remains.", read: "Balances returned", open: "Transaction open", idle: "No open transaction", actions: ["Begin transaction", "Debit account 1 by 10", "Read balances", "Roll back", "Commit", "Create savepoint", "Roll back to savepoint"] },
+};
+function readBalances(fields: string[], rows: unknown[][]): Balance[] {
+  const idColumn = fields.indexOf("id");
+  const amountColumn = fields.indexOf("balance");
+  if (idColumn < 0 || amountColumn < 0) return [];
+  return rows.slice(0, 12).flatMap(row => {
+    const id = row[idColumn];
+    const amount = row[amountColumn];
+    return typeof id === "number" && typeof amount === "number" && Number.isFinite(amount) ? [{ id, amount }] : [];
+  });
+}
+const tabs = ["diagram", "query", "data", "schema", "indexes", "plan"] as const;
+const graphCopy = {
+  zh: { diagram: "关系视图", inspect: "查看表", tables: "当前数据库", foreignKey: "外键", join: "示例连接条件", plan: "运行示例执行计划", noLinks: "当前表未声明外键。", comparing: "保留当前计划作对照", baseline: "对照计划", current: "当前计划", clear: "清除对照" },
+  en: { diagram: "Relations", inspect: "Inspect table", tables: "Current database", foreignKey: "Foreign key", join: "Sample join condition", plan: "Run sample execution plan", noLinks: "No declared foreign keys.", comparing: "Keep this plan for comparison", baseline: "Baseline plan", current: "Current plan", clear: "Clear baseline" },
+};
+
+type PlanNode = { "Node Type"?: string; "Actual Rows"?: number; Plans?: PlanNode[] };
+function planFacts(plan: Plan, language: "zh" | "en") {
+  try {
+    const result = JSON.parse(plan.plan)[0];
+    const root = result.Plan as PlanNode;
+    if (!root?.["Node Type"]) return [];
+    function describe(node: PlanNode): string {
+      const children = node.Plans?.map(describe) ?? [];
+      return (node["Node Type"] ?? "") + (children.length === 1 ? " → " + children[0] : children.length ? " (" + children.join(", ") + ")" : "");
+    }
+    const values = [describe(root)];
+    if (root["Actual Rows"] !== undefined) values.push(`${root["Actual Rows"]} ${language === "zh" ? "行" : "rows"}`);
+    if (result["Execution Time"] !== undefined) values.push(`${result["Execution Time"]} ms`);
+    return values;
+  } catch { return []; }
+}
 const initialDatabase = "sample";
 const queryKinds = new Set(["exec", "assistant", "seed", "change"]);
 function serializedControls(rows: unknown[]) {
@@ -47,14 +91,20 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
   guideTools?: React.RefObject<DatabaseGuideTools | null>;
 }) {
   const copy = databaseCopy[language];
+  const graph = graphCopy[language];
   const room = roomCopy[language];
   const storageKey = "algoverse-db-lab:" + (owner ?? "guest");
   const [local, setLocal] = useState<LocalDatabase[]>([]);
   const [active, setActive] = useState(initialDatabase);
-  const [catalog, setCatalog] = useState<TableName[]>([]);
+  const [catalog, setCatalog] = useState<CatalogTable[]>([]);
+  const [relations, setRelations] = useState<Relationship[]>([]);
   const [table, setTable] = useState<TableName>();
-  const [view, setView] = useState<(typeof tabs)[number]>("query");
+  const [view, setView] = useState<(typeof tabs)[number]>("diagram");
   const [plan, setPlan] = useState<Plan>();
+  const [baseline, setBaseline] = useState<Plan>();
+  const [graphError, setGraphError] = useState("");
+  const [transactions, setTransactions] = useState<TransactionEvent[]>([]);
+  const [rankResult, setRankResult] = useState<{rows: RankRow[]; perSection?: boolean}>({rows: []});
   const [loadedExample, loadExample] = useState<ReplProps["loadedExample"]>();
   const [session, setSession] = useState<Session>();
   const [epoch, restart] = useState(0);
@@ -68,10 +118,13 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
   const [record, setRecord] = useState<{ observationId: string; runId: string }>();
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
-  const requestSql = useRef<((sql: string) => Promise<void>) | null>(null);
+  const requestSql = useRef<Parameters<NonNullable<ReplProps["registerRun"]>>[0]>(null);
+  const [runnerReady, setRunnerReady] = useState(false);
   const guideEvidence = useRef<{ seenOrders?: boolean; bucketIndex: boolean; queryRows?: number; plan?: GuidePlan }>({ bucketIndex: false });
   const storage = active === initialDatabase ? undefined : "av-dblab-" + (owner ?? "guest") + "-" + active;
-  const dataset = storage ? "blank" : lessonId === "transaction-concurrency" ? "accounts" : "orders";
+  const savepointLesson = lessonId === "sql-savepoint-recovery";
+  const relation = storage ? undefined : relationFixtures[lessonId ?? ""];
+  const dataset = storage ? "blank" : relation ?? (savepointLesson || lessonId === "transaction-concurrency" ? "accounts" : lessonId === "sql-window-rank-peers" ? "scores" : "orders");
   const initialSql = storage ? "" : starterSql ?? (dataset === "accounts" ? "SELECT * FROM accounts ORDER BY id;" : "SELECT COUNT(*) FROM orders;");
   const selected = (entry: TableName) => table?.name === entry.name && table?.schema === entry.schema;
 
@@ -88,8 +141,10 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
     observationRef.current = {state: "starting", revision: crypto.randomUUID(), draft: initialSql};
     guideEvidence.current = { bucketIndex: false };
     loadExample(undefined);
-    setSession(undefined); setBusy(false); setCatalog([]); setTable(undefined);
-    setError(""); setPlan(undefined); observe(undefined); setRecord(undefined); setSaveError("");
+    setSession(undefined); setBusy(false); setCatalog([]); setRelations([]); setTable(undefined);
+    setTransactions([]);
+    setRankResult({rows: []});
+    setError(""); setPlan(undefined); setBaseline(undefined); setGraphError(""); observe(undefined); setRecord(undefined); setSaveError("");
     const worker = new Worker("/lab-runtime/repl-worker.mjs", { type: "module" });
     const requests = new Map<number, {
       kind: string; sql: string; timer: ReturnType<typeof setTimeout>;
@@ -125,8 +180,8 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
         worker.postMessage({ key, kind, sql, input });
       });
     };
-    const refreshCatalog = () => request<TableName[]>("catalog").then((data) => {
-      if (!closed) setCatalog(data);
+    const refreshCatalog = () => request<{ tables: CatalogTable[]; relationships: Relationship[] }>("catalog").then((data) => {
+      if (!closed) { setCatalog(data.tables); setRelations(data.relationships); }
     }).catch(() => {}); // An aborted user transaction can block the catalog until ROLLBACK.
     worker.onmessage = ({ data }) => {
       const item = requests.get(data.key);
@@ -140,14 +195,23 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
       const current = observationRef.current;
       const controls = Array.isArray(data.controls) ? serializedControls(data.controls) : current.controls;
       if (item.kind === "init") {
-        observationRef.current = { ...current, ...(controls && { controls }), state: data.error ? "failed" : "ready" };
+        observationRef.current = { ...current, ...(controls && { controls }), inTransaction: String(Boolean(data.inTransaction)), state: data.error ? "failed" : "ready" };
       } else if (queryKinds.has(item.kind)) {
         const result = data.value?.[0];
+        if (dataset === "scores" && result) {
+          const rows = rankingRows(result.fields?.map((field: {name: string}) => field.name) ?? [], result.rows ?? []);
+          if (rows) setRankResult({rows, perSection: item.sql === readWindowRanks(true) ? true : item.sql === readWindowRanks(false) ? false : undefined});
+        }
+        if (dataset === "accounts" && (item.kind === "exec" || item.kind === "assistant")) {
+          const entry: TransactionEvent = { id: data.key, sql: item.sql, inTransaction: Boolean(data.inTransaction), error: data.error,
+            balances: readBalances(result?.fields?.map((field: {name: string}) => field.name) ?? [], result?.rows ?? []) };
+          setTransactions(previous => [...previous.slice(-29), entry]);
+        }
         const runId = crypto.randomUUID();
         observationRef.current = {
           revision: runId, runId, draft: current.draft,
           ...(controls && { controls }),
-          state: data.error ? "error" : "completed",
+          state: data.error ? "error" : "completed", inTransaction: String(Boolean(data.inTransaction)),
           lastSql: (data.value?.sql ?? item.sql).slice(0, 2048),
           ...(data.error ? {error: String(data.error).slice(0, 500)} : {
             columns: JSON.stringify(result?.fields?.map(({name}: {name: string}) => name) ?? []).slice(0, 800),
@@ -175,6 +239,16 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
     request("init", "", { storage, dataset }).then(async () => {
       await refreshCatalog();
       if (closed) return;
+      if (dataset === "accounts") {
+        const page = await request<TablePage>("table", "", {schema: "public", name: "accounts", offset: 0});
+        if (closed) return;
+        setTransactions([{ id: 0, sql: "public.accounts", inTransaction: false,
+          balances: readBalances(["xmin", ...page.columns.map(field => field.name)], page.rows) }]);
+      }
+      if (dataset === "scores") {
+        await request("exec", readWindowRanks(true));
+        if (closed) return;
+      }
       setSession({
         request,
         repl: {waitReady: Promise.resolve(), classroomMetaCommands: true, exec: (sql) => request("exec", sql), query: (sql) => request("schema", sql)},
@@ -184,7 +258,10 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
     return () => close("Session closed");
   }, [dataset, epoch, initialSql, observationRef, storage]);
 
-  const registerRun = useCallback((run: ((sql: string) => Promise<void>) | null) => { requestSql.current = run; }, []);
+  const registerRun = useCallback<NonNullable<ReplProps["registerRun"]>>((run) => {
+    requestSql.current = run;
+    setRunnerReady(Boolean(run));
+  }, []);
   const onDraft = useCallback((draft: string) => { observationRef.current.draft = draft.slice(0, 2048); }, [observationRef]);
   const onInspect = useCallback((name: TableName, page: TablePage) => {
     if (name.schema !== "public" || name.name !== "orders") return;
@@ -263,7 +340,7 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
     localStorage.setItem(storageKey + ":active", id);
     stopCurrentSession();
     setActive(id);
-    setView("query");
+    setView("diagram");
     openForm(undefined);
   }
   function createDatabase() {
@@ -292,6 +369,26 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
     } finally { setSaving(false); }
   }
   const label = lessonId ? copy.course : copy.scratch;
+  const txCopy = transactionCopy[language];
+  const transactionOpen = transactions.at(-1)?.inTransaction ?? false;
+  const sampleJoin = dataset === "orders" && [["customers", "id"], ["orders", "customer_id"]].every(([name, column]) =>
+    catalog.some(entry => entry.name === name && entry.schema === "public" && entry.columns.includes(column)));
+  const graphEdges = relations.map(edge => ({ ...edge, inferred: false }));
+  if (sampleJoin && !relations.some(edge => edge.schema === "public" && edge.name === "orders" && edge.column === "customer_id" && edge.targetSchema === "public" && edge.targetName === "customers" && edge.targetColumn === "id")) {
+    graphEdges.push({ schema: "public", name: "orders", column: "customer_id", targetSchema: "public", targetName: "customers", targetColumn: "id", inferred: true });
+  }
+  function inspect(entry: TableName) {
+    setTable({schema: entry.schema, name: entry.name});
+    setView("data");
+  }
+  async function showSamplePlan() {
+    if (!requestSql.current) return;
+    setGraphError("");
+    try {
+      const sample = starterSql?.replace(/^\s*EXPLAIN\s+(?:ANALYZE\s+)?/i, "");
+      await requestSql.current(sample ? "EXPLAIN (ANALYZE, FORMAT JSON) " + sample : beginnerPlanSql, "manual");
+    } catch (reason) { setGraphError(reason instanceof Error ? reason.message : copy.applyError); }
+  }
   const frameRef = useRef<HTMLIFrameElement>(null);
   const sendPlan = useCallback(() => {
     if (plan) frameRef.current?.contentWindow?.postMessage({ type: "database-plan/1", ...plan, language }, "*");
@@ -305,11 +402,11 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
           <option value={initialDatabase}>{label}</option>{local.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
         </select></label>
         <div className="db-explorer-title"><h3>{copy.tables} <small>{catalog.length}</small></h3>{session && <button type="button" className="db-icon" aria-label={copy.newTable} title={copy.newTable} disabled={busy} onClick={() => openForm("table")}><WorkbenchIcon icon="plus" width={16} /></button>}</div>
-        {catalog.length ? <ul>{catalog.map((entry) => <li key={entry.schema + "." + entry.name}><button type="button" data-guide-control={entry.schema === "public" && entry.name === "orders" ? "orders" : undefined} aria-pressed={selected(entry)} onClick={() => {setTable(entry); setView("data");}}><small>{entry.schema}.</small>{entry.name}</button></li>)}</ul> : session && <p>{copy.noTables}</p>}
+        {catalog.length ? <ul>{catalog.map((entry) => <li key={entry.schema + "." + entry.name}><button type="button" data-guide-control={entry.schema === "public" && entry.name === "orders" ? "orders" : undefined} aria-pressed={selected(entry)} onClick={() => {setTable(entry); setView("data");}}><small>{entry.schema}.</small>{entry.name}</button></li>)}</ul> : session && view !== "diagram" && <p>{copy.noTables}</p>}
       </aside>
       <div className="db-pane">
         <div className="db-workbench-controls">
-          <nav aria-label={copy.title} className="db-tabs">{tabs.map((tab) => <button type="button" data-guide-control={`tab-${tab}`} aria-pressed={view === tab} key={tab} onClick={() => setView(tab)}>{copy[tab]}</button>)}</nav>
+          <nav aria-label={copy.title} className="db-tabs">{tabs.map((tab) => <button type="button" data-guide-control={`tab-${tab}`} aria-pressed={view === tab} key={tab} onClick={() => setView(tab)}>{tab === "diagram" ? graph.diagram : copy[tab]}</button>)}</nav>
           <div className="db-actions">
             <span className="db-engine-status" role="status" title={storage ? copy.local : copy.temporary}>{error ? copy.connectionFailed : session ? copy.ready : copy.loading}</span>
             <details className="db-more" onBlur={(event) => {
@@ -334,15 +431,53 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
         <div className="db-content">
           {error && <p role="alert">{error === "timeout" ? copy.stop : error === "connection" ? copy.connectionFailed : error}</p>}
           {!session && !error && <p role="status">{copy.loading}</p>}
+          {session && view === "diagram" && <section className="db-relation-graph" aria-label={graph.diagram} data-db-graph>
+            <h3>{graph.tables}</h3>
+            <div className="db-relation-tables">{catalog.map(entry => <button key={entry.schema + "." + entry.name} type="button"
+              aria-label={graph.inspect + " " + entry.name} onClick={() => inspect(entry)}>
+              <WorkbenchIcon icon="layout-grid" width={16} /><span><small>{entry.schema}</small><strong>{entry.name}</strong><small className="db-relation-fields">{entry.columns.join(", ")}</small></span>
+            </button>)}</div>
+            {!catalog.length && <p>{copy.noTables}</p>}
+            {graphEdges.map((edge, index) => <div className={"db-relation-edge" + (edge.inferred ? " inferred" : "")} key={index}>
+              <button type="button" onClick={() => inspect(edge)}><code>{edge.schema}.{edge.name}.{edge.column}</code></button>
+              <span>{edge.inferred ? graph.join : graph.foreignKey}</span>
+              <button type="button" onClick={() => inspect({schema: edge.targetSchema, name: edge.targetName})}><code>{edge.targetSchema}.{edge.targetName}.{edge.targetColumn}</code></button>
+            </div>)}
+            {catalog.length > 0 && !relations.length && <p>{graph.noLinks}</p>}
+            {sampleJoin && <button className="db-sample-plan" data-guide-avoid type="button" disabled={busy || !runnerReady} onClick={showSamplePlan}>{graph.plan}</button>}
+            {relation && session && <DatabaseRelationsCase fixture={relation} request={session.request} language={language}/>}
+            {dataset === "accounts" && <section className="db-transaction" aria-label={txCopy.title}>
+              <h3>{txCopy.title}</h3><p>{savepointLesson ? txCopy.saveHint : txCopy.hint}</p>
+              <div className="db-actions">{(savepointLesson ? [0, 1, 5, 6, 2, 3, 4] : [0, 1, 2, 3, 4]).map(index => <button type="button" key={index}
+                disabled={busy || !runnerReady || (index === 0 && transactionOpen) || (index !== 0 && index !== 2 && !transactionOpen)}
+                onClick={() => { setGraphError(""); void requestSql.current?.(accountOperations[index], "manual").catch(reason => setGraphError(String(reason.message ?? reason))); }}>{txCopy.actions[index]}</button>)}</div>
+              <ol aria-live="polite">{transactions.map(event => <li key={event.id}><code>{event.sql}</code><span>{event.inTransaction ? txCopy.open : txCopy.idle}</span>
+                {event.error && <p>{event.error}</p>}
+                {event.balances.length > 0 && <ul aria-label={txCopy.read}>{event.balances.map(balance => <li key={balance.id}>
+                  <small>#{balance.id}</small><meter min={0} max={Math.max(1, ...event.balances.map(item => item.amount))} value={balance.amount} aria-label={"#" + balance.id} /><strong>{balance.amount}</strong>
+                </li>)}</ul>}
+              </li>)}</ol>
+            </section>}
+            {dataset === "scores" && <DatabaseRankGraph {...rankResult} busy={busy || !runnerReady} language={language} run={async sql => {
+              if (!requestSql.current) throw Error(copy.loading);
+              await requestSql.current(sql, "manual");
+            }} />}
+            {graphError && <p role="alert">{graphError}</p>}
+          </section>}
           {session && <section hidden={view !== "query"} aria-label={copy.query}>
             <p className="db-hint">{copy.queryHelp}</p>
             <Repl key={active + epoch} initialQuery={initialSql} loadedExample={loadedExample} pg={session.repl} assistantExec={session.assistantExec} registerRun={registerRun} onDraft={onDraft} onResponse={onResponse} busy={busy} theme="dark" language={language} showTime />
           </section>}
-          {session && table && <div hidden={view === "query" || view === "plan"}>
+          {session && table && <div hidden={view === "query" || view === "plan" || view === "diagram"}>
             <DatabaseExplorer key={table.schema + "." + table.name} table={table} view={view === "schema" || view === "indexes" ? view : "data"} request={session.request} serial={serial} copy={copy} disabled={busy} onInspect={guideTools ? onInspect : undefined} />
           </div>}
           {session && !table && (view === "data" || view === "schema" || view === "indexes") && <p>{copy.pick}</p>}
-          {view === "plan" && (plan ? <><div className="db-actions db-plan-toolbar"><span>{copy.planSource}</span>{observation && (record?.observationId === observation.id ? <Link href={"/experiments/runs/" + record.runId}>{room.viewRecordAndDiagnosis}</Link> : <button type="button" disabled={saving} onClick={save}>{room.saveLatestQueryPlan}</button>)}</div>
+          {view === "plan" && (plan ? <><div className="db-actions db-plan-toolbar"><span>{copy.planSource}</span>{planFacts(plan, language).length > 0 && <button type="button" onClick={() => setBaseline(plan)}>{graph.comparing}</button>}{observation && (record?.observationId === observation.id ? <Link href={"/experiments/runs/" + record.runId}>{room.viewRecordAndDiagnosis}</Link> : <button type="button" disabled={saving} onClick={save}>{room.saveLatestQueryPlan}</button>)}</div>
+            {baseline && <div className="db-plan-comparison" data-db-comparison>
+              <span>{graph.baseline} <strong>{planFacts(baseline, language).join(" · ")}</strong></span>
+              <span>{graph.current} <strong>{planFacts(plan, language).join(" · ") || "—"}</strong></span>
+              <button type="button" onClick={() => setBaseline(undefined)}>{graph.clear}</button>
+            </div>}
             {saveError && <p role="alert">{saveError}</p>}
             <iframe ref={frameRef} key={plan.key} src="/professional/database-plan/index.html" title={copy.planLabel} sandbox="allow-scripts" onLoad={sendPlan} className="db-plan-frame" />
           </> : <p>{copy.noPlan}</p>)}

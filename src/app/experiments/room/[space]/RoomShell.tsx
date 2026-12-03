@@ -1,6 +1,7 @@
 "use client";
 import { roomCopy } from "./roomCopy";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   useState,
   useRef,
@@ -16,6 +17,7 @@ import { clearNativeGuide, observeNativeRoom, readNativeGuide, runLiveRoom, runN
 import { isLiveRoom, type DatabaseCommand, type LiveRoomCommand } from "@/lib/experiments/liveRoom";
 import { RoomTutor } from "./RoomTutor";
 import { RoomGuide } from "./RoomGuide";
+import { observationSteps } from "./observationSteps";
 import { RoomSidePanel, type SideView } from "./RoomSidePanel";
 import { RoomToolbar, type WorkspaceKind } from "./RoomToolbar";
 import { guideCopy } from "./guideCopy";
@@ -28,6 +30,19 @@ import {
 import { TaskObservation } from "@/lib/experiments/taskObservation";
 import { CourseLanguage } from "../../lab/[id]/CourseLanguage";
 import { englishTasks } from "./taskNames";
+import type { ProgramAdapter } from "./ProgramWorkbench";
+import type { NativeLesson } from "../../professional";
+const ProgramWorkbench = dynamic(() => import("./ProgramWorkbench"), { ssr: false });
+const ClockWorkbench = dynamic(() => import("./ClockWorkbench").then(module => module.ClockWorkbench));
+const CykWorkbench = dynamic(() => import("./CykWorkbench").then(module => module.CykWorkbench));
+const PageWorkbench = dynamic(() => import("./PageWorkbench").then(module => module.PageWorkbench));
+const SearchPathsWorkbench = dynamic(() => import("./SearchPathsWorkbench").then(module => module.SearchPathsWorkbench));
+const GitIndexWorkbench = dynamic(() => import("./GitIndexWorkbench").then(module => module.GitIndexWorkbench));
+const RegressionWorkbench = dynamic(() => import("./RegressionWorkbench").then(module => module.RegressionWorkbench));
+const ModelWorkbench = dynamic(() => import("./ModelWorkbench").then(module => module.ModelWorkbench));
+const ResourceWorkbench = dynamic(() => import("./ResourceWorkbench").then(module => module.ResourceWorkbench));
+const SystemGraphWorkbench = dynamic(() => import("./SystemGraphWorkbench").then(module => module.SystemGraphWorkbench));
+const ModelInspectionWorkbench = dynamic(() => import("./ModelInspectionWorkbench").then(module => module.ModelInspectionWorkbench));
 export type Language = RoomLanguage;
 type RoomOverlay = { workspace: string; view: SideView | "tutor" };
 export type RoomShellProps = {
@@ -41,15 +56,16 @@ export type RoomShellProps = {
   topic?: string;
   nativeName: string;
   native: boolean;
+  caseView?: NativeLesson["view"];
   sql?: string;
   databaseOwner?: string;
   databaseSupplement?: { href: string; tree: boolean };
-  lesson?: { id: string; title: string; description: string; steps?: readonly string[]; limited?: boolean };
+  lesson?: { id: string; title: string; description: string; englishDescription?: string; steps?: readonly string[]; stepsEn?: readonly string[]; limited?: boolean };
   exploreHref?: string;
   guidedHref?: string;
   legacyHref?: string;
   children?: ReactNode;
-  tasks: { id: string; title: string; href: string }[];
+  tasks: import("./RoomLibrary").RoomCatalogTask[];
   initialLanguage: Language;
   openGuideOnMount?: boolean;
   workspaceActive?: boolean;
@@ -68,6 +84,7 @@ export function RoomShell({
   topic,
   nativeName,
   native,
+  caseView,
   sql: starterSql,
   databaseOwner,
   databaseSupplement,
@@ -93,10 +110,12 @@ export function RoomShell({
   const shell = useRef<HTMLElement>(null);
   const overlayChange = useRef(0);
   const lastPanelTrigger = useRef<HTMLElement | null>(null);
-  const [guidePrompt, setGuidePrompt] = useState<{ question: string; context: GuideContext }>();
+  const [guidePrompt, setGuidePrompt] = useState<{ question: string; context?: GuideContext }>();
+  const [readingStep, setReadingStep] = useState(0);
   const currentGuide = useRef<(() => GuideTarget | undefined) | undefined>(undefined);
   const registerGuide = useCallback((read: (() => GuideTarget | undefined) | undefined) => { currentGuide.current = read; }, []);
   const frame = useRef<HTMLIFrameElement>(null),
+    program = useRef<ProgramAdapter | null>(null),
     sqlRun = useRef<((command: DatabaseCommand) => Promise<void>) | null>(null),
     sqlGuide = useRef<DatabaseGuideTools | null>(null),
     sql = useRef<Record<string, string>>({}),
@@ -111,7 +130,9 @@ export function RoomShell({
         initialLanguage === "en" ? "en_US" : "zh_CN",
       );
     if (room === "database") url.searchParams.set("avroom", "database");
-    return url.pathname + url.search + url.hash;
+    // Learn Git Branching decodes its startup commands with unescape().
+    const query = room === "git" ? url.search.replaceAll("+", "%20") : url.search;
+    return url.pathname + query + url.hash;
   });
   useEffect(() => {
     ready(true);
@@ -134,6 +155,7 @@ export function RoomShell({
   }, [workspaceActive]);
   const copy = roomCopy[language];
   const en = language === "en";
+  const programWorkspace = room === "programming" && (kind === "free" || caseView === "program") && !path && !task;
   function change(l: Language) {
     saveRoomLanguage(l);
     setLanguage(l);
@@ -152,6 +174,8 @@ export function RoomShell({
     sync();
   }, [sync]);
   const observe = useCallback(async (): Promise<RoomObservation> => {
+    if (programWorkspace && program.current) return program.current.read();
+    if (caseView) return { room, fields: observation.current };
     if (task)
       return { room, fields: { status: "ready", ...observation.current } };
     if (room === "database" && !path) {
@@ -168,8 +192,12 @@ export function RoomShell({
     const target = frame.current?.contentWindow;
     if (!target) throw Error();
     return observeNativeRoom(target, room);
-  }, [room, path, task]);
+  }, [room, path, task, programWorkspace, caseView]);
   const execute = useCallback(async (command: LiveRoomCommand, revision: string) => {
+    if (command.kind === "program") {
+      if (!programWorkspace || !program.current) throw Error("The program editor is not ready");
+      return program.current.execute(command, revision);
+    }
     if (command.kind === "guide-step") {
       const target = currentGuide.current?.();
       if (!target || target.step !== command.step) throw Error("The guide moved to another step");
@@ -191,11 +219,16 @@ export function RoomShell({
     const target = frame.current?.contentWindow;
     if (!target) throw Error("Experiment environment unavailable");
     return runLiveRoom(target, room, command, revision);
-  }, [observe, path, room]);
-  const live = native && !task && isLiveRoom(room) && !(room === "database" && path);
+  }, [observe, path, room, programWorkspace]);
+  const live = native && !task && isLiveRoom(room) && !(room === "database" && path) && (room !== "programming" || programWorkspace);
   const guideRoom: GuidedRoom | undefined = live && (room === "circuits" || room === "database" || room === "networks") ? room : undefined;
-  const compatible = guideRoom && (room === "circuits" || (room === "database" && selectedTask !== "transaction-concurrency") || (room === "networks" && selectedTask === "network-transmission"));
-  const hasGuide = Boolean(guideRoom || databaseSupplement);
+  const orderGuide = room === "database" && (!selectedTask || ["postgres-query-plan","sql-group-workshop","sql-join-workshop","sql-null-workshop","b-plus-tree"].includes(selectedTask));
+  const circuitGuide = room === "circuits" && (!selectedTask || ["digital-full-adder","digital-mux","digital-demorgan"].includes(selectedTask));
+  const compatible = guideRoom && (circuitGuide || orderGuide || (room === "networks" && new URLSearchParams(path?.split("?")[1]).get("activity") === "gs-first-ping"));
+  const courseSteps = lesson?.stepsEn?.length && lesson.stepsEn.length === lesson.steps?.length
+    ? lesson.steps.map((step, i) => [step, lesson.stepsEn![i]] as const) : undefined;
+  const hasGuide = Boolean(compatible || databaseSupplement || programWorkspace || (guideRoom && !courseSteps));
+  const steps = !hasGuide && native ? courseSteps ?? observationSteps(room, selectedTask, caseView, kind === "free", kind === "notebook") : undefined;
   const guideKey = `av-beginner-guide/1/${room}`;
   const beginnerHref = `/experiments/room/${room}/${room === "networks" ? "network-transmission" : "postgres-query-plan"}?guide=1`;
   useEffect(() => {
@@ -275,11 +308,27 @@ export function RoomShell({
       showOverlay({ href, label: /^\/knowledge(\/|$)/.test(url.pathname) ? "reading" : "records" });
     }
   }
-  const overview = lesson && !task ? <>
-    <h3>{en ? englishTasks[lesson.id] ?? lesson.title : lesson.title}</h3>
-    <p>{en ? nativeName : lesson.description}</p>
-    {!en && lesson.steps && <ol>{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>}
-    {lesson.limited && <p role="status">{room === "database"
+  const overview = (lesson && !task) || steps ? <>
+    <h3>{lesson ? en ? englishTasks[lesson.id] ?? lesson.title : lesson.title : nativeName}</h3>
+    {lesson && <p>{en ? lesson.englishDescription ?? nativeName : lesson.description}</p>}
+    {lesson && !courseSteps && !en && lesson.steps && <ol>{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>}
+    {courseSteps && hasGuide && <ol>{courseSteps.map(step => <li key={step[0]}>{step[en ? 1 : 0]}</li>)}</ol>}
+    {steps && <section className="workbench-observe-guide" aria-label={en ? "Observation guide" : "观察引导"}>
+      <h4>{en ? "Observation guide" : "观察引导"} <small>{readingStep + 1} / {steps.length}</small></h4>
+      <p aria-live="polite">{steps[readingStep][en ? 1 : 0]}</p>
+      <div>
+        <button type="button" disabled={!readingStep} onClick={() => setReadingStep(readingStep - 1)}>{en ? "Previous" : "上一步"}</button>
+        <button type="button" disabled={readingStep === steps.length - 1} onClick={() => setReadingStep(readingStep + 1)}>{en ? "Next" : "下一步"}</button>
+        <button type="button" onClick={() => setReadingStep(0)}>{en ? "Restart" : "重新开始"}</button>
+        <button type="button" onClick={() => closeOverlay()}>{en ? "Return to experiment" : "回到实验"}</button>
+      </div>
+      <button type="button" onClick={() => {
+        const instruction = steps[readingStep][en ? 1 : 0];
+        setGuidePrompt({question: (en ? "Based on my current experiment, help me with this step: " : "结合我当前的实验状态，解释这一步。") + instruction});
+        showOverlay("tutor");
+      }}>{en ? "Ask about this step" : "向助教问这一步"}</button>
+    </section>}
+    {lesson?.limited && <p role="status">{room === "database"
       ? en ? "The workspace has one connection. Multi-connection experiments are pending." : "当前仅有单连接。多连接实验待接入。"
       : en ? "Build your topology on the canvas. This task has no preset yet." : "请在画布上搭建拓扑。此任务暂无预设。"}</p>}
   </> : undefined;
@@ -297,7 +346,9 @@ export function RoomShell({
         guide={hasGuide ? { label: guideOpen ? (en ? "Hide beginner guide" : "收起新手引导") : guideLabels.open, open: guideOpen, toggle: () => {
           if (guideOpen) rememberGuide();
           setGuideOpen(!guideOpen);
-        } } : undefined}
+        } } : steps ? {label: guideLabels.open, open: panel?.label === "overview", toggle: () => {
+          if (panel?.label === "overview") closeOverlay(); else showOverlay({label:"overview"});
+        }} : undefined}
         tutorOpen={open} tutor={native || task ? (event) => {
           if (open) closeOverlay();
           else { lastPanelTrigger.current = event.currentTarget; showOverlay("tutor"); }
@@ -308,7 +359,7 @@ export function RoomShell({
           help={(question, context) => { setGuidePrompt({ question, context }); showOverlay("tutor"); }}
           register={registerGuide}
           load={(kind) => sqlGuide.current?.loadExample(kind)} />}
-        {!compatible && hasGuide && guideOpen && <section id="beginner-guide" className="room-guide" aria-label={guideLabels.title}>
+        {!programWorkspace && !compatible && hasGuide && guideOpen && <section id="beginner-guide" className="room-guide" aria-label={guideLabels.title}>
           <div className="room-guide-content"><h2>{guideLabels.title}</h2><p>{guideLabels.starterHint}</p></div>
           <div className="room-guide-actions"><Link href={beginnerHref}>{guideLabels.starter}</Link>
             <button type="button" onClick={() => { setGuideOpen(false); rememberGuide(); }}>{guideLabels.skip}</button>
@@ -319,6 +370,28 @@ export function RoomShell({
             <CourseLanguage language={language} />
             {children}
           </TaskObservation.Provider>
+        ) : programWorkspace ? (
+          <ProgramWorkbench language={language} lesson={selectedTask} guide={guideOpen} closeGuide={() => { setGuideOpen(false); rememberGuide(); }} adapter={program} />
+        ) : caseView === "clocks" ? (
+          <ClockWorkbench language={language} concurrent={selectedTask === "message-concurrency"} observation={observation} />
+        ) : caseView === "cyk" ? (
+          <CykWorkbench language={language} observation={observation} />
+        ) : caseView === "paging" ? (
+          <PageWorkbench language={language} observation={observation} />
+        ) : caseView === "pathfinding" ? (
+          <SearchPathsWorkbench language={language} observation={observation} />
+        ) : caseView === "git-index" ? (
+          <GitIndexWorkbench language={language} observation={observation} />
+        ) : caseView === "regression" ? (
+          <RegressionWorkbench language={language} lesson={selectedTask} observation={observation} />
+        ) : caseView === "model" ? (
+          <ModelWorkbench language={language} lesson={selectedTask} observation={observation} />
+        ) : caseView === "model-inspect" ? (
+          <ModelInspectionWorkbench language={language} lesson={selectedTask} observation={observation} />
+        ) : caseView === "system-graph" ? (
+          <SystemGraphWorkbench language={language} lesson={selectedTask} observation={observation} />
+        ) : caseView === "resources" ? (
+          <ResourceWorkbench language={language} heap={selectedTask === "memory-allocation"} observation={observation} />
         ) : path ? (
           <iframe
             title={nativeName}

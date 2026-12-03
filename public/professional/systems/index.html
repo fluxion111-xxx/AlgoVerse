@@ -465,6 +465,12 @@
     font-size: 12px;
     padding: 40px 20px;
   }
+  .scheduler-comparison { margin:1rem 0; padding:.6rem; background:linear-gradient(95deg,#202625,#161a19); }
+  .scheduler-comparison summary { cursor:pointer; color:#e2e2e2; }
+  .scheduler-comparison label { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin:.65rem 0; }
+  .scheduler-comparison select { color:var(--text); background:var(--panel); border:1px solid var(--border); padding:.3rem; }
+  .scheduler-compare-row { display:grid; grid-template-columns:6rem minmax(1rem,1fr) 4rem; gap:.5rem; align-items:center; margin:.38rem 0; }
+  .scheduler-compare-row meter { width:100%; }
 
   footer.app-footer {
     margin-top: 32px;
@@ -548,6 +554,11 @@
 
         <div class="legend" id="legend"></div>
 
+        <details class="scheduler-comparison" id="schedulerComparison">
+          <summary id="compareTitle">Compare the same workload</summary>
+          <label><span id="compareMetricLabel">Metric</span><select id="compareMetric"></select></label>
+          <div id="compareBars"></div>
+        </details>
         <table class="stats-table">
           <thead>
             <tr>
@@ -1080,12 +1091,49 @@ function runSimulation() {
   renderGantt(result);
   renderStats(result);
   renderLegend();
+  renderComparison();
 
   const totalTime = result.segments.length ? result.segments[result.segments.length - 1].end : 0;
   const scrubber = document.getElementById('scrubber');
   scrubber.max = totalTime;
   scrubber.value = 0;
   updateReadout(0);
+}
+
+const compareMetrics = { waiting: ["Waiting time", "等待时间"], response: ["Response time", "响应时间"], turnaround: ["Turnaround time", "周转时间"] };
+const compareMetric = document.getElementById("compareMetric");
+compareMetric.addEventListener("change", renderComparison);
+window.addEventListener("av-language", renderComparison);
+function renderComparison() {
+  if (!lastScheduledInputs) return;
+  const zh = window.avLanguage === "zh";
+  document.getElementById("compareTitle").textContent = zh ? "对比同一组进程" : "Compare the same workload";
+  document.getElementById("compareMetricLabel").textContent = zh ? "比较指标" : "Metric";
+  const selected = compareMetric.value || "waiting";
+  compareMetric.replaceChildren(...Object.entries(compareMetrics).map(([key, labels]) => new Option(labels[Number(zh)], key)));
+  compareMetric.value = selected;
+  const { processes: inputs, quantum } = lastScheduledInputs;
+  const work = Math.max(0, ...inputs.map(({ arrival }) => arrival)) + inputs.reduce((sum, { burst }) => sum + burst, 0);
+  if (work > 10000) {
+    document.getElementById("compareBars").textContent = zh ? "时间线过长。缩短进程后再比较。" : "This timeline is too long to compare. Use a shorter workload.";
+    return;
+  }
+  const results = ALGORITHMS.map(({ label, fn }) => [label, fn(inputs, quantum).avg[selected]]);
+  const max = Math.max(1, ...results.map(([, value]) => value));
+  document.getElementById("compareBars").replaceChildren(...results.map(([label, value]) => {
+    const row = document.createElement("div");
+    row.className = "scheduler-compare-row";
+    const name = document.createElement("span");
+    const gauge = document.createElement("meter");
+    const number = document.createElement("output");
+    name.textContent = label;
+    gauge.max = max;
+    gauge.value = value;
+    gauge.setAttribute("aria-label", label);
+    number.textContent = value.toFixed(2);
+    row.append(name, gauge, number);
+    return row;
+  }));
 }
 
 // ============ GANTT CHART ============
@@ -1248,6 +1296,7 @@ function stopPlayback() {
 renderProcessTable();
 renderTabs();
 updateAlgoDesc();
+runSimulation();
 </script>
 </body>
 </html>

@@ -125,6 +125,25 @@ function initAlgorithm() {
         algoSelect.value = "";
         return null;
     }
+    if (algoName === "Tree.BST") {
+        currentAlgorithm.implementAction(currentAlgorithm.insertAction.bind(currentAlgorithm), "4", "2", "6", "1");
+        aniManager.skipForward();
+    }
+    const lesson = new URLSearchParams(location.search).get("lesson");
+    const starters = {
+        "linked-stack-head": ["Stack.LinkedList", "push", ["10", "20"]],
+        "linked-queue-tail": ["Queue.LinkedList", "enqueue", ["10", "20"]],
+        "binary-heap-repair": ["Heap.Binary", "insertElement", ["2", "5", "7", "9"]],
+        "hash-tombstone-chain": ["Hash.OpenAdressing", "insertElement", ["1", "24"]],
+    };
+    const starter = Object.hasOwn(starters, lesson) && starters[lesson];
+    if (starter && starter[0] === algoName) {
+        const [, operation, values] = starter;
+        for (const value of values) {
+            currentAlgorithm.implementAction(currentAlgorithm[operation].bind(currentAlgorithm), value);
+            aniManager.skipForward();
+        }
+    }
     document.getElementById("about").open = !algoSelect.value;
 }
 

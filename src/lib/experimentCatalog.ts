@@ -4,6 +4,8 @@ import { courseForTopic, catalogSubject } from "./learningCatalog";
 import { getLabSpace } from "./labSpaces";
 import { isLabPublished, nativeSpaces } from "./labQuality";
 import { runtimeLabs } from "./runtimeTrial";
+import { nativeCaseLibrary } from "./experiments/nativeCaseLibrary";
+import { englishTasks } from "./experiments/taskNames";
 
 export function labHref(id: string, topic?: string) {
   const space = runtimeLabs.find(lab => lab.id === id)?.space ?? nativeSpaces[id];
@@ -21,14 +23,20 @@ for (const entry of knowledgeEntries) {
     topicsByEngine.set(id, topics);
   }
 }
-export type LabListing = { id: string; title: string; description: string; topics: KnowledgeEntry[]; route: string; runtime?: string; space:string };
+export type LabListing = { id: string; title: string; description: string; englishDescription?: string; topics: KnowledgeEntry[]; route: string; runtime?: string; space:string };
 export const labDirectory: LabListing[] = [
-  ...runtimeLabs.map(lab => ({ ...lab, route: labHref(lab.id), topics: lab.topicIds.map(id => {
+  ...[...runtimeLabs, ...nativeCaseLibrary].map(lab => ({ ...lab, route: labHref(lab.id), topics: lab.topicIds.map(id => {
     const entry = getKnowledgeTopic(id);
     if (!entry) throw new Error("Unknown lab topic " + id);
     return entry;
   }) })),
-  ...registeredEngines.map(engine => ({ id: engine.id, ...engine.creator, space:nativeSpaces[engine.id], route: labHref(engine.id), topics: topicsByEngine.get(engine.id) ?? [] })),
+  ...registeredEngines.filter(engine => !nativeCaseLibrary.some(item => item.id === engine.id)).map(engine => ({
+    id: engine.id, ...engine.creator, space: nativeSpaces[engine.id], route: labHref(engine.id), topics: topicsByEngine.get(engine.id) ?? [],
+    ...(engine.id === "network-transmission" && {
+      title: "局域网接线与连通性",
+      description: "把电脑接入交换机，配置同网段 IPv4 地址，再发送 ICMP 请求验证连通性。",
+    }),
+  })),
 ].filter(lab => lab.topics.length && isLabPublished(lab.id));
 const labsByTopic = new Map<string, LabListing[]>();
 for (const lab of labDirectory) for (const { topic } of lab.topics) {
@@ -54,7 +62,7 @@ export function findLabs({ q, space, program, unit, subject }: DirectoryFilter) 
       return (!program || program === (owner ?? "outline")) && (!allowed || (owner && allowed.includes(owner))) && (!unit || unitOf(entry) === unit);
     });
     if (!topics.length) return [];
-    const searchable = normalize([lab.id, lab.title, lab.description, lab.runtime, getLabSpace(lab.space)?.name, ...topics.flatMap(e =>
+    const searchable = normalize([lab.id, lab.title, englishTasks[lab.id], lab.description, lab.englishDescription, lab.runtime, getLabSpace(lab.space)?.name, ...topics.flatMap(e =>
       [e.topic.id, e.topic.title, e.chapter.title, e.course.title, courseForTopic(e)?.title])].join(" "));
     return words.every(word => searchable.includes(word)) ? [{ ...lab, topics }] : [];
   });

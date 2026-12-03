@@ -253,6 +253,7 @@ try {
       }
       await enterRoom(room, ".room-tools");
       await click(".room-tools [data-workspace-switch]");
+      await click(".room-tools [data-room-library]");
       const ids = await evaluate(
         "[...document.querySelectorAll('.room-tools a[data-task]')].map(a=>new URL(a.href).pathname.split('/').pop())",
       );
@@ -260,7 +261,7 @@ try {
       ids.forEach((id) => tasks.add(id));
       console.log("通过 · 点选照片进入", room, "室内任务", ids.length);
     }
-    assert.equal(tasks.size, 41);
+    assert.equal(tasks.size, 50);
     console.log("通过 ·", backend, order.length, "个实验室，共", tasks.size, "个独立任务");
   } else {
     if (!process.argv.includes("--touch")) {

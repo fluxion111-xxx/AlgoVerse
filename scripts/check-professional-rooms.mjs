@@ -307,12 +307,13 @@ async function checkCourseLanguages() {
       await (await languagePicker(page)).selectOption("en");
       await page.keyboard.press("Escape");
       await page.locator("[data-workspace-switch]").click();
+      await page.locator("[data-room-library]").click();
       for (const item of await page
         .locator("a[data-task]")
         .evaluateAll((links) => links.map((a) => [a.dataset.task, a.href])))
         courses.set(...item);
     }
-    assert.equal(courses.size, 41);
+    assert.equal(courses.size, 50);
     for (const [id, href] of courses) {
       await page.goto(href);
       const picker = await languagePicker(page);
@@ -403,10 +404,10 @@ try {
       if (name !== "database") await tutor(page, frame, name);
       if (name === "database") {
         await page.goto(origin + "/experiments/room/database?mode=explore");
-        await page.locator(".cm-content").waitFor();
+        await page.locator("[data-db-graph]").waitFor();
         await page.locator(".db-more summary").click();
         await page.getByText("重开会话").click();
-        await page.locator(".cm-content").waitFor();
+        await page.locator("[data-db-graph]").waitFor();
       }
       await (await languagePicker(page)).selectOption("en");
       await page.keyboard.press("Escape");

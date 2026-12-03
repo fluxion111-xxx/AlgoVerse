@@ -1,7 +1,7 @@
 import { getKnowledgeTopic } from "@/lib/knowledge";
 import { courseForTopic } from "@/lib/learningCatalog";
 import {isRoomObservation} from "@/lib/experiments/roomObservation";
-import {environments} from "@/app/experiments/professional";
+import {environments, nativeLessons} from "@/app/experiments/professional";
 import { containsPossibleAIKey } from "@/lib/aiSettings";
 import { labFrames } from "@/lib/experiments/labFrames";
 import { labDirectory } from "@/lib/experimentCatalog";
@@ -109,10 +109,18 @@ export async function POST(request: Request) {
       if (body.topic!==undefined && body.topic!==(lab?selected?.topic.id:env.topic)) {
         return aiJson({message:"知识点与实验不匹配。"},409);
       }
+      const lesson = lab && !guided ? nativeLessons[lab.id] : undefined;
+      const fields = body.observation.fields;
+      let engine = lesson?.title ?? env.name;
+      if (room === "programming") engine = fields.engine ?? (fields.notebook ? "JupyterLite" : engine);
+      if (room === "database" && fields.algorithm && !fields.controls) engine = "Chalmers · Data Structure Visualizations";
       const input={
-        environment:env.name, topic:selected?.topic.id??env.topic, intent:body.intent, question,
+        environment:engine, topic:selected?.topic.id??env.topic, intent:body.intent, question,
+        ...(room === "programming" && !guided && {observationSource:lesson?.path?.startsWith("execution-lab/")
+          ? "Recorded example trace; stepping through the example does not execute new source."
+          : "Live local workspace. Only reported engine output or sampled frames are execution evidence."}),
         ...(guide && { guide }), ...(dialogue?.length && { dialogue }),
-        experiment:lab&&{id:lab.id,title:lab.title,goal:task?.goal??lab.description,steps:task?.steps,
+        experiment:lab&&{id:lab.id,title:lab.title,goal:lesson ? lab.description : task?.goal??lab.description,steps:lesson?.steps??task?.steps,
           topics:lab.topics.map(e=>({id:e.topic.id,title:e.topic.title,chapter:e.chapter.title,course:courseForTopic(e)?.title ?? e.course.title}))},
         lesson:selected&&{title:selected.topic.title,summary:selected.topic.summary,objectives:selected.topic.teaching?.objectives},
         current:body.observation.fields,
@@ -124,7 +132,7 @@ export async function POST(request: Request) {
           return aiJson({ message: "当前操作环境尚未准备好。" }, 422);
         }
         const completion = await requestLibreChatTaskJson({
-          task: "experiment_generation", signal: request.signal, maxTokens: 500, input,
+          task: "experiment_generation", signal: request.signal, maxTokens: room === "programming" ? 1100 : 500, input,
           instructions: common + replyLanguage + " Propose exactly one bounded action for the user's current simulator. " +
             liveRoomInstructions[room] + (guide?.canExecute ? ` To help with this beginner step, prefer the native command {"kind":"guide-step","step":"${guide.step}"} and explain its actual effect.` : "") +
             ' Return {"purpose":"short purpose","command":{...}}. If unsupported, return {"purpose":"reason","command":null}. Never invent observations or execution results.',
@@ -135,6 +143,7 @@ export async function POST(request: Request) {
             if (plan?.command === null) return { purpose, command: null };
             const command = parseLiveRoomCommand(room, plan?.command);
             if (!command) return null;
+            if (command.kind === "program" && command.language !== input.current.language) return null;
             if (command.kind === "guide-step" && (!guide?.canExecute || guide.step !== command.step)) return null;
             if (command.kind === "database-run") {
               try { validateLiveReadSql(command.sql); } catch { return null; }

@@ -3,8 +3,8 @@ import type { GuideLanguage, GuideStep } from "@/lib/experiments/onboarding";
 type Step = [title: string, instruction: string];
 const steps: Record<GuideLanguage, Record<GuideStep, Step>> = {
   zh: {
-    input: ["添加输入端", "打开「输入 (Input)」。把输入元件拖到画布空处。"],
-    output: ["添加输出端", "打开「输出 (Output)」。把输出元件拖到输入端右边，两者留出距离。"],
+    input: ["添加输入端", "在「输入 (Input)」中找到输入元件，把它拖到画布空处。若列表收起，先点分类标题。"],
+    output: ["添加输出端", "把「输出 (Output)」中的输出元件拖到输入端右边，留出接线空间。若列表收起，先点分类标题。"],
     wire: ["连接两端", "从输入元件右侧的小端点拖线，连到输出元件左侧的小端点。"],
     signal: ["切换输入信号", "点击高亮的输入元件本体。观察输出是否跟着由 0 变为 1，或由 1 变为 0。"],
     verify: ["验证两种信号", "再切换一次输入。观察输出和输入相同。"],
@@ -20,8 +20,8 @@ const steps: Record<GuideLanguage, Record<GuideStep, Step>> = {
     receive: ["运行并读取应答", "有待运行事件时，关闭弹窗并点「Turbo」。再打开新电脑的终端，查看送达数和往返时延。"],
   },
   en: {
-    input: ["Add an input", "Expand Input. Drag the Input component into an empty part of the canvas."],
-    output: ["Add an output", "Expand Output. Drag the Output component to the right of your input, leaving room between them."],
+    input: ["Add an input", "Find the Input component in the Input group. Expand the group if needed, then drag the component onto a clear part of the canvas."],
+    output: ["Add an output", "Find the Output component in the Output group. Expand the group if needed, then drag the component to the right of the input, leaving room for a wire."],
     wire: ["Connect the pins", "Drag a wire from the small pin on the right of the input to the pin on the left of the output."],
     signal: ["Toggle the input", "Click the highlighted input body. Watch the output follow the signal from 0 to 1, or from 1 to 0."],
     verify: ["Verify both signal values", "Toggle the input again and check that the output matches it."],

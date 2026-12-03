@@ -1,6 +1,7 @@
 import type { RoomObservation } from "./roomObservation";
 import { isGuideStep, type GuideStep } from "./onboarding";
 import { parseTableSeed } from "../../../public/lab-runtime/database-operations.mjs";
+import { isProgramLanguage, isProgramMode, type ProgramLanguage, type ProgramMode } from "./programRunner";
 
 export type DatabaseSeed = {
   table: string;
@@ -8,11 +9,13 @@ export type DatabaseSeed = {
   rows: (string | number | boolean | null)[][];
 };
 export type DatabaseCommand = { kind: "database-run"; sql: string } | ({ kind: "database-seed" } & DatabaseSeed);
+export type ProgramCommand = { kind: "program"; language: ProgramLanguage; mode: ProgramMode | "edit"; source?: string };
 
 export type LiveRoomCommand =
   | { kind: "guide-step"; step: GuideStep }
   | { kind: "circuit-run"; inputs: { index: number; value: number }[] }
   | DatabaseCommand
+  | ProgramCommand
   | { kind: "network-run"; linkId: number; delayMs: number; lossPercent: number; probe?: { from: number; to: number } };
 
 export type LiveRoomPlan = { purpose: string; command: LiveRoomCommand };
@@ -23,6 +26,7 @@ export type LiveRoomAdapter = {
 };
 
 export const liveRoomInstructions = {
+  programming: 'Use {"kind":"program","language":"python","mode":"run"} to run the current editor source. Match the observed language exactly (python, c, cpp). Use mode compile to check syntax, debug to take real source-level snapshots, edit to propose a replacement without running it. If changing the code, supply the full source as "source" (up to 2600 characters). Keep the existing input. Propose ordinary programming exercises only. The user reviews and confirms before the isolated local runner can execute.',
   circuits: 'Use {"kind":"circuit-run","inputs":[{"index":0,"value":1}]}. Use only the input indices and bit widths in controls. An empty inputs list reruns the current circuit.',
   database: 'For queries use {"kind":"database-run","sql":"SELECT COUNT(*) FROM orders"}. One read-only SELECT or EXPLAIN (optionally ANALYZE); use observed public tables and columns. To create practice data use {"kind":"database-seed","table":"sample","columns":[{"name":"amount","type":"integer"}],"rows":[[4],[7]]}. This creates a new public table with an automatic id. Never overwrite one. Use lowercase SQL identifiers and up to 12 fields, 50 short rows. Types: integer, numeric, text, boolean, date, timestamp, jsonb. No shell, filesystem or external connections.',
   networks: 'Use {"kind":"network-run","linkId":1,"delayMs":10,"lossPercent":5,"probe":{"from":1,"to":2}}. Both probe numbers must be different virtual hosts in the current topology. Without probe, run the events that are already queued. No external destinations or shell commands.',
@@ -34,6 +38,7 @@ export function isLiveRoom(value: string): value is LiveRoom {
 }
 
 const resultFields = {
+  programming: ["status", "lastOutput", "diagnostics", "line", "frames"],
   circuits: ["outputs"],
   database: ["lastSql", "rows", "returnedRows", "affectedRows"],
   networks: ["probes", "wireLosses", "counters", "checks", "time"],
@@ -60,6 +65,11 @@ export function parseLiveRoomCommand(room: string, raw: unknown): LiveRoomComman
   const cmd = object(raw);
   if (!cmd) return null;
   if (cmd.kind === "guide-step" && isGuideStep(room, cmd.step)) return { kind: cmd.kind, step: cmd.step };
+  if (room === "programming" && cmd.kind === "program" && isProgramLanguage(cmd.language) && (isProgramMode(cmd.mode) || cmd.mode === "edit")) {
+    if (cmd.source === undefined) return cmd.mode === "edit" ? null : { kind: cmd.kind, language: cmd.language, mode: cmd.mode };
+    if (typeof cmd.source !== "string" || !cmd.source.trim() || cmd.source.length > 2600 || cmd.source.includes("\0")) return null;
+    return { kind: cmd.kind, language: cmd.language, mode: cmd.mode, source: cmd.source };
+  }
   if (room === "circuits" && cmd.kind === "circuit-run" && Array.isArray(cmd.inputs) && cmd.inputs.length <= 16) {
     const inputs = [];
     const seen = new Set<number>();

@@ -1,14 +1,15 @@
 type Action = ["local", number] | ["send", number, number] | ["deliver", number];
 type Stamp = { time: number; vector: number[] };
-const nodeName = (n: number) => "ABC"[n];
+const nodeName = (n: number) => String.fromCharCode(65 + n);
 export function clockRelation(a: number[], b: number[]) {
   const smaller = a.some((x, i) => x < b[i]),
     larger = a.some((x, i) => x > b[i]);
   return smaller && larger ? "并发" : smaller ? "先发生" : larger ? "后发生" : "同一时间戳";
 }
-export function simulateEvents(actions: Action[]) {
+export function simulateEvents(actions: Action[], nodeCount = 3) {
   if (!Array.isArray(actions) || actions.length > 60) throw Error("最多操作 60 次。");
-  const clocks: Stamp[] = Array.from({ length: 3 }, () => ({ time: 0, vector: [0, 0, 0] }));
+  if (!Number.isInteger(nodeCount) || nodeCount < 2 || nodeCount > 6) throw Error("请选择 2 至 6 个节点。");
+  const clocks: Stamp[] = Array.from({ length: nodeCount }, () => ({ time: 0, vector: Array<number>(nodeCount).fill(0) }));
   const pending = new Map<number, Stamp & { from: number; to: number }>();
   const trace: { node: number; label: string; time: number; vector: number[] }[] = [];
   let next = 1;
@@ -18,7 +19,7 @@ export function simulateEvents(actions: Action[]) {
     clock.vector = clock.vector.map((x, i) => Math.max(x, msg?.vector[i] ?? 0) + (i === node ? 1 : 0));
     trace.push({ node, label, time: clock.time, vector: [...clock.vector] });
   }
-  const valid = (n: number) => Number.isInteger(n) && n >= 0 && n < 3;
+  const valid = (n: number) => Number.isInteger(n) && n >= 0 && n < nodeCount;
   for (const op of actions) {
     if (!Array.isArray(op) || op.length !== (op[0] === "send" ? 3 : 2)) throw Error("无效事件。");
     if (op[0] === "deliver") {

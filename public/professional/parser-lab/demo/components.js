@@ -543,6 +543,7 @@ Demo = (function () {
         var treeViz = new TreeViz();
 
         function initialize() {
+            window.dispatchEvent(new CustomEvent("av:editor", { detail: codeEditor.editor }));
             window.setTimeout(visualize, 0); // first time
 
             statusInfo.showInfo('Ready.');
@@ -586,13 +587,23 @@ Demo = (function () {
                 loc: $$('loc').checked,
                 sourceType: deduceSourceType(code)
             };
+            var graph = null;
             try {
                 var syntax = esprima.parse(code, options);
                 $$('syntaxtree').hidden = false;
                 treeViz.updateTree(syntax);
                 treeViz.updateSyntax(syntax);
                 options.tokens = true;
-                treeViz.updateTokens(esprima.parse(code, options).tokens);
+                var tokens = esprima.parse(code, options).tokens;
+                treeViz.updateTokens(tokens);
+                // The interactive graph always needs offsets, independently of JSON display options.
+                if (!options.range) {
+                    options.range = true;
+                    var addressed = esprima.parse(code, options);
+                    tokens = addressed.tokens;
+                    syntax = addressed;
+                }
+                graph = { syntax: syntax, tokens: tokens };
                 statusInfo.showInfo('No error.');
             } catch (e) {
                 // A syntax error invalidates the previous parse, including its visible tree.
@@ -601,6 +612,7 @@ Demo = (function () {
                 $$('tokens').value = '';
                 statusInfo.showError(e.toString());
             }
+            window.dispatchEvent(new CustomEvent("av:parsed", { detail: graph }));
         }
     }
 

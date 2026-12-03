@@ -57,7 +57,7 @@
       lossPercent: Number(packets[3]), averageRttMs: rtt ? Number(rtt[2]) : null };
   }
   const circuitLesson = params.get("activity");
-  if (room === "circuits" && ["digital-full-adder", "digital-mux", "digital-demorgan"].includes(circuitLesson)) {
+  if (room === "circuits" && ["digital-full-adder", "digital-mux", "digital-demorgan", "digital-dff-sampling", "digital-counter-wrap"].includes(circuitLesson)) {
     const deadline = Date.now() + 12000;
     const loadProject = setInterval(async () => {
       if (Date.now() >= deadline) clearInterval(loadProject);
@@ -79,7 +79,8 @@
     }, 80);
   }
   const networkLesson = params.get("activity");
-  if (room === "networks" && ["gs-first-ping", "tcp-congestion", "ospf-reroute"].includes(networkLesson)) {
+  if (room === "networks" && ["gs-first-ping", "tcp-congestion", "ospf-reroute", "arp-resolve", "vlan-trunk",
+      "dns-recursive", "icmp-traceroute", "frag-pmtud"].includes(networkLesson)) {
     const deadline = Date.now() + 10000;
     const openLesson = setInterval(() => {
       if (Date.now() >= deadline) clearInterval(openLesson);
@@ -103,7 +104,6 @@
     }
   });
   const readers = {
-    compiler() { return window.avParserState?.() ?? { status: "loading" }; },
     programming() {
       return window.avExecutionState?.() ?? window.avNotebookState?.() ?? { status: "loading" };
     },
@@ -192,12 +192,15 @@
       if (!m) return {};
       const parsed = window.avParsedVersion === m.getVersionId();
       const valid = parsed && !id("info")?.classList.contains("alert");
+      const view = valid ? window.avParserState?.() : undefined;
       return {
         code: m.getValue().slice(0, 2500),
         status: parsed ? text("#info") : "pending parse",
         tokens: valid ? value("tokens")?.slice(0, 1100) : undefined,
         syntax: valid ? value("syntax")?.slice(0, 1400) : undefined,
         options: ["range", "loc", "comment"].filter((k) => id(k)?.checked),
+        selectedText: view?.selectedText?.slice(0, 900),
+        analysis: view?.analysis,
       };
     },
     structures() {
@@ -223,6 +226,9 @@
         array:
           a.arrayData?.slice(0, 40) ??
           a.heapArray?.slice(0, 40) ??
+          a.tableCells?.slice(0, 40) ??
+          a.stack?.slice(-40).map((node) => node.elem) ??
+          a.queue?.slice(0, 40).map((node) => node.elem) ??
           a.setData?.slice(0, 40),
         inputs: Array.from(
           document.querySelectorAll(
@@ -231,7 +237,7 @@
           (x) => x.value,
         ),
         commands: a.commands?.slice(-8).map((v) => String(v).slice(0, 140)),
-        animation: text("#GeneralAnimationControls .status"),
+        animation: text("#generalAnimationControls .status"),
       };
     },
     systems() {

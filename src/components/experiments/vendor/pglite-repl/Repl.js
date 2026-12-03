@@ -611,12 +611,12 @@ function Repl({
   }, [pg, assistantExec, disableUpdateSchema, onResponse]);
   useEffect(() => {
     if (loading || !registerRun || !assistantExec) return;
-    registerRun(async (source) => {
+    registerRun(async (source, mode) => {
       historyPos.current = -1;
       valueNoHistory.current = source;
       setValue(source);
       onDraft?.(source);
-      const response = await submit(source, true);
+      const response = await submit(source, mode !== "manual");
       if (response.error) throw Error(response.error);
     });
     return () => registerRun(null);

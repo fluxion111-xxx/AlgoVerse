@@ -5,6 +5,7 @@ import Link from "next/link";
 import { WorkbenchIcon } from "@/components/experiments/WorkbenchIcon";
 import { englishTasks } from "./taskNames";
 import { roomCopy } from "./roomCopy";
+import { RoomLibrary, libraryTitle, type RoomCatalogTask } from "./RoomLibrary";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
 
 export type WorkspaceKind = "course" | "free" | "notebook" | "tree" | "archive";
@@ -13,7 +14,7 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
   exploreHref, guidedHref, databaseSupplement, change, previous, detailsOpen, details, guide, tutorOpen, tutor,
 }: {
   room: string; name: string; path?: string; language: RoomLanguage; hydrated: boolean; kind: WorkspaceKind;
-  tasks: { id: string; title: string; href: string }[]; selectedTask?: string;
+  tasks: RoomCatalogTask[]; selectedTask?: string;
   exploreHref?: string; guidedHref?: string; databaseSupplement?: { href: string; tree: boolean };
   change: (value: RoomLanguage) => void; previous?: () => void;
   detailsOpen: boolean; details: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -22,7 +23,7 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
 }) {
   const copy = roomCopy[language];
   const en = language === "en";
-  const [menu, setMenu] = useState<"experiments" | "settings">();
+  const [menu, setMenu] = useState<"experiments" | "settings" | "library">();
   const nav = useRef<HTMLElement>(null);
   const picker = useRef<HTMLButtonElement>(null);
   const settings = useRef<HTMLButtonElement>(null);
@@ -45,7 +46,7 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
       if (event.key !== "Escape") return;
       event.preventDefault();
       setMenu(undefined);
-      (menu === "experiments" ? picker : settings).current?.focus();
+      (menu === "settings" ? settings : picker).current?.focus();
     }
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
@@ -80,15 +81,11 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
               <span>Python Notebook</span>{kind === "notebook" && <WorkbenchIcon icon="check" width={15} />}</a>}
             {databaseSupplement && <a href={databaseSupplement.href} onClick={close}><span>{databaseSupplement.tree ? (en ? "B+ tree visualizer" : "B+ 树可视化") : (en ? "Database workbench" : "数据库工作台")}</span></a>}
           </section>}
-          <section aria-label={copy.courseTasks}>
-            <h2>{copy.courseTasks}</h2>
-            {tasks.map((item) => {
-              const active = item.id === selectedTask && kind === "course";
-              return <a key={item.id} data-task={item.id} href={item.href} aria-current={active ? "page" : undefined} onClick={close}>
-                <span>{(en ? englishTasks[item.id] : undefined) ?? item.title}</span>{active && <WorkbenchIcon icon="check" width={15} />}</a>;
-            })}
-          </section>
+          <button type="button" data-room-library className="room-library-trigger" aria-controls={`${id}-library`} onClick={() => setMenu("library")}>
+            {libraryTitle(language)} <span>{tasks.length}</span>
+          </button>
         </div>}
+        {menu === "library" && <RoomLibrary tasks={tasks} language={language} current={kind === "course" ? selectedTask : undefined} id={`${id}-library`} close={close} />}
       </div>
     </div>
     <div className="room-toolbar-right">

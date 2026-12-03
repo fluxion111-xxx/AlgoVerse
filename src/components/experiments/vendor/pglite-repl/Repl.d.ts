@@ -16,7 +16,7 @@ export interface ClassroomDatabase {
 }
 export interface ReplProps {
     initialQuery?: string;
-    registerRun?: (run: ((sql: string) => Promise<void>) | null) => void;
+    registerRun?: (run: ((sql: string, manual?: "manual") => Promise<void>) | null) => void;
     assistantExec?: (sql: string) => Promise<unknown>;
     onDraft?: (sql: string) => void;
     onResponse?: (response: {query: string; time: number; error?: string; results?: {fields: {name: string}[]; rows: unknown[][]}[]}) => void;

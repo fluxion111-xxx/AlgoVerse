@@ -48,8 +48,8 @@ async function circuit(page) {
   await button(page, "Open beginner guide").click();
   await marks("palette").waitFor();
   async function add(label, fraction) {
-    await frame.getByRole("button", { name: label, exact: true }).first().click();
     const part = frame.locator(`#${label}`);
+    if (!(await part.isVisible())) await frame.getByRole("button", { name: label, exact: true }).first().click();
     await part.hover();
     await canvas.scrollIntoViewIfNeeded();
     const box = await canvas.boundingBox();
@@ -187,7 +187,7 @@ try {
     page.on("pageerror", (error) => errors.push(error.message));
     const start = performance.now();
     try {
-      await page.goto(`${base}/experiments/room/${room}`);
+      await page.goto(`${base}/experiments/room/${room}`, {waitUntil:"domcontentloaded",timeout:45000});
       const result = await journeys[room](page);
       await page.locator("[data-room-settings]").click();
       await page.getByRole("combobox", { name: "Language / 语言" }).selectOption("zh");
@@ -198,10 +198,14 @@ try {
         const sandbox = page.frameLocator(".room-surface iframe");
         await sandbox.getByTestId("place-desktop").waitFor();
         const native = page.frames().find((frame) => frame.url().includes("/professional/networks/"));
-        await native.waitForFunction(() => window.__netsim?.get().st && Object.keys(window.__netsim.get().st.nodes).length === 0);
+        await native.waitForFunction(() => {
+          const state = window.__netsim?.get().st;
+          return state?.scenario?.id === "gs-first-ping" && Object.keys(state.nodes).length > 1;
+        });
         await button(page, "打开新手引导").click();
-        await panel(page).getByRole("link", { name: "前往入门实验" }).waitFor();
-        assert.equal(await native.locator("[data-native-guide-mark]").count(), 0);
+        await step(page, "device");
+        await native.locator('[data-native-guide-mark][data-target="place-desktop"]').waitFor();
+        assert.equal(new URL(page.url()).searchParams.get("mode"), "explore");
       }
       assert.deepEqual(errors, []);
       console.log(JSON.stringify({ room, verified: true, elapsedMs: Math.round(performance.now() - start), ...result }));

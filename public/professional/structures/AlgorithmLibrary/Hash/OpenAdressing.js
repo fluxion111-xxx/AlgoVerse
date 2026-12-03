@@ -282,7 +282,7 @@ Algorithm.Hash.OpenAdressing = class OpenAdressing extends Algorithm.Hash {
             const nextIndex = (index + this.getSkip(i, skipDelta)) % this.tableSize;
             this.cmd("SetHighlight", this.tableCellIDs[nextIndex], 1);
             this.cmd("Step");
-            if (!this.tableCells[nextIndex]) {
+            if (!this.tableCells[nextIndex] || this.tableCells[nextIndex] === this.DELETED) {
                 this.cmd("SetText", this.sndMessageID, "");
                 return nextIndex;
             }

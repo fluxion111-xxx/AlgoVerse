@@ -1,6 +1,6 @@
 import { PGlite } from "/lab-assets/postgres/index.js";
 import { guidePlan, guideSelect, validateLiveReadSql, validateStudioSql } from "./sql-studio.mjs";
-import { changeTable, createTableWithRows, inspectCatalog, readTable } from "./database-operations.mjs";
+import { changeTable, createTableWithRows, inspectCatalog, inspectRelationships, readTable } from "./database-operations.mjs";
 let db;
 let fixture = true;
 let queue = Promise.resolve();
@@ -31,9 +31,14 @@ async function execute({ key, kind, sql, input }) {
        ANALYZE;`);
       if (dataset === "accounts") await db.exec(`CREATE TABLE accounts(id int PRIMARY KEY, balance int NOT NULL CHECK (balance >= 0));
         INSERT INTO accounts VALUES (1,100), (2,80), (3,120);`);
+      if (dataset === "scores") await db.exec(`CREATE TABLE scores(id int PRIMARY KEY, section text NOT NULL, points int NOT NULL CHECK (points BETWEEN 0 AND 100));
+        INSERT INTO scores VALUES (1,'A',90), (2,'A',90), (3,'A',78), (4,'B',93), (5,'B',84), (6,'B',84);`);
+      if (dataset === "ancestry") await db.exec(`CREATE TABLE members(id int PRIMARY KEY, parent_id int REFERENCES members(id)); INSERT INTO members VALUES (1,NULL),(2,1),(3,1),(4,2);`);
+      if (dataset === "foreign") await db.exec(`CREATE TABLE teams(id int PRIMARY KEY); CREATE TABLE memberships(id int PRIMARY KEY,team_id int NOT NULL REFERENCES teams(id)); INSERT INTO teams VALUES (1); INSERT INTO memberships VALUES (2,1);`);
+      if (dataset === "predicate") await db.exec(`CREATE TABLE tickets(id int PRIMARY KEY, tracking int NOT NULL, status text NOT NULL); INSERT INTO tickets SELECT n,n,CASE WHEN n%100=0 THEN 'open' ELSE 'closed' END FROM generate_series(1,20000)n; ANALYZE tickets;`);
       await db.exec("SET statement_timeout='2500ms'; SET work_mem='4MB';");
     } else if (kind === "catalog") {
-      value = await inspectCatalog(db);
+      value = { tables: await inspectCatalog(db), relationships: await inspectRelationships(db) };
     } else if (kind === "table") {
       value = await readTable(db, input);
     } else if (kind === "change") {
@@ -104,8 +109,8 @@ async function execute({ key, kind, sql, input }) {
     // A failed manual SQL statement can leave its transaction aborted. Let the editor run ROLLBACK.
     const controls = observes ? await db.query(schemaSql).then((result) => result.rows.slice(0, 16), () => undefined) : undefined;
     if (["exec", "assistant"].includes(kind) && Array.isArray(value)) value = value.map((result) => ({ ...result, totalRows: result.rows.length, rows: result.rows.slice(0, 500) }));
-    self.postMessage({ key, value, trial, controls, affected });
+    self.postMessage({ key, value, trial, controls, affected, inTransaction: db.isInTransaction() });
   } catch (err) {
-    self.postMessage({ key, error: String(err.message || err) });
+    self.postMessage({ key, error: String(err.message || err), inTransaction: db?.isInTransaction() });
   }
 }

@@ -1,5 +1,17 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { registerHooks } from "node:module";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+registerHooks({resolve(id, context, next) {
+  if (id.startsWith("@/")) return next(pathToFileURL(resolve("src", id.slice(2) + ".ts")).href, context);
+  if (id.startsWith(".") && !/\.\w+$/.test(id)) return next(id + ".ts", context);
+  return next(id, context);
+}});
+const {labDirectory} = await import("../src/lib/experimentCatalog.ts");
+const {nativeCaseLibrary} = await import("../src/lib/experiments/nativeCaseLibrary.ts");
+const {getExperimentEngine} = await import("../src/lib/experimentEngines.ts");
+const onlyNative = new Set(nativeCaseLibrary.filter(item => !getExperimentEngine(item.id)).map(item => item.id));
 
 const origin = "http://localhost:3000";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -34,17 +46,18 @@ try {
   const tasks = new Map();
   for (const room of rooms) {
     await open("/experiments/room/" + room);
-    await page.locator("[data-lesson]").waitFor();
     await page.locator("[data-workspace-switch]").click();
+    await page.locator("[data-room-library]").click();
     const links = await page
       .locator("a[data-task]")
       .evaluateAll((list) =>
-        list.map((a) => [a.dataset.task, a.href, a.textContent]),
+        list.map((a) => [a.dataset.task, a.href, a.querySelector("strong").textContent]),
       );
     for (const [id, href, title] of links) tasks.set(id, { href, title, room });
   }
-  assert.equal(tasks.size, 41);
+  assert.deepEqual(new Set(tasks.keys()), new Set(labDirectory.map(item => item.id)));
   for (const [id, { href, title, room }] of tasks) {
+    if (onlyNative.has(id)) continue;
     if (["circuits", "database", "networks"].includes(room)) continue;
     if (
       process.argv.length > 2 &&

@@ -10,6 +10,28 @@ import { isLiveRoom } from "@/lib/experiments/liveRoom";
 import { roomHref } from "../../roomHref";
 import type { CourseTaskSearch } from "./CourseTask";
 import type { RoomShellProps } from "./RoomShell";
+import type { RoomCatalogTask } from "./RoomLibrary";
+import { nativeCaseLibrary } from "@/lib/experiments/nativeCaseLibrary";
+import { getExperimentEngine } from "@/lib/experimentEngines";
+
+function caseStatus(space: string, id: string): RoomCatalogTask["status"] {
+  if (!nativeLessons[id]) return "pending";
+  if (id === "transaction-concurrency") return "limited";
+  if (space === "programming") return nativeLessons[id].view === "program" ? "execution" : "replay";
+  if (space === "database" || space === "graphics" || id === "git-index-worktree") return "execution";
+  if (space === "compiler" || space === "learning" || id === "pathfinding") return "calculation";
+  return "simulation";
+}
+
+function caseLanguage(space: string, id: string) {
+  const language = nativeCaseLibrary.find(item => item.id === id)?.language;
+  if (language) return language;
+  if (space === "database") return "SQL";
+  if (space === "compiler" && nativeLessons[id]?.path) return "JavaScript";
+  if (space !== "programming" || !nativeLessons[id]) return;
+  if (id === "code-lexical-scope") return "JavaScript";
+  return "C";
+}
 
 export type WorkspaceSearch = CourseTaskSearch & { mode?: string; roomBody?: string; guide?: string };
 
@@ -33,10 +55,15 @@ export async function getRoomWorkspace({
   if (!selected) return;
   if (query.topic !== undefined && !selected.topics.some(({ topic }) => topic.id === query.topic)) return;
   const lesson = nativeLessons[selected.id];
-  const professionalRoom = isLiveRoom(space);
-  const legacy = (!professionalRoom && query.mode === "legacy") || Boolean(query.runId || query.sessionId || query.proposal || query.research);
+  const professionalRoom = space !== "programming" && isLiveRoom(space);
+  const catalogCase = nativeCaseLibrary.find(item => item.id === selected.id);
+  const nativeOnly = Boolean(catalogCase) && !getExperimentEngine(selected.id);
+  const archived = Boolean(query.runId || query.sessionId || query.proposal || query.research);
+  if (nativeOnly && archived) return;
+  const legacy = (!nativeOnly && !professionalRoom && query.mode === "legacy") || archived;
   const notebook = space === "programming" && !task && query.mode === "notebook" && !legacy;
-  const free = notebook || (query.mode === "explore" && !task && hasNativeEnvironment && !legacy);
+  const practiceRequested = query.mode === "explore" || (query.mode === undefined && space === "programming");
+  const free = notebook || (practiceRequested && !task && hasNativeEnvironment && !legacy);
   const freePath = notebook ? "notebook-lab/lab/index.html?path=recursion.ipynb" : environment.path;
   const native = !legacy && (free || !!lesson || professionalRoom);
   const context = free ? undefined : selected;
@@ -59,21 +86,24 @@ export async function getRoomWorkspace({
     selectedTask: context?.id,
     task: legacy ? selected.id : undefined,
     topic: entry?.topic.id,
-    path: native ? showTree ? "structures/index.html?algorithm=Tree.BPlusTree" : free || !lesson ? freePath : lesson.path : undefined,
+    path: native && !(space === "programming" && free && !notebook) ? showTree ? "structures/index.html?algorithm=Tree.BPlusTree" : free || !lesson ? freePath : lesson.path : undefined,
     nativeName: notebook ? "JupyterLite · Python" : (!free && lesson?.title) || environment.name,
     native,
+    caseView: native && !free ? lesson?.view : undefined,
     openGuideOnMount: query.guide === "1",
     sql: !free ? lesson?.sql : undefined,
     databaseOwner: space === "database" && !legacy && localIdentityEnabled() ? (await currentLocalUser().catch(() => null))?.id : undefined,
     databaseSupplement: treeHref ? { href: treeHref, tree: !showTree } : undefined,
-    lesson: context && { id: context.id, title: context.title, description: context.description, steps: lesson?.steps ?? guide?.steps,
+    lesson: context && { id: context.id, title: context.title, description: context.description, englishDescription: catalogCase?.englishDescription, stepsEn: catalogCase?.stepsEn, steps: lesson?.steps ?? guide?.steps,
       limited: professionalRoom && (!lesson || context.id === "transaction-concurrency") },
     exploreHref: hasNativeEnvironment ? roomHref(space) + "?mode=explore" : undefined,
     guidedHref: free || legacy ? taskHref : undefined,
     legacyHref: !legacy && !native ? legacyHref : undefined,
     reading: !legacy && entry ? courseTopicHref(entry) : undefined,
     initialLanguage,
-    tasks: tasks.map((t) => ({ id: t.id, title: t.title, href: t.route })),
+    tasks: tasks.map((t) => ({ id: t.id, title: t.title, href: t.route, description: t.description, englishDescription: t.englishDescription,
+      topics: t.topics.map(({ topic }) => ({ id: topic.id, title: topic.title, difficulty: topic.teaching?.difficulty ?? topic.difficulty })),
+      language: caseLanguage(space, t.id), status: caseStatus(space, t.id) })),
   };
   return { descriptor, task: selected.id, legacy };
 }

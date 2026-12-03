@@ -35,7 +35,7 @@ function cellKind(node: number, map: MapState) {
 const cellNames = { start: "起点", goal: "终点", wall: "障碍", empty: "空地" };
 const cellMarks = { start: "S", goal: "G", wall: "", empty: "" };
 
-function MapEditor({ map, onEdit }: { map: MapState; onEdit: (node: number) => void }) {
+function MapEditor({ map, onEdit, en }: { map: MapState; onEdit: (node: number) => void; en?: boolean }) {
   const [focusCell, setFocusCell] = useState(START);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -56,7 +56,7 @@ function MapEditor({ map, onEdit }: { map: MapState; onEdit: (node: number) => v
   }
 
   return (
-    <div className="experiment-map experiment-map-edit" style={gridColumns} role="group" aria-label="编辑网格地图" aria-describedby="experiment-keyboard-tip">
+    <div className="experiment-map experiment-map-edit" style={gridColumns} role="group" aria-label={en ? "Edit grid map" : "编辑网格地图"} aria-describedby="experiment-keyboard-tip">
       {cells.map((node) => {
         const kind = cellKind(node, map);
         const row = Math.floor(node / COLS) + 1;
@@ -66,7 +66,7 @@ function MapEditor({ map, onEdit }: { map: MapState; onEdit: (node: number) => v
             key={node}
             type="button"
             className={`experiment-cell is-${kind}`}
-            aria-label={`${row}行${column}列 ${cellNames[kind]}`}
+            aria-label={en ? `Row ${row}, column ${column}, ${kind}` : `${row}行${column}列 ${cellNames[kind]}`}
             tabIndex={focusCell === node ? 0 : -1}
             ref={(element) => { buttons.current[node] = element; }}
             onFocus={() => setFocusCell(node)}
@@ -92,21 +92,23 @@ function editMap(map: MapState, tool: MapTool, node: number): { map?: MapState; 
   return { map: { ...map, [tool]: node } };
 }
 
-export function PathfindingMapEditor({ map, onChange }: { map: MapState; onChange: (next: MapState) => void }) {
+export function PathfindingMapEditor({ map, onChange, en }: { map: MapState; onChange: (next: MapState) => void; en?: boolean }) {
   const [tool, setTool] = useState<MapTool>("wall");
   const [notice, setNotice] = useState("");
   return <>
-    <div className="experiment-tools" role="group" aria-label="地图工具">
+    <div className="experiment-tools" role="group" aria-label={en ? "Map tools" : "地图工具"}>
       {tools.map(({ id, label, icon }) => <button key={id} type="button" className="experiment-tool" aria-pressed={tool === id}
-        onClick={() => { setTool(id); setNotice(""); }}><Icon icon={icon} width={18} aria-hidden="true" />{label}</button>)}
+        onClick={() => { setTool(id); setNotice(""); }}><Icon icon={icon} width={18} aria-hidden="true" />{en ? ({wall:"Obstacle", start:"Start", goal:"Goal"})[id] : label}</button>)}
     </div>
-    <p className="sr-only" id="experiment-keyboard-tip">方向键移动，回车编辑。</p>
-    <MapEditor map={map} onEdit={(node) => {
+    <p className="sr-only" id="experiment-keyboard-tip">{en ? "Move with arrows. Press Enter to edit." : "方向键移动，回车编辑。"}</p>
+    <MapEditor map={map} en={en} onEdit={(node) => {
       const next = editMap(map, tool, node);
       if (next.map) onChange(next.map);
-      setNotice(next.notice ?? "");
+      setNotice(next.notice ? en ? "Choose an empty cell." : next.notice : "");
     }} />
-    <p className="experiment-map-tip" role="status">{notice || (tool === "wall" ? "点格子，添加或移除障碍。" : "点一块空地。")}</p>
+    <p className="experiment-map-tip" role="status">{notice || (tool === "wall"
+      ? en ? "Select a cell to add or remove an obstacle." : "点格子，添加或移除障碍。"
+      : en ? "Select an empty cell." : "点一块空地。")}</p>
   </>;
 }
 

@@ -5,8 +5,8 @@
   const host = document.querySelector("#visualizer");
   const status = document.querySelector("#status");
   const copy = {
-    zh: { lesson: "实验", input: "输入", recursion: "递归调用", loop: "循环累加", memory: "栈与指针", closure: "闭包读写", loading: "载入实测轨迹…", ready: "实测轨迹回放。切换输入可对比两次运行。", failed: "轨迹加载失败。请重试。" },
-    en: { lesson: "Lesson", input: "Input", recursion: "Recursive calls", loop: "Loop accumulation", memory: "Stack and pointers", closure: "Lexical closures", loading: "Loading the trace…", ready: "Recorded execution. Switch inputs to compare two runs.", failed: "The trace could not be loaded." },
+    zh: { recorded: "示例回放", lesson: "实验", input: "输入", recursion: "递归调用", loop: "循环累加", memory: "栈与指针", closure: "闭包读写", loading: "载入实测轨迹…", ready: "切换输入，对比两次运行。", failed: "轨迹加载失败。请重试。" },
+    en: { recorded: "Recorded example", lesson: "Lesson", input: "Input", recursion: "Recursive calls", loop: "Loop accumulation", memory: "Stack and pointers", closure: "Lexical closures", loading: "Loading the trace…", ready: "Switch inputs to compare two runs.", failed: "The trace could not be loaded." },
   };
   let language = query.get("avlang") === "en" ? "en" : "zh";
   let phase = "loading", trace, visualizer, request;
