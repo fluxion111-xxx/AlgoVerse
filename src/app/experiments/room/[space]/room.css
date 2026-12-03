@@ -15,7 +15,8 @@ html:has(.professional-room) { scroll-behavior: auto; }
   padding: 4px clamp(8px, 1.7vw, 26px);
   border-bottom: 1px solid #ffffff14;
   background: linear-gradient(100deg, #1a1a1a, #121212 70%);
-  font-size: .82rem;
+  font-size: var(--av-type-control);
+  line-height: var(--av-leading-control);
 }
 .room-toolbar-left, .room-toolbar-right {
   display: flex;
@@ -50,7 +51,7 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
   padding: 0 .45rem;
 }
 .room-picker-trigger svg, .room-picker-context { flex: none; }
-.room-picker-context { font-size: .74rem; color: #aaa; }
+.room-picker-context { font-size: var(--av-type-caption); color: #aaa; }
 .room-picker-context::after { content: "/"; margin-inline-start: .55rem; color: #6d6d6d; }
 .room-picker-current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #efefef; }
 .professional-room .room-icon-control:hover, .professional-room .room-icon-control[aria-expanded="true"],
@@ -58,7 +59,7 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
   background: #ffffff13;
   color: #fff;
 }
-.room-tools .room-tutor-trigger { padding: 0 .62rem; color: #181818; background: #ebebeb; font-weight: 650; white-space: nowrap; }
+.room-tools .room-tutor-trigger { padding: 0 .62rem; color: #181818; background: #ebebeb; font-weight: var(--av-weight-semibold); white-space: nowrap; }
 .room-tools .room-tutor-trigger:hover, .room-tools .room-tutor-trigger[aria-expanded="true"] { background: white; }
 .room-toolbar-menu {
   position: absolute;
@@ -75,7 +76,7 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
   box-shadow: 0 12px 28px #0009;
 }
 .room-toolbar-menu section + section { margin-top: .55rem; }
-.room-toolbar-menu h2 { padding: .42rem .55rem; margin: 0; font-size: .72rem; color: #aaa; font-weight: 500; }
+.room-toolbar-menu h2 { padding: .42rem .55rem; margin: 0; font-size: var(--av-type-caption); color: #aaa; font-weight: var(--av-weight-medium); }
 .room-toolbar-menu a, .room-settings-menu label {
   display: flex;
   align-items: center;
@@ -92,7 +93,7 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
 .room-library-trigger:hover { background:#ffffff18; }
 .room-library { width:min(30rem, calc(100vw - 92px)); padding:.65rem; }
 .room-library-title { display:flex; justify-content:space-between; padding:.15rem .12rem .65rem; }
-.room-library output,.room-library small { color:#b5b5b5; font-size:.72rem; }
+.room-library output,.room-library small { color:#b5b5b5; font-size:var(--av-type-caption); }
 .room-library input,.room-library select { max-width:100%; color:inherit; background:#171717; padding:.4rem .5rem; border:1px solid #666; font:inherit; }
 .room-library input { width:100%; }
 .room-library-filters { display:flex; flex-wrap:wrap; gap:.65rem; margin:.6rem 0; }
@@ -111,7 +112,7 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
   .room-picker-context { display: none; }
 }
 @media (max-width: 400px) {
-  .room-tools .room-tutor-trigger { gap: .28rem; padding-inline: .38rem; font-size: .73rem; }
+  .room-tools .room-tutor-trigger { gap: .28rem; padding-inline: .38rem; font-size: .75rem; }
   .room-tools .room-icon-control { width: 30px; }
   .room-tools .room-picker-trigger { padding-inline: .25rem; }
 }
@@ -176,7 +177,7 @@ body:has([data-workbench-active] .room-toolbar-menu) #beginner-guide { visibilit
 .professional-room .workbench-panel-tabs button[aria-selected="true"] { border-bottom-color: #dedede; }
 .workbench-panel :focus-visible { outline: 2px solid #eee; outline-offset: -2px; }
 .workbench-panel-body { display:flex; flex: 1; flex-direction: column; min-height: 0; }
-.workbench-overview { overflow: auto; padding: 1.2rem; line-height: 1.65; color: #d2d2d2; }
+.workbench-overview { overflow: auto; padding: 1.2rem; line-height: var(--av-leading-body); color: #d2d2d2; }
 .workbench-overview h3 { margin-top: 0; font-size: 1rem; color: #f0f0f0; }
 .workbench-overview li + li { margin-top: .35rem; }
 .workbench-panel-loading { margin: .75rem 1rem; color: #bbb; font-size: .84rem; }

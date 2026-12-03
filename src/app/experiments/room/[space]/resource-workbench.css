@@ -20,6 +20,6 @@
 .resource-pool meter { width:4.6rem; }
 @media(max-width:680px) { .resource-workbench { grid-template-columns:minmax(0,1fr); } .resource-controls { border-inline-start:0; } }
 .system-seek-chart,.system-wait-chart { display:block; width:100%; max-height:55vh; margin-block:1rem; }
-.system-seek-chart text,.system-wait-chart text { fill:#e1e5e1; font:14px system-ui; }
+.system-seek-chart text,.system-wait-chart text { fill:#e1e5e1; font:14px var(--av-font-sans); }
 .system-wait-chart [role=button] { cursor:pointer; }
 .system-wait-chart [role=button]:focus-visible { outline:2px solid #ddd; }

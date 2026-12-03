@@ -14,7 +14,7 @@
   background: #fff;
   color: #202020;
   box-shadow: 0 12px 40px #00000024;
-  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-family: var(--av-font-sans);
   text-align: left;
 }
 .auth-modal::backdrop { background: #17171765; backdrop-filter: blur(2px); }
@@ -25,7 +25,7 @@
 
 .auth-card, .auth-native-content { position: relative; padding: 22px clamp(16px, 5vw, 26px) 16px; }
 .auth-native-header { display: flex; align-items: center; justify-content: space-between; margin: -4px -5px 12px 3px; }
-.auth-brand { color: var(--av-on-button); font: 650 15px/1.4 system-ui, sans-serif; letter-spacing: .05em; }
+.auth-brand { color: var(--av-on-button); font: var(--av-weight-semibold) 15px/1.4 var(--av-font-sans); letter-spacing: normal; }
 .auth-close {
   display: grid; place-items: center; width: 36px; height: 36px; padding: 0; flex: none;
   border: 0; border-radius: 8px; color: #555; background: transparent;
@@ -60,12 +60,12 @@
 .auth-frame-wrap .auth-frame-state { padding: 32px 22px; }
 .auth-card .auth-close, .auth-frame-wrap .auth-close { position: absolute; top: 14px; right: 14px; }
 .auth-card .auth-brand { margin-bottom: 16px; }
-.auth-card h2 { margin: 0; font-size: 27px; line-height: 1.35; font-weight: 650; }
+.auth-card h2 { margin: 0; font-size: 1.625rem; line-height: var(--av-leading-heading); font-weight: var(--av-weight-semibold); }
 .auth-card #auth-description { margin: 8px 0 0; color: #555; font-size: 14px; }
 .auth-primary {
   display: block; width: 100%; min-height: 44px; margin-top: 16px; padding: 9px 14px;
   border: 0; border-radius: 9px; background: var(--av-button); color: var(--av-on-button); outline: 1px solid var(--av-line);
-  font: inherit; font-weight: 650; cursor: pointer; transition: background-color .15s;
+  font: inherit; font-weight: var(--av-weight-medium); cursor: pointer; transition: background-color .15s;
 }
 .auth-primary:hover:not(:disabled) { background: var(--av-text); }
 .auth-card button:disabled { opacity: .55; cursor: default; }

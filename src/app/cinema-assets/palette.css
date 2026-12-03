@@ -5,6 +5,42 @@
   --dim: var(--av-muted);
   --line: var(--av-line);
   --gold: var(--av-text);
+  --mono: var(--av-font-mono);
+  font: var(--av-weight-regular) var(--av-type-body)/var(--av-leading-body) var(--av-font-sans);
+}
+
+/* The cinema archive supplies the motion and layout. Apply the site type scale here. */
+:is(h1, h2, h3) {
+  font-weight: var(--av-weight-semibold);
+  line-height: var(--av-leading-heading);
+  letter-spacing: normal;
+}
+.hero-type h1 {
+  font-size: var(--av-type-display);
+  font-weight: var(--av-weight-semibold);
+  line-height: var(--av-leading-display);
+  letter-spacing: normal;
+}
+.hero-lead { font-size: var(--av-type-reading); line-height: var(--av-leading-body); }
+.cinema-eyebrow, .hero-type .cinema-eyebrow { font-size: var(--av-type-caption); letter-spacing: normal; }
+:is(.stage-heading, .experiment-heading, .idea-copy, .arlo-band) h2 {
+  font-size: var(--av-type-section);
+  font-weight: var(--av-weight-semibold);
+  line-height: var(--av-leading-heading);
+}
+.feature-copy h3 { font-size: var(--av-type-section); }
+.course-reading h3 { font-size: var(--av-type-subheading); }
+.feature-copy small { font: var(--av-type-caption)/var(--av-leading-control) var(--av-font-sans); }
+:is(.button, .quiet-link, .tie-switch button) { font-size: var(--av-type-control); font-weight: var(--av-weight-medium); }
+.merge-viz .label { font: 17px var(--av-font-sans); }
+.console-toolbar > small, .console-bottom p span, #scene-counter { font-size: var(--av-type-caption); }
+.footer .cinema-brand { font-weight: var(--av-weight-semibold); letter-spacing: normal; }
+.footer .cinema-brand small { font-size: var(--av-type-caption); letter-spacing: normal; }
+@media (max-width: 900px) {
+  .hero-type h1 { font-size: clamp(2rem, min(8.8vw, 9.2svh), 4rem); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero-type h1 { font-size: clamp(1.75rem, 8.5svh, 2.5rem); }
 }
 body {
   background: radial-gradient(ellipse at 91% 12%, var(--av-surface), var(--av-bg) 60%);

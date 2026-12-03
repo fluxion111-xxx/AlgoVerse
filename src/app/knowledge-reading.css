@@ -21,21 +21,22 @@
   border-top: 2px solid var(--reading-accent);
   background: var(--reading-paper);
   color: var(--reading-ink);
-  font-family: "AlgoVerse Satoshi", "AlgoVerse Editorial SC", "AlgoVerse Study SC", "Microsoft YaHei", "PingFang SC", sans-serif;
-  line-height: 1.72;
+  font-family: var(--av-font-sans);
+  font-size: var(--av-type-reading);
+  line-height: var(--av-leading-reading);
   scroll-margin-top: 12px;
   overflow-wrap: anywhere;
 }
 .knowledge-reading .knowledge-reading-head { padding-bottom: clamp(12px, 2.2vw, 23px); border-bottom: 1px solid var(--reading-rule); }
 :is(.lab-workspace, .editorial-study) .knowledge-reading-head :is(h2, h4) {
   margin-block: 6px;
-  font-size: clamp(26px, 3.4vw, 49px);
-  line-height: 1.17;
-  font-weight: 740;
-  letter-spacing: -.045em;
+  font-size: var(--av-type-section);
+  line-height: var(--av-leading-heading);
+  font-weight: var(--av-weight-semibold);
+  letter-spacing: normal;
 }
-.knowledge-reading .knowledge-trail { color: var(--reading-accent); font-size: 13px; font-weight: 650; }
-.knowledge-reading :is(.knowledge-reading-head, .knowledge-copy) > p:not(.knowledge-trail) { max-width: 42em; line-height: 1.76; }
+.knowledge-reading .knowledge-trail { color: var(--reading-accent); font-size: 13px; font-weight: var(--av-weight-semibold); }
+.knowledge-reading :is(.knowledge-reading-head, .knowledge-copy) > p:not(.knowledge-trail) { max-inline-size: 40em; margin-block: .9em; }
 .knowledge-reading .knowledge-reading-actions, .knowledge-reading-mark {
   display: flex;
   align-items: center;
@@ -56,18 +57,18 @@
   background: linear-gradient(115deg, var(--av-button), var(--av-button));
   color: var(--av-on-button);
   font-size: 14px;
-  font-weight: 720;
+  font-weight: var(--av-weight-semibold);
 }
 .knowledge-reading .catalog-jump:not(:disabled):hover { background: linear-gradient(115deg, var(--av-button), var(--av-button)); }
 .knowledge-reading .knowledge-copy { margin-top: clamp(16px, 2.8vw, 31px); }
-.knowledge-reading :is(.knowledge-copy h3, .knowledge-copy h5, .knowledge-sources h5) { margin-bottom: 6px; font-size: clamp(17px, 1.5vw, 21px); font-weight: 730; }
+.knowledge-reading :is(.knowledge-copy h3, .knowledge-copy h5, .knowledge-sources h5) { margin-block: 1.25em .5em; font-size: var(--av-type-subheading); font-weight: var(--av-weight-semibold); }
 .knowledge-reading .knowledge-reference { margin-block: 7px; padding: 12px 14px; background: linear-gradient(145deg, var(--av-surface), var(--av-surface)); color: var(--av-text); border-color: var(--av-line); font-size: .88rem; overflow-x: auto; }
 .knowledge-reading .knowledge-sources { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--reading-rule); }
 
 .knowledge-reading .knowledge-practice { padding-top: 15px; border-top: 2px solid var(--reading-accent); scroll-margin-top: 12px; }
 .knowledge-reading .knowledge-exercise + .knowledge-exercise { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--reading-rule); }
 .knowledge-reading .knowledge-exercise fieldset { min-width: 0; margin: 0; padding: 0; }
-.knowledge-reading .knowledge-exercise legend { margin-bottom: 9px; font-weight: 680; }
+.knowledge-reading .knowledge-exercise legend { margin-bottom: 9px; font-weight: var(--av-weight-semibold); }
 .knowledge-reading .knowledge-exercise label {
   display: flex;
   align-items: baseline;

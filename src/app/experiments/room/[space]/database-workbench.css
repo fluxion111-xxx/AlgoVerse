@@ -94,7 +94,7 @@
 .db-relation-tables button:hover { background:#3c4541; }
 .db-relation-tables small, .db-relation-tables strong { display:block; overflow-wrap:anywhere; }
 .db-relation-tables small { color:#b7bdb9; }
-.db-relation-fields { margin-top:.35rem; max-width:32ch; font-family:monospace; font-size:.73rem; line-height:1.5; }
+.db-relation-fields { margin-top:.35rem; max-width:32ch; font-family:var(--av-font-mono); font-size:.75rem; line-height:1.5; }
 .db-relation-edge { display:grid; grid-template-columns:minmax(0,auto) minmax(5rem,1fr) minmax(0,auto); align-items:center; max-width:42rem; margin:1rem 0; }
 .db-relation-edge button { min-width:0; padding:.5rem .65rem; white-space:normal; overflow-wrap:anywhere; }
 .db-relation-edge span { position:relative; padding:0 .35rem .25rem; color:var(--db-muted); text-align:center; font-size:.75rem; border-bottom:1px solid currentColor; }

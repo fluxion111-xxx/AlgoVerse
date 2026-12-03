@@ -1,4 +1,33 @@
 /* Workbench presentation only. Canvas, editors and engine state stay upstream. */
+@font-face {
+  font-family: "AlgoVerse Noto SC";
+  src: local("NotoSansSC-Thin"), local("Noto Sans SC Thin");
+  font-weight: 100 900;
+  unicode-range: U+2E80-2FFF, U+3000-303F, U+31C0-31EF, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-323AF;
+}
+html[data-workbench-engine] {
+  /* Isolated engines cannot inherit from the main document. Mirror the site stacks. */
+  --av-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Inter, "PingFang SC", "AlgoVerse Noto SC", "Noto Sans SC", "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --av-font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, "Cascadia Mono", Consolas, ui-monospace, "PingFang SC", "AlgoVerse Noto SC", "Noto Sans SC", "Microsoft YaHei", monospace;
+  --font-body: var(--av-font-sans);
+  --font-mono: var(--av-font-mono);
+  font-family: var(--av-font-sans);
+}
+html[data-workbench-engine] body,
+[data-workbench-engine="circuits"] .v-application,
+[data-workbench-engine="training-lab"] :is(#top-controls, .control, .mdl-button),
+[data-workbench-engine="git"] :is(.level-title, .modal-title, .terminal-window-holder .toolbar, #upsellText) { font-family: var(--av-font-sans); }
+html[data-workbench-engine] :is(button, select, label, legend, input:not([type="number"], [type="range"])) {
+  font-family: var(--av-font-sans);
+  letter-spacing: normal;
+}
+html[data-workbench-engine] :is(h1, h2, h3, h4, strong) { font-weight: 600; letter-spacing: normal; }
+html[data-workbench-engine] :is(code, pre, kbd, samp, input[type="number"], .terminal, .monaco-editor, .cm-editor .cm-scroller) {
+  font-family: var(--av-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-workbench-engine="git"] :is(.terminal-text, .terminal-window-holder input, #commandLine, #commandTextField) { font-family: var(--av-font-mono); }
+
 html[data-workbench-engine] :is(button, summary, [role="button"], a, input[type="button"]):focus-visible {
   outline: 2px solid #aaa;
   outline-offset: 2px;
@@ -7,6 +36,7 @@ html[data-workbench-engine] :is(button, summary, [role="button"], a, input[type=
 [data-workbench-engine="networks"] .topbar { gap: 5px; padding-inline: 9px; }
 [data-workbench-engine="networks"] .topbar .brand { display: none; }
 [data-workbench-engine="networks"] .topbar .time { min-width: 0; white-space: nowrap; }
+[data-workbench-engine="networks"] .topbar :is(button, label) { line-height: 1.2; text-wrap: balance; }
 [data-workbench-engine="networks"] :is(.topbar, .pal-list, .sniffer-tabs) button {
   border-color: transparent;
   background: transparent;
@@ -67,6 +97,12 @@ html[data-workbench-engine] :is(button, summary, [role="button"], a, input[type=
 [data-workbench-engine="systems"] #algoTabs .active { color: #eee; border-color: #d5d5d5; }
 [data-workbench-engine="systems"] :is(#addRowBtn, .icon-btn) { border-color: transparent; background: transparent; }
 [data-workbench-engine="systems"] #runBtn { width: auto; color: #181818; background: #ededed; border-color: transparent; }
+[data-workbench-engine="systems"] :is(.hint, .panel-label, .readout-display .label, table th) {
+  font: 500 12px/1.45 var(--av-font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+[data-workbench-engine="systems"] .hint { font-size: 13px; font-weight: 400; }
 
 [data-workbench-engine="structures"] body > header { display: none; }
 [data-workbench-engine="structures"] :is(#selectorWrapper, #about summary h2) { margin-block: .35rem; }
@@ -96,6 +132,8 @@ html[data-workbench-engine] :is(button, summary, [role="button"], a, input[type=
 [data-workbench-engine="parser-lab"] .tabs { border-bottom: 1px solid #8885; }
 [data-workbench-engine="parser-lab"] .tabs dd a { background: transparent; border: 0; }
 [data-workbench-engine="parser-lab"] .tabs dd.active a { border-bottom: 2px solid currentColor; }
+[data-workbench-engine="parser-lab"] .parser-workspace h1 { font-family: var(--av-font-sans); line-height: 1.3; }
+[data-workbench-engine="parser-lab"] .analysis-flow svg text { font-family: var(--av-font-sans); }
 
 [data-workbench-engine="camera-lab"] .description { font-size: .83rem; padding: .55rem .75rem; }
 [data-workbench-engine="camera-lab"] #projectionMode { gap: .45rem; }

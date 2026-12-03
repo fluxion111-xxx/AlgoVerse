@@ -1,27 +1,27 @@
 .deep-lesson { --lesson-rust: var(--av-text); --lesson-line: var(--av-line); --lesson-dark: linear-gradient(130deg, var(--av-bg), var(--av-bg)); }
 .deep-lesson [id], .study-topic-reader #knowledge-practice { scroll-margin-top: 67px; }
-.study-deep-label { display: inline-block; margin-inline-start: 8px; padding: 1px 5px; color: var(--av-text); border: 1px solid var(--av-line); font-size: 11px; vertical-align: middle; }
+.study-deep-label { display: inline-block; margin-inline-start: 8px; padding: 1px 5px; color: var(--av-text); border: 1px solid var(--av-line); font-size: .75rem; vertical-align: middle; }
 .lesson-lead { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(150px, .65fr); gap: 14px 23px; padding-block: 16px; }
-.lesson-lead > div:first-child > p { max-width: 42em; font-size: 1.07rem; font-weight: 650; }
+.lesson-lead > div:first-child > p { max-width: 42em; font-size: 1.07rem; font-weight: var(--av-weight-semibold); }
 .lesson-lead ul, #lesson-recap ul { margin-top: 8px; padding-inline-start: 1.15em; list-style: disc; }
 .lesson-progress { padding: 9px 0 8px 12px; border-inline-start: 2px solid var(--lesson-rust); color: var(--av-text); }
-.lesson-progress label, .lesson-progress nav strong { display: block; font-size: .9rem; font-weight: 700; }
+.lesson-progress label, .lesson-progress nav strong { display: block; font-size: .9rem; font-weight: var(--av-weight-semibold); }
 .lesson-progress progress { width: min(100%, 160px); accent-color: var(--lesson-rust); }
 .lesson-progress nav a { display: block; min-height: 32px; margin-top: 3px; line-height: 1.5; }
 .lesson-index { display: flex; flex-wrap: wrap; gap: 0 13px; border-block: 1px solid var(--lesson-line); }
 .lesson-index a { display: inline-flex; min-height: 42px; align-items: center; color: var(--av-text); text-decoration: underline; text-underline-offset: 4px; font-size: 14px; }
 .lesson-section { margin-top: clamp(18px, 4vw, 36px); padding-top: 13px; border-top: 1px solid var(--lesson-line); }
-.knowledge-reading .lesson-section > h6 { margin-bottom: 8px; font-size: clamp(21px, 2.4vw, 34px); line-height: 1.22; letter-spacing: -.04em; }
+.knowledge-reading .lesson-section > h6 { margin-bottom: 8px; font-size: clamp(21px, 2.4vw, 34px); line-height: 1.22; letter-spacing: normal; }
 .lesson-section > p { max-width: 47em; }
 .lesson-section > p + p { margin-top: .7em; }
 .lesson-section .knowledge-reference { white-space: pre-wrap; overflow-wrap: anywhere; }
 .lesson-steps { counter-reset: lesson-steps; }
 .lesson-steps li { counter-increment: lesson-steps; position: relative; margin-top: 8px; padding: 10px 10px 10px 43px; border-bottom: 1px solid var(--lesson-line); }
 .lesson-steps li::before { content: counter(lesson-steps, decimal-leading-zero); position: absolute; top: 11px; left: 3px; border-bottom: 1px solid var(--av-line); color: var(--lesson-rust); font-variant-numeric: tabular-nums; }
-.lesson-steps strong { font-weight: 730; }
+.lesson-steps strong { font-weight: var(--av-weight-semibold); }
 .study-code-example { min-width: 0; }
 .study-code-example dl > div { border-bottom: 1px solid var(--lesson-line); padding-block: 4px; }
-.study-code-example dt { color: var(--lesson-rust); font-size: 12px; font-weight: 700; }
+.study-code-example dt { color: var(--lesson-rust); font-size: 12px; font-weight: var(--av-weight-semibold); }
 .lesson-demonstration {
   color: var(--av-text); border: 0; border-top: 2px solid var(--av-line); padding: clamp(13px, 3vw, 28px);
   background: repeating-linear-gradient(135deg,color-mix(in srgb, var(--av-surface) 3%, transparent) 0 1px,transparent 1px 7px), var(--lesson-dark);
@@ -93,7 +93,7 @@
 .lesson-ai-reply { margin-top: 12px; }
 .lesson-ai-reply > p, .lesson-ai-reply .tutor-answer-text { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
 .lesson-ai-reply pre { max-width: 100%; overflow: auto; }
-.lesson-ai-question { color: var(--av-muted); font-weight: 700; }
+.lesson-ai-question { color: var(--av-muted); font-weight: var(--av-weight-semibold); }
 .lesson-turn { margin-top: 12px; }
 .lesson-turn a[aria-label^="下一节"] { grid-column: 2; justify-content: end; text-align: end; }
 @media (max-width: 720px) {

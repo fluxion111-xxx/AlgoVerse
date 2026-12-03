@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "../../integration/arlo/shell/typography.css";
 import "./globals.css";
 import "./collage.css";
 import "./theme.css";

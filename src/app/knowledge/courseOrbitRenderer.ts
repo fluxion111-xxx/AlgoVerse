@@ -219,11 +219,12 @@ function paintCover(canvas: HTMLCanvasElement, course: GalleryCourse, image?: HT
   ctx.moveTo(24, 53.5); ctx.lineTo(360, 53.5);
   ctx.moveTo(24, 510.5); ctx.lineTo(360, 510.5);
   ctx.stroke();
+  const fonts = getComputedStyle(document.documentElement);
   ctx.fillStyle = photo?.label ?? "#e6d4b6";
-  ctx.font = '500 13px "Courier New", monospace';
+  ctx.font = `500 15px ${fonts.getPropertyValue("--av-font-sans")}`;
   ctx.fillText(label, 24, 35, 324);
   ctx.fillStyle = photo?.title ?? "#eee8d9";
-  ctx.font = '600 33px "Microsoft YaHei", "PingFang SC", sans-serif';
+  ctx.font = `600 31px ${fonts.getPropertyValue("--av-font-sans")}`;
   ctx.fillText(course.title, 23, 487, 335);
 }
 

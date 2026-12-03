@@ -4,7 +4,7 @@
 .editorial-header .account-entry { color:var(--muted, var(--av-muted)); }
 .account-entry .account-entry-login {
   min-height: 38px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px;
-  background: var(--av-surface); color: var(--av-text); font-weight: 650; cursor: pointer; transition: background-color .16s ease;
+  background: var(--av-surface); color: var(--av-text); font-weight: var(--av-weight-semibold); cursor: pointer; transition: background-color .16s ease;
 }
 .account-entry .account-entry-login:hover { background-color: var(--av-surface); }
 .account-entry [role=alert] { color:#8c3c27; max-width:130px; }

@@ -15,7 +15,7 @@
 }
 
 .sandbox-seed, .sandbox-settings, .sandbox-settings label { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
-.sandbox-seed code { font-weight: 700; }
+.sandbox-seed code { font-weight: var(--av-weight-semibold); }
 .sandbox-seed .live-dot { flex: none; margin: 0; }
 .sandbox-settings { gap: .65em; }
 .sandbox-settings select {
@@ -55,7 +55,7 @@
   filter: drop-shadow(0 2px 1px #1b1713);
 }
 .sandbox-path-pin { fill: #eee3cf; stroke: var(--route-color); stroke-width: 1.5; }
-.sandbox-marker { text-anchor: middle; fill: #fff5e5; font: 800 13px/1 ui-monospace, monospace; }
+.sandbox-marker { text-anchor: middle; fill: #fff5e5; font: var(--av-weight-semibold) 13px/1 var(--av-font-mono); }
 
 .pathfinding-sandbox .metric-row { align-items: center; }
 .pathfinding-sandbox .metric { min-width: 0; flex-direction: column; gap: 0; white-space: nowrap; line-height: 1.1; }
@@ -74,7 +74,7 @@
   background: var(--sandbox-control);
   color: var(--sandbox-ink);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--av-weight-semibold);
   white-space: nowrap;
 }
 .pathfinding-sandbox .lab-controls .run-button { background: linear-gradient(125deg, #b6582c, #953716); border-color: #873b20; color: #fff5e8; }
@@ -99,7 +99,7 @@
 }
 .sandbox-report::backdrop { background: #21170f80; }
 .sandbox-report header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.sandbox-report h2 { font-size: 22px; font-weight: 900; }
+.sandbox-report h2 { font-size: 22px; font-weight: var(--av-weight-semibold); }
 .sandbox-report p { margin-block: 8px; }
 .sandbox-report table { width: 100%; text-align: start; font-variant-numeric: tabular-nums; }
 .sandbox-report caption { text-align: start; margin-block: 2px 7px; }
@@ -112,8 +112,8 @@
   border-radius: 3px;
   background: linear-gradient(#fff4e4, #ead2ba);
 }
-.sandbox-report input { width: 11ch; font-family: ui-monospace, monospace; }
-.sandbox-report button { font-weight: 800; }
+.sandbox-report input { width: 11ch; font-family: var(--av-font-mono); }
+.sandbox-report button { font-weight: var(--av-weight-semibold); }
 
 @media (min-width: 1081px) {
   .pathfinding-sandbox .lab-intro { margin-bottom: 0; font-size: calc(13 * var(--u)); }
@@ -131,11 +131,11 @@
 }
 
 @media (max-width: 700px) {
-  .pathfinding-sandbox .lab-intro { margin-bottom: 0; font-size: 10px; }
-  .pathfinding-sandbox .metric strong { font-size: 11px; }
+  .pathfinding-sandbox .lab-intro { margin-bottom: 0; font-size: .75rem; }
+  .pathfinding-sandbox .metric strong { font-size: .75rem; }
   .pathfinding-sandbox .metric small { font-size: 9px; }
   .pathfinding-sandbox .lab-controls { gap: 3px; }
-  .pathfinding-sandbox .lab-controls button { min-height: 27.5px; height: 27.5px; padding-inline: 4px; font-size: 10px; }
+  .pathfinding-sandbox .lab-controls button { min-height: 27.5px; height: 27.5px; padding-inline: 4px; font-size: .75rem; }
   .pathfinding-sandbox .lab-controls button svg { width: 12px; height: 12px; }
 }
 

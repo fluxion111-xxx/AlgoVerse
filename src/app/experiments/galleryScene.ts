@@ -36,9 +36,11 @@ function photograph(image: HTMLImageElement, aspect: number, title: string) {
   ctx.fillStyle = ink;
   ctx.fillRect(0, 0, paper.width, paper.height);
   ctx.fillStyle = "#fafafa";
-  ctx.font = '750 60px "Microsoft YaHei", "PingFang SC", system-ui, sans-serif';
+  const fonts = getComputedStyle(document.documentElement);
+  const sans = fonts.getPropertyValue("--av-font-sans");
+  ctx.font = `600 56px ${sans}`;
   ctx.fillText(title, 50, paper.height - 44);
-  ctx.font = "400 52px system-ui, sans-serif";
+  ctx.font = `400 52px ${sans}`;
   ctx.textAlign = "right";
   ctx.fillText("↗", paper.width - 45, paper.height - 43);
   const texture = new THREE.CanvasTexture(paper);

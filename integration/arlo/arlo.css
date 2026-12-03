@@ -1,4 +1,29 @@
-/* The chat follows the native LibreChat theme. Embedded forms keep their existing layout. */
+@import url("/algoverse-shell/typography.css");
+
+/* LibreChat supplies the component layout and theme, including the code and math renderers. */
+html {
+  --font-sans: var(--av-font-sans);
+  --font-mono: var(--av-font-mono);
+  font-family: var(--av-font-sans);
+}
+body, #root { font-family: var(--av-font-sans); }
+#root :is(input, textarea, select, button, .font-sans) { font-family: var(--av-font-sans); }
+#root :is(pre, code, kbd, samp, .font-mono, .cm-editor .cm-scroller) { font-family: var(--av-font-mono); }
+#root :is(.font-bold, .font-extrabold, .font-black, strong, b) { font-weight: var(--av-weight-semibold); }
+#root .markdown {
+  font-family: var(--av-font-sans);
+  font-size: var(--markdown-font-size, var(--av-type-body));
+  line-height: var(--av-leading-reading);
+}
+#root .markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: var(--av-weight-semibold);
+  line-height: var(--av-leading-heading);
+  letter-spacing: normal;
+}
+#root .markdown p + p { margin-block-start: .9em; }
+#root .markdown pre { line-height: var(--av-leading-body); }
+#root :is(.tracking-tight, .tracking-tighter, .tracking-wide, .tracking-wider, .tracking-widest) { letter-spacing: normal; }
+
 /* Native AuthLayout shares its logo with other auth screens. Hide the whole
    40px logo / 24px margin block only when a login or registration form exists. */
 #root .min-h-screen:has(> main form:is([aria-label="Login form"],[aria-label="登录表单"])) > .bg-cover:has(> img[src="assets/logo.svg"]),
@@ -36,7 +61,7 @@ html.algoverse-modal, html.algoverse-modal body {
   height: auto;
   min-height: 0;
   color: #202020;
-  font: 16px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font: var(--av-weight-regular) var(--av-type-body)/var(--av-leading-body) var(--av-font-sans);
 }
 .algoverse-modal #root[data-auth-transition] { visibility: hidden; }
 .algoverse-modal #root .min-h-screen { min-height: 0; }
@@ -49,7 +74,7 @@ html.algoverse-modal, html.algoverse-modal body {
 }
 .algoverse-modal #root main h1 {
   margin: 0 0 16px; color: #202020; text-align: left;
-  font-size: 27px; line-height: 1.35; font-weight: 650;
+  font-size: 1.625rem; line-height: var(--av-leading-heading); font-weight: var(--av-weight-semibold);
 }
 .algoverse-modal #root main form { margin-block: 0; }
 .algoverse-modal #root main form > .mb-4 { margin-bottom: 12px; }
@@ -57,7 +82,7 @@ html.algoverse-modal, html.algoverse-modal body {
 .algoverse-modal #root main form + p { margin-block: 8px 0; text-align: left; font-weight: 400; }
 .algoverse-modal #root main .lc-field {
   height: 47px; border: 1px solid #d7d7d7; border-radius: 10px;
-  background: #fff; color: #202020; font-size: 16px;
+  background: #fff; color: #202020; font-size: var(--av-type-body);
 }
 .algoverse-modal #root main .lc-field + label { background: #fff; color: #595959; }
 .algoverse-modal #root main .lc-field:focus { border-color: #555555; outline: 1px solid #555555; }
@@ -66,7 +91,7 @@ html.algoverse-modal, html.algoverse-modal body {
 .algoverse-modal #root main button[type="submit"] {
   min-height: 44px; height: auto; padding: 9px 16px; border-radius: 9px;
   background: rgb(var(--field-fill)); color: rgb(var(--field-text));
-  border: 1px solid rgb(var(--text-primary)); font: inherit; font-weight: 650;
+  border: 1px solid rgb(var(--text-primary)); font: inherit; font-weight: var(--av-weight-medium);
 }
 .algoverse-modal #root main button[type="submit"]:hover:not(:disabled) { background: rgb(var(--surface-hover)); }
 .algoverse-modal #root main button[type="submit"]:focus-visible { outline: 2px solid #555555; outline-offset: 2px; }

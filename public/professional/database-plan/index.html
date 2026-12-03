@@ -2,7 +2,16 @@
 <html lang="en" data-bs-theme="dark">
   <head>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-  <style>html { filter: grayscale(1); color-scheme: dark; } body, #app { height: 100vh; } .plan-container { min-height: 0; }</style>
+  <style>
+    html { filter: grayscale(1); color-scheme: dark; }
+    html[data-bs-theme] {
+      --bs-body-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Inter, "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      --bs-font-monospace: "JetBrains Mono", "SFMono-Regular", Menlo, "Cascadia Mono", Consolas, ui-monospace, monospace;
+      --bs-body-line-height: 1.5;
+    }
+    body, #app { height: 100vh; }
+    .plan-container { min-height: 0; }
+  </style>
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"

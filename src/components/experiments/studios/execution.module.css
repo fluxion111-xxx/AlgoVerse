@@ -2,13 +2,13 @@
 .studio small, .license { color: #a2a2a2; font-size: .76rem; }
 .split { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); gap: clamp(1rem,3vw,2.8rem); align-items: start; }
 .editor, .hypothesis, .inspector label, .sliders label { display: grid; gap: .6rem; font-size: .84rem; }
-.editor textarea { resize: vertical; box-sizing: border-box; border: 1px solid #939393; border-radius: 2px; padding: 1rem; width: 100%; line-height: 1.7; font-family: ui-monospace,monospace; tab-size: 2; }
+.editor textarea { resize: vertical; box-sizing: border-box; border: 1px solid #939393; border-radius: 2px; padding: 1rem; width: 100%; line-height: 1.7; font-family: var(--av-font-mono); tab-size: 2; }
 .code { background: linear-gradient(128deg,#d8d8d8,#cacaca); color: #1a1a1a; min-height: 17rem; font-size: .9rem; }
 .data { background: linear-gradient(128deg,#222222,#161616); color: #d1d1d1; min-height: 8rem; font-size: .88rem; }
 .inspector { background: linear-gradient(125deg,#1f1f1f,#252525); border-block: 1px solid #555555; padding: 1rem; min-height: 10rem; }
 .inspector h3 { font-size: 1.05rem; margin: 0; }
 .inspector p { margin: .65rem 0; font-size: .85rem; }
-.inspector pre, .inspector output { white-space: pre-wrap; overflow-wrap: anywhere; font: .88rem/1.7 ui-monospace,monospace; display: block; margin: .6rem 0; }
+.inspector pre, .inspector output { white-space: pre-wrap; overflow-wrap: anywhere; font: .88rem/1.7 var(--av-font-mono); display: block; margin: .6rem 0; }
 .inspector output { border-top: 1px dashed #595959; padding: .6rem 0; }
 .studio input[type=range] { accent-color: #c7c7c7; width: 100%; }
 .sliders { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem; margin: 1rem 0; }

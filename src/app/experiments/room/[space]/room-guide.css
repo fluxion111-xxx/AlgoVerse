@@ -25,12 +25,12 @@ body:has([data-workbench-active] [data-room-ai][aria-expanded="true"]) .room-gui
 }
 .room-guide-content { min-width: 0; }
 .room-guide-stage { color: #c9b697; font-size: .77rem; display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
-.room-guide-progress { color: #bba98d; font-size: .72rem; }
+.room-guide-progress { color: #bba98d; font-size: .75rem; }
 .room-guide h2 { font-size: .98rem; margin: .2rem 0 .35rem; }
 .room-guide p { font-size: .83rem; margin: .24rem 0 .42rem; overflow-wrap: anywhere; }
 .room-guide-actions, .room-guide-command { display: flex; flex-wrap: wrap; gap: .33rem; align-items: center; }
 .room-guide footer { margin-top: .38rem; }
-.room-guide button { color: #e9e4dc; background: #25231f; border: 1px solid #51483b; border-radius: 4px; padding: .24rem .45rem; font: inherit; font-size: .73rem; cursor: pointer; }
+.room-guide button { color: #e9e4dc; background: #25231f; border: 1px solid #51483b; border-radius: 4px; padding: .24rem .45rem; font: inherit; font-size: .75rem; cursor: pointer; }
 .room-guide-stage button { background: transparent; border-color: transparent; font-size: 1rem; line-height: 1; }
 .room-guide button:enabled:hover { background: #353027; }
 .room-guide button:disabled { opacity: .42; cursor: default; }

@@ -22,7 +22,8 @@ function vertexMarker(letter: string, color: string) {
   const context = canvas.getContext("2d")!;
   context.fillStyle = color;
   context.beginPath(); context.arc(24,24,21,0,Math.PI*2); context.fill();
-  context.fillStyle = "#202423"; context.font = "600 24px system-ui"; context.textAlign = "center"; context.textBaseline = "middle";
+  const sans = getComputedStyle(document.documentElement).getPropertyValue("--av-font-sans");
+  context.fillStyle = "#202423"; context.font = `600 24px ${sans}`; context.textAlign = "center"; context.textBaseline = "middle";
   context.fillText(letter,24,24);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

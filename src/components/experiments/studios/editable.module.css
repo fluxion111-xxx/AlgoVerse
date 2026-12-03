@@ -6,9 +6,9 @@
 .studio button:disabled { cursor:default; opacity:.55; }
 .studio :is(input,textarea,select,button,summary):focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 .form { margin:0; padding:0; border:0; min-width:0; }
-.form legend { font-size:1.1rem; font-weight:650; padding:0; margin:0 0 .7rem; }
+.form legend { font-size:1.1rem; font-weight:var(--av-weight-semibold); padding:0; margin:0 0 .7rem; }
 .queryGrid { display:grid; grid-template-columns:minmax(0,2.5fr) minmax(8.5rem,1fr); gap:1rem; }
-.studio .code { resize:vertical; min-height:10rem; width:100%; font: .93rem/1.7 ui-monospace,monospace; border:1px solid #b5b5b5; color:#222222; padding:1rem; tab-size:2; background:linear-gradient(127deg,#d7d7d7,#cacaca); }
+.studio .code { resize:vertical; min-height:10rem; width:100%; font: .93rem/1.7 var(--av-font-mono); border:1px solid #b5b5b5; color:#222222; padding:1rem; tab-size:2; background:linear-gradient(127deg,#d7d7d7,#cacaca); }
 .schema { border-left:1px solid var(--line); padding:.15rem 0 .2rem 1rem; font-size:.86rem; }
 .schema h3 { margin:0 0 .7rem; font-size:1rem; }
 .schema :is(code,b,small) { display:block; margin:.25rem 0; }
@@ -29,8 +29,8 @@
 .gate:active { cursor:grabbing; }
 .gate rect { fill:#161616; stroke:#a3a3a3; stroke-width:1.5; }
 .gate[data-selected=true] rect { stroke:#e1e1e1; stroke-width:3; }
-.gate text { fill:#d7d7d7; user-select:none; pointer-events:none; font:13px ui-monospace,monospace; }
-.gate .name { fill:#a5a5a5; font-size:10px; }
+.gate text { fill:#d7d7d7; user-select:none; pointer-events:none; font:13px var(--av-font-mono); }
+.gate .name { fill:#a5a5a5; font-size:.75rem; }
 .wire { fill:none; stroke:#8d8d8d; stroke-width:2; }
 .wire[data-level="1"] { stroke:#e9e9e9; stroke-width:3.5; }
 .wire[data-level="0"] { stroke:#898989; stroke-dasharray:4 3; }

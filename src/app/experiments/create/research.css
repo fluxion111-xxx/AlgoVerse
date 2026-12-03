@@ -1,6 +1,8 @@
 .research-workbench {
   width: min(100%, 840px);
 }
+.research-workbench h2 { font-size: var(--av-type-section); }
+.research-workbench :is(textarea, .research-answer) { line-height: var(--av-leading-reading); }
 .research-workbench form,
 .research-model {
   display: grid;
@@ -21,7 +23,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--av-type-control);
 }
 .research-workbench textarea,
 .research-workbench select {
@@ -35,7 +37,7 @@
 }
 .research-model {
   justify-self: start;
-  font-size: 13px;
+  font-size: var(--av-type-control);
 }
 .research-actions button {
   border: 1px solid #ccc;
@@ -51,7 +53,7 @@
   color: #191919;
 }
 .research-meta {
-  font-size: 13px;
+  font-size: var(--av-type-caption);
   color: var(--muted);
 }
 .research-section {

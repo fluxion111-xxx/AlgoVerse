@@ -79,9 +79,9 @@
 
 .brand {
   color: #191512;
-  font-family: Arial, sans-serif;
+  font-family: var(--av-font-sans);
   font-style: italic;
-  letter-spacing: -.045em;
+  letter-spacing: normal;
 }
 
 .brand-mark::before {
@@ -339,8 +339,8 @@
   clip-path: polygon(7% 0, 94% 5%, 99% 100%, 0 96%);
 }
 
-.flow-card h3, .flow-card p { font-family: "MiSans", "Microsoft YaHei", sans-serif; }
-.flow-number { font-family: Arial, sans-serif; font-weight: 750; }
+.flow-card h3, .flow-card p { font-family: var(--av-font-sans); }
+.flow-number { font-family: var(--av-font-sans); font-weight: var(--av-weight-semibold); }
 .idea-input, .check-sketch { background: linear-gradient(155deg, #fffaf3, #fff9f2ba); }
 .idea-input > span { overflow: hidden; text-overflow: ellipsis; }
 .check-sketch svg { border: 1px solid #63864b; border-radius: 3px; }
@@ -408,10 +408,10 @@
   }
   .hero h1 {
     margin: 0 0 0 calc(5 * var(--u));
-    font-family: "STXinwei", "华文新魏", "STKaiti", "KaiTi", serif;
+    font-family: var(--av-font-sans);
     font-size: calc(144 * var(--u));
-    font-weight: 900;
-    letter-spacing: -.105em;
+    font-weight: var(--av-weight-semibold);
+    letter-spacing: normal;
     line-height: 1.07;
     -webkit-text-stroke: calc(1.25 * var(--u)) #26190f;
     text-shadow: 2px 3px 0 #6e4a322f;

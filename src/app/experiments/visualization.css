@@ -63,7 +63,7 @@
   display: grid;
   grid-template-rows: 1fr auto;
   text-align: center;
-  font: 12px ui-monospace,monospace;
+  font: 12px var(--av-font-mono);
 }
 
 .lab-station .simulation-bar-axis {
@@ -194,7 +194,7 @@
 }
 
 .lab-station .knn-grid text {
-  font: 11px monospace;
+  font: 11px var(--av-font-mono);
 }
 
 .lab-station .knn-link {
@@ -284,7 +284,7 @@
   max-width: 40px;
   flex: 1;
   text-align: center;
-  font: 12px monospace;
+  font: 12px var(--av-font-mono);
 }
 
 .trace-values i {
@@ -299,7 +299,7 @@
 }
 
 .trace-cells dd {
-  font: 20px/1.4 Georgia,"SimSun",serif;
+  font: 20px/1.4 var(--av-font-sans);
   margin: 5px 0;
   overflow-wrap: anywhere;
 }

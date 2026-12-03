@@ -1,27 +1,11 @@
-@font-face {
-  font-family: "AlgoVerse Satoshi";
-  src: url("https://cdn.fontshare.com/wf/NWBQYJIM7GCZ5XWD7D26ARB3VDY55ZRT/K63EV2KZIGKLE7RANQ2U42S6SVHU5RJ7/X6XYTKIVDUW7GZTZPZNN4EUM5KH54KHF.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 300 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "AlgoVerse Editorial SC";
-  src: url("/phase-one/editorial-sc.woff") format("woff");
-  font-style: normal;
-  font-weight: 400 900;
-  font-display: swap;
-}
-
 .editorial-home.editorial-dynamic {
   --story-gold: var(--av-text);
   --story-dark: var(--av-bg);
   --story-paper: var(--av-surface);
-  font-family: "AlgoVerse Satoshi", "AlgoVerse Editorial SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-family: var(--av-font-sans);
 }
 
-.editorial-dynamic .editorial-brand b { letter-spacing: -.048em; }
+.editorial-dynamic .editorial-brand b { letter-spacing: normal; }
 .editorial-dynamic .editorial-kicker { font-weight: 600; }
 .editorial-dynamic .editorial-kicker:lang(en) { font-weight: 500; }
 
@@ -63,12 +47,12 @@
 .story-head .editorial-kicker::before { background: currentColor; }
 .story-head h2 {
   margin-top: 14px;
-  font-size: clamp(47px, 6.5vw, 111px);
-  font-weight: 820;
-  letter-spacing: -.061em;
+  font-size: var(--av-type-section);
+  font-weight: var(--av-weight-semibold);
+  letter-spacing: normal;
   line-height: 1.08;
 }
-.editorial-story--directory .story-head h2 { font-weight: 780; }
+.editorial-story--directory .story-head h2 { font-weight: var(--av-weight-semibold); }
 .story-title-line { display: block; overflow: hidden; padding-bottom: .09em; margin-bottom: -.09em; }
 .story-title-line > span { display: block; }
 .story-intro { color: var(--story-note); font-size: clamp(15px, 1.3vw, 19px); line-height: 1.7; max-width: 18em; }
@@ -95,9 +79,9 @@
   font-weight: 500;
   line-height: 1.4;
 }
-.story-row-key span:first-child { color: var(--story-accent); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.story-row-key span:first-child { color: var(--story-accent); font-size: 14px; font-weight: var(--av-weight-semibold); font-variant-numeric: tabular-nums; }
 .story-row-key span + span { border-left: 1px solid var(--story-rule); padding-left: 12px; }
-.story-row h3 { margin-top: 13px; font-size: clamp(25px, 3.15vw, 52px); line-height: 1.11; letter-spacing: -.048em; font-weight: 740; }
+.story-row h3 { margin-top: 13px; font-size: clamp(25px, 3.15vw, 52px); line-height: 1.11; letter-spacing: normal; font-weight: var(--av-weight-semibold); }
 .story-row .story-row-description { margin-top: 10px; color: var(--story-note); font-size: 15px; line-height: 1.56; }
 .story-row-links { display: flex; flex-wrap: wrap; column-gap: 16px; margin-top: 16px; }
 .story-link {
@@ -155,7 +139,7 @@
 .story-form-copy {
   padding: clamp(44px, 7vw, 104px) clamp(22px, 3.6vw, 58px) clamp(44px, 7vw, 104px) var(--content-pad);
 }
-.story-form-copy h3 { margin: 14px 0 9px; font-size: clamp(32px, 4.4vw, 68px); font-weight: 780; letter-spacing: -.054em; line-height: 1.09; }
+.story-form-copy h3 { margin: 14px 0 9px; font-size: clamp(32px, 4.4vw, 68px); font-weight: var(--av-weight-semibold); letter-spacing: normal; line-height: 1.09; }
 .story-form-copy p:last-of-type { color: var(--story-note); }
 .editorial-story-form .editorial-studio-form { position: relative; }
 .editorial-story-form .editorial-studio-form::before {
@@ -224,7 +208,7 @@
     border-bottom: 1px solid var(--story-rule);
   }
   .story-caption-stack { display: grid; }
-  .story-caption { grid-area: 1 / 1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; opacity: 0; font-weight: 650; letter-spacing: -.02em; transition: opacity .18s; }
+  .story-caption { grid-area: 1 / 1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; opacity: 0; font-weight: var(--av-weight-semibold); letter-spacing: normal; transition: opacity .18s; }
   .story-caption[data-active] { opacity: 1; }
   .story-caption span { color: var(--story-accent); font-size: 12px; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
   .story-meter { height: 1px; background: var(--story-rule); }
@@ -233,7 +217,6 @@
 
 @media (max-width: 760px) {
   .story-head { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .story-head h2 { font-size: clamp(42px, 10.5vw, 71px); }
   .story-row { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding-block: 26px; }
   .story-row h3 { font-size: clamp(25px, 6.8vw, 41px); }
   .story-row:nth-child(odd) .story-inline { margin-left: 10px; }

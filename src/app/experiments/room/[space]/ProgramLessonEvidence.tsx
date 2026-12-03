@@ -39,9 +39,9 @@ export function ProgramLessonEvidence({ lesson, result, language }: {
       <figcaption>{en ? "Row references at the last measured step" : "末次采样的行对象"}</figcaption>
       <svg viewBox="0 0 510 100" role="img" aria-label={shared ? (en ? "Both names refer to the same list" : "两个名称指向同一列表") : (en ? "The names refer to separate lists" : "两个名称指向不同列表")}>
         <g stroke="currentColor" fill="none"><path d={`M 165 25 L 285 ${shared ? 44 : 25}`}/><path d={`M 165 73 L 285 ${shared ? 51 : 73}`}/></g>
-        <g fill="currentColor" fontFamily="monospace" fontSize="16"><text x="8" y="31">original_row</text><text x="8" y="79">copied_row</text></g>
+        <g fill="currentColor" fontFamily="var(--av-font-mono)" fontSize="16"><text x="8" y="31">original_row</text><text x="8" y="79">copied_row</text></g>
         {(shared ? [{id:a,y:48}] : [{id:a,y:25},{id:b,y:73}]).map(({id,y}) => <g key={id}>
-          <rect x="285" y={y-17} width="205" height="34" fill="none" stroke="currentColor"/><text x="299" y={y+5} fill="currentColor" fontFamily="monospace" fontSize="14">{id}</text>
+          <rect x="285" y={y-17} width="205" height="34" fill="none" stroke="currentColor"/><text x="299" y={y+5} fill="currentColor" fontFamily="var(--av-font-mono)" fontSize="14">{id}</text>
         </g>)}
       </svg>
     </figure>;
