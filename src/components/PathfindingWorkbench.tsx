@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Icon } from "@iconify/react";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { COLS, ROWS, START, GOAL, initialWalls, search, shortestStepCount, type Algorithm, type SearchResult } from "@/lib/pathfinding";

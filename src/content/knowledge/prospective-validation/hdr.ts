@@ -74,7 +74,7 @@ export const naturalHdrVideoTopics = [
   topic(["computer-vision","natural-hdr-full-rate"], ["hdrscope-nit-difference-context","亮度误差在高光与暗部语义不同","拓展"], ["hdrscope-hdr-psnr-pq"], i,
     "同一码差不等亮度差。", "把 PQ 解码后可按 nit 分层做误差。需固定映射和颜色转换。近黑与峰值另外看。", "解释一个饱和像素。", "高光码字裁剪后不同亮度都一样。", "绝对差不自动表示主观意外。",
     ["什么描述实际亮度？",["正确传递解码后的光量","压缩文件字节","码字个数"],0,"亮度依赖映射。"]),
-  topic(["computer-vision","natural-hdr-full-rate"], ["hdrscope-transcode-source-limit","测试片已有压缩需说明 ","基础"], ["filmgrid-source-release-derivation"], a,
+  topic(["computer-vision","natural-hdr-full-rate"], ["hdrscope-transcode-source-limit","测试片已有压缩需说明","基础"], ["filmgrid-source-release-derivation"], a,
     "原文件也可能是发行版。", "标明是作者上传版或 HLS 发行版。重编码比较相对这些解码像素。", "确定近源评价口径。", "官方片已用 HEVC 压缩。", "它不能当作未压缩母带。",
     ["结论该绑定哪份参考？",["本次解码输入","实际现场光线","原摄影机 RAW"],0,"参照边界来自真实文件。"]),
   topic(["computer-vision","natural-hdr-full-rate"], ["hdrscope-encoder-resource-limit","编码计算预算也需分开统计","进阶"], ["filmgrid-encoder-pass-effort"], f,

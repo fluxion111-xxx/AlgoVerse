@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { registerHooks } from "node:module";
 import { Client } from "pg";
 
@@ -18,7 +18,13 @@ const { learningCourses, courseTopicHref, readingsForChapter, readingsForTopic, 
 const { curriculumGroups, curriculumChapters, validateCurriculum } = await import("../src/lib/curriculum.ts");
 const { knowledgeEntries, experimentReviewTopics } = await import("../src/lib/knowledge.ts");
 const { registeredEngines } = await import("../src/lib/experimentEngines.ts");
-const { getCourse, primaryExperimentRoute } = await import("../src/lib/courses.ts");
+const { getCourse } = await import("../src/lib/courses.ts");
+const release = process.argv.includes("--release");
+const output = process.argv.slice(2).find(arg => arg !== "--release");
+const sourceDefinitions = JSON.parse(await readFile(new URL("../integration/resources/sources.json", import.meta.url), "utf8"));
+const excludedByLicense = new Set(Object.entries(sourceDefinitions)
+  .filter(([, source]) => /-NC|-ND/.test(source.license))
+  .map(([id]) => id));
 
 assert.deepEqual(validateCurriculum(), []);
 assert.ok(process.env.ALGOVERSE_RESOURCE_READ_URL, "Set the resource reader connection");
@@ -43,6 +49,16 @@ try {
     WHERE length(trim(body))>0 GROUP BY sha256 HAVING count(*)>1 ORDER BY sha256`);
   const bySource = new Map(sources.map(source => [source.id, source]));
   const byChapter = new Set(published.map(textbookKey));
+  if (release) for (const { source } of published) {
+    assert.ok(!excludedByLicense.has(source), `License-restricted text in release: ${source}`);
+  }
+  const omittedReadings = new Set();
+  function checkReading(reading) {
+    const key = textbookKey(reading);
+    if (byChapter.has(key)) return;
+    assert.ok(release && excludedByLicense.has(reading.source), `Unpublished reading: ${key}`);
+    omittedReadings.add(key);
+  }
   const materials = new Set(courses.flatMap(course => course.materials));
   const summaries = new Set();
   const titles = new Set();
@@ -56,17 +72,17 @@ try {
     const readings = readingsForTopic(topic.id);
     for (const reading of readings) {
       assert.ok(topicsForReading(reading).some(item => item.topic.id === topic.id));
-      assert.ok(byChapter.has(textbookKey(reading)), `Unpublished reading: ${textbookKey(reading)}`);
+      checkReading(reading);
     }
     return { id: topic.id, title: topic.title, domain: domain.id, section: course.id, chapter: chapter.id,
-      route: courseTopicHref(entry), readings, publicReadings: readings.filter(item => !bySource.get(item.source)?.restricted),
+      route: courseTopicHref(entry), readings, publicReadings: readings.filter(item => byChapter.has(textbookKey(item)) && !bySource.get(item.source)?.restricted),
       experiments: [...new Set(topic.experiments.map(item => item.engineId))] };
   });
   const chapterLinks = curriculumChapters.flatMap(chapter => readingsForChapter(chapter.key).map(reading => ({ chapter: chapter.key, ...reading })));
-  for (const link of chapterLinks) assert.ok(byChapter.has(textbookKey(link)), `Unpublished reading: ${textbookKey(link)}`);
+  for (const link of chapterLinks) checkReading(link);
   const engines = registeredEngines.map(engine => {
     const module = getCourse(engine.domain);
-    assert.ok(module && (primaryExperimentRoute(module) === engine.route || module.experiments.some(item => item.href === engine.route)), engine.id);
+    assert.ok(module?.experiments.some(item => item.href === engine.route), engine.id);
     const linked = experimentReviewTopics(engine.id);
     assert.ok(linked.length, `Missing topic: ${engine.id}`);
     const preset = engine.preset(73);
@@ -98,6 +114,7 @@ try {
       readableSources: sources.filter(source => source.readable && materials.has(source.id)).length,
       publicTextbooks: sources.filter(source => source.kind === "textbook" && source.readable && !source.restricted && materials.has(source.id)).length,
       restrictedSources: sources.filter(source => source.restricted && source.readable).length,
+      omittedReadings: omittedReadings.size,
       originalUnits: published.length,
       exactTopicLinks: topics.reduce((total, topic) => total + topic.readings.length, 0),
       directlyLinkedTopics: topics.filter(topic => topic.readings.length).length,
@@ -113,10 +130,10 @@ try {
       topics: sections.reduce((total, section) => total + section.chapters.reduce((count, chapter) => count + chapter.lessons.length, 0), 0),
       materials: sources,
     })),
-    sources, identicalBodies, chapterLinks, topics, engines,
+    sources, identicalBodies, chapterLinks, topics, engines, omittedReadings: [...omittedReadings].sort(),
   };
   console.log(JSON.stringify(report.summary, null, 2));
-  if (process.argv[2]) await writeFile(process.argv[2], JSON.stringify(report, null, 2) + "\n");
+  if (output) await writeFile(output, JSON.stringify(report, null, 2) + "\n");
 } finally {
   await db.end();
 }

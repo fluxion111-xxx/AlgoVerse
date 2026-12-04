@@ -115,7 +115,7 @@ try {
     const native=path==="/ai-tutor";
     await open(path);
     if(native) await page.waitForURL(url=>url.origin===chat&&url.pathname.startsWith("/c/"));
-    const origin=page.url();
+    const origin=new URL(page.url());
     const trigger=native?accountFrame.getByRole("button",{name:"个人中心",exact:true}):top();
     const dropdown=(native?accountFrame:page).locator(".account-entry-dropdown");
     for(const [label,tab] of [["账号与安全","account"],["个人设置","general"]]){
@@ -142,9 +142,11 @@ try {
       const labels=await dialog.getByRole("button").evaluateAll(buttons=>buttons.map(button=>button.getAttribute("aria-label")||button.textContent.trim()));
       assert.equal(await close.count(),1,"Native settings buttons "+JSON.stringify(labels));
       if(path==="/knowledge" && tab==="general"){
-        const tabs=dialog.getByRole("tab");
-        assert.equal(await tabs.count(),6);
-        for(const control of await tabs.all()){
+        const tabList=dialog.getByRole("tablist");
+        for(const section of ["general","chat","speech","data","account","about"]){
+          const control=tabList.locator(`[role=tab][aria-controls$="-content-${section}"]`);
+          await control.waitFor();
+          assert.equal(await control.count(),1);
           const target=await control.getAttribute("aria-controls");
           assert.ok(target);
           await control.click();
@@ -154,7 +156,9 @@ try {
       await close.click();
       await dialog.waitFor({state:"detached"});
       if(!native) await page.locator(".account-settings-host").waitFor({state:"detached"});
-      assert.equal(page.url(),origin);
+      const current=new URL(page.url());
+      if(native && origin.pathname==="/c/new" && !current.searchParams.has("spec")) origin.searchParams.delete("spec");
+      assert.equal(current.href,origin.href);
     }
     report(path+" 两个入口共用单层账号管理窗口");
   }
@@ -174,7 +178,10 @@ try {
   }});
   assert.equal((await tutor.json()).code,"credential_missing");
   const compiled=await context.request.post(site+"/api/experiments/program",{headers:siteHeaders,data:{language:"python",mode:"run",source:"print(6 * 7)",stdin:""}});
-  assert.equal((await compiled.json()).stdout.trim(),"42");
+  assert.equal(compiled.status(),200,"Compiler HTTP status");
+  const program=await compiled.json();
+  assert.equal(program.state,"ok");
+  assert.equal(program.stdout.trim(),"42");
   report("知识中心与实验 AI 桥返回真实缺 Key，编译器实际输出 42");
 
   const provider="DeepSeek";

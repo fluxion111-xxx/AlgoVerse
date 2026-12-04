@@ -1,3 +1,4 @@
 integration/release/*.sh text eol=lf
 integration/resources/*.sql text eol=lf
+public/lab-runtime/js-interpreter.min.js text eol=lf
 *.gz binary

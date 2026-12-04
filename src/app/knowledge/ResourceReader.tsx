@@ -11,7 +11,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
-import { Icon } from "@iconify/react";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 import reviewedFigures from "../../../integration/resources/reading-figures.json";
 import type { Element } from "hast";
 import { LessonCode, codeLanguageLabel, lessonLanguage } from "./LessonCode";

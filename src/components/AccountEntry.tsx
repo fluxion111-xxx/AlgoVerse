@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { Icon } from "@iconify/react";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 import { useAccountEntry } from "./AuthEntryProvider";
 import "./account-entry.css";
 

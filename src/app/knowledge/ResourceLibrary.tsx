@@ -6,7 +6,7 @@ import Form from "next/form";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Icon } from "@iconify/react";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 import { NavigationLink } from "@/components/NavigationLink";
 import { courseMaterialsHref, courseStudyHref } from "@/lib/courseRoutes";
 import { learningRecordsHref } from "@/lib/learningRecords";

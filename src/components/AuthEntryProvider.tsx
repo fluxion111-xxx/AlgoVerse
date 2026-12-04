@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { createAuthClient } from "better-auth/react";
-import { Icon } from "@iconify/react";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 import { safeReturnPath } from "@/lib/auth/return-path";
 import "./auth-modal.css";
 import { SameOriginAuthFrame } from "./SameOriginAuthFrame";

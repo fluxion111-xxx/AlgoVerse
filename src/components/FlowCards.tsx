@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon } from "@iconify/react";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 import Link from "next/link";
 import type { experimentTaskLinks } from "@/lib/navigation";
 import { InkArrow, PaperLayers } from "./PaperDetails";

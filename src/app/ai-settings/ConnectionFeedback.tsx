@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon } from "@iconify/react";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 import { useEffect, useRef, useState } from "react";
 import { canUseAITransport, type AIConfiguration, type ConnectionVerification, type TokenUsage } from "@/lib/aiSettings";
 import { AIResponseError, fetchAI, readAIResponse } from "@/lib/aiHttp";

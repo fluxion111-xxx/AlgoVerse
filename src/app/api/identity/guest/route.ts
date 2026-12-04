@@ -5,7 +5,16 @@ import { localIdentityEnabled, localSiteOrigin } from "@/lib/auth/local";
 export async function POST(request: NextRequest) {
   const origin = localIdentityEnabled() ? localSiteOrigin : identityConfig()?.baseURL ?? request.nextUrl.origin;
   if (request.headers.get("origin") !== origin) return new Response(null, { status: 403 });
-  const data = await request.formData();
+  const type = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+  if (type !== "application/x-www-form-urlencoded" && type !== "multipart/form-data") {
+    return new Response(null, { status: 415 });
+  }
+  let data: FormData;
+  try {
+    data = await request.formData();
+  } catch {
+    return new Response(null, { status: 400 });
+  }
   const response = request.headers.get("accept")?.includes("application/json")
     ? NextResponse.json({ success: true })
     : NextResponse.redirect(new URL(safeReturnPath(data.get("returnTo")), origin), 303);

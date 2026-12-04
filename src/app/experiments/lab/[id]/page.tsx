@@ -29,6 +29,6 @@ export default async function LegacyExperiment({
     }
     redirect(labHref(id) + (next.size ? "?" + next : ""));
   }
-  if (typeof query.runId !== "string") notFound();
+  if (query.runId !== undefined && typeof query.runId !== "string") notFound();
   return <CourseTask id={id} query={query} />;
 }

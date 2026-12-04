@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createAuthClient } from "better-auth/react";
-import { Icon } from "@iconify/react";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 
 const client = createAuthClient();
 export function SameOriginAuthFrame({ intent, dismiss, complete }: {

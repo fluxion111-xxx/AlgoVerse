@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Icon } from "@iconify/react";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 import Link from "next/link";
 import { pathfindingRoute } from "@/lib/courses";
 import { creatorRoute } from "@/lib/navigation";

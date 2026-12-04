@@ -23,7 +23,7 @@ for migration in /schema/[0-9]*.sql; do
   printf "INSERT INTO resources.schema_migrations VALUES (%s,'%s');\n" "$version" "$digest" >> "$sql"
 done
 if [ "$(psql -XtAc "select to_regclass('resources.public_catalog') is null")" = t ]; then
-  digest="$(sed -n 's/^[[:space:]]*"sha256": "\([0-9a-f]\{64\}\)",$/\1/p' /catalog/sources.json | head -1)"
+  digest="$(sed -n 's/\r$//; s/^[[:space:]]*"sha256": "\([0-9a-f]\{64\}\)",$/\1/p' /catalog/sources.json | head -1)"
   printf '%s  /catalog/published.sql.gz\n' "$digest" | sha256sum -c - >/dev/null
   gzip -cd /catalog/published.sql.gz > /tmp/release-data.sql
 fi

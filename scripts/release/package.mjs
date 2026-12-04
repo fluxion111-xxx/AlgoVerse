@@ -15,7 +15,7 @@ const entries = ['.dockerignore','.gitattributes','.gitignore','.env.example','p
   'tests/dev-stack.test.mjs','tests/ai-provider.test.mjs','tests/arlo-integration.test.mjs','tests/librechat-ai.test.mjs',
   'docs/explore-preview/refinement/1440-experiment.png'];
 for(const file of await readdir(resolve(root,'integration/resources'))) if(/\.(sql|json)$/.test(file)) entries.push('integration/resources/'+file);
-entries.push('docs/deployment/第三方声明.md','docs/deployment/个人中心与部署验收.md');
+entries.push('docs/deployment/第三方声明.md','docs/deployment/个人中心与部署验收.md','docs/deployment/全站最终验收报告.md');
 const files=[];
 async function collect(rel) {
   const stat=await lstat(resolve(root,rel));
