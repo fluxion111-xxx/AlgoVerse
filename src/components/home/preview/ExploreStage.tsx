@@ -8,9 +8,26 @@ import { probeLabels } from "./probeLabels";
 import { wheelScroll } from "./wheelScroll";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
+const teardownEnd = 0.7;
+const teardownTravel = teardownEnd * 1.1 * 1.05;
+const teardownScrollEnd = teardownTravel / (teardownTravel + 1 - teardownEnd);
+function sceneProgress(scroll: number) {
+  return scroll <= teardownScrollEnd
+    ? scroll / teardownScrollEnd * teardownEnd
+    : teardownEnd + (scroll - teardownScrollEnd) / (1 - teardownScrollEnd) * (1 - teardownEnd);
+}
 function ease(from: number, to: number, v: number) {
   const t = clamp((v - from) / (to - from));
   return t * t * (3 - 2 * t);
+}
+function teardownPose(progress: number) {
+  // Both offsets taper to zero with zero velocity and acceleration at either
+  // edge. One releases the case, the other gives the fast board turn room.
+  const release = clamp((progress - 0.24) / 0.4);
+  const board = clamp((progress - 0.61) / 0.31);
+  const releaseOffset = 0.017 * (4 * release * (1 - release)) ** 3;
+  const boardOffset = 0.022 * (4 * board * (1 - board)) ** 3 * (1 - 2 * board);
+  return progress + releaseOffset + boardOffset;
 }
 export function ExploreStage() {
   const root = useRef<HTMLElement>(null),
@@ -102,10 +119,11 @@ export function ExploreStage() {
       cancelAnimationFrame(scheduled);
       scheduled = 0;
       lastScroll = scrollY;
-      const p = clamp((window.scrollY - start) / range),
-        h = clamp(p / 0.7);
+      const p = sceneProgress(clamp((window.scrollY - start) / range)),
+        h = clamp(p / teardownEnd);
       const quiet = prefersQuiet();
-      const k = ease(0.7, 0.758, p),
+      const pose = quiet ? h : teardownPose(h);
+      const k = ease(teardownEnd, 0.758, p),
         e = ease(0.854, 0.923, p);
       const center = ease(0, 0.31, h),
         copy = 1 - ease(0.006, 0.265, h);
@@ -133,7 +151,7 @@ export function ExploreStage() {
       // this shot so the bounds of its transparent photographic plate disappear.
       const aperture = quiet
         ? 0
-        : ease(0.661, 0.736, h) * (1 - ease(0.842, 0.939, h));
+        : ease(0.661, 0.736, pose) * (1 - ease(0.842, 0.939, pose));
       const size =
         initial +
         (full - initial) * center +
@@ -210,8 +228,11 @@ export function ExploreStage() {
         lastPoster = fallback;
         poster.dataset.pose = String(fallback);
       }
-      const frame = p <= 0.7 ? 180 * h : 180 + 60 * clamp((p - 0.7) / 0.17);
-      sequence.set(quiet ? fallback : frame, e < 1 && !document.hidden, quiet);
+      const frame = quiet ? fallback : p <= teardownEnd
+        ? 180 * pose : 180 + 60 * clamp((p - teardownEnd) / 0.17);
+      const frameTarget = String(frame);
+      if (host.dataset.targetFrame !== frameTarget) host.dataset.targetFrame = frameTarget;
+      sequence.set(frame, e < 1 && !document.hidden, quiet);
       if (!host.dataset.ready) host.dataset.ready = "true";
     }
     function schedule() {
@@ -237,6 +258,7 @@ export function ExploreStage() {
       const box = container.getBoundingClientRect();
       start = scrollY + box.top - head;
       range = Math.max(1, container.offsetHeight - host.offsetHeight);
+      host.dataset.teardownScrollEnd = String(teardownScrollEnd);
       draw();
     }
     const releaseWheel = wheelScroll(container, prefersQuiet, draw);

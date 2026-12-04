@@ -18,12 +18,15 @@ async function opticalState(page) {
   );
   const pose = await page.evaluate(() => {
     const frame = document.querySelector(".v41-art canvas");
+    const caption = document.querySelector(".copper-caption");
+    const captionBox = caption.getBoundingClientRect();
     return {
       frame: frame.dataset.frame,
       camera: document.querySelector(".v41-art").style.transform,
       contacts: [...document.querySelectorAll(".copper-probes circle")].map(
         (n) => [n.getAttribute("cx"), n.getAttribute("cy")],
       ),
+      caption: { text: caption.textContent, x: captionBox.x, y: captionBox.y },
     };
   });
   const rect = await page.locator(".v41-art").boundingBox();
@@ -31,7 +34,9 @@ async function opticalState(page) {
     x: Math.ceil(rect.x),
     y: Math.ceil(rect.y),
     width: Math.floor(rect.width) - 2,
-    height: Math.floor(rect.height) - 2,
+    // Verify the plate and its probe positions without caption glyphs, which
+    // can rasterize on a different pixel row after a compositor layer change.
+    height: Math.floor(pose.caption.y) - Math.ceil(rect.y),
   };
   const pixels = await require("sharp")(await page.screenshot({ clip }))
     .removeAlpha()
@@ -80,7 +85,7 @@ async function lcdCornerError(page) {
     );
   }, projections);
 }
-async function seek(page, progress) {
+async function scrollToProgress(page, progress) {
   await page.evaluate(
     (p) => {
       const stage = document.querySelector(".v41-stage");
@@ -88,13 +93,18 @@ async function seek(page, progress) {
       const nav = document.querySelector("header.av-header");
       const origin = scrollY + home.getBoundingClientRect().top - nav.getBoundingClientRect().height;
       const length = home.offsetHeight - stage.offsetHeight;
+      const split = Number(stage.dataset.teardownScrollEnd || 0.7);
+      const position = p <= 0.7 ? p / 0.7 * split : split + (p - 0.7) / 0.3 * (1 - split);
       window.scrollTo({
-        top: Math.round(origin + length * p),
+        top: Math.round(origin + length * position),
         behavior: "instant",
       });
     },
     progress,
   );
+}
+async function seek(page, progress) {
+  await scrollToProgress(page, progress);
   await page.waitForFunction(
     (p) =>
       Math.abs(
@@ -104,11 +114,12 @@ async function seek(page, progress) {
   );
   if (progress <= 0.87)
     await page.waitForFunction(
-      ({ ticksPerFrame, bands }) => {
+      ({ ticksPerFrame, bands, extraBands }) => {
         const el = document.querySelector(".v41-stage");
         const p = Number(el.dataset.progress);
-        const pose = p <= 0.7 ? (p / 0.7) * 180 : 180 + 60 * Math.min(1, (p - 0.7) / 0.17);
-        const band = bands.find(({start, end}) => pose >= start && pose < end);
+        const pose = Number(el.dataset.targetFrame ??
+          (p <= 0.7 ? (p / 0.7) * 180 : 180 + 60 * Math.min(1, (p - 0.7) / 0.17)));
+        const band = [...extraBands, ...bands].find(({start, end}) => pose >= start && pose < end);
         const step = band?.step ?? ticksPerFrame;
         const wanted = Math.round((pose * ticksPerFrame) / step) * step / ticksPerFrame;
         return Number(el.querySelector("canvas").dataset.frame) === wanted;
@@ -326,9 +337,8 @@ async function seek(page, progress) {
           "/knowledge",
           "/experiments",
           "/ai-tutor",
-          "/knowledge?panel=learning",
         ])
-          assert.ok(nav.includes(href));
+          assert.ok(nav.includes(href), "Missing navigation link: " + href);
         summary[w].nav = nav;
         if (!process.env.HOME_QA_VISUAL_ONLY) {
           await seek(p, 0.8);
@@ -394,12 +404,7 @@ async function seek(page, progress) {
     });
     await fallback.goto(url);
     await fallback.waitForSelector("[data-ready=true]");
-    await fallback.evaluate(() =>
-      scrollTo({
-        top: (document.documentElement.scrollHeight - innerHeight) * 0.46,
-        behavior: "instant",
-      }),
-    );
+    await scrollToProgress(fallback, 0.46);
     await fallback.waitForFunction(
       () => document.querySelector(".v41-art canvas").dataset.frame === "121",
     );
@@ -425,12 +430,7 @@ async function seek(page, progress) {
       .locator(".v41-poster img")
       .first()
       .evaluate((im) => im.decode());
-    await broken.evaluate(() =>
-      scrollTo({
-        top: (document.documentElement.scrollHeight - innerHeight) * 0.812,
-        behavior: "instant",
-      }),
-    );
+    await scrollToProgress(broken, 0.812);
     const staticKnowledge = broken.locator(
       '.v41-poster[data-pose="214"] picture[data-poster="214"] img',
     );

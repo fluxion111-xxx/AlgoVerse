@@ -122,12 +122,12 @@ const pageSource =
     if (mode === "refinement" || mode === "refinement-proof") {
       const ticks = mode === "refinement-proof"
         ? [544, 545, 560, 561, 576]
-        : refinement.bands.flatMap(({ start, end, step }) =>
+        : [...new Set([...refinement.bands, ...refinement.extraBands].flatMap(({ start, end, step }) =>
             Array.from(
               { length: ((end - start) * refinement.ticksPerFrame) / step },
               (_, i) => start * refinement.ticksPerFrame + i * step,
             ).filter((tick) => tick % refinement.ticksPerFrame !== 0),
-          );
+          ))].sort((a, b) => a - b);
       const output = mode === "refinement-proof"
         ? path.join(path.dirname(cad), "refinement-proof")
         : path.join(base, "refinement");

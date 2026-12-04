@@ -15,7 +15,7 @@
   function prepareSettings(dialog) {
     const title = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '');
     if (!title?.parentElement) return;
-    title.textContent = '账号管理';
+    if (title.textContent !== '账号管理') title.textContent = '账号管理';
     const heading = title.parentElement;
     if (heading.querySelector('.algoverse-settings-close')) return;
     heading.classList.add('algoverse-settings-heading');
@@ -35,10 +35,25 @@
     heading.append(close);
   }
 
-  async function openSettings(section, done = () => {}) {
+  function watchSettings(dialog, onClose = () => {}) {
+    const heading = new MutationObserver(() => prepareSettings(dialog));
+    const closed = new MutationObserver(() => {
+      if (dialog.isConnected) return;
+      heading.disconnect();
+      closed.disconnect();
+      onClose();
+    });
+    prepareSettings(dialog);
+    heading.observe(dialog, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['aria-labelledby']});
+    closed.observe(document.body, {childList:true, subtree:true});
+  }
+
+  async function openSettings(section) {
     const tab = section === 'general' ? 'general' : 'account';
     let openedMenu = false, openedSettings = false, selected = false;
-    for (let attempt = 0; attempt < 85; attempt++) {
+    let candidate = null;
+    const deadline = performance.now() + 11000;
+    while (performance.now() < deadline) {
       const trigger = document.querySelector('[data-testid="nav-user"]');
       const settings = document.querySelector('[data-testid="nav-settings"]');
       const control = document.querySelector('[role="tab"][id$="-trigger-' + tab + '"]');
@@ -46,20 +61,24 @@
       if (control && !selected) {
         selected = true;
         control.click();  // Select also opens the detail view on narrow screens.
-      } else if (panel) {
+      } else if (panel && !panel.hidden && control?.getAttribute('aria-selected') === 'true') {
         const dialog = panel.closest('[role="dialog"]');
-        if (dialog) prepareSettings(dialog);
-        done(dialog);
-        return;
+        const title = document.getElementById(dialog?.getAttribute('aria-labelledby') ?? '');
+        // The initial render can replace the native dialog while selecting its tab.
+        if (dialog && title) {
+          if (candidate === dialog) return dialog;
+          candidate = dialog;
+        }
       } else if (!openedSettings && settings) {
         openedSettings = true;
         settings.click();
-      } else if (!openedMenu && trigger) {
+      } else if (!openedSettings && !openedMenu && trigger) {
         openedMenu = true;
         trigger.click();
       }
       await new Promise(resolve => setTimeout(resolve, 130));
     }
+    return null;
   }
 
   const topic = entry.searchParams.get('av_topic');
@@ -98,26 +117,37 @@
     const accountFrame = wrapper.querySelector('iframe.av-account-frame');
     const mainOrigin = wrapper.dataset.mainOrigin;
     if (embeddedSettings) {
-      void openSettings(requestedSettings, dialog => {
-        if (!dialog) return;
-        parent.postMessage({ type:'av-account-ready' }, mainOrigin);
-        const closed = new MutationObserver(() => {
-          if (dialog.isConnected) return;
-          closed.disconnect();
+      void openSettings(requestedSettings).then(dialog => {
+        if (!dialog) {
+          parent.postMessage({ type:'av-account-failed' }, mainOrigin);
+          return;
+        }
+        watchSettings(dialog, () => {
           parent.postMessage({type:'av-account-close'}, mainOrigin);
         });
-        closed.observe(document.body,{childList:true,subtree:true});
+        parent.postMessage({ type:'av-account-ready' }, mainOrigin);
       });
       return;
     }
     if (accountFrame) {
+      let openingSettings = false;
       window.addEventListener('message', event => {
         if (event.origin !== mainOrigin || event.source !== accountFrame.contentWindow) return;
         if (event.data?.type === 'av-account-logout') window.location.assign(mainOrigin + '/ai-tutor');
-        if (event.data?.type === 'av-account-layout') accountFrame.dataset.expanded = String(event.data.expanded === true);
-        if (event.data?.type === 'av-account-settings' && preferenceSections.has(event.data.section)) {
+        if (event.data?.type === 'av-account-layout') {
+          accountFrame.dataset.expanded = String(event.data.expanded === true);
+          accountFrame.dataset.settingsError = String(event.data.settingsError === true);
+        }
+        if (!openingSettings && event.data?.type === 'av-account-settings' &&
+            preferenceSections.has(event.data.section) && Number.isSafeInteger(event.data.requestId)) {
+          openingSettings = true;
           accountFrame.dataset.expanded = 'false';
-          void openSettings(event.data.section);
+          accountFrame.dataset.settingsError = 'false';
+          void openSettings(event.data.section).then(dialog => {
+            openingSettings = false;
+            if (dialog) watchSettings(dialog);
+            accountFrame.contentWindow?.postMessage({type:'av-account-settings-result', requestId:event.data.requestId, ok:!!dialog}, mainOrigin);
+          });
         }
       });
       document.addEventListener('pointerdown', () => {

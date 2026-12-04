@@ -2,6 +2,6 @@
   "source": "src/components/Header.tsx",
   "navigation": "src/lib/navigation.ts",
   "siteOrigin": "http://localhost:3000",
-  "headerSha256": "ed28664b4c11ce7da13ca02f865e9c43623b4d6d391aa03769fc3d2cba753cd0",
+  "headerSha256": "7f9795f9b23ebcb66acc1954e8395ff1eda8a3710e9e78dfc6942cdc67cf3a67",
   "cssSource": "src/app/theme.css"
 }

@@ -1,17 +1,21 @@
 import refinement from "./refinement-plan.json";
 
 const LAST = 240;
-const { ticksPerFrame, bands } = refinement;
-const detailTicks = bands.flatMap(({ start, end, step }) =>
+const { ticksPerFrame, bands, extraBands } = refinement;
+const fractionalTicks = (ranges: typeof bands) => ranges.flatMap(({ start, end, step }) =>
   Array.from(
     { length: ((end - start) * ticksPerFrame) / step },
     (_, i) => start * ticksPerFrame + i * step,
   ).filter((tick) => tick % ticksPerFrame !== 0),
 );
+const detailTicks = fractionalTicks(bands);
 const slots = new Map(detailTicks.map((tick, index) => [tick, index]));
+const denseTicks = fractionalTicks(extraBands).filter((tick) => !slots.has(tick));
+const denseSlots = new Map(denseTicks.map((tick, index) => [tick, index]));
 const poses = [
   ...Array.from({ length: LAST + 1 }, (_, i) => i * ticksPerFrame),
   ...detailTicks,
+  ...denseTicks,
 ].sort((a, b) => a - b);
 
 function nearestPose(frame: number) {
@@ -55,6 +59,7 @@ export function laptopSequence(
   let shown = -1;
   let direction = 1;
   let velocity = 0;
+  let recentSpeed = 0;
   let movedAt = 0;
   let stillTimer = 0;
   let stillController: AbortController | null = null;
@@ -64,11 +69,14 @@ export function laptopSequence(
   let quality = "";
 
   function sheet(tick: number) {
+    const denseSlot = denseSlots.get(tick);
+    if (denseSlot !== undefined) return "dense/" + Math.floor(denseSlot / 4);
     const slot = slots.get(tick);
     return slot === undefined ? "base/" + Math.floor(tick / ticksPerFrame / 6)
       : "detail/" + Math.floor(slot / 4);
   }
   function url(key: string) {
+    if (key.startsWith("dense/")) return detail + "strips-dense/" + key.slice(6) + ".webp";
     return key.startsWith("base/")
       ? base + "strips/" + key.slice(5) + ".webp?v=mnt-copper-2"
       : detail + "strips/" + key.slice(7) + ".webp?v=playback-365";
@@ -88,29 +96,55 @@ export function laptopSequence(
     const addBase = (index: number) => {
       if (index >= 0 && index <= Math.floor(LAST / 6)) order.add("base/" + index);
     };
-    const crossingFrames = Math.abs(velocity) * 40 > 1;
-    if (!crossingFrames) {
-      order.add(sheet(wanted));
-      addBase(baseIndex);
-      for (const directionOffset of [direction, -direction]) {
-        for (let i = target; i >= 0 && i < poses.length; i += directionOffset) {
-          const key = sheet(poses[i]);
-          if (key.startsWith("detail/") && !order.has(key)) {
-            order.add(key);
-            break;
-          }
-          if (Math.abs(poses[i] - wanted) > 3) break;
+    const speed = Math.abs(velocity);
+    function addDetail(kind: "dense/" | "detail/", sign: number, distance: number) {
+      for (let i = target; i >= 0 && i < poses.length; i += sign) {
+        if (Math.abs(poses[i] - wanted) > distance * ticksPerFrame) break;
+        const key = sheet(poses[i]);
+        if (!order.has(key) && key.startsWith(kind)) {
+          order.add(key);
+          return;
         }
       }
     }
-    addBase(baseIndex);
-    addBase(baseIndex + direction);
-    if (crossingFrames) {
-      addBase(baseIndex + 2 * direction);
-      addBase(baseIndex + 3 * direction);
+    // A dense sheet covers less than one original frame in the quickest shot.
+    // Prepare those sheets for fine movement, and keep base frames ahead of a
+    // fast gesture instead of decoding dense sheets it will already have passed.
+    const exact = sheet(wanted);
+    // Integer scroll positions can briefly make a fast gesture look slow.
+    // Keep the longer base-sheet runway until that burst has actually eased.
+    if (recentSpeed >= 0.22 && speed > 0.045) {
+      for (let step = 0; step <= 4; step++) addBase(baseIndex + step * direction);
+      addBase(baseIndex - direction);
     }
-    order.add(sheet(wanted));
+    if (speed <= 0.045) order.add(exact);
+    addBase(baseIndex);
+    if (speed <= 0.045) {
+      addDetail("dense/", direction, 1);
+      addDetail("detail/", direction, 2);
+    } else if (speed < 0.12) {
+      addDetail("detail/", direction, speed * 45);
+    }
+    addBase(baseIndex + direction);
+    // In the close-up, a regular detail sheet can span just over one source
+    // frame. Prime the next sheet before the playhead crosses that boundary.
+    const ahead = current + direction * speed * 45;
+    if (speed > 0.045 && speed < 0.12 &&
+        extraBands.some(({ start, end }) => ahead >= start && ahead < end)) {
+      addDetail("detail/", direction, speed * 55);
+    }
+    if (speed >= 0.045) {
+      addBase(baseIndex + 2 * direction);
+      if (speed >= 0.12) {
+        addBase(baseIndex + 3 * direction);
+        addDetail("detail/", direction, 3);
+      }
+    }
     addBase(baseIndex - direction);
+    if (speed <= 0.045) {
+      addDetail("dense/", -direction, 1);
+      addDetail("detail/", -direction, 2);
+    }
     if (order.size < 6) addBase(baseIndex + 2 * direction);
     let planned = 0;
     return [...order].filter((key) => {
@@ -125,6 +159,7 @@ export function laptopSequence(
   }
   function nearby(key: string) {
     const index = Number(key.split("/")[1]);
+    if (key.startsWith("dense/")) return Math.abs(denseTicks[index * 4] / ticksPerFrame - current) <= 2;
     const pose = key.startsWith("base/") ? index * 6 + 2.5
       : detailTicks[index * 4] / ticksPerFrame;
     return Math.abs(pose - current) <= 24;
@@ -153,7 +188,8 @@ export function laptopSequence(
       cache.set(key, image);
       bytes += image.width * image.height * 4;
       trim();
-      onReady();
+      // Future sheets already in cache need no re-paint of the current pose.
+      if (shown !== poses[target]) onReady();
     } catch {
       if (!controller.signal.aborted) failed.set(key, performance.now());
     } finally {
@@ -192,7 +228,7 @@ export function laptopSequence(
     ctx.clearRect(0, 0, width, height);
     if (full) ctx.drawImage(image, 0, 0, width, height);
     else {
-      const slot = slots.get(tick);
+      const slot = denseSlots.get(tick) ?? slots.get(tick);
       const cell = slot === undefined ? tick / ticksPerFrame % 6 : slot % 4;
       const columns = slot === undefined ? 3 : 2;
       ctx.drawImage(image, (cell % columns) * cellWidth, Math.floor(cell / columns) * cellHeight,
@@ -220,10 +256,12 @@ export function laptopSequence(
     }
     // Only advance toward the current target. A completed old decode cannot
     // reverse the animation or overtake the requested fractional pose.
+    const towardTarget = shown < 0 ? direction : Math.sign(wanted - shown);
+    if (!towardTarget) return;
     let nearest = -1;
-    for (let i = target; i >= 0 && i < poses.length; i -= direction) {
+    for (let i = target; i >= 0 && i < poses.length; i -= towardTarget) {
       const candidate = poses[i];
-      if (shown >= 0 && (candidate - shown) * direction <= 0) break;
+      if (shown >= 0 && (candidate - shown) * towardTarget <= 0) break;
       if (cache.has(sheet(candidate))) { nearest = candidate; break; }
     }
     if (nearest >= 0) output(cache.get(sheet(nearest))!, nearest, false);
@@ -236,7 +274,7 @@ export function laptopSequence(
     stillController = controller;
     stillRequested = tick;
     try {
-      const address = slots.has(tick) ? detail + tick + ".webp"
+      const address = slots.has(tick) || denseSlots.has(tick) ? detail + tick + ".webp"
         : base + String(tick / ticksPerFrame).padStart(3, "0") + ".webp";
       const image = await decode(address, controller, quiet ? "high" : "low");
       if (dead || controller.signal.aborted || poses[target] !== tick || !active) {
@@ -261,8 +299,14 @@ export function laptopSequence(
       if (frame !== current) {
         const now = performance.now();
         const delta = frame - current;
-        direction = Math.sign(delta);
-        velocity = movedAt ? delta / Math.max(8, now - movedAt) : 0;
+        const elapsed = now - movedAt;
+        const sign = Math.sign(delta);
+        velocity = movedAt ? delta / Math.max(8, elapsed) : 0;
+        recentSpeed = Math.max(
+          movedAt ? Math.abs(delta) / Math.max(5, elapsed) : 0,
+          sign === direction ? recentSpeed * Math.exp(-elapsed / 90) : 0,
+        );
+        direction = sign;
         movedAt = now;
       }
       current = frame;

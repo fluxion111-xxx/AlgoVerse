@@ -17,6 +17,9 @@ body #root { height:calc(100dvh - var(--algoverse-navigation-height)); min-heigh
 #algoverse-navigation .av-account-frame[data-expanded=true] {
   width: min(264px, calc(100vw - 20px)); height: 312px; z-index: 2;
 }
+#algoverse-navigation .av-account-frame[data-settings-error=true] {
+  width: min(190px, calc(100vw - 20px)); height: 86px; z-index: 2;
+}
 html.algoverse-account-settings #algoverse-navigation { display: none; }
 html.algoverse-account-settings #root { visibility: hidden; }
 html.algoverse-account-settings { --algoverse-navigation-height: 0px; }

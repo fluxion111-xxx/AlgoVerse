@@ -4,5 +4,9 @@
     { "start": 88, "end": 132, "step": 2 },
     { "start": 132, "end": 148, "step": 1 },
     { "start": 148, "end": 180, "step": 2 }
+  ],
+  "extraBands": [
+    { "start": 124, "end": 132, "step": 1 },
+    { "start": 134, "end": 146, "step": 0.5 }
   ]
 }
