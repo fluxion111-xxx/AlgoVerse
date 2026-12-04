@@ -96,6 +96,12 @@ body:has(.v41) .av-header .v41-records {
 .v41-art canvas {
   opacity: 0;
 }
+.v41-art canvas.v41-live-lcd {
+  transform-origin: 0 0;
+  pointer-events: none;
+  visibility: hidden;
+  backface-visibility: hidden;
+}
 .v41-poster picture[data-poster="180"],
 .v41-poster[data-exploded="true"] picture[data-poster="0"] {
   display: none;
@@ -231,67 +237,6 @@ body:has(.v41) .av-header .v41-records {
 .v41-entry:hover span,
 .v41-ask-trigger:hover span {
   transform: translate(2px, -2px);
-}
-.v41-tree {
-  width: min(45vw, 690px);
-  color: #ececed;
-  transform: scale(calc(0.96 + 0.04 * var(--reveal)));
-  padding-top: 12px;
-}
-.v41-tree figcaption,
-.v41-klein figcaption {
-  display: flex;
-  align-items: baseline;
-  gap: 17px;
-}
-.v41-tree figcaption span,
-.v41-klein figcaption span,
-.v41-order > span {
-  font-size: 12px;
-  color: #a6a7aa;
-  letter-spacing: 0.08em;
-}
-.v41-tree figcaption b,
-.v41-klein figcaption b {
-  font-size: clamp(17px, 1.55vw, 25px);
-  letter-spacing: -0.04em;
-  font-weight: 500;
-}
-.v41-tree svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-top: 19px;
-}
-.v41-order {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  border-top: 1px solid #ffffff24;
-  padding: 13px 0;
-  color: #ddd;
-}
-.v41-order samp {
-  font:
-    clamp(12px, 1.15vw, 18px) / 1.6 ui-monospace,
-    Consolas,
-    monospace;
-}
-.v41-klein {
-  width: min(52vw, 80vh);
-  position: relative;
-  flex: 0 1 auto;
-  transform: scale(calc(0.93 + 0.07 * var(--reveal)));
-}
-.v41-klein img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 74vh;
-  object-fit: contain;
-}
-.v41-klein figcaption {
-  margin: 0 0 0 6%;
 }
 .v41-experiment .v41-caption {
   width: 32%;
@@ -464,30 +409,9 @@ body:has(.v41) .av-header .v41-records {
   .v41-knowledge {
     padding-bottom: 5vh;
   }
-  .v41-tree {
-    width: 100%;
-    max-width: 480px;
-    align-self: center;
-    padding: 0;
-  }
-  .v41-tree svg {
-    margin: 8px 0 0;
-  }
-  .v41-tree figcaption b,
-  .v41-klein figcaption b {
-    font-size: 16px;
-  }
-  .v41-order {
-    padding: 8px 0;
-  }
   .v41-entry {
     margin-top: 10px;
     font-size: 13px;
-  }
-  .v41-klein {
-    align-self: center;
-    width: min(92vw, 48vh);
-    margin-top: -5vh;
   }
   .v41-experiment .v41-caption {
     width: auto;
@@ -505,9 +429,6 @@ body:has(.v41) .av-header .v41-records {
   .v41-caption h2 {
     font-size: 37px;
   }
-  .v41-tree {
-    width: min(42vw, 68vh);
-  }
 }
 @media (max-width: 759px) and (max-height: 660px) {
   .v41-intro {
@@ -518,12 +439,6 @@ body:has(.v41) .av-header .v41-records {
   }
   .v41 h1 {
     font-size: clamp(23px, 6.4vw, 36px);
-  }
-  .v41-knowledge .v41-tree {
-    max-width: 290px;
-  }
-  .v41-klein {
-    width: min(66vw, 42vh);
   }
 }
 @media (prefers-reduced-motion: reduce) {

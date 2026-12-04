@@ -3,7 +3,7 @@ const fs = require("node:fs/promises"),
   assert = require("node:assert/strict");
 const [chrome] = process.argv.slice(2);
 const { chromium } = require("playwright-core");
-const out = path.resolve("docs/explore-preview/v41");
+const out = path.resolve("docs/explore-preview/refinement");
 async function pass(page, progress, duration) {
   return page.evaluate(
     async ({ progress, duration }) => {

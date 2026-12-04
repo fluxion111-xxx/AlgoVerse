@@ -3,7 +3,7 @@ const { chromium } = require("playwright-core"),
   path = require("node:path"),
   assert = require("node:assert/strict");
 const chrome = process.argv[2],
-  dir = path.resolve("docs/explore-preview/v41"),
+  dir = path.resolve("docs/explore-preview/refinement"),
   url = "http://localhost:3000/explore-preview";
 const launch = {
   headless: true,
@@ -11,6 +11,33 @@ const launch = {
   args: ["--use-angle=d3d11", "--enable-gpu"],
 };
 const summary = {};
+const projections = require("../../public/explore-v41/lcd-projection.json");
+async function lcdCornerError(page) {
+  const lcd = page.locator(".v41-live-lcd");
+  await lcd.waitFor({ state: "visible" });
+  return lcd.evaluate((element, quads) => {
+    const physical = element.parentElement.querySelector("canvas[data-frame]");
+    const q = quads[Number(physical.dataset.frame)];
+    const style = getComputedStyle(element);
+    const width = parseFloat(style.width),
+      height = parseFloat(style.height);
+    const transform = new DOMMatrix(style.transform);
+    return Math.max(
+      ...[
+        [0, 0],
+        [width, 0],
+        [width, height],
+        [0, height],
+      ].map(([x, y], i) => {
+        const pt = new DOMPoint(x, y).matrixTransform(transform);
+        return Math.hypot(
+          pt.x / pt.w - q[i * 2] * width,
+          pt.y / pt.w - q[i * 2 + 1] * height,
+        );
+      }),
+    );
+  }, projections);
+}
 async function seek(page, progress) {
   await page.evaluate(
     (p) =>
@@ -93,8 +120,55 @@ async function seek(page, progress) {
               document.querySelector(".v41-art canvas").width ===
               (innerWidth < 760 ? 720 : 1600),
           );
-        if (x === 1)
-          await p.locator(".v41-klein img").evaluate((img) => img.decode());
+        if (name === "initial" && w === 1440) {
+          const lcd = p.locator(".v41-live-lcd");
+          await lcd.waitFor({ state: "visible" });
+          const read = () => lcd.evaluate((el) => el.toDataURL());
+          const first = await read();
+          await p.waitForTimeout(900);
+          assert.notEqual(await read(), first);
+          assert.equal(
+            await p
+              .locator(".v41-art canvas")
+              .first()
+              .getAttribute("data-frame"),
+            "0",
+          );
+          await lcd.screenshot({ path: path.join(dir, "lcd-on-machine.png") });
+          const pixels = (await read()).split(",")[1];
+          await fs.writeFile(
+            path.join(dir, "lcd-native.png"),
+            Buffer.from(pixels, "base64"),
+          );
+        }
+        if (name === "half")
+          assert.equal(await p.locator(".v41-live-lcd").isVisible(), false);
+        if (name === "initial" || name === "quarter") {
+          const error = await lcdCornerError(p);
+          assert.ok(error < 0.5, "LCD corner registration: " + error);
+          summary[w].maxLcdCornerErrorPx = Math.max(
+            error,
+            summary[w].maxLcdCornerErrorPx || 0,
+          );
+        }
+        if (x === 1) {
+          await p.locator(".trace-reference").evaluate((img) => img.decode());
+          if (w === 1440) {
+            await p.waitForFunction(
+              () =>
+                document
+                  .querySelector(".trace-reading code")
+                  ?.textContent?.trim() === "4 SPP",
+              null,
+              { timeout: 10000 },
+            );
+            await p.screenshot({ path: path.join(dir, "sampling-4.png") });
+          }
+          await p
+            .locator(".trace-print[data-settled=true]")
+            .waitFor({ timeout: 12000 });
+          await p.waitForTimeout(300);
+        }
         await p.waitForTimeout(120);
         const box = await p.evaluate(() => {
           const b = document
@@ -123,11 +197,17 @@ async function seek(page, progress) {
         await field.fill("为什么先序遍历先访问根节点？");
         await seek(p, 0.81);
         assert.equal(await field.inputValue(), "为什么先序遍历先访问根节点？");
-        await p.waitForFunction(() => {
-          const form = document.querySelector("#v41-question");
-          return Number(getComputedStyle(form).opacity) === 1
-            && Math.abs(form.clientWidth - form.parentElement.clientWidth) < 1.5;
-        }, null, {timeout: 5000});
+        await p.waitForFunction(
+          () => {
+            const form = document.querySelector("#v41-question");
+            return (
+              Number(getComputedStyle(form).opacity) === 1 &&
+              Math.abs(form.clientWidth - form.parentElement.clientWidth) < 1.5
+            );
+          },
+          null,
+          { timeout: 5000 },
+        );
         const beforeWheel = await p.evaluate(() => scrollY);
         await field.hover();
         await p.mouse.wheel(0, 280);

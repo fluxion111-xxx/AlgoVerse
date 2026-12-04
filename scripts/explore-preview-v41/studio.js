@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
+import { workstation } from "/workstation.js";
 
 const canvas = document.querySelector("canvas");
 const renderer = new T.WebGLRenderer({
@@ -16,7 +17,7 @@ const renderer = new T.WebGLRenderer({
 });
 renderer.setClearColor(0, 0);
 renderer.toneMapping = T.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 0.97;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.setSize(2400, 1560, false);
@@ -98,14 +99,18 @@ function material(key, hex, metalness, roughness) {
 function paint(type, name, original) {
   if (type === "bezel") return material("bezel", 0x242526, 0.62, 0.33);
   if (type === "lid" || type === "deck" || type === "base")
-    return material("aluminum", 0x717477, 0.86, 0.37);
+    return material("aluminum", 0x42464a, 0.89, 0.33);
   if (type === "display") return material("lcd", 0x343538, 0.68, 0.27);
   if (type === "keyboard" && /keycap|keyswitch|kailh|choc/i.test(name))
-    return material("keys", 0x191a1c, 0.09, 0.39);
-  if (/glass/i.test(name)) return material("etched", 0x464849, 0.35, 0.48);
+    return material("keys", 0x17191b, 0.07, 0.46);
+  if (/glass/i.test(name)) return material("etched", 0x35393d, 0.32, 0.44);
   if (/bateria|18650/i.test(name))
-    return material("cells", 0x5a5b5d, 0.74, 0.29);
-  if (/_PCB| PCB/i.test(name)) return material("pcb", 0x26302c, 0.36, 0.48);
+    return material("cells", 0x4e5255, 0.68, 0.27);
+  if (/_PCB| PCB/i.test(name)) return material("pcb", 0x202c2a, 0.29, 0.5);
+  if (/QFN|QFP|BGA|SOIC|TPS6|RP2040|STM32|WLCSP/i.test(name))
+    return material("package", 0x252728, 0.05, 0.57);
+  if (/screw|nut|hinge|washer/i.test(name))
+    return material("machined steel", 0x8a8d8f, 0.94, 0.25);
   const g = original?.color?.getHex(T.SRGBColorSpace) ?? 0x555555;
   const c = new T.Color(g).getHSL({});
   const value = Math.round(30 + c.l * 145),
@@ -131,6 +136,14 @@ function gather(node, type, chain = "") {
       key = type + "_" + m.uuid;
     if (!batches.has(key)) batches.set(key, { type, m, geo: [] });
     const geometry = node.geometry.clone().applyMatrix4(node.matrixWorld);
+    if (type === "keyboard" && /keycap/i.test(name)) {
+      geometry.computeBoundingBox();
+      const cap = geometry.boundingBox.getCenter(new T.Vector3());
+      geometry
+        .translate(-cap.x, 0, -cap.z)
+        .scale(0.978, 1, 0.978)
+        .translate(cap.x, 0, cap.z);
+    }
     for (const k of Object.keys(geometry.attributes))
       if (k !== "position" && k !== "normal") geometry.deleteAttribute(k);
     if (!geometry.attributes.normal) geometry.computeVertexNormals();
@@ -175,70 +188,69 @@ for (const { type, m, geo } of batches.values()) {
   bucket(type).add(mesh);
   geo.forEach((g) => g.dispose());
 }
-// Apply real-time calculated escape-time pixels to the active area of the original LCD.
-function displayProgram() {
-  const c = document.createElement("canvas");
-  c.width = 1320;
-  c.height = 825;
-  const ctx = c.getContext("2d"),
-    im = ctx.createImageData(c.width, c.height);
-  for (let y = 0; y < c.height; y++)
-    for (let x = 0; x < c.width; x++) {
-      const a = -0.7453 + (x - c.width * 0.47) * 0.000014,
-        b = 0.1127 + (y - c.height * 0.49) * 0.000014;
-      let re = 0,
-        ii = 0,
-        n = 0;
-      while (n < 148 && re * re + ii * ii <= 4) {
-        const next = re * re - ii * ii + a;
-        ii = 2 * re * ii + b;
-        re = next;
-        n++;
+// Photograph the component side of the original I/O board for the Sobel input.
+function capturePortBoard() {
+  const closeup = new T.Scene();
+  closeup.environment = scene.environment;
+  closeup.environmentIntensity = 0.82;
+  closeup.environmentRotation.y = 1.35;
+  closeup.background = new T.Color(0x191b1d);
+  const board = parts.portsR.clone();
+  const center = new T.Box3().setFromObject(board).getCenter(new T.Vector3());
+  board.position.sub(center);
+  closeup.add(board);
+  const light = new T.DirectionalLight(0xffffff, 3.1);
+  light.position.set(-0.12, 0.22, 0.13);
+  closeup.add(light);
+  const rim = new T.DirectionalLight(0xffffff, 2.3);
+  rim.position.set(0.18, 0.05, -0.12);
+  closeup.add(rim);
+  const strip = new T.RectAreaLight(0xffffff, 9, 0.13, 0.035);
+  strip.position.set(0.09, 0.095, 0.056);
+  strip.lookAt(0, 0, 0);
+  closeup.add(strip);
+  const bounds = new T.Box3().setFromObject(board);
+  const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 2);
+  camera.position.set(0.105, 0.16, 0.043);
+  camera.up.set(-1, 0, 0);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  let half = 0;
+  for (const x of [bounds.min.x, bounds.max.x])
+    for (const y of [bounds.min.y, bounds.max.y])
+      for (const z of [bounds.min.z, bounds.max.z]) {
+        const v = new T.Vector3(x, y, z).applyMatrix4(
+          camera.matrixWorldInverse,
+        );
+        half = Math.max(half, Math.abs(v.y), Math.abs(v.x) / 2.2);
       }
-      const smooth =
-        n < 148
-          ? n + 1 - Math.log2(Math.log2(Math.max(2, re * re + ii * ii)) * 0.5)
-          : 0;
-      const metal =
-        n === 148
-          ? 8
-          : Math.min(
-              224,
-              17 + smooth * 1.1 + (Math.cos(smooth * 0.37) + 1) * 32,
-            );
-      const v = Math.round(metal * 0.93);
-      im.data.set([v, v, v, 255], 4 * (y * c.width + x));
-    }
-  ctx.putImageData(im, 0, 0);
-  const g = ctx.createLinearGradient(0, 0, 0, 280);
-  g.addColorStop(0, "#090909c0");
-  g.addColorStop(1, "#09090900");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, c.width, 280);
-  ctx.fillStyle = "#eaeaea";
-  ctx.font = "500 35px Arial";
-  ctx.fillText("AlgoVerse", 42, 65);
-  ctx.fillStyle = "#b5b5b5";
-  ctx.font = "20px Consolas";
-  ctx.fillText("z = z² + c", 44, 102);
-  ctx.fillStyle = "#111111c9";
-  ctx.fillRect(0, c.height - 49, c.width, 49);
-  ctx.fillStyle = "#d9d9d9";
-  ctx.font = "19px Consolas";
-  ctx.fillText("MANDELBROT   /   ESCAPE TIME", 37, c.height - 17);
-  ctx.fillText("MAX ITER  148", c.width - 200, c.height - 17);
-  const tx = new T.CanvasTexture(c);
-  tx.colorSpace = T.SRGBColorSpace;
-  tx.anisotropy = 8;
-  const tile = new T.Mesh(
-    new T.PlaneGeometry(0.276, 0.165),
-    new T.MeshBasicMaterial({ map: tx, toneMapped: false }),
-  );
-  tile.position.set(0, 0.103, -0.10595);
-  bucket("display").add(tile);
-  return tile.material;
+  camera.top = half * 1.05;
+  camera.bottom = -camera.top;
+  camera.right = camera.top * 2.2;
+  camera.left = -camera.right;
+  camera.updateProjectionMatrix();
+  renderer.setSize(1144, 520, false);
+  renderer.render(closeup, camera);
+  const plate = document.createElement("canvas");
+  plate.width = 1144;
+  plate.height = 520;
+  plate.getContext("2d").drawImage(canvas, 0, 0);
+  renderer.setSize(2400, 1560, false);
+  return plate;
 }
-const lcd = displayProgram();
+const plate = capturePortBoard();
+window.boardPlate = plate.toDataURL();
+const screen = document.createElement("canvas");
+workstation(screen, plate)(0);
+const tx = new T.CanvasTexture(screen);
+tx.colorSpace = T.SRGBColorSpace;
+tx.anisotropy = 8;
+const lcd = new T.MeshBasicMaterial({ map: tx, toneMapped: false });
+const screenW = 0.267,
+  screenH = 0.159;
+const lcdSurface = new T.Mesh(new T.PlaneGeometry(screenW, screenH), lcd);
+lcdSurface.position.set(0, 0.103, -0.10595);
+bucket("display").add(lcdSurface);
 // Key legends follow actual key centers and row spacing of the mechanical source.
 const keyRows = new Map();
 for (const k of root.children[15].children) {
@@ -270,7 +282,7 @@ const layout = [
         c.height = 48;
         const ctx = c.getContext("2d");
         ctx.fillStyle = "#e5e6e7";
-        ctx.font = "600 36px Arial";
+        ctx.font = "500 35px Arial";
         ctx.textAlign = "center";
         ctx.fillText(label, 48, 37);
         const map = new T.CanvasTexture(c);
@@ -387,6 +399,19 @@ function render(p) {
   camera.lookAt(focus);
   camera.updateProjectionMatrix();
   renderer.render(scene, camera);
+  window.lcdQuad = [
+    [-1, 1],
+    [1, 1],
+    [1, -1],
+    [-1, -1],
+  ].flatMap(([x, y]) => {
+    const v = lcdSurface
+      .localToWorld(new T.Vector3((x * screenW) / 2, (y * screenH) / 2, 0))
+      .project(camera);
+    return [((1 + v.x) * 1200 - 400) / 1600, ((1 - v.y) * 780 - 96) / 1458].map(
+      (n) => +n.toFixed(7),
+    );
+  });
 }
 window.frameAt = render;
 render(0);

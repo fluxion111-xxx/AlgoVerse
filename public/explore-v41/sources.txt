@@ -20,11 +20,15 @@ https://polyhaven.com/a/studio_small_09
 https://polyhaven.com/license
 The HDR environment is an existing local project asset.
 
-Three.js r187 and addons (GLTFLoader, HDRLoader, BufferGeometryUtils, RectAreaLightUniformsLib, ParametricGeometry, ParametricFunctions). MIT. Copyright Three.js Authors.
+Three.js r187 and addons (GLTFLoader, HDRLoader, BufferGeometryUtils, RectAreaLightUniformsLib). MIT. Copyright Three.js Authors.
 https://github.com/mrdoob/three.js
 Licence copy: /home-licenses/three.txt
 
-The LCD contains locally evaluated Mandelbrot escape-time data (148 iterations).
-The knowledge drawing uses the existing treeTraversalEngine preset and its preorder result.
-The Klein surface is rendered directly from the existing kleinBottle workbench geometry. Full coverage, resolution 80, 13,041 vertices, 25,600 triangles.
+LCD: an original Canvas workstation renders a port-board image taken from the MNT CAD assembly and computes Sobel edges from its pixels. The displayed edge counts come from this operation. The system load series and process indicators are simulated demonstration telemetry. btop's hierarchy of charts and processes informed the composition (https://github.com/aristocratos/btop, GPL-3.0). No btop or terminal emulator code, screenshot, font or artwork is bundled.
+
+Knowledge folio: original drawing and typesetting based on the address-translation reading in the existing operating systems course, rCore-Tutorial-Book-v3, Chapter 4 (Sv39). No source illustrations are reproduced. https://rcore-os.cn/rCore-Tutorial-Book-v3/chapter4/3sv39-implementation-1.html
+
+Experiment: five real accumulation checkpoints from the existing pathTracingScene workbench (1, 4, 16, 32 and 256 samples per pixel, five light bounces). The last is an extended offline reference using the same engine. The preview composites the same camera's 1-SPP and converged buffers.
+three-gpu-pathtracer, Garrett Johnson and contributors. MIT. https://github.com/gkjohnson/three-gpu-pathtracer · ./three-gpu-pathtracer-LICENSE.txt
+three-mesh-bvh, Garrett Johnson and contributors. MIT. https://github.com/gkjohnson/three-mesh-bvh · ./three-mesh-bvh-LICENSE.txt
 Open CASCADE via cadquery-ocp-novtk is used for offline tessellation. Sharp/libvips and Playwright/Chromium are used for offline export and browser checks. Browsing the preview requires no CAD or WebGL runtime.

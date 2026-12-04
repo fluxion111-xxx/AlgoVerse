@@ -1,0 +1,81 @@
+{
+  "390": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 387,
+    "firstFrameObserved": 1364,
+    "header": 91.390625,
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": [],
+    "roundTrips": 3,
+    "maxLcdCornerErrorPx": 0.01347528119384693,
+    "nav": [
+      "/",
+      "/",
+      "/knowledge",
+      "/experiments",
+      "/ai-tutor",
+      "/?search=1",
+      "/knowledge?panel=learning"
+    ],
+    "ai": "http://localhost:3000/ai-tutor"
+  },
+  "1366": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 356,
+    "firstFrameObserved": 1218,
+    "header": 68,
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": [],
+    "roundTrips": 0,
+    "maxLcdCornerErrorPx": 0.03252579891286912
+  },
+  "1440": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 101,
+    "firstFrameObserved": 2094,
+    "header": 68,
+    "viewport": [
+      1440,
+      900
+    ],
+    "errors": [],
+    "roundTrips": 3,
+    "maxLcdCornerErrorPx": 0.03521780204428965,
+    "nav": [
+      "/",
+      "/",
+      "/knowledge",
+      "/experiments",
+      "/ai-tutor",
+      "/?search=1",
+      "/knowledge?panel=learning"
+    ],
+    "ai": "http://localhost:3000/ai-tutor"
+  },
+  "1920": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 155,
+    "firstFrameObserved": 717,
+    "header": 68,
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": [],
+    "roundTrips": 0,
+    "maxLcdCornerErrorPx": 0.0843625004870386
+  },
+  "reduced": [
+    "000.webp",
+    "000.webp",
+    "180.webp",
+    "180.webp"
+  ],
+  "failedSequence": "poster and final lab entry available"
+}

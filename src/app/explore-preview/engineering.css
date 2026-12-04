@@ -1,0 +1,306 @@
+/* Only the two prints and their local interaction states use these treatments. */
+.v41-intro p,
+.v41-caption p {
+  color: #aab0b4;
+}
+.v41 a.v41-secondary:hover,
+.v41-entry:hover,
+.v41-ask-trigger:hover {
+  border-color: #86aaa5;
+  color: #c5e3dd;
+}
+.memory-atlas {
+  position: relative;
+  width: min(47vw, 70dvh, 780px);
+  margin-right: 1vw;
+  flex: 0 1 auto;
+  perspective: 1400px;
+}
+.atlas-leaves {
+  position: relative;
+  width: 89%;
+  margin: 0 0 0 4%;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(-12deg + var(--pointer-x, 0) * 4deg))
+    rotateX(calc(7deg - var(--pointer-y, 0) * 3deg)) rotateZ(-2.5deg);
+  transition: transform 0.28s ease-out;
+}
+.atlas-folio,
+.atlas-leaf-mid,
+.atlas-leaf-back {
+  border: 1px solid #767a7b85;
+  background: linear-gradient(
+    128deg,
+    #383b3d,
+    #292c2f 32%,
+    #202326 78%,
+    #2c2f31
+  );
+  box-shadow:
+    1px 2px 1px #090909,
+    3px 16px 36px #0006;
+}
+.atlas-leaf-back,
+.atlas-leaf-mid {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(128deg, #34373a, #222528 65%, #181b1c);
+  color: #a4a8aa;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 2.5% 4%;
+  font: clamp(8px, 0.77vw, 12px) / 1.4 var(--av-font-sans);
+}
+.atlas-leaf-back {
+  transform-origin: 60% 74%;
+  transform: translate(
+      calc(4% + var(--reveal) * 5%),
+      calc(-3% - var(--reveal) * 5%)
+    )
+    rotate(7.4deg);
+}
+.atlas-leaf-mid {
+  transform: translate(
+      calc(1% + var(--reveal) * 3.5%),
+      calc(-1% - var(--reveal) * 3%)
+    )
+    rotate(3.5deg);
+}
+.atlas-folio {
+  position: relative;
+  padding: 4.5% 4.5% 3.8%;
+  box-sizing: border-box;
+}
+.atlas-folio header,
+.atlas-folio footer,
+.memory-atlas figcaption,
+.trace-print header,
+.trace-print figcaption,
+.trace-reading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.atlas-folio header {
+  align-items: flex-start;
+  padding: 0 0 2.7%;
+  border-bottom: 1px solid #949a9d65;
+}
+.atlas-folio header small,
+.trace-print figcaption small {
+  display: block;
+  color: #b4bbbc;
+  font-size: clamp(10px, 0.82vw, 14px);
+  letter-spacing: 0.055em;
+}
+.atlas-folio header b {
+  display: block;
+  margin-top: 0.18em;
+  color: #eff0ef;
+  font-size: clamp(24px, 2.3vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.047em;
+  line-height: 1.2;
+}
+.atlas-folio header code {
+  font:
+    clamp(10px, 0.8vw, 14px) / 1.4 Consolas,
+    monospace;
+  text-align: right;
+  color: #c4c9c9;
+}
+.atlas-folio svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.1% 0 0.5%;
+  font-family: Consolas, ui-monospace, monospace;
+}
+.atlas-index {
+  font-size: 14px;
+  letter-spacing: -0.03em;
+}
+.atlas-small {
+  font-size: 12px;
+}
+.atlas-micro {
+  font-size: 10px;
+}
+.atlas-signal {
+  stroke-dasharray: 360;
+  stroke-dashoffset: calc((1 - var(--reveal)) * 360);
+}
+.atlas-folio footer {
+  border-top: 1px solid #92999b55;
+  padding-top: 2.7%;
+  gap: 12px;
+  color: #a6adae;
+  font: clamp(9px, 0.76vw, 12px) / 1.45 var(--av-font-sans);
+}
+.atlas-folio footer b {
+  color: #e1e3e4;
+  font:
+    clamp(10px, 0.86vw, 14px) Consolas,
+    monospace;
+  display: inline-block;
+  margin-left: 0.4em;
+}
+.memory-atlas figcaption {
+  position: relative;
+  margin: 5.6% 2% 0 6%;
+  justify-content: flex-start;
+  gap: 20px;
+}
+.memory-atlas figcaption span,
+.trace-print header,
+.trace-reading span {
+  font-size: clamp(10px, 0.8vw, 14px);
+  color: #a5abae;
+}
+.memory-atlas figcaption b {
+  font-size: clamp(12px, 1.05vw, 18px);
+  font-weight: 450;
+  color: #d3d6d6;
+}
+.trace-print {
+  width: min(49vw, 82dvh, 830px);
+  position: relative;
+  flex: 0 1 auto;
+  transform: scale(calc(0.96 + 0.04 * var(--reveal)));
+}
+.trace-print header {
+  padding: 0 0 11px;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+}
+.trace-print header code {
+  font: inherit;
+}
+.trace-film {
+  position: relative;
+  aspect-ratio: 1100/730;
+  isolation: isolate;
+  background: #171819;
+  overflow: hidden;
+}
+.trace-film img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.trace-buffer {
+  clip-path: inset(0 0 0 28%);
+  transition: opacity 0.24s ease-out;
+}
+.trace-split {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28%;
+  border-right: 1px solid #c9d1ce9c;
+  pointer-events: none;
+}
+.trace-split span {
+  position: absolute;
+  bottom: 8px;
+  right: 7px;
+  padding: 2px 5px;
+  background: #121416bb;
+  color: #d0d4d4;
+  font:
+    10px/1.35 Consolas,
+    monospace;
+}
+.trace-print figcaption {
+  padding: clamp(10px, 1.3vw, 21px) 0 12px;
+}
+.trace-print figcaption b {
+  display: block;
+  font-weight: 500;
+  font-size: clamp(17px, 1.55vw, 28px);
+  margin-top: 3px;
+  letter-spacing: -0.04em;
+}
+.trace-reading {
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 3px;
+}
+.trace-reading code {
+  font:
+    clamp(19px, 1.65vw, 29px) / 1.15 Consolas,
+    monospace;
+  color: #e1e5e4;
+  font-variant-numeric: tabular-nums;
+}
+.trace-print figcaption .trace-reading small {
+  display: inline;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.trace-scale {
+  display: flex;
+  gap: 4px;
+  height: 2px;
+}
+.trace-scale i {
+  flex: 1;
+  background: #45474a;
+}
+.trace-scale i:last-child {
+  flex: 2;
+}
+.trace-scale i[data-on="true"] {
+  background: #aaaeb0;
+}
+.trace-scale i:last-child[data-on="true"] {
+  background: #8bb9b1;
+}
+@media (max-width: 759px) {
+  .memory-atlas {
+    width: min(86vw, 50dvh);
+    align-self: center;
+    margin: 6px 0 0;
+  }
+  .atlas-folio header b {
+    font-size: clamp(19px, 5vw, 29px);
+  }
+  .atlas-folio footer b {
+    font-size: 10px;
+  }
+  .memory-atlas figcaption {
+    margin-top: 6%;
+    gap: 10px;
+  }
+  .memory-atlas figcaption span,
+  .memory-atlas figcaption b {
+    font-size: 10px;
+  }
+  .trace-print {
+    width: min(87vw, 53dvh);
+    align-self: center;
+  }
+  .trace-print header {
+    padding-bottom: 6px;
+  }
+  .trace-print figcaption {
+    padding: 8px 0;
+  }
+  .trace-print figcaption b {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-leaves {
+    transform: rotateY(-9deg) rotateZ(-2deg);
+  }
+  .atlas-signal {
+    stroke-dashoffset: 0;
+  }
+  .trace-buffer {
+    transition: none;
+  }
+}

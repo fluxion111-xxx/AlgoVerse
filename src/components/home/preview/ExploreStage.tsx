@@ -4,6 +4,8 @@ import { createPortal } from "react-dom";
 import { learningRecordsHref } from "@/lib/learningRecords";
 import { laptopSequence } from "./laptopSequence";
 import { QuickQuestion } from "./QuickQuestion";
+import { lcdDisplay } from "./lcdDisplay";
+import { TracePrint } from "./TracePrint";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 function ease(from: number, to: number, v: number) {
@@ -13,7 +15,8 @@ function ease(from: number, to: number, v: number) {
 export function ExploreStage({ diagram }: { diagram: ReactNode }) {
   const root = useRef<HTMLElement>(null),
     stage = useRef<HTMLDivElement>(null),
-    canvas = useRef<HTMLCanvasElement>(null);
+    canvas = useRef<HTMLCanvasElement>(null),
+    screen = useRef<HTMLCanvasElement>(null);
   const [section, setSection] = useState(0),
     [showAsk, setShowAsk] = useState(false),
     [tools, setTools] = useState<Element | null>(null);
@@ -33,10 +36,12 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
       deviceMemory?: number;
       connection?: { saveData?: boolean };
     };
+    const lcd = lcdDisplay(screen.current!);
     const newSequence = () =>
       laptopSequence(surface, (index) => {
         surface.dataset.frame = String(index);
         surface.style.opacity = "1";
+        lcd.frame(index);
       });
     let sequence = newSequence(),
       small = innerWidth < 760;
@@ -52,6 +57,23 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
       lab = el(".v41-experiment");
     const curtain = el(".v41-curtain"),
       poster = el(".v41-poster");
+    function tilt(event: PointerEvent) {
+      if (motion.matches || event.pointerType !== "mouse") return;
+      knowledge.style.setProperty(
+        "--pointer-x",
+        String(event.clientX / viewportW - 0.5),
+      );
+      knowledge.style.setProperty(
+        "--pointer-y",
+        String(event.clientY / innerHeight - 0.5),
+      );
+    }
+    function resetTilt() {
+      knowledge.style.removeProperty("--pointer-x");
+      knowledge.style.removeProperty("--pointer-y");
+    }
+    knowledge.addEventListener("pointermove", tilt);
+    knowledge.addEventListener("pointerleave", resetTilt);
     let lastPoster = 0;
     function draw() {
       scheduled = 0;
@@ -79,6 +101,7 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
         ? Math.min(viewportW * 1.12, viewportH * 1.02)
         : Math.min(viewportW * 0.96, viewportH * 1.035);
       const size = initial + (full - initial) * center;
+      lcd.set(size, k === 0 && !document.hidden && !quiet);
       art.style.width = size + "px";
       art.style.transform =
         "translate(-50%,-50%) translate(" + x + "px," + y + "px)";
@@ -117,6 +140,7 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
     function measure() {
       if (small !== innerWidth < 760) {
         sequence.dispose();
+        lcd.frame(-1);
         surface.style.opacity = "0";
         sequence = newSequence();
         small = innerWidth < 760;
@@ -167,6 +191,9 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
     measure();
     return () => {
       sequence.dispose();
+      lcd.dispose();
+      knowledge.removeEventListener("pointermove", tilt);
+      knowledge.removeEventListener("pointerleave", resetTilt);
       resize.disconnect();
       cancelAnimationFrame(observed);
       cancelAnimationFrame(scheduled);
@@ -222,6 +249,7 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
               ))}
             </div>
             <canvas aria-hidden ref={canvas} />
+            <canvas className="v41-live-lcd" ref={screen} aria-hidden="true" />
           </div>
           <div className="v41-intro">
             <h1>
@@ -258,18 +286,7 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
           aria-hidden={section !== 2}
           inert={section !== 2}
         >
-          <figure className="v41-klein">
-            <img
-              src="/explore-v41/klein.webp"
-              decoding="async"
-              loading="lazy"
-              alt="图形渲染工作台输出的克莱因曲面，参数网线沿着自交处连续延伸"
-            />
-            <figcaption>
-              <span>图形渲染</span>
-              <b>克莱因曲面</b>
-            </figcaption>
-          </figure>
+          <TracePrint active={section === 2} near={section > 0} />
           <div className="v41-caption">
             <h2>
               让想法

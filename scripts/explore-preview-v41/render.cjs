@@ -12,6 +12,9 @@ const pageSource =
     imports: {
       three: "/three/build/three.module.js",
       "three/addons/": "/three/examples/jsm/",
+      "three/examples/": "/three/examples/",
+      "three-gpu-pathtracer": "/pathtracer.js",
+      "three-mesh-bvh": "/bvh.js",
     },
   }) +
   '</script><script type="module" src="/studio.js"></script>';
@@ -33,12 +36,13 @@ const pageSource =
       const p = new URL(route.request().url()).pathname;
       if (p === "/")
         return route.fulfill({ contentType: "text/html", body: pageSource });
-      if (p === "/workbench.js") {
+      const modules = {
+        "/workbench.js": "src/app/experiments/room/[space]/pathTracingScene.ts",
+        "/workstation.js": "src/components/home/preview/workstation.ts",
+      };
+      if (modules[p]) {
         const ts = require("typescript");
-        const source = await fs.readFile(
-          "src/app/experiments/room/[space]/secondGeometryScenes.ts",
-          "utf8",
-        );
+        const source = await fs.readFile(modules[p], "utf8");
         return route.fulfill({
           contentType: "application/javascript",
           body: ts.transpileModule(source, {
@@ -50,18 +54,24 @@ const pageSource =
         });
       }
       const file =
-        p === "/machine.glb"
-          ? cad
-          : p === "/studio.js"
-            ? path.join(
-                __dirname,
-                mode === "experiment" ? "experiment.js" : "studio.js",
-              )
-            : p === "/studio.hdr"
-              ? path.resolve("public/home-media/studio-09.hdr")
-              : p.startsWith("/three/")
-                ? path.resolve(three, p.slice(7))
-                : null;
+        p === "/pathtracer.js"
+          ? path.resolve(
+              "node_modules/three-gpu-pathtracer/build/index.module.js",
+            )
+          : p === "/bvh.js"
+            ? path.resolve("node_modules/three-mesh-bvh/build/index.module.js")
+            : p === "/machine.glb"
+              ? cad
+              : p === "/studio.js"
+                ? path.join(
+                    __dirname,
+                    mode === "experiment" ? "experiment.js" : "studio.js",
+                  )
+                : p === "/studio.hdr"
+                  ? path.resolve("public/home-media/studio-09.hdr")
+                  : p.startsWith("/three/")
+                    ? path.resolve(three, p.slice(7))
+                    : null;
       if (
         !file ||
         (p.startsWith("/three/") && !file.startsWith(three + path.sep))
@@ -79,18 +89,31 @@ const pageSource =
       timeout: 240000,
     });
     if (mode === "experiment") {
-      const result = await page.evaluate(() => ({
-        pixels: document.querySelector("canvas").toDataURL().split(",")[1],
-        reading: window.reading,
-      }));
-      await sharp(Buffer.from(result.pixels, "base64"))
-        .grayscale()
-        .webp({ quality: 91 })
-        .toFile(path.join(base, "klein.webp"));
-      console.log(result.reading);
+      for (const n of [1, 4, 16, 32, 256]) {
+        const pixels = await page.evaluate((s) => window.sampleTo(s), n);
+        await sharp(Buffer.from(pixels, "base64"))
+          .resize(1100, 730)
+          .grayscale()
+          .webp({ quality: 90 })
+          .toFile(path.join(base, "path-" + n + ".webp"));
+        console.log("Captured actual samples per pixel:", n);
+      }
+      const low = await sharp(path.join(base, "path-1.webp"))
+        .extract({ left: 0, top: 0, width: 308, height: 730 })
+        .png()
+        .toBuffer();
+      await sharp(path.join(base, "path-256.webp"))
+        .composite([{ input: low, left: 0, top: 0 }])
+        .webp({ quality: 92 })
+        .toFile(path.join(base, "path-comparison.webp"));
       return;
     }
     const total = 181;
+    const quads = [];
+    const plate = await page.evaluate(() => window.boardPlate.split(",")[1]);
+    await sharp(Buffer.from(plate, "base64"))
+      .webp({ quality: 92 })
+      .toFile(path.join(base, "port-board.webp"));
     for (const i of mode === "proof"
       ? [0, 45, 90, 135, 180]
       : Array.from({ length: total }, (_, i) => i)) {
@@ -111,13 +134,19 @@ const pageSource =
           sharp(source)
             .extract({ left: 400, top: 96, width: 1600, height: 1458 })
             .resize({ width: w })
-            .grayscale()
+            .modulate({ saturation: 0.5 })
             .webp({ quality, alphaQuality: 96, effort: 4 })
             .toFile(path.join(base, folder, name)),
         ),
       );
+      quads[i] = await page.evaluate(() => window.lcdQuad);
       if (i % 30 === 0) console.log("rendered", i);
     }
+    if (mode !== "proof")
+      await fs.writeFile(
+        path.join(base, "lcd-projection.json"),
+        JSON.stringify(quads),
+      );
   } finally {
     await browser.close();
   }

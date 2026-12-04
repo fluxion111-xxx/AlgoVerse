@@ -1,6 +1,6 @@
 const LAST = 180;
 const PER_SHEET = 6;
-const REVISION = "?v=mnt-20240920-3";
+const REVISION = "?v=mnt-graphite-lcd-2";
 
 export function laptopSequence(
   canvas: HTMLCanvasElement,
