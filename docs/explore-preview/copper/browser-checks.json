@@ -1,0 +1,136 @@
+{
+  "390": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 348,
+    "firstFrameObserved": 1347,
+    "header": 91.390625,
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": [],
+    "roundTrips": 3,
+    "maxLcdCornerErrorPx": 0.009607190756889171,
+    "knowledgeContacts": [
+      "491.86,392.4207",
+      "173.5,365.15610000000004"
+    ],
+    "revisitDifferences": [
+      {
+        "mean": 0,
+        "peak": 0,
+        "changedChannels": 0
+      },
+      {
+        "mean": 0,
+        "peak": 0,
+        "changedChannels": 0
+      },
+      {
+        "mean": 0,
+        "peak": 0,
+        "changedChannels": 0
+      }
+    ],
+    "nav": [
+      "/",
+      "/",
+      "/knowledge",
+      "/experiments",
+      "/ai-tutor",
+      "/?search=1",
+      "/knowledge?panel=learning"
+    ],
+    "ai": "http://localhost:3000/ai-tutor"
+  },
+  "1366": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 387,
+    "firstFrameObserved": 1409,
+    "header": 68,
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": [],
+    "roundTrips": 0,
+    "maxLcdCornerErrorPx": 0.03252579891286912,
+    "knowledgeContacts": [
+      "493.86,393.91515",
+      "174.58,368.29991249999995"
+    ]
+  },
+  "1440": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 172,
+    "firstFrameObserved": 1128,
+    "header": 68,
+    "viewport": [
+      1440,
+      900
+    ],
+    "errors": [],
+    "roundTrips": 3,
+    "maxLcdCornerErrorPx": 0.04473539117711935,
+    "knowledgeContacts": [
+      "491.86,392.4207",
+      "173.5,365.15610000000004"
+    ],
+    "revisitDifferences": [
+      {
+        "mean": 0,
+        "peak": 0,
+        "changedChannels": 0
+      },
+      {
+        "mean": 0,
+        "peak": 0,
+        "changedChannels": 0
+      },
+      {
+        "mean": 0.00006490773141052212,
+        "peak": 25,
+        "changedChannels": 6
+      }
+    ],
+    "nav": [
+      "/",
+      "/",
+      "/knowledge",
+      "/experiments",
+      "/ai-tutor",
+      "/?search=1",
+      "/knowledge?panel=learning"
+    ],
+    "ai": "http://localhost:3000/ai-tutor"
+  },
+  "1920": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 131,
+    "firstFrameObserved": 1139,
+    "header": 68,
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": [],
+    "roundTrips": 0,
+    "maxLcdCornerErrorPx": 0.10723734594603976,
+    "knowledgeContacts": [
+      "491.86,392.4207",
+      "173.5,365.15610000000004"
+    ]
+  },
+  "lockedExperiment": {
+    "mean": 0.00000102880658436214,
+    "peak": 1,
+    "changedChannels": 4
+  },
+  "reduced": [
+    "000.webp",
+    "000.webp",
+    "121.webp",
+    "121.webp"
+  ],
+  "failedSequence": "laptop and copper stills decoded; knowledge and final lab entries available"
+}

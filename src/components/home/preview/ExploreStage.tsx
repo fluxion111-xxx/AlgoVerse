@@ -1,18 +1,19 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { learningRecordsHref } from "@/lib/learningRecords";
 import { laptopSequence } from "./laptopSequence";
 import { QuickQuestion } from "./QuickQuestion";
 import { lcdDisplay } from "./lcdDisplay";
 import { TracePrint } from "./TracePrint";
+import { probeLabels } from "./probeLabels";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 function ease(from: number, to: number, v: number) {
   const t = clamp((v - from) / (to - from));
   return t * t * (3 - 2 * t);
 }
-export function ExploreStage({ diagram }: { diagram: ReactNode }) {
+export function ExploreStage() {
   const root = useRef<HTMLElement>(null),
     stage = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
@@ -37,11 +38,15 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
       connection?: { saveData?: boolean };
     };
     const lcd = lcdDisplay(screen.current!);
+    const probes = probeLabels(
+      host.querySelector<SVGSVGElement>(".copper-probes")!,
+    );
     const newSequence = () =>
       laptopSequence(surface, (index) => {
         surface.dataset.frame = String(index);
         surface.style.opacity = "1";
         lcd.frame(index);
+        probes.draw(index);
       });
     let sequence = newSequence(),
       small = innerWidth < 760;
@@ -57,23 +62,6 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
       lab = el(".v41-experiment");
     const curtain = el(".v41-curtain"),
       poster = el(".v41-poster");
-    function tilt(event: PointerEvent) {
-      if (motion.matches || event.pointerType !== "mouse") return;
-      knowledge.style.setProperty(
-        "--pointer-x",
-        String(event.clientX / viewportW - 0.5),
-      );
-      knowledge.style.setProperty(
-        "--pointer-y",
-        String(event.clientY / innerHeight - 0.5),
-      );
-    }
-    function resetTilt() {
-      knowledge.style.removeProperty("--pointer-x");
-      knowledge.style.removeProperty("--pointer-y");
-    }
-    knowledge.addEventListener("pointermove", tilt);
-    knowledge.addEventListener("pointerleave", resetTilt);
     let lastPoster = 0;
     function draw() {
       scheduled = 0;
@@ -90,17 +78,36 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
       host.dataset.progress = p.toFixed(5);
       const mobile = viewportW < 760,
         wide = viewportW / viewportH > 2.15;
-      const x = mobile ? 0 : viewportW * (wide ? 0.209 : 0.207) * (1 - center);
-      const y = mobile
-        ? viewportH * (0.12 * (1 - center) - 0.008 * center)
-        : viewportH * (0.002 - 0.012 * center);
+      const x = mobile
+        ? 0
+        : viewportW * ((wide ? 0.209 : 0.207) * (1 - center) + 0.19 * k);
+      const y =
+        (mobile
+          ? viewportH * (0.12 * (1 - center) - 0.008 * center)
+          : viewportH * (0.002 - 0.012 * center)) +
+        viewportH * (mobile ? 0.048 : -0.024) * k;
       const initial = mobile
         ? Math.min(viewportW * 1.025, viewportH * 0.64)
         : Math.min(viewportW * 0.613, viewportH * 0.823);
       const full = mobile
         ? Math.min(viewportW * 1.12, viewportH * 1.02)
         : Math.min(viewportW * 0.96, viewportH * 1.035);
-      const size = initial + (full - initial) * center;
+      const inspectionSize = mobile
+        ? Math.min(viewportW * 0.975, viewportH * 0.63)
+        : Math.min(viewportW * 0.55, viewportH * 0.91);
+      // The camera moves past the casing. Feather only the departing edges of
+      // this shot so the bounds of its transparent photographic plate disappear.
+      const aperture = quiet
+        ? 0
+        : ease(0.661, 0.736, h) * (1 - ease(0.842, 0.939, h));
+      const size =
+        initial +
+        (full - initial) * center +
+        (inspectionSize - full) * k +
+        full * 0.095 * aperture;
+      art.toggleAttribute("data-closeup", aperture > 0.002);
+      art.style.setProperty("--edge-feather", aperture * 18 + "%");
+      art.style.setProperty("--probe-reveal", String(ease(0.736, 0.765, p)));
       lcd.set(size, k === 0 && !document.hidden && !quiet);
       art.style.width = size + "px";
       art.style.transform =
@@ -121,17 +128,18 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
           : `polygon(${100 - e * 118}% 0,100% 0,100% 100%,${118 - e * 118}% 100%)`;
       const wipe = k > 0 && k < 1 ? k : e > 0 && e < 1 ? e : 0;
       curtain.style.opacity = String(
-        quiet ? 0 : Math.sin(wipe * Math.PI) * 0.49,
+        quiet ? 0 : Math.sin(wipe * Math.PI) * (k < 1 ? 0.1 : 0.49),
       );
       const scene = e >= 0.5 ? 2 : k >= 0.5 ? 1 : 0;
       setSection(scene);
       setShowAsk(k >= 0.98);
-      const fallback = h < 0.51 ? 0 : 180;
+      const fallback = p >= 0.71 ? 214 : h < 0.51 ? 0 : 121;
       if (lastPoster !== fallback) {
         lastPoster = fallback;
-        poster.dataset.exploded = String(fallback === 180);
+        poster.dataset.pose = String(fallback);
       }
-      sequence.set(h, k < 1 && !document.hidden, quiet);
+      const frame = p <= 0.7 ? 180 * h : 180 + 60 * clamp((p - 0.7) / 0.17);
+      sequence.set(quiet ? fallback : frame, e < 1 && !document.hidden, quiet);
       host.dataset.ready = "true";
     }
     function schedule() {
@@ -164,6 +172,7 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
       )
         return;
       if (
+        location.pathname === "/" &&
         event.target instanceof Element &&
         event.target.closest("a") === home
       ) {
@@ -192,8 +201,7 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
     return () => {
       sequence.dispose();
       lcd.dispose();
-      knowledge.removeEventListener("pointermove", tilt);
-      knowledge.removeEventListener("pointerleave", resetTilt);
+      probes.dispose();
       resize.disconnect();
       cancelAnimationFrame(observed);
       cancelAnimationFrame(scheduled);
@@ -208,7 +216,7 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
     };
   }, []);
   return (
-    <main className="v41" ref={root}>
+    <main className="v41" data-homepage="copper" ref={root}>
       {tools &&
         createPortal(
           <a className="v41-records" href={learningRecordsHref}>
@@ -223,8 +231,8 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
             role="img"
             aria-label="MNT Reform Next，随滚动逐层展示屏幕、机械键盘、主板、电池与铝制散热底壳"
           >
-            <div className="v41-poster">
-              {[0, 180].map((i) => (
+            <div className="v41-poster" data-pose="0">
+              {[0, 121, 214].map((i) => (
                 <picture key={i} data-poster={i}>
                   <source
                     media="(max-width:700px)"
@@ -250,6 +258,23 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
             </div>
             <canvas aria-hidden ref={canvas} />
             <canvas className="v41-live-lcd" ref={screen} aria-hidden="true" />
+            <svg
+              className="copper-probes"
+              aria-hidden="true"
+              viewBox="0 0 1000 911.25"
+            >
+              {["U1 · 处理器模块", "J4 · M.2 接口"].map((label) => (
+                <g key={label}>
+                  <path />
+                  <circle r="3.4" />
+                  <text>{label}</text>
+                </g>
+              ))}
+            </svg>
+            <div className="copper-caption" aria-hidden="true">
+              <span>PCIe 差分传输</span>
+              <code>TX+ / TX−</code>
+            </div>
           </div>
           <div className="v41-intro">
             <h1>
@@ -279,7 +304,11 @@ export function ExploreStage({ diagram }: { diagram: ReactNode }) {
               进入知识中心 <span aria-hidden>↗</span>
             </a>
           </div>
-          {diagram}
+          <span
+            className="copper-description"
+            role="img"
+            aria-label="主板铜层的空间剖面。发送端的两条 PCIe 差分线从处理器模块 U1 出发，经镀铜过孔进入内层，再到达 M.2 接口 J4。滚动可往返观察。"
+          />
         </section>
         <section
           className="v41-scene v41-experiment"

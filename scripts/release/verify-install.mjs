@@ -1,0 +1,71 @@
+// Mutating rehearsal. The isolated Compose project and non-default loopback ports are mandatory.
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { chromium } from 'playwright-core';
+import { docker, waitFor } from '../dev-stack.mjs';
+
+const project = process.argv[2] || 'algoverse-delivery-qa';
+assert.ok(['algoverse-delivery-qa','algoverse-delivery-final','algoverse-delivery-release'].includes(project),'Dedicated rehearsal project required');
+const site = 'http://localhost:43000', chat = 'http://localhost:43088';
+for (const [service,port] of [['site','43000'],['arlo-gateway','43088']]) {
+  const id = docker(['compose','-p',project,'-f','compose.yaml','ps','-q',service]);
+  assert.ok(id && docker(['port',id]).includes('127.0.0.1:'+port));
+}
+const browser = await chromium.launch({channel:'chrome',headless:true});
+const context = await browser.newContext();
+const page = await context.newPage();
+const account = 'delivery'+randomBytes(5).toString('hex');
+const email = account+'@example.invalid', password = randomBytes(20).toString('hex');
+const headers = {Origin:chat};
+const request = context.request;
+const log = console.log;
+try {
+  await page.goto(site);
+  await page.locator('[data-homepage=copper]').waitFor();
+  const guest = await request.post(site+'/api/identity/guest',{headers:{Origin:site,Accept:'application/json'},form:{returnTo:'/'}});
+  assert.ok(guest.ok());
+  assert.equal((await (await request.get(site+'/api/identity')).json()).entryDismissed,true);
+  log('PASS guest entry');
+  await page.goto(chat+'/register');
+  await page.locator('input[type=email]').waitFor({timeout:30000});
+  const registered = await request.post(chat+'/api/auth/register',{headers,data:{name:account,username:account,email,password,confirm_password:password}});
+  assert.ok(registered.ok(),'register HTTP '+registered.status());
+  const login = await request.post(chat+'/api/auth/login',{headers,data:{email,password}});
+  assert.equal(login.status(),200, 'login HTTP '+login.status());
+  const token = (await login.json()).token;
+  const auth = {Authorization:'Bearer '+token,Origin:chat};
+  const identity = await (await request.get(site+'/api/identity')).json();
+  assert.equal(identity.user?.email,email);
+  log('PASS registration, native login and shared session');
+  const config = await (await request.get(chat+'/api/config',{headers:auth})).json();
+  assert.equal(config.modelSpecs.list.length,4);
+  const models = await request.get(chat+'/api/models',{headers:auth});
+  assert.ok(models.ok());
+  const memoryKey='delivery',value='isolated storage check';
+  assert.equal((await request.post(chat+'/api/memories',{headers:auth,data:{key:memoryKey,value}})).status(),201);
+  await page.goto(site+'/ai-tutor');
+  await page.waitForURL(url=>url.origin===chat && url.pathname.startsWith('/c/'));
+  log('PASS native chat entry, model list and native memory write');
+  await page.goto(site+'/knowledge/study?topic=binary-search');
+  await page.getByRole('button',{name:'标记已读'}).click();
+  await page.getByRole('button',{name:'撤销已读'}).waitFor();
+  const records = async ()=>(await (await request.get(site+'/api/knowledge/learning-records')).json()).recent;
+  assert.ok((await records()).length);
+  log('PASS real course, chapter and learning record');
+  const ai = await request.post(site+'/api/ai/learning',{headers:{Origin:site},data:{catalog:'courses',includeProgress:true}});
+  const aiResult = await ai.json();
+  log('Knowledge AI without user key:',ai.status(),aiResult.message);
+  assert.ok([409,424,428,400].includes(ai.status()) && /密钥|Key|模型|配置/i.test(aiResult.message||''),'missing-key explanation');
+  const catalog = await (await request.get(site+'/api/resources?q=python&size=3')).json();
+  assert.ok(catalog.resources.length);
+  assert.equal((await request.get(site+'/knowledge/study?program=missing-test-program')).status(),404);
+  await page.reload();
+  await page.getByRole('button',{name:'撤销已读'}).waitFor();
+  log('PASS textbook search, refresh and 404');
+  docker(['compose','-p',project,'-f','compose.yaml','restart','mongodb','resources','api','arlo-gateway','site'],process.env,180000);
+  await waitFor('QA persistence',async()=> (await records()).length && (await (await request.get(site+'/api/identity')).json()).user?.email===email,150);
+  const memory = await (await request.get(chat+'/api/memories',{headers:auth})).json();
+  assert.ok(JSON.stringify(memory).includes(value));
+  assert.ok((await (await request.get(site+'/api/resources?size=1')).json()).resources.length);
+  log('PASS Mongo account, learning record, chat memory and PostgreSQL catalog after service restart');
+} finally { await browser.close(); }

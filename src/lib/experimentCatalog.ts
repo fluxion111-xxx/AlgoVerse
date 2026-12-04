@@ -2,9 +2,8 @@ import { registeredEngines } from "./experimentEngines";
 import { knowledgeEntries, getKnowledgeTopic, type KnowledgeEntry } from "./knowledge";
 import { courseForTopic, catalogSubject } from "./learningCatalog";
 import { getLabSpace } from "./labSpaces";
-import { isLabPublished, nativeSpaces } from "./labQuality";
+import { caseCatalog, isLabPublished, nativeCaseIds, nativeSpaces } from "./labQuality";
 import { runtimeLabs } from "./runtimeTrial";
-import { nativeCaseLibrary } from "./experiments/nativeCaseLibrary";
 import { englishTasks } from "./experiments/taskNames";
 
 export function labHref(id: string, topic?: string) {
@@ -25,12 +24,12 @@ for (const entry of knowledgeEntries) {
 }
 export type LabListing = { id: string; title: string; description: string; englishDescription?: string; topics: KnowledgeEntry[]; route: string; runtime?: string; space:string };
 export const labDirectory: LabListing[] = [
-  ...[...runtimeLabs.filter(lab => !nativeCaseLibrary.some(item => item.id === lab.id)), ...nativeCaseLibrary].map(lab => ({ ...lab, route: labHref(lab.id), topics: lab.topicIds.map(id => {
+  ...caseCatalog.map(lab => ({ ...lab, route: labHref(lab.id), topics: lab.topicIds.map(id => {
     const entry = getKnowledgeTopic(id);
     if (!entry) throw new Error("Unknown lab topic " + id);
     return entry;
   }) })),
-  ...registeredEngines.filter(engine => !nativeCaseLibrary.some(item => item.id === engine.id)).map(engine => ({
+  ...registeredEngines.filter(engine => !nativeCaseIds.has(engine.id)).map(engine => ({
     id: engine.id, ...engine.creator, space: nativeSpaces[engine.id], route: labHref(engine.id), topics: topicsByEngine.get(engine.id) ?? [],
     ...(engine.id === "network-transmission" && {
       title: "局域网接线与连通性",

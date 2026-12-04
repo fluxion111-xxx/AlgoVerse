@@ -367,7 +367,8 @@ test("the evidence chapters are searchable without introducing unsupported exper
     assert.equal(searchKnowledge(entry.topic.title, module)[0]?.topic.id, topic);
     assert.ok(entry.topic.sources.some(({ href }) => href.startsWith("https://")));
     assert.ok(result.lessons.every(({ topic }) => topic.experiments.length === 0));
-    assert.deepEqual(searchCurriculum(query, scope, "lab"), []);
+    const hasRegisteredCase = result.lessons.some(({topic}) => labsForTopic(topic.id).length > 0);
+    assert.deepEqual(searchCurriculum(query, scope, "lab").map(item => item.id), hasRegisteredCase ? [chapter] : []);
   }
 });
 
@@ -466,7 +467,8 @@ test("applied core chapters use real lab capabilities and preserve their topic c
   assert.deepEqual(interval.matches, [10, 15, 20]);
   assert.ok(interval.visitedCount > point.visitedCount);
   assert.equal(searchCurriculum("ARIES", { module: "databases" }, "complete")[0]?.id, "aries-recovery-trace");
-  assert.equal(searchCurriculum("ARIES", { module: "databases" }, "lab").length, 0);
+  assert.deepEqual(searchCurriculum("ARIES", { module: "databases" }, "lab").map(item => item.key),
+    ["databases/transaction-management/transaction-boundaries"]);
 });
 
 test("systems practice chapters are discoverable without borrowing unrelated experiment labels", () => {
@@ -1916,7 +1918,7 @@ test("tutor keeps verified citations and omits unregistered recommendations", as
   assert.equal(reply.recommendation, undefined);
   recommend = "sorting";
   const registered = await ask();
-  assert.match((await registered.json()).recommendation.href, /^\/experiments\/lab\/sorting\?/);
+  assert.equal((await registered.json()).recommendation.href, "/experiments/room/structures/sorting?topic=sorting-comparisons");
   for (const invalid of [[{ id: "unknown-topic" }], [{ id: "sorting-comparisons", topicId: "tcp-udp" }]]) {
     citations = invalid;
     assert.equal((await ask()).status, 502);

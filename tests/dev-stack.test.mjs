@@ -8,6 +8,7 @@ import { root, project, services, images, volumes, containerName, validateOrigin
 
 test('loopback canonicalization preserves the cookie-bearing Server Action result request', async (t) => {
   const resolver = registerHooks({ resolve(id, context, next) {
+    if (id === './lib/localHeaders') return next(id + '.ts', context);
     return next(id === 'next/server' ? 'next/server.js' : id, context);
   } });
   t.after(() => resolver.deregister());
@@ -112,7 +113,7 @@ test('only the launcher run recorded in the workspace can be reused', async () =
   assert.equal(await verifyDevRun('current-run', async () => new Response()), false);
 });
 function responses({ tutor = '登录后聊天', identity = { enabled: true, nativeOrigin: 'http://localhost:3088' },
-  home = '<div data-homepage="cinema" data-site-navigation="2"><a href="/experiments">实验中心</a> <a href="/knowledge">知识中心</a></div>', catalog = { resources: [] } } = {}) {
+  home = '<div data-homepage="copper" data-site-navigation="2"><a href="/experiments">实验中心</a> <a href="/knowledge">知识中心</a></div>', catalog = { resources: [] } } = {}) {
   const routes = { '/': new Response(home), '/api/identity': Response.json(identity),
     '/ai-tutor': new Response(tutor), '/api/resources': Response.json(catalog) };
   return async url => routes[new URL(url).pathname];
@@ -124,6 +125,7 @@ test('the guest tutor, original LibreChat account source and knowledge catalog m
   await assert.rejects(verifySite(responses({ catalog: { error: '资源库暂不可用' } })));
 });
 test('an unrelated or legacy site occupying the port is never silently overridden', async () => {
+  await assert.rejects(verifySite(responses({home: '<main data-homepage="cinema" data-site-navigation="2"><a href="/experiments"></a><a href="/knowledge"></a></main>'})));
   await assert.rejects(verifySite(responses({ home: 'Another website' })));
   await assert.rejects(verifySite(responses({ home: 'AlgoVerse <a href="/experiments">实验中心</a> <a href="/knowledge">知识中心</a>' })));
   await assert.rejects(verifySite(responses({ home: 'AlgoVerse <a href="/experiments">实验中心</a> <a href="/learning-path">旧学习路径</a>' })));

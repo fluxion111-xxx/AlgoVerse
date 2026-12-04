@@ -179,7 +179,7 @@ const checks = {
     await page.goto(`${base}/experiments/room/programming`, { waitUntil: "domcontentloaded", timeout: 45000 });
     const bench = page.locator("[data-program-workbench]");
     await bench.getByRole("button", { name: "Source and input", exact: true }).click();
-    const editor = bench.locator(".cm-content");
+    const editor = bench.locator(".cm-content[contenteditable=true]");
     await editor.fill("print(2)\n");
     const initialRun = page.waitForResponse((response) => response.url().endsWith("/api/experiments/program"));
     await bench.getByRole("button", { name: "Run", exact: true }).press("Enter");
@@ -207,6 +207,7 @@ const checks = {
     await page.goto(`${base}/experiments/room/programming`, { waitUntil: "domcontentloaded", timeout: 45000 });
     const bench = page.locator("[data-program-workbench]");
     await bench.locator("[data-program-visual]").waitFor();
+    await bench.locator('[data-program-status="ok"]').waitFor();
     assert.equal(await bench.locator(".cm-content").count(), 0);
     let runs = 0;
     page.on("request", (request) => { if (request.url().endsWith("/api/experiments/program")) runs++; });

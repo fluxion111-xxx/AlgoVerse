@@ -1,0 +1,14 @@
+{
+  "simulatedDeviceMemoryGiB": 2,
+  "requests": [
+    "mobile/000.webp",
+    "mobile/121.webp",
+    "mobile/214.webp"
+  ],
+  "displayedFrames": [
+    0,
+    121,
+    214,
+    0
+  ]
+}

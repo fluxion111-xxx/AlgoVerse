@@ -27,7 +27,7 @@ export const serviceLabels = {
 };
 export function startupSummary(status) {
   return [
-    '智算万象 · 本地开发',
+    '智算万象 · 本地服务',
     `  主站           ${site}`,
     `  AI 助教        ${site}/ai-tutor`,
     `  阿洛直达       ${arlo}`,
@@ -100,7 +100,7 @@ export function validateOriginal(containers, workspace = root) {
   return config.Name;
 }
 export function composeArgs(...args) {
-  return ['compose', '--project-name', project, '-f', resolve(root, 'compose.yaml'), ...args];
+  return ['compose', '--project-name', project, '-f', resolve(root, 'compose.original.yaml'), ...args];
 }
 export function validateCompose(config, configVolume) {
   if (config.name !== project || Object.keys(config.services).sort().join() !== [...services].sort().join()) throw new Error('Compose 包含非原阿洛服务。');
@@ -173,7 +173,7 @@ export async function verifyDevRun(runId, fetchRequest = request) {
 export async function verifySite(fetchRequest = request) {
   const home = await fetchRequest(site, 15000);
   const html = await home.text();
-  const knownHome = /data-homepage="(?:laboratory|cinema)"/.test(html);
+  const knownHome = html.includes('data-homepage="copper"');
   if (!home.ok || !knownHome || !html.includes('data-site-navigation="2"') || !html.includes('href="/experiments"') || !html.includes('href="/knowledge"')) {
     throw new Error('3000 端口未提供智算万象首页及统一导航。');
   }

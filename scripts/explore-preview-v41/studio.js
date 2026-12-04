@@ -6,6 +6,8 @@ import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 import { workstation } from "/workstation.js";
+import { copperAssembly } from "/copper.js";
+import { inspectionLens } from "/optics.js";
 
 const canvas = document.querySelector("canvas");
 const renderer = new T.WebGLRenderer({
@@ -64,6 +66,49 @@ const root = model.children[0];
 const batches = new Map(),
   lookup = new Map(),
   parts = {};
+const sweep = { value: -1 },
+  mask = { value: 0 },
+  boardMask = { value: 0 };
+function inspectionMaterial(base, isBoard) {
+  const m = base.clone(),
+    original = base.onBeforeCompile.bind(base);
+  m.onBeforeCompile = (shader) => {
+    original(shader);
+    shader.uniforms.sweep = sweep;
+    shader.uniforms.mask = isBoard ? boardMask : mask;
+    shader.vertexShader =
+      "varying vec3 partPoint;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n partPoint=position;",
+      );
+    shader.fragmentShader =
+      "varying vec3 partPoint;uniform float sweep,mask;\n" +
+      shader.fragmentShader
+        .replace(
+          "#include <alphatest_fragment>",
+          `#include <alphatest_fragment>
+      if(mask>0.){
+        // A sectional sweep strips material in physical space. It leaves a
+        // clean edge even when the inspector comes within millimetres.
+        float cut=clamp((partPoint.x+.42*partPoint.y+.24*partPoint.z+.196)/.42,0.,1.);
+        if(cut<mask && ${isBoard ? "partPoint.y < -.013012" : "true"})discard;
+      }`,
+        )
+        .replace(
+          "#include <opaque_fragment>",
+          `
+      float band=exp(-pow((partPoint.x+partPoint.z*.36-sweep)*97.,2.));
+      float rim=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),1.6);
+      outgoingLight+=vec3(.63,.84,.83)*band*(.025+.76*rim);
+      #include <opaque_fragment>`,
+        );
+  };
+  m.customProgramCacheKey = () =>
+    base.customProgramCacheKey() +
+    (isBoard ? "-board-section" : "-case-section");
+  return m;
+}
 function material(key, hex, metalness, roughness) {
   if (!lookup.has(key)) {
     const m = new T.MeshStandardMaterial({
@@ -182,7 +227,10 @@ root.children.forEach((node, index) => {
 });
 for (const { type, m, geo } of batches.values()) {
   const merged = mergeGeometries(geo);
-  const mesh = new T.Mesh(merged, m);
+  const mesh = new T.Mesh(merged, inspectionMaterial(m, type === "mainboard"));
+  mesh.name =
+    [...lookup.entries()].find(([, value]) => value === m)?.[0] || type;
+  mesh.userData.isBoardSubstrate = m === lookup.get("pcb");
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   bucket(type).add(mesh);
@@ -317,7 +365,48 @@ const bounds = Object.entries(parts).map(([name, obj]) => {
         corners.push(new T.Vector3(x, y, z));
   return { name, obj, corners };
 });
+const followCopper = await copperAssembly(parts.mainboard);
+const photograph = inspectionLens(renderer, scene, 2400, 1560);
+const drafting = new T.LineBasicMaterial({
+  color: 0xa8b6b7,
+  transparent: true,
+  opacity: 0,
+  depthWrite: false,
+});
+const outlines = [];
+for (const name of [
+  "deck",
+  "base",
+  "bezel",
+  "lid",
+  "display",
+  "portsL",
+  "portsR",
+]) {
+  for (const piece of [...parts[name].children]) {
+    if (!piece.isMesh || piece === lcdSurface) continue;
+    const drawing = new T.LineSegments(
+      new T.EdgesGeometry(piece.geometry, 36),
+      drafting,
+    );
+    drawing.visible = false;
+    parts[name].add(drawing);
+    outlines.push(drawing);
+  }
+}
+const silverKey = new T.RectAreaLight(0xf4f7f7, 0, 0.09, 0.025);
+const silverFill = new T.RectAreaLight(0xcfe0de, 0, 0.075, 0.028);
+scene.add(silverKey, silverFill);
 function render(p) {
+  camera.up.set(0, 1, 0);
+  sweep.value = -0.23 + 0.47 * smooth(0.015, 0.28, p);
+  mask.value = smooth(0.686, 0.854, p);
+  drafting.opacity =
+    0.78 * smooth(0.53, 0.705, p) * (1 - smooth(0.735, 0.858, p));
+  for (const lines of outlines) lines.visible = drafting.opacity > 0.002;
+  // Open a lateral section through the populated face. The projected net and
+  // its pad stay registered under the package removed by this cut.
+  boardMask.value = 0.515 * smooth(0.89, 1.16, p);
   const observe = smooth(0.14, 0.91, p);
   lcd.color.setScalar(1 - 0.82 * smooth(0.34, 0.54, p));
   for (const obj of Object.values(parts)) {
@@ -353,15 +442,27 @@ function render(p) {
   parts.mainboard.position
     .add(mid)
     .sub(plane.copy(mid).applyEuler(parts.mainboard.rotation));
+  const inspect = smooth(0.63, 0.9, p);
+  parts.mainboard.rotation.z = -0.12 * inspect;
+  parts.mainboard.rotation.y = 0.14 * inspect - 0.29 * smooth(1.01, 1.32, p);
   lift(["portsL"], 0.019, 0, -0.036, 0.51, 0.77);
   lift(["portsR"], 0.019, 0, 0.036, 0.51, 0.77);
   lift(["batteryL"], -0.015, 0.032, -0.028, 0.54, 0.79);
   lift(["batteryR"], -0.015, 0.032, 0.028, 0.54, 0.79);
   lift(["io", "speaker", "hinge"], -0.015, -0.014, 0, 0.54, 0.8);
   lift(["base"], -0.071, 0, 0, 0.49, 0.82);
+  for (const [name, obj] of Object.entries(parts))
+    obj.visible = name === "mainboard" || mask.value < 0.997;
+  // The machined frame opens first; the PCB, ports and battery packs retain
+  // their different, assembly-specific release directions.
+  parts.deck.rotation.z = 0.031 * smooth(0.32, 0.55, p);
+  parts.portsL.rotation.y = -0.12 * smooth(0.51, 0.72, p);
+  parts.portsR.rotation.y = 0.12 * smooth(0.51, 0.72, p);
+  lcdSurface.visible = mask.value < 0.82;
+  const contacts = followCopper(p);
   const a = smooth(0.02, 0.86, p);
   const dir = new T.Vector3(
-    0.51 + 0.36 * a + 0.022 * p,
+    0.51 + 0.36 * a + 0.29 * Math.sin(Math.PI * smooth(0.19, 0.77, p)),
     0.31 + 0.39 * a,
     0.95 - 0.08 * a,
   ).normalize();
@@ -396,9 +497,55 @@ function render(p) {
     }),
   );
   camera.position.copy(focus).addScaledVector(dir, distance);
-  camera.lookAt(focus);
+  const macro = smooth(0.663, 0.94, p);
+  const inspectionTarget = parts.mainboard.localToWorld(
+    new T.Vector3(0.001, -0.013 - 0.025 * smooth(0.86, 1.26, p), 0.061),
+  );
+  const target = focus.clone().lerp(inspectionTarget, smooth(0.65, 0.882, p));
+  const angle = smooth(0.87, 1.32, p);
+  const boardRotation = parts.mainboard.getWorldQuaternion(new T.Quaternion());
+  const probe = new T.Vector3(0.41 - angle * 0.79, -1.0 + angle * 0.12, 1.12)
+    .normalize()
+    .applyQuaternion(boardRotation);
+  const heading = dir.clone().lerp(probe, macro).normalize();
+  const focalDistance = Math.exp(
+    T.MathUtils.lerp(
+      Math.log(distance),
+      Math.log(0.281 + 0.025 * angle),
+      macro,
+    ),
+  );
+  camera.position.copy(target).addScaledVector(heading, focalDistance);
+  camera.up
+    .lerp(new T.Vector3(0, -1, 0).applyQuaternion(boardRotation), macro)
+    .normalize();
+  camera.lookAt(target);
   camera.updateProjectionMatrix();
-  renderer.render(scene, camera);
+  camera.updateMatrixWorld();
+  const carrier = parts.mainboard;
+  silverKey.position.copy(
+    carrier.localToWorld(new T.Vector3(-0.08, -0.098, 0.086)),
+  );
+  silverFill.position.copy(
+    carrier.localToWorld(new T.Vector3(0.08, -0.045, 0.132)),
+  );
+  silverKey.lookAt(inspectionTarget);
+  silverFill.lookAt(inspectionTarget);
+  silverKey.intensity = 21 * macro;
+  silverFill.intensity = 14 * macro;
+  const opticalFocus = focus
+    .clone()
+    .lerp(inspectionTarget, smooth(0.53, 0.76, p));
+  const aperture =
+    18 * smooth(0.46, 0.75, p) * (1 - 0.77 * smooth(0.89, 1.12, p));
+  const ink = 0.81 * smooth(0.61, 0.73, p) * (1 - 0.98 * smooth(0.79, 0.96, p));
+  photograph(camera, opticalFocus, aperture, ink);
+  window.probeContacts = contacts?.map((v) => {
+    carrier.localToWorld(v).project(camera);
+    return [((1 + v.x) * 1200 - 400) / 1600, ((1 - v.y) * 780 - 96) / 1458].map(
+      (n) => +n.toFixed(5),
+    );
+  });
   window.lcdQuad = [
     [-1, 1],
     [1, 1],

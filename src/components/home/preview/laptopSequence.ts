@@ -1,6 +1,6 @@
-const LAST = 180;
+const LAST = 240;
 const PER_SHEET = 6;
-const REVISION = "?v=mnt-graphite-lcd-2";
+const REVISION = "?v=mnt-copper-2";
 
 export function laptopSequence(
   canvas: HTMLCanvasElement,
@@ -155,12 +155,8 @@ export function laptopSequence(
     }
   }
   return {
-    set(progress: number, visible: boolean, reduced: boolean) {
-      const next = reduced
-        ? progress < 0.51
-          ? 0
-          : LAST
-        : Math.round(Math.max(0, Math.min(1, progress)) * LAST);
+    set(frame: number, visible: boolean, reduced: boolean) {
+      const next = Math.max(0, Math.min(LAST, Math.round(frame)));
       if (next === target && active === visible && quiet === reduced) return;
       if (next !== target) direction = Math.sign(next - target);
       target = next;

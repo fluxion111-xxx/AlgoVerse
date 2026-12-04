@@ -66,7 +66,8 @@ const outputs = [
   ]
 ];
 const browser = await chromium.launch({channel:"chrome"});
-const url = "http://localhost:3000";
+const url = process.env.ALGOVERSE_TEST_SITE || "http://localhost:3000";
+assert.match(url, /^http:\/\/localhost:\d+$/);
 const context = await browser.newContext();
 await context.addCookies([{name:"av-room-language",value:"en",url}]);
 const failures = [];

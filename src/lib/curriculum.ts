@@ -1,6 +1,5 @@
 import { courseCatalogs, foundationsTitle } from "@/content/curriculum/catalog";
-import { runtimeLabs } from "./runtimeTrial";
-import { isLabPublished } from "./labQuality";
+import { caseCatalog, isLabPublished, nativeCaseIds } from "./labQuality";
 import { getExperimentEngine } from "./experimentEngines";
 import { hasCompleteTeaching, knowledgeDomains, knowledgeEntries, type KnowledgeEntry } from "./knowledge";
 
@@ -27,7 +26,7 @@ function chapterKey(module: string, course: string, chapter: string) {
 }
 
 const lessonsByChapter = new Map<string, KnowledgeEntry[]>();
-const runtimeTopicIds = new Set<string>(runtimeLabs.filter(lab => isLabPublished(lab.id)).flatMap(lab => [...lab.topicIds]));
+const runtimeTopicIds = new Set<string>(caseCatalog.filter(lab => isLabPublished(lab.id)).flatMap(lab => [...lab.topicIds]));
 for (const entry of knowledgeEntries) {
   const key = chapterKey(entry.domain.id, entry.course.id, entry.chapter.id);
   const lessons = lessonsByChapter.get(key) ?? [];
@@ -40,7 +39,7 @@ export const curriculumChapters = curriculumGroups.flatMap((group) => group.cour
     const key = chapterKey(group.id, course.id, id);
     const lessons = lessonsByChapter.get(key) ?? [];
     const hasLab = lessons.some(({ topic }) => runtimeTopicIds.has(topic.id) ||
-      topic.experiments.some(({ engineId }) => isLabPublished(engineId) && !!getExperimentEngine(engineId)));
+      topic.experiments.some(({ engineId }) => !nativeCaseIds.has(engineId) && isLabPublished(engineId) && !!getExperimentEngine(engineId)));
     const status: ChapterStatus = !lessons.length ? "outline" : lessons.every(({ topic }) => hasCompleteTeaching(topic)) ? "complete" : "readable";
     return { key, group, course, id, title, coverage, lessons, status, hasLab };
   }),

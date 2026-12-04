@@ -1,5 +1,7 @@
 import { studioTasks } from "./labTasks/index";
 import { nativeCaseLibrary } from "./experiments/nativeCaseLibrary";
+export const nativeCaseIds = new Set(nativeCaseLibrary.map(lab => lab.id));
+export const caseCatalog = [...studioTasks.filter(lab => !nativeCaseIds.has(lab.id)), ...nativeCaseLibrary];
 export const nativeSpaces: Readonly<Record<string, string>> = {
   pathfinding: "structures",
   sorting: "structures",

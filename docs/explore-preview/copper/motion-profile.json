@@ -1,0 +1,92 @@
+[
+  {
+    "progress": 0.7,
+    "milliseconds": 2703,
+    "fps": 164.3,
+    "medianMs": 6.099999999999909,
+    "p95Ms": 6.199999999999818,
+    "over33ms": 0,
+    "frames": 181,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0,
+    "milliseconds": 3200,
+    "fps": 165,
+    "medianMs": 6.099999999999454,
+    "p95Ms": 6.199999999999818,
+    "over33ms": 0,
+    "frames": 181,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0.4,
+    "milliseconds": 2703,
+    "fps": 165,
+    "medianMs": 6.099999999999454,
+    "p95Ms": 6.199999999999818,
+    "over33ms": 0,
+    "frames": 104,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0.27,
+    "milliseconds": 2703,
+    "fps": 165,
+    "medianMs": 6.099999999998545,
+    "p95Ms": 6.199999999998909,
+    "over33ms": 0,
+    "frames": 35,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0.7,
+    "milliseconds": 2703,
+    "fps": 165,
+    "medianMs": 6.099999999998545,
+    "p95Ms": 6.199999999998909,
+    "over33ms": 0,
+    "frames": 112,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0.868,
+    "milliseconds": 2703,
+    "fps": 157.2,
+    "medianMs": 6.099999999998545,
+    "p95Ms": 6.19999999999709,
+    "over33ms": 2,
+    "frames": 58,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0.706,
+    "milliseconds": 2702,
+    "fps": 157.3,
+    "medianMs": 6.099999999998545,
+    "p95Ms": 6.19999999999709,
+    "over33ms": 1,
+    "frames": 56,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 1,
+    "milliseconds": 3200,
+    "fps": 159.4,
+    "medianMs": 6.099999999998545,
+    "p95Ms": 6.200000000000728,
+    "over33ms": 1,
+    "frames": 59,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0,
+    "milliseconds": 3200,
+    "fps": 165,
+    "medianMs": 6.099999999998545,
+    "p95Ms": 6.19999999999709,
+    "over33ms": 0,
+    "frames": 241,
+    "p95FrameDistance": 1
+  }
+]

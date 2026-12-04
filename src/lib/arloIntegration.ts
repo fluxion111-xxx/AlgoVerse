@@ -11,7 +11,7 @@ export function getArloIntegration(env: NodeJS.ProcessEnv = process.env): ArloIn
     const url = new URL(raw);
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     if (backend !== "librechat" || url.username || url.password || url.search || url.hash || url.pathname !== "/" ||
-      (url.protocol !== "https:" && !(env.NODE_ENV !== "production" && local && url.protocol === "http:"))) throw new Error("Invalid native origin");
+      (url.protocol !== "https:" && !((env.NODE_ENV !== "production" || env.ALGOVERSE_UNIFIED_LOCAL === "true") && local && url.protocol === "http:"))) throw new Error("Invalid native origin");
     return { backend: "librechat", origin: url.origin, chatUrl: `${url.origin}/c/new?spec=${arloDefaultSpec}` };
   } catch { return { backend: "librechat", origin: null, chatUrl: null }; }
 }
@@ -35,7 +35,7 @@ export function arloIdentityLink(chatUrl: string) {
 export async function isArloAvailable(origin: string | null) {
   if (!origin) return false;
   try {
-    const response = await fetch(`${origin}/health`, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(1800) });
+    const response = await fetch(new URL("/health", process.env.LIBRECHAT_HEALTH_URL || origin), { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(1800) });
     return response.ok;
   } catch { return false; }
 }

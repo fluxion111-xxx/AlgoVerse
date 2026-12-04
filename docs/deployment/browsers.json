@@ -1,0 +1,44 @@
+[
+  {
+    "origin": "http://localhost:3000",
+    "channel": "chrome",
+    "version": "158.0.8127.108",
+    "mode": "production",
+    "hero": "让学习，\n从实验开始。"
+  },
+  {
+    "origin": "http://localhost:3000",
+    "channel": "msedge",
+    "version": "158.0.4370.45",
+    "mode": "production",
+    "hero": "让学习，\n从实验开始。"
+  },
+  {
+    "origin": "http://localhost:43000",
+    "channel": "chrome",
+    "version": "158.0.8127.108",
+    "mode": "production",
+    "hero": "让学习，\n从实验开始。"
+  },
+  {
+    "origin": "http://localhost:43000",
+    "channel": "msedge",
+    "version": "158.0.4370.45",
+    "mode": "production",
+    "hero": "让学习，\n从实验开始。"
+  },
+  {
+    "origin": "http://localhost:43100",
+    "channel": "chrome",
+    "version": "158.0.8127.108",
+    "mode": "production",
+    "hero": "让学习，\n从实验开始。"
+  },
+  {
+    "origin": "http://localhost:43100",
+    "channel": "msedge",
+    "version": "158.0.4370.45",
+    "mode": "production",
+    "hero": "让学习，\n从实验开始。"
+  }
+]

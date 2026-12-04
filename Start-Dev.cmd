@@ -1,6 +1,6 @@
 @echo off
 pushd "%~dp0"
-node scripts\dev-all.mjs %*
+if "%~1"=="" (call npm run dev) else (node scripts\dev-all.mjs %*)
 set "devExit=%ERRORLEVEL%"
 popd
 if not "%devExit%"=="0" pause

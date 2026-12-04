@@ -160,7 +160,8 @@ function allowsRequestTransport(request: Request): boolean {
     const forwardedProtocol = request.headers.get("x-forwarded-proto");
     return (!forwardedProtocol || forwardedProtocol === "https") && (!origin || origin.startsWith("https://"));
   }
-  if (url.protocol !== "http:" || process.env.NODE_ENV !== "development") return false;
+  const localInstall = process.env.ALGOVERSE_UNIFIED_LOCAL === "true";
+  if (url.protocol !== "http:" || (!localInstall && process.env.NODE_ENV !== "development")) return false;
 
   // Next can build request.url from its listener address, so also check the actual Host.
   const host = request.headers.get("host")?.toLowerCase();
@@ -169,7 +170,8 @@ function allowsRequestTransport(request: Request): boolean {
   return !!host && /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host)
     && (!origin || origin === `http://${host}`)
     && (!forwardedHost || forwardedHost === host)
-    && ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(peer);
+    && (["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(peer) ||
+      (localInstall && !!process.env.ALGOVERSE_DOCKER_GATEWAY && peer.replace(/^::ffff:/, "") === process.env.ALGOVERSE_DOCKER_GATEWAY));
 }
 
 export function assertAIRequestOrigin(request: Request) {

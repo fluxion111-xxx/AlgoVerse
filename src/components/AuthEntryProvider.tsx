@@ -16,6 +16,11 @@ const client = createAuthClient();
 const preferenceKey = "algoverse.auth.entry-dismissed.v1";
 const positionKey = "algoverse.auth.return-position.v1";
 
+function isNativeOrigin(value: unknown): value is string {
+  return location.hostname === "localhost" && typeof value === "string" &&
+    /^http:\/\/localhost:[1-9]\d{0,4}$/.test(value) && Number(value.split(":").pop()) <= 65535;
+}
+
 function localPreference() {
   try { return localStorage.getItem(preferenceKey) === "yes"; } catch { return false; }
 }
@@ -91,13 +96,13 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
         const nextUser: User | null = data.user ?? null;
         const changed = previousUser.current !== undefined && previousUser.current !== (nextUser?.id ?? null);
         previousUser.current = nextUser?.id ?? null;
-        if (changed && nextUser && data.nativeOrigin === "http://localhost:3088") {
+        if (changed && nextUser && isNativeOrigin(data.nativeOrigin)) {
           // The native form changed the session outside the Next router.
           finishNativeLogin(returnTo.current);
           return;
         }
         setUser(nextUser); setEnabled(data.enabled === true); setEmbeddedLogin(data.embeddedLogin === true);
-        setNativeOrigin(data.nativeOrigin === "http://localhost:3088" ? data.nativeOrigin : null);
+        setNativeOrigin(isNativeOrigin(data.nativeOrigin) ? data.nativeOrigin : null);
         if (changed) router.refresh();
         const url = new URL(location.href);
         const requestedIntent = url.searchParams.get("auth");
@@ -186,7 +191,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
     const response = await fetch("/api/identity", { cache: "no-store" });
     const data = await response.json();
     if (!response.ok || !data.user?.id) throw new Error("Native session not established");
-    if (data.nativeOrigin === "http://localhost:3088") {
+    if (isNativeOrigin(data.nativeOrigin)) {
       finishNativeLogin(returnTo.current);
       return;
     }

@@ -10,9 +10,9 @@ const root = path.resolve("public/explore-v41");
     const dir = path.join(root, folder, "strips");
     await fs.mkdir(dir, { recursive: true });
     const height = Math.round((width * 1458) / 1600);
-    for (let start = 0; start <= 180; start += 6) {
+    for (let start = 0; start <= 240; start += 6) {
       const cells = await Promise.all(
-        Array.from({ length: Math.min(6, 181 - start) }, async (_, i) => ({
+        Array.from({ length: Math.min(6, 241 - start) }, async (_, i) => ({
           input: await sharp(
             path.join(
               root,

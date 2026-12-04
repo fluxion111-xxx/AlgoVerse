@@ -13,7 +13,7 @@ Covered Source: case-integration-20240924/reform-next-2024-09-20.step.zip
 Hardware overview: https://mntre.com/documentation/reform-next-handbook/hardware.html
 
 Visual adaptation by AlgoVerse, 2026-12-04: tessellation, monochrome surface finishes, applied keyboard legends and computed LCD pixels, softbox lighting, camera framing, reversible exploded transforms, and raster frame encoding. Engineering geometries and component positions originate in the MNT assembly. The aluminium bottom enclosure is the heat sink. The isolated off-assembly construction reference is excluded. The render is a visualisation of this CAD revision. MNT Research does not endorse AlgoVerse.
-Reproduction scripts in the project: scripts/explore-preview-v41/{convert.py,studio.js,experiment.js,render.cjs,pack.cjs}.
+Reproduction scripts in the project: scripts/explore-preview-v41/{convert.py,copper.py,copper.js,optics.js,studio.js,experiment.js,render.cjs,pack.cjs}.
 
 Studio Small 09, Sergej Majboroda / Poly Haven. CC0 1.0.
 https://polyhaven.com/a/studio_small_09
@@ -26,7 +26,9 @@ Licence copy: /home-licenses/three.txt
 
 LCD: an original Canvas workstation renders a port-board image taken from the MNT CAD assembly and computes Sobel edges from its pixels. The displayed edge counts come from this operation. The system load series and process indicators are simulated demonstration telemetry. btop's hierarchy of charts and processes informed the composition (https://github.com/aristocratos/btop, GPL-3.0). No btop or terminal emulator code, screenshot, font or artwork is bundled.
 
-Knowledge folio: original drawing and typesetting based on the address-translation reading in the existing operating systems course, rCore-Tutorial-Book-v3, Chapter 4 (Sv39). No source illustrations are reproduced. https://rcore-os.cn/rCore-Tutorial-Book-v3/chapter4/3sv39-implementation-1.html
+Knowledge cutaway and circuit inspection: MNT Reform Next motherboard, Lukas Hartmann and MNT Research contributors, 2024. CERN-OHL-S-2.0, licence and source location above. Original, unmodified board layout included in ./mainboard-layout-source.zip.
+https://source.mnt.re/reform/reform-next/-/blob/1b405ad6b26d0d43004e6bd32c00b8b97acdcc75/nref-motherboard/nref-motherboard.kicad_pcb
+Optical adaptation by AlgoVerse: registered 3,106 track segments, 546 plated vias, and the pad artwork to the September STEP assembly. Follow the differential pair PCIE2_TX_P / PCIE2_TX_N from U1 to J4 across the outer and inner copper. For legibility the cutaway exaggerates separation, shows selected routed layers and through connections, and omits filled copper planes. The point transition connects pad and via coordinates on matching nets. Lighting and signal timing illustrate the layout; they do not measure an electrical waveform.
 
 Experiment: five real accumulation checkpoints from the existing pathTracingScene workbench (1, 4, 16, 32 and 256 samples per pixel, five light bounces). The last is an extended offline reference using the same engine. The preview composites the same camera's 1-SPP and converged buffers.
 three-gpu-pathtracer, Garrett Johnson and contributors. MIT. https://github.com/gkjohnson/three-gpu-pathtracer · ./three-gpu-pathtracer-LICENSE.txt

@@ -1,9 +1,155 @@
-# Existing full Arlo only. The launcher provides the workspace and original
-# Mongo config-volume name after inspecting the existing containers.
-name: algoverse-librechat-poc
-include:
-  - path:
-      - ./.poc/librechat/runtime/compose.yaml
-      - ./integration/arlo/compose.yaml
-      - ./integration/arlo/compose.dev.yaml
-    project_directory: ./.poc/librechat/runtime
+name: algoverse
+services:
+  keys:
+    image: node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+    network_mode: none
+    command: ["node","/bootstrap.cjs"]
+    volumes:
+      - ./integration/release/keys.cjs:/bootstrap.cjs:ro
+      - arlo-keys:/run/arlo
+      - pg-admin:/run/admin
+      - pg-reader:/run/reader
+  mongodb:
+    image: docker.io/library/mongo:8.0.20@sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db, mongo-config:/data/configdb]
+    healthcheck:
+      test: ["CMD","mongosh","--quiet","--eval","if (!db.adminCommand({ping:1}).ok) quit(1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+  resources:
+    image: docker.io/library/postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    depends_on: {keys: {condition: service_completed_successfully}}
+    environment:
+      POSTGRES_USER: algoverse_resources_admin
+      POSTGRES_DB: algoverse_resources
+      POSTGRES_PASSWORD_FILE: /run/admin/password
+    ports: ["127.0.0.1:${RESOURCE_PORT:-35433}:5432"]
+    volumes: [resource-data:/var/lib/postgresql/data, pg-admin:/run/admin:ro]
+    healthcheck:
+      test: ["CMD","pg_isready","-h","127.0.0.1","-U","algoverse_resources_admin","-d","algoverse_resources"]
+      interval: 4s
+      timeout: 4s
+      retries: 45
+  catalog:
+    image: docker.io/library/postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    depends_on: {resources: {condition: service_healthy}}
+    entrypoint: ["sh","/bootstrap.sh"]
+    volumes:
+      - ./integration/release/catalog.sh:/bootstrap.sh:ro
+      - ./integration/resources:/schema:ro
+      - ./integration/release/catalog:/catalog:ro
+      - pg-admin:/run/admin:ro
+      - pg-reader:/run/reader:ro
+  api:
+    image: registry.librechat.ai/librechat-ai/librechat:v0.8.9@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b
+    restart: unless-stopped
+    depends_on: {keys: {condition: service_completed_successfully}, mongodb: {condition: service_healthy}}
+    command: ["node","--require","/app/boot-arlo.cjs","api/server/index.js"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: '3080'
+      NODE_ENV: production
+      DOMAIN_CLIENT: http://localhost:${ARLO_PORT:-3088}
+      DOMAIN_SERVER: http://localhost:${ARLO_PORT:-3088}
+      CONFIG_PATH: /app/arlo.yaml
+      APP_TITLE: 阿洛 · 智算万象
+      MONGO_URI: mongodb://mongodb:27017/LibreChatPOC
+      ENDPOINTS: custom,agents
+      SEARCH: 'false'
+      USE_REDIS: 'false'
+      ALLOW_EMAIL_LOGIN: 'true'
+      ALLOW_REGISTRATION: 'true'
+      ALLOW_SOCIAL_LOGIN: 'false'
+      ALLOW_SOCIAL_REGISTRATION: 'false'
+      LIBRECHAT_TEMP_CREDENTIALS_PATH: /app/data/.env.temp
+    ports: ["127.0.0.1:${ARLO_API_PORT:-3087}:3080"]
+    volumes:
+      - ./integration/arlo/librechat.yaml:/app/arlo.yaml:ro
+      - ./integration/arlo/site.cjs:/app/algoverse-site.cjs:ro
+      - ./integration/release/arlo.cjs:/app/boot-arlo.cjs:ro
+      - arlo-keys:/run/arlo:ro
+      - app-data:/app/data
+      - uploads:/app/uploads
+      - images:/app/client/public/images
+      - logs:/app/logs
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 45
+  arlo-gateway:
+    image: docker.io/library/nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: unless-stopped
+    depends_on: {api: {condition: service_healthy}}
+    ports: ["127.0.0.1:${ARLO_PORT:-3088}:80"]
+    environment: {SITE_PORT: "${SITE_PORT:-3000}", ARLO_PORT: "${ARLO_PORT:-3088}"}
+    entrypoint: ["sh","/bootstrap.sh"]
+    volumes:
+      - ./integration/release/gateway.sh:/bootstrap.sh:ro
+      - ./integration/arlo/nginx.conf:/source/nginx.conf:ro
+      - ./integration/arlo/arlo.css:/usr/share/nginx/html/arlo.css:ro
+      - ./integration/arlo/shell:/source/shell:ro
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://127.0.0.1/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  compiler:
+    image: algoverse-program-runner:local
+    build: ./integration/program-runner
+    scale: 2
+    restart: unless-stopped
+    init: true
+    network_mode: none
+    read_only: true
+    user: "0:1000"
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.8
+    pids_limit: 32
+    ulimits: {nofile: {soft: 128, hard: 128}}
+    tmpfs: ["/tmp:rw,exec,nosuid,nodev,size=16m,mode=1777"]
+    entrypoint: ["/usr/bin/python3", "-I", "/opt/lab/compiler-once.py"]
+    volumes:
+      - compiler-ipc:/run/compiler
+      - ./integration/release/compiler-once.py:/opt/lab/compiler-once.py:ro
+  site:
+    image: ${ALGOVERSE_SITE_IMAGE:-algoverse-main:local}
+    build: .
+    restart: unless-stopped
+    init: true
+    depends_on: {catalog: {condition: service_completed_successfully}, arlo-gateway: {condition: service_healthy}, compiler: {condition: service_started}}
+    ports: ["127.0.0.1:${SITE_PORT:-3000}:3000"]
+    environment:
+      ALGOVERSE_UNIFIED_LOCAL: 'true'
+      ALGOVERSE_COMPOSE_COMPILER: '1'
+      ALGOVERSE_ARLO_BACKEND: librechat
+      ALGOVERSE_SITE_ORIGIN: http://localhost:${SITE_PORT:-3000}
+      LIBRECHAT_PUBLIC_URL: http://localhost:${ARLO_PORT:-3088}
+      LIBRECHAT_INTERNAL_URL: http://api:3080
+      LIBRECHAT_HEALTH_URL: http://arlo-gateway
+    volumes: [pg-reader:/run/reader:ro, site-data:/app/.algoverse-data, compiler-ipc:/run/compiler:ro]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/health').then(async r=>process.exit((await r.json()).homepage==='copper'?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+volumes:
+  compiler-ipc: {}
+  arlo-keys: {}
+  pg-admin: {}
+  pg-reader: {}
+  mongo-data: {}
+  mongo-config: {}
+  resource-data: {}
+  app-data: {}
+  uploads: {}
+  images: {}
+  logs: {}
+  site-data: {}

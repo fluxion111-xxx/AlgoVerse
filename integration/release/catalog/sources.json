@@ -1,0 +1,565 @@
+{
+  "sha256": "e0f11116fdcfa4ccf339f60fd47142510f1ff811bcf22eb90f42a3f50f14ceb5",
+  "resources": [
+    {
+      "id": "bnu-python",
+      "title": "简明 Python 教程（北师大修订版）",
+      "authors": [
+        "Swaroop C H（原著）",
+        "漠伦（译本）",
+        "余恒、吴仕超（修订）",
+        "沈洁元（早期译本）"
+      ],
+      "source": "https://github.com/WuShichao/a-byte-of-python-bnu",
+      "revision": "03b44fd872f5da363b52b12b07a4fd343e6fd90e",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "codeLicense": "BSD-3-Clause",
+      "edition": "https://a-byte-of-python-bnu.gitbook.io/book/",
+      "linkOnly": false
+    },
+    {
+      "id": "open-data-structures-java",
+      "title": "开放数据结构（Open Data Structures，Java 版）",
+      "authors": [
+        "Pat Morin",
+        "Open Data Structures Project"
+      ],
+      "source": "https://github.com/patmorin/ods",
+      "revision": "9d22c44906dda2017b2ef0c762025bee644b58aa",
+      "license": "CC-BY-2.5-CA",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/",
+      "codeLicense": "CC-BY-2.5-CA",
+      "edition": "https://opendatastructures.org/ods-java/",
+      "linkOnly": false
+    },
+    {
+      "id": "rcore-tutorial-book",
+      "title": "rCore-Tutorial-Book 第三版",
+      "authors": [
+        "rCore OS 社区",
+        "rCore-Tutorial-Book 贡献者"
+      ],
+      "source": "https://github.com/rcore-os/rCore-Tutorial-Book-v3",
+      "revision": "fe16ac12feea76333a6d189bbabf09594ff94cef",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "codeLicense": "GPL-3.0",
+      "edition": "https://rcore-os.cn/rCore-Tutorial-Book-v3/",
+      "linkOnly": false
+    },
+    {
+      "id": "systems-approach-networks",
+      "title": "计算机网络：系统方法（Computer Networks: A Systems Approach）",
+      "authors": [
+        "Larry Peterson",
+        "Bruce Davie",
+        "Elsevier (copyright 2012)"
+      ],
+      "source": "https://github.com/SystemsApproach/book",
+      "revision": "ed40b37e5e5845ddc22671c231b57764753fb213",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "codeLicense": "CC-BY-4.0",
+      "edition": "https://book.systemsapproach.org/",
+      "linkOnly": false
+    },
+    {
+      "id": "rcore-tutorial-lab",
+      "title": "rCore-Tutorial-v3 教学内核与实验",
+      "authors": [
+        "rCore OS 社区",
+        "rCore-Tutorial-v3 贡献者"
+      ],
+      "source": "https://github.com/rcore-os/rCore-Tutorial-v3",
+      "revision": "c91bd3752b53ff48555aef4e3c7b8d5ddc8ee6e1",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "codeLicense": "GPL-3.0",
+      "linkOnly": true
+    },
+    {
+      "id": "practical-databases-zh",
+      "title": "数据库实用入门",
+      "authors": [
+        "Christopher Painter-Wakefield（原著）",
+        "hellowac（中文版本维护）"
+      ],
+      "source": "https://github.com/hellowac/practical_db_textbook-zh-cn",
+      "revision": "fa7d8471c79e6bf911bbf174b9c0d87b5d724654",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "codeLicense": "CC-BY-SA-4.0",
+      "edition": "https://hellowac.github.io/practical_db_textbook-zh-cn/",
+      "linkOnly": false
+    },
+    {
+      "id": "miniob-lab",
+      "title": "MiniOB 数据库内核实验",
+      "authors": [
+        "OceanBase MiniOB 项目及贡献者"
+      ],
+      "source": "https://github.com/oceanbase/miniob",
+      "revision": "3259c37c8ddd8900ab045c8ce1fa1f5bf4d1e67d",
+      "license": "MulanPSL-2.0",
+      "licenseUrl": "https://license.coscl.org.cn/MulanPSL2",
+      "codeLicense": "MulanPSL-2.0",
+      "linkOnly": true
+    },
+    {
+      "id": "berkeley-cs188",
+      "title": "Introduction to Artificial Intelligence（UC Berkeley CS 188）",
+      "authors": [
+        "Nikhil Sharma",
+        "Josh Hug",
+        "Jacky Liang",
+        "Henry Zhu",
+        "CS 188 教材贡献者"
+      ],
+      "source": "https://github.com/BerkeleyAI/textbook",
+      "revision": "601034bdb8ff393400f9ef3b54b1d26b5568d445",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "linkOnly": false
+    },
+    {
+      "id": "sklearn-mooc",
+      "title": "Machine learning in Python with scikit-learn（Inria）",
+      "authors": [
+        "Inria",
+        "scikit-learn MOOC 教学团队与贡献者",
+        "Zenodo DOI 10.5281/zenodo.7220306"
+      ],
+      "source": "https://github.com/INRIA/scikit-learn-mooc",
+      "revision": "d114e31fdd6ed7d456f5f776e4c406d928e2679b",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "codeLicense": "CC-BY-4.0",
+      "linkOnly": false
+    },
+    {
+      "id": "d2l-zh",
+      "title": "动手学深度学习",
+      "authors": [
+        "Aston Zhang",
+        "Zachary C. Lipton",
+        "Mu Li",
+        "Alexander J. Smola",
+        "中文版本贡献者"
+      ],
+      "source": "https://github.com/d2l-ai/d2l-zh",
+      "revision": "e6b18ccea71451a55fcd861d7b96fddf2587b09a",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "codeLicense": "MIT-0",
+      "edition": "https://zh-v2.d2l.ai/",
+      "linkOnly": false
+    },
+    {
+      "id": "aima-python-notebooks",
+      "title": "AIMA Python 教学 Notebook",
+      "authors": [
+        "AIMA Python contributors"
+      ],
+      "source": "https://github.com/aimacode/aima-python",
+      "revision": "f4cac52c8d01411e4989d35c932c7e06fec684ae",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "linkOnly": true
+    },
+    {
+      "id": "datawhale-ml-labs",
+      "title": "西瓜书代码实战",
+      "authors": [
+        "Datawhale 西瓜书代码实战项目与贡献者"
+      ],
+      "source": "https://github.com/datawhalechina/machine-learning-toy-code",
+      "revision": "9e240b434aa7cf38737c2590527b4d860b2f067c",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "linkOnly": true
+    },
+    {
+      "id": "datawhale-ai-roadmap",
+      "title": "Datawhale 人工智能学习路线",
+      "authors": [
+        "Datawhale AI Learning Roadmap contributors"
+      ],
+      "source": "https://github.com/datawhalechina/ai-learning-roadmap",
+      "revision": "9f1bb7ae547e90280388573f7e96130cb29fe461",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "linkOnly": true
+    },
+    {
+      "id": "se-edu-software-engineering",
+      "title": "Software Engineering for Self-Directed Learners",
+      "authors": [
+        "SE-EDU",
+        "Damith C. Rajapakse",
+        "Bimlesh Wadhwa",
+        "Henry Chia",
+        "Soo Yuen Jien",
+        "Rebekah Low 与项目贡献者"
+      ],
+      "source": "https://github.com/se-edu/se-book",
+      "revision": "1d7cd9550bde20d2587a5541f1493bd79472dd9c",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "codeLicense": "MIT",
+      "linkOnly": false
+    },
+    {
+      "id": "linux-journey-zh",
+      "title": "Linux Journey：Linux 系统课程",
+      "authors": [
+        "Cindy Quach（项目发起人）",
+        "LabEx 维护团队与课程贡献者"
+      ],
+      "source": "https://github.com/labex-labs/linuxjourney",
+      "revision": "1b3c5217a0c37ad60573f673a3f792c49a10d566",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "codeLicense": "CC-BY-SA-4.0",
+      "linkOnly": false
+    },
+    {
+      "id": "se-edu-addressbook-project",
+      "title": "SE-EDU AddressBook Level 3 教学项目",
+      "authors": [
+        "SE-EDU AddressBook 项目与贡献者"
+      ],
+      "source": "https://github.com/se-edu/addressbook-level3",
+      "revision": "56d1ffbb9cc8df72b97c112fcfdd0cac635652db",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "linkOnly": true
+    },
+    {
+      "id": "linux-upskill-lab",
+      "title": "Linux Upskill Challenge 服务器管理实训",
+      "authors": [
+        "Steve Brorens（原作者）",
+        "Livia Lima 与 Linux Upskill Challenge 贡献者"
+      ],
+      "source": "https://github.com/livialima/linuxupskillchallenge",
+      "revision": "fc9ed4f08ee315541292d8f5aa9f515832668f40",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "linkOnly": true
+    },
+    {
+      "id": "cs-self-learning-index",
+      "title": "计算机自学指南",
+      "authors": [
+        "Yinmin Zhong",
+        "计算机自学指南贡献者"
+      ],
+      "source": "https://github.com/PKUFlyingPig/cs-self-learning",
+      "revision": "2c591834a1e4101e2e7579dc7f49bdeb4a6153a2",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "linkOnly": true
+    },
+    {
+      "id": "microsoft-security-101-zh",
+      "title": "网络安全入门（Microsoft Security 101）",
+      "authors": [
+        "Microsoft Security 101 教学团队与贡献者"
+      ],
+      "source": "https://github.com/microsoft/Security-101",
+      "revision": "b0a31ff7ebb9983d24bcdc6a38a4d008e6e89d0c",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "edition": "https://github.com/microsoft/Security-101/tree/b0a31ff7ebb9983d24bcdc6a38a4d008e6e89d0c/translations/zh",
+      "linkOnly": false
+    },
+    {
+      "id": "cambridge-distributed-systems",
+      "title": "Distributed Systems（University of Cambridge）",
+      "authors": [
+        "Martin Kleppmann",
+        "University of Cambridge Computer Science Tripos"
+      ],
+      "source": "https://github.com/ept/dist-sys",
+      "revision": "b8167ac35e3f529b851460dfc0feacc9e2436c92",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "codeLicense": "CC-BY-SA-4.0",
+      "linkOnly": false
+    },
+    {
+      "id": "ray-tracing-in-one-weekend",
+      "title": "Ray Tracing in One Weekend（三部曲）",
+      "authors": [
+        "Peter Shirley",
+        "Trevor David Black",
+        "Steve Hollasch 与项目贡献者"
+      ],
+      "source": "https://github.com/RayTracing/raytracing.github.io",
+      "revision": "0ab7db4c08fe23f23c0d9d30fed166c83cefed91",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "codeLicense": "CC0-1.0",
+      "linkOnly": false
+    },
+    {
+      "id": "tinykv-distributed-lab",
+      "title": "TinyKV 分布式键值存储实验",
+      "authors": [
+        "Talent Plan TinyKV 项目与贡献者"
+      ],
+      "source": "https://github.com/talent-plan/tinykv",
+      "revision": "cf7ed8da34fea520c7e2f909e23bd5c27414961a",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "linkOnly": true
+    },
+    {
+      "id": "renderhelp-graphics-project",
+      "title": "RenderHelp 软件渲染管线教学项目",
+      "authors": [
+        "Linwei",
+        "RenderHelp 项目贡献者"
+      ],
+      "source": "https://github.com/skywind3000/RenderHelp",
+      "revision": "4e710272c04e3d12e1f2f89dc86b7b13cde84e1b",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "linkOnly": true
+    },
+    {
+      "id": "nju-distributed-learning-index",
+      "title": "南京大学 Disalg 分布式系统学习入门",
+      "authors": [
+        "Disalg-ICS-NJU 与项目贡献者"
+      ],
+      "source": "https://github.com/Disalg-ICS-NJU/distributed-system-learning",
+      "revision": "7d28443df5ca9baf20fe1586a58384e6ca2199ff",
+      "license": "GPL-3.0-only",
+      "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "linkOnly": true
+    },
+    {
+      "id": "openeuler-virtualization-guide-zh",
+      "title": "openEuler 虚拟化用户指南",
+      "authors": [
+        "openEuler 社区及文档贡献者"
+      ],
+      "source": "https://atomgit.com/openeuler/docs-centralized",
+      "revision": "340da04d8508f0470f13ddbada77f75dc0282267",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "edition": "https://atomgit.com/openeuler/docs-centralized/tree/340da04d8508f0470f13ddbada77f75dc0282267/docs/zh/docs/Virtualization",
+      "linkOnly": false
+    },
+    {
+      "id": "kubernetes-the-hard-way-lab",
+      "title": "Kubernetes The Hard Way 集群安装实验",
+      "authors": [
+        "Kelsey Hightower 与项目贡献者"
+      ],
+      "source": "https://github.com/kelseyhightower/kubernetes-the-hard-way",
+      "revision": "52eb26dad1a3e9e8083a899bc854421eb4842a73",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "linkOnly": true
+    },
+    {
+      "id": "kubevirt-virtualization-project",
+      "title": "KubeVirt Kubernetes 虚拟机项目",
+      "authors": [
+        "KubeVirt 项目与贡献者"
+      ],
+      "source": "https://github.com/kubevirt/kubevirt",
+      "revision": "60d89bbb488092cde93198494eb50860f0e537b8",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "linkOnly": true
+    },
+    {
+      "id": "awesome-cloud-native-index",
+      "title": "Awesome Cloud Native 云原生资源索引",
+      "authors": [
+        "Jimmy Song（rootsongjc）与项目贡献者"
+      ],
+      "source": "https://github.com/rootsongjc/awesome-cloud-native",
+      "revision": "020c39c1ed68336536ed24a4c3c7371e2d938fde",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "linkOnly": true
+    },
+    {
+      "id": "wangdoc-c-programming",
+      "title": "网道《C 语言教程》",
+      "authors": [
+        "阮一峰",
+        "网道（WangDoc）及项目贡献者"
+      ],
+      "source": "https://github.com/wangdoc/clang-tutorial",
+      "revision": "96e02b1bfb98243703f4dced594f6893bda5565d",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "linkOnly": false
+    },
+    {
+      "id": "cpp-fundamentals-zh",
+      "title": "《现代 C++ 系统教程》卷一：C++ 基础入门",
+      "authors": [
+        "Charliechen",
+        "Awesome Embedded Learning Studio 与贡献者"
+      ],
+      "source": "https://github.com/Awesome-Embedded-Learning-Studio/Tutorial_AwesomeModernCPP",
+      "revision": "e31d2bde4ce73278f7d7fd6e36e5d100e872bcb0",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "codeLicense": "MIT",
+      "linkOnly": false
+    },
+    {
+      "id": "exercism-c-lab",
+      "title": "Exercism C 语言编程练习",
+      "authors": [
+        "Exercism 与 C 赛道贡献者"
+      ],
+      "source": "https://github.com/exercism/c",
+      "revision": "fd2897b353504d778f308a88ab0244f8ede8e582",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "edition": "https://github.com/exercism/c/tree/fd2897b353504d778f308a88ab0244f8ede8e582/exercises",
+      "linkOnly": true
+    },
+    {
+      "id": "java-design-patterns-project",
+      "title": "Java Design Patterns 设计模式示例项目",
+      "authors": [
+        "Ilkka Seppälä 与项目贡献者"
+      ],
+      "source": "https://github.com/iluwatar/java-design-patterns",
+      "revision": "4cabb204f240240bea319605a5ffa46ded728001",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "linkOnly": true
+    },
+    {
+      "id": "awesome-cpp-index",
+      "title": "Awesome C++ 资源索引",
+      "authors": [
+        "Faraz Fallahi 与项目贡献者"
+      ],
+      "source": "https://github.com/fffaraz/awesome-cpp",
+      "revision": "486cbf79e7ead4478bd1132c9fbaf40b4f0df350",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "linkOnly": true
+    },
+    {
+      "id": "think-java-2e-examples",
+      "title": "Think Java 第二版配套代码与练习骨架",
+      "authors": [
+        "Allen B. Downey",
+        "Chris Mayfield"
+      ],
+      "source": "https://github.com/ChrisMayfield/ThinkJavaCode2",
+      "revision": "a15b84d85862d0e3236fc0fe8655526a340b1856",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "linkOnly": true
+    },
+    {
+      "id": "aima-python-lessons",
+      "title": "AIMA Python 人工智能 Notebook",
+      "authors": [
+        "AIMA Python contributors"
+      ],
+      "source": "https://github.com/aimacode/aima-python",
+      "revision": "f4cac52c8d01411e4989d35c932c7e06fec684ae",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "codeLicense": "MIT",
+      "linkOnly": false
+    },
+    {
+      "id": "linux-upskill-lessons",
+      "title": "Linux Upskill Challenge 实训教程",
+      "authors": [
+        "Steve Brorens（原作者）",
+        "Livia Lima 与 Linux Upskill Challenge 贡献者"
+      ],
+      "source": "https://github.com/livialima/linuxupskillchallenge",
+      "revision": "fc9ed4f08ee315541292d8f5aa9f515832668f40",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "linkOnly": false
+    },
+    {
+      "id": "exercism-c-lessons",
+      "title": "Exercism C 编程练习选编",
+      "authors": [
+        "Exercism 与 C 赛道贡献者"
+      ],
+      "source": "https://github.com/exercism/c",
+      "revision": "fd2897b353504d778f308a88ab0244f8ede8e582",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "codeLicense": "MIT",
+      "edition": "https://github.com/exercism/c/tree/fd2897b353504d778f308a88ab0244f8ede8e582/exercises",
+      "linkOnly": false
+    },
+    {
+      "id": "think-java-local-samples",
+      "title": "Think Java 第二版站内示例",
+      "authors": [
+        "Allen B. Downey",
+        "Chris Mayfield"
+      ],
+      "source": "https://github.com/ChrisMayfield/ThinkJavaCode2",
+      "revision": "a15b84d85862d0e3236fc0fe8655526a340b1856",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "codeLicense": "MIT",
+      "linkOnly": false
+    },
+    {
+      "id": "microsoft-web-development-zh",
+      "title": "微软《Web 开发入门》中文版",
+      "authors": [
+        "Microsoft Cloud Advocates",
+        "Web Dev for Beginners 课程与简体中文翻译贡献者"
+      ],
+      "source": "https://github.com/microsoft/Web-Dev-For-Beginners",
+      "revision": "93b9967af14efd43246c713217dad40d7c27c2f5",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "codeLicense": "MIT",
+      "linkOnly": false
+    },
+    {
+      "id": "wangdoc-bash",
+      "title": "网道《Bash 脚本教程》",
+      "authors": [
+        "网道（WangDoc）及项目贡献者"
+      ],
+      "source": "https://github.com/wangdoc/bash-tutorial",
+      "revision": "0eb97b741ad95a7c243c196297ff0e685b1a4eac",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "linkOnly": false
+    },
+    {
+      "id": "llvm-kaleidoscope-zh",
+      "title": "用 LLVM 构建语言前端：Kaleidoscope 中文教程",
+      "authors": [
+        "LLVM Project 教程作者与贡献者",
+        "hunterzju 等中文译者"
+      ],
+      "source": "https://github.com/hunterzju/llvm-tutorial",
+      "revision": "3d5855001cb94376fb0ad0872067a441673ca5ce",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/hunterzju/llvm-tutorial/blob/3d5855001cb94376fb0ad0872067a441673ca5ce/LICENSE",
+      "codeLicense": "Apache-2.0 WITH LLVM-exception",
+      "edition": "https://github.com/hunterzju/llvm-tutorial/tree/3d5855001cb94376fb0ad0872067a441673ca5ce/MyFirstLanguageFrontend/doc/zh-md",
+      "linkOnly": false
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+integration/release/*.sh text eol=lf
+integration/resources/*.sql text eol=lf
+*.gz binary

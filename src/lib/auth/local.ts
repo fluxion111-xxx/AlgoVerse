@@ -3,14 +3,14 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 
 export const localIdentityEnabled = () => process.env.ALGOVERSE_UNIFIED_LOCAL === "true";
-export const localSiteOrigin = "http://localhost:3000";
-export const localArloOrigin = "http://localhost:3088";
+export const localSiteOrigin = process.env.ALGOVERSE_SITE_ORIGIN || "http://localhost:3000";
+export const localArloOrigin = process.env.LIBRECHAT_PUBLIC_URL || "http://localhost:3088";
 export const localGuestCookie = "algoverse_mongo_guest";
 
 export async function localArloRequest(body: object, options?: { signal: AbortSignal; timeoutMs: number }) {
   const jar = await cookies();
   const nativeCookies = ["refreshToken", "token_provider", localGuestCookie];
-  return fetch("http://127.0.0.1:3087/api/auth/algoverse", {
+  return fetch(new URL("/api/auth/algoverse", process.env.LIBRECHAT_INTERNAL_URL || "http://127.0.0.1:3087"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { parseEnv } from 'node:util';
 import { mkdir, open, readFile, unlink, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { root, services, serviceLabels, startupSummary, containerName, site, arlo, docker, preflight, composeArgs,
@@ -7,7 +8,8 @@ import { root, services, serviceLabels, startupSummary, containerName, site, arl
   siteAdapter, resourceContainer, resourceDatabaseState } from './dev-stack.mjs';
 
 const args = process.argv.slice(2);
-const starting = args.length === 0;
+const production = args.includes('--production');
+const starting = args.length === 0 || production;
 const status = Object.fromEntries(Object.keys(serviceLabels).map(service => [service, '未检查']));
 const reused = '运行中（已复用）';
 const started = '运行中（本次启动）';
@@ -117,7 +119,7 @@ async function reuseStack(existingRunId) {
 }
 
 async function main() {
-  if (args.length > 1 || args.some(a => !['--check', '--stop', '--help'].includes(a))) throw new Error('支持 --check、--stop、--help。');
+  if (args.length > 1 || args.some(a => !['--check', '--stop', '--services', '--production', '--help'].includes(a))) throw new Error('启动参数无效。');
   if (args.includes('--help')) {
     console.log('npm run dev             启动主站、原阿洛和知识库\nnpm run dev:all:check   只读预检\nnpm run dev:all:stop    停止原阿洛，保留数据\nCtrl+C 停止本次主站，Docker 服务继续运行。'); return;
   }
@@ -126,8 +128,10 @@ async function main() {
     resourceDatabaseState();
     console.log('预检通过。未启停服务。'); return;
   }
-  const existingRunId = await acquireLock(starting);
+  const existingRunId = args.includes('--services') ? null : await acquireLock(starting);
   if (existingRunId) {
+    const current = await (await request(site + '/health')).json();
+    if (current.mode !== (production ? 'production' : 'development')) throw new Error('已有另一种启动模式占用 3000。请在对应 CMD 按 Ctrl+C，再切换模式。');
     await reuseStack(existingRunId);
     await syncNavigation();
     console.log(startupSummary(status));
@@ -183,11 +187,14 @@ async function main() {
     status[service] = startsNow ? started : reused;
   }
   if (cancelled) throw new Error('启动已取消。');
+  if (args.includes('--services')) return;
+  const reader = process.env.ALGOVERSE_RESOURCE_READ_URL || parseEnv(await readFile(resolve(root, '.env.development.local'), 'utf8')).ALGOVERSE_RESOURCE_READ_URL;
+  if (!reader) throw new Error('原知识库缺少只读连接 ALGOVERSE_RESOURCE_READ_URL。');
   console.log('正在启动智算万象主站…');
   status.site = '未就绪';
-  child = spawn(process.execPath, [resolve(root, 'node_modules/next/dist/bin/next'), 'dev', '--webpack', '--hostname', '127.0.0.1', '--port', '3000'], {
+  child = spawn(process.execPath, [resolve(root, 'node_modules/next/dist/bin/next'), ...(production ? ['start'] : ['dev', '--webpack']), '--hostname', '127.0.0.1', '--port', '3000'], {
     cwd: root, windowsHide: true, detached: process.platform !== 'win32', stdio: 'inherit',
-    env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1',
+    env: { ...process.env, NODE_ENV: production ? 'production' : 'development', NEXT_TELEMETRY_DISABLED: '1', ALGOVERSE_RESOURCE_READ_URL: reader,
       ALGOVERSE_NEXT_DIST_DIR: 'main', ALGOVERSE_LOCAL_RUN_ID: runId,
       ALGOVERSE_UNIFIED_LOCAL: 'true', ALGOVERSE_IDENTITY_ENABLED: 'false', ALGOVERSE_BUSINESS_STORAGE: 'file',
       ALGOVERSE_ARLO_BACKEND: 'librechat', LIBRECHAT_PUBLIC_URL: arlo },

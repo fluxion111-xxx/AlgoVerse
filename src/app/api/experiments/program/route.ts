@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { composeProgram } from "@/lib/server/composeProgram";
 import { isProgramResult, parseProgramRequest, type ProgramRequest, type ProgramResult } from "@/lib/experiments/programRunner";
 
 export const runtime = "nodejs";
@@ -7,9 +8,10 @@ const image = "algoverse-program-runner:local";
 let active = 0;
 
 function localRequest(request: Request) {
-  if (process.env.NODE_ENV !== "development") return false;
+  if (process.env.NODE_ENV !== "development" && process.env.ALGOVERSE_UNIFIED_LOCAL !== "true") return false;
   const host = request.headers.get("host");
-  return (host === "localhost:3000" || host === "127.0.0.1:3000") && request.headers.get("origin") === `http://${host}`;
+  const port = new URL(process.env.ALGOVERSE_SITE_ORIGIN || "http://localhost:3000").port;
+  return (host === `localhost:${port}` || host === `127.0.0.1:${port}`) && request.headers.get("origin") === `http://${host}`;
 }
 
 async function limitedBody(request: Request) {
@@ -73,7 +75,9 @@ export async function POST(request: Request) {
   try {
     const input = await limitedBody(request);
     if (!input) return Response.json({ error: "invalid" }, { status: 400 });
-    const result = await runProgram(input, request.signal);
+    const result = process.env.ALGOVERSE_COMPOSE_COMPILER === "1"
+      ? await composeProgram(input, request.signal).catch(() => { throw new RunnerUnavailable(); })
+      : await runProgram(input, request.signal);
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "unavailable" }, { status: 503 });

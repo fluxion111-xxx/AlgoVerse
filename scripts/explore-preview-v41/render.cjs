@@ -34,6 +34,16 @@ const pageSource =
     });
     await page.route("http://studio.local/**", async (route) => {
       const p = new URL(route.request().url()).pathname;
+      if (p === "/copper.js" || p === "/optics.js")
+        return route.fulfill({
+          path: path.join(__dirname, p.slice(1)),
+          contentType: "application/javascript",
+        });
+      if (p === "/copper.json")
+        return route.fulfill({
+          path: path.join(path.dirname(cad), "copper.json"),
+          contentType: "application/json",
+        });
       if (p === "/")
         return route.fulfill({ contentType: "text/html", body: pageSource });
       const modules = {
@@ -108,15 +118,31 @@ const pageSource =
         .toFile(path.join(base, "path-comparison.webp"));
       return;
     }
-    const total = 181;
-    const quads = [];
-    const plate = await page.evaluate(() => window.boardPlate.split(",")[1]);
-    await sharp(Buffer.from(plate, "base64"))
-      .webp({ quality: 92 })
-      .toFile(path.join(base, "port-board.webp"));
+    const total = 241;
+    const quads =
+      mode === "copper"
+        ? JSON.parse(
+            await fs.readFile(path.join(base, "lcd-projection.json"), "utf8"),
+          )
+        : [];
+    const contacts = [];
+    const firstCopperFrame = Math.round(Number(process.argv[5] ?? 84));
+    if (
+      mode === "copper" &&
+      !(firstCopperFrame >= 0 && firstCopperFrame <= 180)
+    )
+      throw new Error("Resume from a frame between 0 and 180.");
+    const output =
+      mode === "proof"
+        ? path.join(path.dirname(cad), "inspection-proof")
+        : base;
+    for (const dir of ["desktop", "mobile"])
+      await fs.mkdir(path.join(output, dir), { recursive: true });
     for (const i of mode === "proof"
-      ? [0, 45, 90, 135, 180]
-      : Array.from({ length: total }, (_, i) => i)) {
+      ? [0, 26, 75, 121, 138, 153, 170, 180, 193, 211, 227, 240]
+      : Array.from({ length: total }, (_, i) => i).filter(
+          (i) => mode !== "copper" || i >= firstCopperFrame,
+        )) {
       const png = await page.evaluate((index) => {
         window.frameAt(index / 180);
         return document
@@ -136,16 +162,23 @@ const pageSource =
             .resize({ width: w })
             .modulate({ saturation: 0.5 })
             .webp({ quality, alphaQuality: 96, effort: 4 })
-            .toFile(path.join(base, folder, name)),
+            .toFile(path.join(output, folder, name)),
         ),
       );
-      quads[i] = await page.evaluate(() => window.lcdQuad);
+      if (i <= 180) quads[i] = await page.evaluate(() => window.lcdQuad);
+      if (i >= 180)
+        contacts[i - 180] = await page.evaluate(() => window.probeContacts);
       if (i % 30 === 0) console.log("rendered", i);
     }
     if (mode !== "proof")
       await fs.writeFile(
         path.join(base, "lcd-projection.json"),
         JSON.stringify(quads),
+      );
+    if (mode !== "proof")
+      await fs.writeFile(
+        path.join(base, "probe-contacts.json"),
+        JSON.stringify(contacts),
       );
   } finally {
     await browser.close();
