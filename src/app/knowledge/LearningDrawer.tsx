@@ -114,7 +114,6 @@ export const LearningDrawer = memo(function LearningDrawer({ getSelectedCourse, 
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const account = useAccountEntry();
   const [view, setView] = useState<{ open: boolean; course?: GalleryCourse; session: number } | null>(null);
   const open = !!view?.open;
 
@@ -166,13 +165,6 @@ export const LearningDrawer = memo(function LearningDrawer({ getSelectedCourse, 
       aria-labelledby="orbit-learning-title">
       <header className="orbit-learning-head">
         <h2 id="orbit-learning-title" ref={heading} tabIndex={-1}>学习记录</h2>
-        {open && account.user && <details className="orbit-learning-profile">
-          <summary>个人中心<PanelIcon icon="chevron-down" width={13} /></summary>
-          <div><strong>{account.user.name}</strong>
-            <button type="button" onClick={account.logout} disabled={account.busy}>{account.busy ? "正在退出…" : "退出登录"}</button>
-            {account.error && <small role="alert">{account.error}</small>}
-          </div>
-        </details>}
         <button type="button" onClick={collapse} aria-label="关闭学习记录"><PanelIcon icon="x" width={18} /></button>
       </header>
       {view && <LearningBody key={view.session} course={view.course} />}

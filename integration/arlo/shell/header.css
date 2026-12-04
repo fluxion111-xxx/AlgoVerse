@@ -56,7 +56,8 @@ body { background: var(--av-bg); color: var(--av-text); }
 }
 
 
-.av-frame-account { display: flex; justify-content: flex-end; align-items: center; height: 40px; background: var(--av-bg); }
+.av-frame-account { display: flex; justify-content: flex-end; align-items: center; height: 40px; background: transparent; }
+body:has(.av-frame-account) { background: transparent; }
 .av-study-link, .av-reading a { display: inline-block; padding-block: 9px; text-decoration: underline; text-underline-offset: 4px; }
 .av-reading { display: flex; flex-wrap: wrap; gap: 5px 20px; margin-block: 12px; border-block: 1px solid var(--av-line); }
 .av-header .av-account-frame { width: 105px; height: 40px; border: 0; }

@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
+function developmentDirectory() {
+  const instance = process.env.ALGOVERSE_NEXT_DIST_DIR;
+  if (instance === "business") return ".algoverse-dev/next-business";
+  if (instance && /^host-[1-9]\d{0,4}$/.test(instance)) return ".algoverse-dev/next-" + instance;
+  return ".next";
+}
+
 const nextConfig = (phase: string): NextConfig => ({
-  distDir: phase === PHASE_DEVELOPMENT_SERVER && process.env.ALGOVERSE_NEXT_DIST_DIR === "business"
-    ? ".algoverse-dev/next-business" : phase === PHASE_DEVELOPMENT_SERVER ? ".next" : ".next-release",
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? developmentDirectory() : ".next-release",
   poweredByHeader: false,
   devIndicators: false,
   experimental: { cpus: 4 },

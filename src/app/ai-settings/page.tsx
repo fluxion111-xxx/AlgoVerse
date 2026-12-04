@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { learningRecordsHref } from "@/lib/learningRecords";
 import { platformAIConfigured } from "@/lib/server/aiProvider";
 import { AISettingsForm } from "./AISettingsForm";
 import "../home-editorial.css";
@@ -14,7 +13,7 @@ export default async function AISettingsPage({ searchParams }: { searchParams: P
   const { returnTo } = await searchParams;
   const workflow = typeof returnTo === "string" ? returnTo.split("?")[0] : "";
   if (workflow === "/experiments" || workflow.startsWith("/experiments/")) redirect("/experiments/create");
-  if (workflow === "/knowledge" || workflow === "/knowledge/study") redirect(learningRecordsHref);
+  if (workflow === "/knowledge" || workflow === "/knowledge/study") redirect(workflow);
   const returnLink = typeof returnTo === "string" && workflow === "/ai-tutor" ? returnTo : null;
   const returnLabel = "返回 AI 助教";
   return (

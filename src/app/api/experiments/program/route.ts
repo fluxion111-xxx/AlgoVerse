@@ -37,6 +37,7 @@ class RunnerUnavailable extends Error {}
 const limitResult = (): ProgramResult => ({ state: "limit", engine: "", steps: [], stdout: "", stderr: "", diagnostics: "", elapsedMs: 9000 });
 
 function runProgram(input: ProgramRequest, signal: AbortSignal): Promise<ProgramResult> {
+  const engine = process.env.ALGOVERSE_CONTAINER_ENGINE === "podman" ? "podman" : "docker";
   const name = `algoverse-program-${randomUUID()}`;
   return new Promise((resolve, reject) => {
     const args = ["run", "--rm", "-i", "--name", name, "--pull=never", "--network=none", "--read-only", "--init",
@@ -44,9 +45,9 @@ function runProgram(input: ProgramRequest, signal: AbortSignal): Promise<Program
       "--cpus=0.8", "--pids-limit=32", "--ulimit=nofile=128:128", "--tmpfs=/tmp:rw,exec,nosuid,nodev,size=16m,mode=1777", "--log-driver=none", image];
     function remove() {
       // Only clean up the specifically named disposable container for this request.
-      execFile("docker", ["rm", "-f", name], { windowsHide: true, timeout: 3000 }, () => {});
+      execFile(engine, ["rm", "-f", name], { windowsHide: true, timeout: 3000 }, () => {});
     }
-    const process = execFile("docker", args, { timeout: 13_000, maxBuffer: 2_100_000, windowsHide: true }, (error, stdout) => {
+    const process = execFile(engine, args, { timeout: 13_000, maxBuffer: 2_100_000, windowsHide: true }, (error, stdout) => {
       signal.removeEventListener("abort", abort);
       if (error) {
         remove();

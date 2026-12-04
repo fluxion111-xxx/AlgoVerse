@@ -84,7 +84,7 @@
   letter-spacing: normal;
   line-height: 1.35;
 }
-.orbit-learning-head > button, .orbit-learning-profile summary {
+.orbit-learning-head > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -96,26 +96,7 @@
   border-radius: 4px;
 }
 .orbit-learning-head > button { width: 34px; }
-.orbit-learning-head > button:hover, .orbit-learning-profile summary:hover { background: #ffffff09; color: white; }
-.orbit-learning-profile { font-size: 12px; }
-.orbit-learning-profile summary { list-style: none; padding-inline: 6px; }
-.orbit-learning-profile > div {
-  position: absolute;
-  z-index: 2;
-  right: 48px;
-  top: calc(100% - 9px);
-  min-width: 128px;
-  max-width: 75%;
-  display: grid;
-  gap: 6px;
-  padding: 10px;
-  background: #292a28;
-  border: 1px solid #ffffff1c;
-  box-shadow: 0 6px 18px #0005;
-  border-radius: 5px;
-}
-.orbit-learning-profile > div > * { padding: 4px 6px; text-align: start; overflow-wrap: anywhere; }
-.orbit-learning-profile button:hover { background: #ffffff0d; }
+.orbit-learning-head > button:hover { background: #ffffff09; color: white; }
 .orbit-learning-scroll {
   flex: 0 1 auto;
   min-height: 0;

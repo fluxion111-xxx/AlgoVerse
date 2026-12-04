@@ -21,6 +21,7 @@
 !scripts/
 !scripts/release/
 !scripts/release/site.mjs
+!scripts/release/site-health.mjs
 **/.env*
 **/.private/**
 **/private/**

@@ -4,7 +4,7 @@
 
 ## 在 Windows CMD 启动
 
-安装 Node.js 24 LTS（建议 24.14 或更高的 24.x）、npm 11 和支持 Linux 容器的 Docker Desktop。在项目目录执行：
+安装 Node.js 24 LTS（建议 24.14 或更高的 24.x）、npm 11 及 Linux 容器引擎。Docker Desktop 是默认方案，也可配置 Podman。打开项目目录的 CMD 后执行以下命令。
 
 ```cmd
 npm ci
@@ -16,9 +16,12 @@ npm run dev
 | 使用方式 | 命令 |
 | --- | --- |
 | 开发，自动检查所需服务 | `npm run dev` |
-| 正式构建，再启动 | `npm run build`，然后 `npm start` |
+| Windows 使用 Podman 开发 | 启动 Podman machine 后执行 `npm run dev:podman` |
+| 本地正式运行 | `npm start`，源码更新时自动构建 |
+| 检查 npm 服务 | `npm run dev:all:check` |
+| 停止 npm 主站，保留依赖与数据 | `npm run site:stop` |
 | 新电脑全部使用 Docker | `docker compose up -d --build` |
 | 在原有 POC 数据的电脑使用 Docker | 先运行 `npm run setup`，停止占用 3000 的主站，再运行 `docker compose up -d --build` |
 | 导出可交付源码 | `node scripts/release/package.mjs` |
 
-服务架构、密钥配置、数据卷、备份与复现步骤见[中文部署指南](docs/本地部署.md)。本轮实测、风险和遗留项见[最终安全审计](docs/最终安全审计.md)。素材及组件来源见[第三方声明](docs/deployment/第三方声明.md)。
+服务架构、密钥配置、数据卷、备份与复现步骤见[中文部署指南](docs/本地部署.md)。本轮结果见[个人中心与部署验收](docs/deployment/个人中心与部署验收.md)。原安全审计见[最终安全审计](docs/最终安全审计.md)。素材及组件来源见[第三方声明](docs/deployment/第三方声明.md)。

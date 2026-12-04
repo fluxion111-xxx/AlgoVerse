@@ -1,0 +1,15 @@
+**
+!integration/
+!integration/release/
+!integration/release/gateway.sh
+!integration/arlo/
+!integration/arlo/nginx.conf
+!integration/arlo/arlo.css
+!integration/arlo/shell/
+!integration/arlo/shell/**
+**/.env*
+**/.private/**
+**/private/**
+**/*.pem
+**/*.key
+**/*.log

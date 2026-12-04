@@ -92,7 +92,9 @@ async function syncNavigation() {
   const { publicNavigation } = await import('../integration/arlo/build-navigation.mjs');
   const served = async () => {
     const response = await request(arlo + '/login', 15000);
-    return response.ok && (await response.text()).includes(publicNavigation);
+    const settings = await request(arlo + '/c/new?av_settings=profile', 15000);
+    return response.ok && (await response.text()).includes(publicNavigation) &&
+      settings.headers.get('content-security-policy')?.includes("frame-ancestors 'self' " + site);
   };
   if (await served()) return;
   docker(['exec', containerName('arlo-gateway'), 'nginx', '-t']);

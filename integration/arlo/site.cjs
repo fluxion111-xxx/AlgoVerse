@@ -232,7 +232,9 @@ exports.mount = function mount(router, models, logout) {
   };
   router.post('/algoverse', exports.localOnly, verifySession, useTaskTenant, async (req, res) => {
     const { action, owner, namespace, key, payload } = req.body ?? {};
-    const user = req.user && { id: String(req.user._id), name: req.user.name, email: req.user.email };
+    const avatar = req.user?.avatar;
+    const safeAvatar = typeof avatar === 'string' && /^\/(?:images|uploads)\/[a-zA-Z0-9_./%-]+$/.test(avatar) && !avatar.includes('..') && !avatar.includes('%') ? avatar : undefined;
+    const user = req.user && { id: String(req.user._id), name: req.user.name, email: req.user.email, avatar: safeAvatar };
     if (action === 'session') return res.json({ user: user || null });
     if (action === 'logout') return user ? logout(req, res) : res.sendStatus(204);
     if (action === 'ai-models' || action === 'ai-complete') {

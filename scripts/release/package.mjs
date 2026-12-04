@@ -15,7 +15,7 @@ const entries = ['.dockerignore','.gitattributes','.gitignore','.env.example','p
   'tests/dev-stack.test.mjs','tests/ai-provider.test.mjs','tests/arlo-integration.test.mjs','tests/librechat-ai.test.mjs',
   'docs/explore-preview/refinement/1440-experiment.png'];
 for(const file of await readdir(resolve(root,'integration/resources'))) if(/\.(sql|json)$/.test(file)) entries.push('integration/resources/'+file);
-entries.push('docs/deployment/第三方声明.md');
+entries.push('docs/deployment/第三方声明.md','docs/deployment/个人中心与部署验收.md');
 const files=[];
 async function collect(rel) {
   const stat=await lstat(resolve(root,rel));
@@ -33,11 +33,13 @@ async function collect(rel) {
 for(const entry of entries) await collect(entry);
 const dir=resolve(root,'.deploy');
 await mkdir(dir,{recursive:true});
-const list=resolve(dir,'source-files.txt');
-const archive=resolve(dir,'AlgoVerse-local.tar.gz');
+const name=process.env.ALGOVERSE_RELEASE_NAME || 'AlgoVerse-local';
+if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,78}$/.test(name)) throw Error('交付文件名无效。');
+const list=resolve(dir,name+'-sources.txt');
+const archive=resolve(dir,name+'.tar.gz');
 const manifest=JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
 // The redistributable deployment archive omits historical maintenance and private migration fixtures.
-const publicCommands=['dev','build','start','setup','site:stop','program:prepare','typecheck'];
+const publicCommands=['dev','dev:podman','dev:all:check','build','start','setup','site:stop','program:prepare','typecheck'];
 manifest.scripts=Object.fromEntries(publicCommands.map(k=>[k,manifest.scripts[k]]));
 const stage=await mkdtemp(resolve(dir,'release-stage-'));
 const credentialPatterns = [
@@ -64,5 +66,5 @@ try {
   if(dirname(resolve(stage))===dir) await rm(stage,{recursive:true,force:true});
 }
 const digest=createHash('sha256').update(await readFile(archive)).digest('hex');
-await writeFile(archive+'.sha256',digest+'  AlgoVerse-local.tar.gz\n');
+await writeFile(archive+'.sha256',digest+'  '+name+'.tar.gz\n');
 console.log(files.length+' files · SHA-256 '+digest+'\n'+archive);

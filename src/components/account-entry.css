@@ -1,11 +1,66 @@
-.account-entry { display:inline-flex; align-items:center; gap:10px; font-size:13px; color:var(--av-text); }
-.account-entry a,.account-entry button { color:inherit; text-decoration:none; border:0; border-bottom:1px solid color-mix(in srgb, var(--av-line) 40%, transparent); padding:5px 0; background:linear-gradient(110deg,color-mix(in srgb, var(--av-surface) 13%, transparent),color-mix(in srgb, var(--av-surface) 17%, transparent)); white-space:nowrap; }
-.account-entry-name { max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.editorial-header .account-entry { color:var(--muted, var(--av-muted)); }
-.account-entry .account-entry-login {
-  min-height: 38px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px;
-  background: var(--av-surface); color: var(--av-text); font-weight: var(--av-weight-semibold); cursor: pointer; transition: background-color .16s ease;
+.account-entry {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--av-text);
 }
-.account-entry .account-entry-login:hover { background-color: var(--av-surface); }
-.account-entry [role=alert] { color:#8c3c27; max-width:130px; }
-@media(max-width:760px) { .account-entry-name { display:none; } .account-entry { font-size:12px; } }
+.account-entry button { color: inherit; font: inherit; cursor: pointer; }
+.account-entry-avatar {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e8e8e8;
+  color: #161616;
+}
+.account-entry-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.account-entry .account-entry-dropdown {
+  position: absolute;
+  z-index: 120;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: min(258px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 7px;
+  color: #f5f5f5;
+  background: linear-gradient(135deg,#292929,#171717 68%,#111);
+  border: 1px solid #555;
+  box-shadow: 0 16px 44px #0007;
+}
+.account-entry-dropdown[hidden] { display: none; }
+.account-entry-info {
+  display: flex; align-items: center; gap: 10px; padding: 9px 8px 12px;
+  border-bottom: 1px solid #565656; margin-bottom: 4px;
+}
+.account-entry-info > div { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.account-entry-info small { color: #c7c7c7; }
+.account-entry-info .account-entry-avatar { width: 34px; height: 34px; }
+:is(.av-header,.av-frame-account) .account-entry-dropdown :is(button,a), .account-entry-dropdown :is(button,a) {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  min-height: 35px; border: 0; padding: 7px 8px; color: inherit; text-decoration: none;
+  text-align: start; background: transparent; white-space: normal; line-height: 1.25;
+}
+.account-entry-dropdown :is(button,a):is(:hover,:focus-visible) { background: #ffffff19; }
+.account-entry-dropdown .account-entry-logout { border-top: 1px solid #565656; margin-top: 4px; }
+.account-entry [role=alert] { color: #f1e1dc; display: block; padding: 6px 8px; }
+.account-settings-host {
+  position: fixed; inset: 0; margin: 0; padding: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  border: 0; background: transparent; overflow: hidden;
+}
+.account-settings-host[data-ready=false] { background: #000a; }
+.account-settings-status {
+  position: absolute; top: 20%; left: max(24px, calc(50% - 240px));
+  color: #f5f5f5; padding: 16px 20px;
+  background: linear-gradient(135deg,#292929,#171717);
+}
+.account-settings-status button { color: inherit; background: transparent; border: 1px solid #777; padding: 5px 12px; }
+.account-settings-frame { display: block; width: 100%; height: 100%; border: 0; color-scheme: normal; }
+.account-settings-frame[data-ready=false] { visibility: hidden; }
+.av-frame-account .account-entry-dropdown { top: calc(100% + 4px); width: min(258px, calc(100vw - 4px)); }
+@media(max-width:760px) { .account-entry { font-size: 12px; } }

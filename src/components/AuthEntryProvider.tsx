@@ -9,8 +9,8 @@ import "./auth-modal.css";
 import { SameOriginAuthFrame } from "./SameOriginAuthFrame";
 
 type Intent = "login" | "register";
-type User = { id: string; name: string };
-type AccountContext = { user: User | null; open: (intent?: Intent) => void; logout: () => Promise<void>; busy: boolean; error: string };
+type User = { id: string; name: string; email?: string; avatar?: string };
+type AccountContext = { user: User | null; nativeOrigin: string | null; open: (intent?: Intent) => void; logout: () => Promise<void>; busy: boolean; error: string };
 const Account = createContext<AccountContext | null>(null);
 const client = createAuthClient();
 const preferenceKey = "algoverse.auth.entry-dismissed.v1";
@@ -183,7 +183,10 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
       const result = await response.json();
       if (!response.ok || !result.url) throw new Error("Sign out failed");
       setUser(null); setOpen(false); void rememberPreference();
-      window.location.assign(result.url);
+      if (pathname === "/navigation/account" && parent !== window && nativeOrigin &&
+          document.referrer && new URL(document.referrer).origin === nativeOrigin) {
+        parent.postMessage({ type: "av-account-logout" }, nativeOrigin);
+      } else window.location.assign(result.url);
     } catch { setError("退出未完成，请重试。"); setBusy(false); }
   }
   const embeddedComplete = useCallback(async () => {
@@ -214,7 +217,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
     const timer = window.setInterval(check, 800);
     return () => window.clearInterval(timer);
   }, [isOpen, nativeOrigin, embeddedComplete]);
-  return <Account.Provider value={{ user, open, logout, busy, error }}>
+  return <Account.Provider value={{ user, nativeOrigin, open, logout, busy, error }}>
     {children}
     <AuthModal open={isOpen} intent={intent} setIntent={mode => { setIntent(mode); setError(""); }}
       enabled={enabled} busy={busy} error={error} dismiss={dismiss} start={start}

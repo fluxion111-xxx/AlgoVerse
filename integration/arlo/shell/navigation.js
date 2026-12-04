@@ -7,6 +7,61 @@
   if (embeddedAuth) {
     document.documentElement.classList.add('algoverse-modal');
   }
+  const preferenceSections = new Set(['profile', 'security', 'general']);
+  const requestedSettings = entry.searchParams.get('av_settings');
+  const embeddedSettings = parent !== window && entry.pathname === '/c/new' && preferenceSections.has(requestedSettings);
+  if (embeddedSettings) document.documentElement.classList.add('algoverse-account-settings');
+
+  function prepareSettings(dialog) {
+    const title = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '');
+    if (!title?.parentElement) return;
+    title.textContent = '账号管理';
+    const heading = title.parentElement;
+    if (heading.querySelector('.algoverse-settings-close')) return;
+    heading.classList.add('algoverse-settings-heading');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'algoverse-settings-close';
+    close.setAttribute('aria-label', '关闭设置');
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '/algoverse-shell/icons.svg#close');
+    icon.append(use);
+    close.append(icon);
+    close.addEventListener('click', () => close.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Escape', bubbles: true, cancelable: true,
+    })));
+    heading.append(close);
+  }
+
+  async function openSettings(section, done = () => {}) {
+    const tab = section === 'general' ? 'general' : 'account';
+    let openedMenu = false, openedSettings = false, selected = false;
+    for (let attempt = 0; attempt < 85; attempt++) {
+      const trigger = document.querySelector('[data-testid="nav-user"]');
+      const settings = document.querySelector('[data-testid="nav-settings"]');
+      const control = document.querySelector('[role="tab"][id$="-trigger-' + tab + '"]');
+      const panel = document.querySelector('[role="tabpanel"][id$="-content-' + tab + '"]');
+      if (control && !selected) {
+        selected = true;
+        control.click();  // Select also opens the detail view on narrow screens.
+      } else if (panel) {
+        const dialog = panel.closest('[role="dialog"]');
+        if (dialog) prepareSettings(dialog);
+        done(dialog);
+        return;
+      } else if (!openedSettings && settings) {
+        openedSettings = true;
+        settings.click();
+      } else if (!openedMenu && trigger) {
+        openedMenu = true;
+        trigger.click();
+      }
+      await new Promise(resolve => setTimeout(resolve, 130));
+    }
+  }
+
   const topic = entry.searchParams.get('av_topic');
   const run = entry.searchParams.get('av_run');
   function mount() {
@@ -39,6 +94,35 @@
       });
       measure();
       return;
+    }
+    const accountFrame = wrapper.querySelector('iframe.av-account-frame');
+    const mainOrigin = wrapper.dataset.mainOrigin;
+    if (embeddedSettings) {
+      void openSettings(requestedSettings, dialog => {
+        if (!dialog) return;
+        parent.postMessage({ type:'av-account-ready' }, mainOrigin);
+        const closed = new MutationObserver(() => {
+          if (dialog.isConnected) return;
+          closed.disconnect();
+          parent.postMessage({type:'av-account-close'}, mainOrigin);
+        });
+        closed.observe(document.body,{childList:true,subtree:true});
+      });
+      return;
+    }
+    if (accountFrame) {
+      window.addEventListener('message', event => {
+        if (event.origin !== mainOrigin || event.source !== accountFrame.contentWindow) return;
+        if (event.data?.type === 'av-account-logout') window.location.assign(mainOrigin + '/ai-tutor');
+        if (event.data?.type === 'av-account-layout') accountFrame.dataset.expanded = String(event.data.expanded === true);
+        if (event.data?.type === 'av-account-settings' && preferenceSections.has(event.data.section)) {
+          accountFrame.dataset.expanded = 'false';
+          void openSettings(event.data.section);
+        }
+      });
+      document.addEventListener('pointerdown', () => {
+        if (accountFrame.dataset.expanded === 'true') accountFrame.contentWindow?.postMessage({type:'av-account-dismiss'},mainOrigin);
+      });
     }
     const refreshSize=()=>document.documentElement.style.setProperty('--algoverse-navigation-height',`${wrapper.getBoundingClientRect().height}px`);
     new ResizeObserver(refreshSize).observe(wrapper);refreshSize();

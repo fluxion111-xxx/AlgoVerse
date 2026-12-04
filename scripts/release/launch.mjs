@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from '
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
-import { root, docker, ensureDocker, project as originalProject, portAvailable, waitFor, bridgeReady, bridgeTokenTarget } from '../dev-stack.mjs';
+import { build, currentBuild } from "./build.mjs";
+import { root, docker, engineCommand, ensureDocker, project as originalProject, portAvailable, waitFor, bridgeReady, bridgeTokenTarget } from '../dev-stack.mjs';
 
 const mode = process.argv[2];
 const compose = ['compose', '-f', join(root, 'compose.yaml')];
@@ -13,6 +14,31 @@ function run(command, args, options = {}) {
 }
 function originalServices(...args) {
   run(process.execPath, [join(root, 'scripts/dev-all.mjs'), ...args]);
+}
+function endpoints(site, gateway) {
+  const siteURL = 'http://localhost:' + site;
+  return { siteURL, gatewayURL:'http://localhost:' + gateway, loopback:'http://127.0.0.1:' + site };
+}
+function summary(site, gateway, state) {
+  const {siteURL,gatewayURL}=endpoints(site,gateway);
+  console.log([
+    '智算万象 · '+state,
+    '  源码目录        '+ root,
+    '  主站            '+siteURL,
+    '  AI 助教         '+siteURL+'/ai-tutor',
+    '  阿洛直达        '+gatewayURL,
+    '  Next.js · LibreChat · MongoDB · 教材 PostgreSQL · 隔离编译器已就绪',
+  ].join('\n'));
+}
+async function ready(site,gateway,runId) {
+  const get=path=>fetch('http://localhost:'+site+path,{signal:AbortSignal.timeout(20000),redirect:'manual'});
+  const [main,catalog,identity,chat,...pages]=await Promise.all([get('/health'),get('/api/resources?size=1'),get('/api/identity'),
+    fetch('http://127.0.0.1:'+gateway+'/health',{signal:AbortSignal.timeout(4000)}),
+    ...['/','/knowledge','/experiments','/ai-tutor','/navigation/account'].map(get)]);
+  return main.ok && (!runId||main.headers.get('x-algoverse-local-run')===runId) &&
+    catalog.ok && (await catalog.json()).resources?.length>0 &&
+    identity.ok && (await identity.json()).nativeOrigin === 'http://localhost:'+gateway &&
+    chat.ok && pages.every(page=>page.ok);
 }
 function listenPort(key, standard) {
   const value = process.env[key] || String(standard);
@@ -39,34 +65,56 @@ function prepareOriginalDocker() {
 async function main() {
   process.chdir(root);
   if (existsSync('.env')) process.loadEnvFile('.env');
-  if (!['development','production','setup'].includes(mode)) throw new Error('启动模式无效。');
+  if (process.argv.includes('--podman')) process.env.ALGOVERSE_CONTAINER_ENGINE = 'podman';
+  if (!['development','production','setup','check'].includes(mode)) throw new Error('启动模式无效。');
   const site = listenPort('SITE_PORT',3000), gateway = listenPort('ARLO_PORT',3088);
   const api = listenPort('ARLO_API_PORT',3087), pg = listenPort('RESOURCE_PORT',35433);
   if (new Set([site,gateway,api,pg]).size !== 4) throw new Error('四个监听端口必须不同。');
-  if (mode === 'production' && !existsSync('.next-release/BUILD_ID')) throw new Error('请先运行 npm run build。');
+  if (mode === 'check') {
+    if (!await ready(site,gateway)) throw Error('主站或依赖未就绪。');
+    summary(site,gateway,'服务正常');
+    return;
+  }
+  const engine = engineCommand();
+  const stateDir = join(root,'.algoverse-dev');
+  if (engine === 'podman') {
+    // The Compose provider otherwise reads Docker Desktop's credential helper and contexts.
+    const providerConfig = join(stateDir,'podman-compose-config');
+    mkdirSync(providerConfig,{recursive:true});
+    process.env.DOCKER_CONFIG = providerConfig;
+    delete process.env.DOCKER_CONTEXT;
+    delete process.env.DOCKER_HOST;
+  }
+  const staleBuild = mode === 'production' && !currentBuild();
   await ensureDocker();
   if (mode !== 'setup' && !docker(['image','ls','-q','algoverse-program-runner:local'])) {
     console.log('正在准备本机隔离编译器…');
-    run('docker',['build','--tag','algoverse-program-runner:local','integration/program-runner']);
+    run(engine,['build','--tag','algoverse-program-runner:local','integration/program-runner']);
   }
   const explicitProject = process.env.COMPOSE_PROJECT_NAME;
-  const original = !explicitProject && docker(['ps','-aq','--filter','label=com.docker.compose.project=' + originalProject]).trim();
-  const stateDir = join(root,'.algoverse-dev');
+  const original = engine === 'docker' && !explicitProject && docker(['ps','-aq','--filter','label=com.docker.compose.project=' + originalProject]).trim();
+  const composeProject = explicitProject || "algoverse";
   const lock = join(stateDir,site === 3000 ? 'launcher.lock' : 'launcher-'+site+'.lock');
   if (mode !== 'setup' && existsSync(lock) && !await portAvailable(site)) {
     const owner = JSON.parse(readFileSync(lock,'utf8'));
     const health = await fetch('http://127.0.0.1:'+site+'/health',{redirect:'error',signal:AbortSignal.timeout(6000)});
     const current = await health.json();
     if (!owner.runId || health.headers.get('x-algoverse-local-run') !== owner.runId || current.homepage !== 'copper') throw Error('端口与当前项目的启动记录不匹配。');
-    if (current.mode !== mode) {
+    if (!original && (owner.project !== composeProject || owner.engine !== engine ||
+        owner.gateway !== gateway || owner.api !== api || owner.pg !== pg)) {
+      throw Error('当前端口属于另一组启动配置。请先停止该实例，或为新实例设置独立端口。');
+    }
+    if (current.mode !== mode || staleBuild) {
       run(process.execPath,[join(root,'scripts/release/stop-site.mjs')]);
       await waitFor('原主站释放端口',async()=>!existsSync(lock) && await portAvailable(site),30);
     } else if (!original) {
-      const catalog = await fetch('http://127.0.0.1:'+site+'/api/resources?size=1');
-      const gatewayHealth = await fetch('http://127.0.0.1:'+gateway+'/health');
-      if (!catalog.ok || !gatewayHealth.ok) throw Error('已运行主站的依赖服务未就绪。');
-      console.log('已复用当前目录的主站：http://localhost:'+site); return;
+      if (!await ready(site,gateway,owner.runId)) throw Error('已运行主站的依赖服务未就绪。');
+      summary(site,gateway,'复用本目录正在运行的服务'); return;
     }
+  }
+  if (staleBuild) {
+    console.log("源码已更新，正在构建当前版本…");
+    build();
   }
   if (original) {
     if (site !== 3000 || gateway !== 3088 || api !== 3087 || pg !== 35433) throw new Error('原数据实例使用固定端口。独立测试请设置不同的 COMPOSE_PROJECT_NAME 和所有端口。');
@@ -76,7 +124,14 @@ async function main() {
   }
   if (mode === 'setup') { console.log('新安装使用 compose.yaml 的独立持久卷。'); return; }
   if (!await portAvailable(site) || !await portAvailable(site, '::1')) throw new Error('主站端口 ' + site + ' 已占用。请先停止该端口上的主站，或在 .env 设置其他端口。');
-  run('docker',[...compose,'up','-d','catalog','arlo-gateway']);
+  if (engine === 'podman') {
+    const gatewayDockerfile = 'integration/release/Gateway.Dockerfile';
+    process.env.ALGOVERSE_GATEWAY_IMAGE ||= 'localhost/algoverse-gateway:local';
+    // Use the gateway-only context even when the Compose provider uses the legacy builder.
+    run(engine,['build','--tag',process.env.ALGOVERSE_GATEWAY_IMAGE,'--file',gatewayDockerfile,'--ignorefile',gatewayDockerfile+'.dockerignore','.']);
+  }
+  console.log('正在启动 MongoDB、教材 PostgreSQL 和 LibreChat…');
+  run(engine,[...compose,'up','-d',engine === 'podman' ? '--no-build' : '--build','catalog','arlo-gateway']);
   await waitFor('LibreChat 网关',async () => (await fetch('http://127.0.0.1:' + gateway + '/health',{signal:AbortSignal.timeout(3000)})).ok,180);
   const bridgeToken = docker([...compose, 'exec', '-T', 'api', 'cat', bridgeTokenTarget]);
   await waitFor('LibreChat 内部桥', () => bridgeReady(api, bridgeToken), 45);
@@ -88,6 +143,7 @@ async function main() {
     ALGOVERSE_ARLO_BACKEND:'librechat', ALGOVERSE_SITE_ORIGIN:'http://localhost:'+site, LIBRECHAT_PUBLIC_URL:'http://localhost:'+gateway,
     LIBRECHAT_INTERNAL_URL:'http://127.0.0.1:'+api, ALGOVERSE_ARLO_BRIDGE_TOKEN: bridgeToken,
     ALGOVERSE_RESOURCE_READ_URL:'postgresql://algoverse_resources_reader:'+password+'@127.0.0.1:'+pg+'/algoverse_resources'};
+  if (site !== 3000) env.ALGOVERSE_NEXT_DIST_DIR = 'host-' + site;
   const args = mode === 'production' ? ['start'] : ['dev','--webpack'];
   const runId = randomUUID();
   env.ALGOVERSE_LOCAL_RUN_ID = runId;
@@ -97,11 +153,35 @@ async function main() {
     try { process.kill(previous.pid,0); throw Error('本目录已有主站正在启动。'); }
     catch (error) { if (error.code !== 'ESRCH') throw error; unlinkSync(lock); }
   }
-  writeFileSync(lock,JSON.stringify({pid:process.pid,runId}),{flag:'wx'});
-  process.on('exit',()=>{if (existsSync(lock) && JSON.parse(readFileSync(lock,'utf8')).runId === runId) unlinkSync(lock);});
-  const child = spawn(process.execPath,[join(root,'node_modules/next/dist/bin/next'),...args,'--hostname','127.0.0.1','--port',String(site)],{env,stdio:'inherit',windowsHide:true});
-  for (const signal of ['SIGINT','SIGTERM']) process.on(signal,() => child.kill(signal));
-  child.on('exit', code => { process.exitCode = code ?? 0; });
-  console.log('智算万象 http://localhost:' + site);
+  writeFileSync(lock,JSON.stringify({pid:process.pid,runId,project:composeProject,engine,gateway,api,pg}),{flag:'wx'});
+  process.on('exit',()=>{
+    try { if (JSON.parse(readFileSync(lock,'utf8')).runId === runId) unlinkSync(lock); } catch { /* Lock already removed. */ }
+  });
+  const child = spawn(process.execPath,[join(root,'node_modules/next/dist/bin/next'),...args,'--hostname','127.0.0.1','--port',String(site)],{env,stdio:'inherit',windowsHide:true,detached:process.platform!=='win32'});
+  let stopped=false, finished=false;
+  const exit = new Promise(resolve=>{
+    child.once('error',()=>{finished=true;resolve(1)});
+    child.once('exit',code=>{finished=true;resolve(code??0)});
+  });
+  function stopChild(){
+    if(finished||!child.pid)return;
+    stopped=true;
+    if(process.platform==='win32')spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});
+    else { try{process.kill(-child.pid,'SIGTERM');}catch{ /* Already stopped. */ } }
+  }
+  for (const signal of ['SIGINT','SIGTERM']) process.on(signal,stopChild);
+  try {
+    await waitFor('当前源码与服务',()=>ready(site,gateway,runId),180,()=>finished||stopped);
+    summary(site,gateway,'运行中');
+    console.log('Ctrl+C 停止本次主站，保留数据。');
+    const code = await exit;
+    process.exitCode = stopped ? 0 : code;
+  } catch(error) {
+    if (!stopped) throw error;
+  } finally {
+    stopChild();
+    await exit;
+    for(const signal of ['SIGINT','SIGTERM'])process.off(signal,stopChild);
+  }
 }
 main().catch(error => {console.error(error.message); process.exitCode = 1;});

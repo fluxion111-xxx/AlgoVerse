@@ -10,3 +10,24 @@ body #root { height:calc(100dvh - var(--algoverse-navigation-height)); min-heigh
 #root .min-h-screen { min-height:calc(100dvh - var(--algoverse-navigation-height)); }
 @media(max-width:940px) { :root { --algoverse-navigation-height:65px; } }
 @media(max-width:650px) { #algoverse-navigation .algoverse-context-link { font-size:12px; } #algoverse-navigation { --content-pad:16px; } }
+
+#algoverse-navigation .av-tools { position: relative; }
+#algoverse-navigation .av-tools:has(.av-account-frame) { padding-inline-end: 105px; }
+#algoverse-navigation .av-account-frame { position: absolute; inset-inline-end: 0; top: 0; background: transparent; }
+#algoverse-navigation .av-account-frame[data-expanded=true] {
+  width: min(264px, calc(100vw - 20px)); height: 312px; z-index: 2;
+}
+html.algoverse-account-settings #algoverse-navigation { display: none; }
+html.algoverse-account-settings #root { visibility: hidden; }
+html.algoverse-account-settings { --algoverse-navigation-height: 0px; }
+html.algoverse-account-settings { color-scheme: normal !important; }
+html.algoverse-account-settings, html.algoverse-account-settings body { background: transparent !important; }
+.algoverse-settings-heading { position: relative; }
+.algoverse-settings-close {
+  position: absolute; inset-block-start: 16px; inset-inline-end: 16px; z-index: 1;
+  display: inline-grid; place-items: center; width: 32px; height: 32px;
+  padding: 0; color: inherit; background: transparent;
+  border: 0; border-radius: 4px; cursor: pointer;
+}
+.algoverse-settings-close:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+.algoverse-settings-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }

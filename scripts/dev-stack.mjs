@@ -51,11 +51,16 @@ export function hostPath(path) {
 }
 const inspectFormat = '{"id":{{json .Id}},"name":{{json .Name}},"image":{{json .Image}},"mounts":{{json .Mounts}},"networkNames":{{json .NetworkSettings.Networks}},"ports":{{json .HostConfig.PortBindings}},"project":{{json (index .Config.Labels "com.docker.compose.project")}},"service":{{json (index .Config.Labels "com.docker.compose.service")}},"state":{{json .State.Status}},"unified":{{eq (json .Config.Cmd) (json (split "node --require /app/algoverse-site.cjs api/server/index.js" " "))}},"publicEnv":[""{{range .Config.Env}}{{if or (eq . "CONFIG_PATH=/app/arlo.yaml") (eq . "MONGO_URI=mongodb://mongodb:27017/LibreChatPOC") (eq . "DOMAIN_CLIENT=http://localhost:3088") (eq . "ALLOW_SOCIAL_LOGIN=false")}},{{json .}}{{end}}{{end}}]}';
 
+export function engineCommand(env = process.env) {
+  const value = env.ALGOVERSE_CONTAINER_ENGINE || 'docker';
+  if (!['docker', 'podman'].includes(value)) throw Error('容器引擎只能设为 docker 或 podman。');
+  return value;
+}
 export function docker(args, env = process.env, timeout = 45000) {
   // Capture errors; Compose can include private env values in diagnostics.
-  const result = spawnSync('docker', args, { cwd: root, env, encoding: 'utf8', windowsHide: true,
+  const result = spawnSync(engineCommand(env), args, { cwd: root, env, encoding: 'utf8', windowsHide: true,
     timeout, maxBuffer: 8 * 1024 * 1024 });
-  if (result.error || result.status !== 0) throw new Error('Docker 检查或操作失败。请检查 Docker Desktop、文件权限及端口。未输出私密配置。');
+  if (result.error || result.status !== 0) throw new Error('容器引擎操作失败。请检查引擎、Compose、权限及端口。未输出私密配置。');
   return result.stdout.trim();
 }
 export function inspectOriginal(run = docker) {
@@ -215,6 +220,15 @@ export async function waitFor(label, check, seconds = 120, cancelled = () => fal
   throw new Error(label + '就绪超时。容器和数据保留。');
 }
 export async function ensureDocker(cancelled = () => false) {
+  if (engineCommand() === 'podman') {
+    try {
+      if (docker(['info', '--format', '{{.Host.OS}}'], process.env, 8000) !== 'linux') throw Error();
+      docker(['compose', 'version'], process.env, 8000);
+    } catch {
+      throw Error('Podman 未就绪。请启动 Linux machine 并安装 Compose provider。');
+    }
+    return;
+  }
   let os;
   try { os = docker(['info', '--format', '{{.OSType}}'], process.env, 5000); }
   catch {

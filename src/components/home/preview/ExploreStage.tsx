@@ -1,7 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { learningRecordsHref } from "@/lib/learningRecords";
 import { laptopSequence } from "./laptopSequence";
 import { QuickQuestion } from "./QuickQuestion";
 import { lcdDisplay } from "./lcdDisplay";
@@ -20,14 +18,12 @@ export function ExploreStage() {
     canvas = useRef<HTMLCanvasElement>(null),
     screen = useRef<HTMLCanvasElement>(null);
   const [section, setSection] = useState(0),
-    [showAsk, setShowAsk] = useState(false),
-    [tools, setTools] = useState<Element | null>(null);
+    [showAsk, setShowAsk] = useState(false);
   useEffect(() => {
     const container = root.current!,
       host = stage.current!,
       surface = canvas.current!;
     const header = document.querySelector<HTMLElement>("header.av-header");
-    setTools(header?.querySelector(".av-tools") ?? null);
     const home = header?.querySelector<HTMLAnchorElement>(
       '.av-links a[href="/"]',
     );
@@ -306,13 +302,6 @@ export function ExploreStage() {
   }, []);
   return (
     <main className="v41" data-homepage="copper" ref={root}>
-      {tools &&
-        createPortal(
-          <a className="v41-records" href={learningRecordsHref}>
-            学习记录
-          </a>,
-          tools,
-        )}
       <div className="v41-stage" ref={stage}>
         <div className="v41-opening" aria-hidden={section !== 0}>
           <div
