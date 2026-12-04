@@ -27,8 +27,8 @@ async function callLibreChat<T>(body: object, signal: AbortSignal, timeoutMs: nu
   const { code } = await response.json().catch(() => ({}));
   switch (code) {
     case "authentication": throw new AIRequestError("登录已失效，请重新登录阿洛。", 401, undefined, code);
-    case "credential_missing": throw new AIRequestError("请在阿洛中配置服务商凭据。", 409, undefined, code);
-    case "provider_auth": throw new AIRequestError("服务商拒绝了凭据，请在阿洛中检查。", 424, undefined, "authentication");
+    case "credential_missing": throw new AIRequestError("请在阿洛里配置 Key。", 409, undefined, code);
+    case "provider_auth": throw new AIRequestError("服务商拒绝了 Key。请在阿洛里更新。", 424, undefined, "authentication");
     case "policy": throw new AIRequestError("请在阿洛中确认服务条款或检查账户权限。", 403);
     case "model_unavailable": throw new AIRequestError("阿洛暂无可用的任务模型。", response.status, undefined, code);
     case "balance": throw new AIRequestError("服务商余额不足。", 402, undefined, code);

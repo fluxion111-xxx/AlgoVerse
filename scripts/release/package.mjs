@@ -6,23 +6,26 @@ import { dirname, resolve } from 'node:path';
 import { root } from '../dev-stack.mjs';
 
 const entries = ['.dockerignore','.gitattributes','.gitignore','.env.example','package.json','package-lock.json','Dockerfile',
-  'compose.yaml','compose.original.yaml','README.md','docs/本地部署.md','next.config.ts','tsconfig.json','next-env.d.ts','postcss.config.mjs',
+  'compose.yaml','compose.original.yaml','README.md','docs/本地部署.md','docs/最终安全审计.md','next.config.ts','tsconfig.json','next-env.d.ts','postcss.config.mjs',
   'src','public','prototype-v2/dist','integration/arlo/shell','integration/arlo/site.cjs','integration/arlo/arlo.css','integration/arlo/nginx.conf',
-  'integration/arlo/librechat.yaml','integration/arlo/build-navigation.mjs','integration/program-runner','integration/release',
+  'integration/arlo/librechat.yaml','integration/arlo/compose.yaml','integration/arlo/compose.dev.yaml',
+  'integration/arlo/build-navigation.mjs','integration/program-runner','integration/release',
   'scripts/dev-stack.mjs','scripts/dev-all.mjs','scripts/release','scripts/explore-preview-v41','Start-Dev.cmd','Start-Dev.ps1','DEV-ALL.md',
   'scripts/check-live-experiment-loop.mjs','scripts/check-room-catalog-routes.mjs','scripts/room-assistant-test-handler.mjs','scripts/verify-final-programs.mjs',
   'tests/dev-stack.test.mjs','tests/ai-provider.test.mjs','tests/arlo-integration.test.mjs','tests/librechat-ai.test.mjs',
   'docs/explore-preview/refinement/1440-experiment.png'];
 for(const file of await readdir(resolve(root,'integration/resources'))) if(/\.(sql|json)$/.test(file)) entries.push('integration/resources/'+file);
-entries.push('docs/deployment');
+entries.push('docs/deployment/第三方声明.md');
 const files=[];
 async function collect(rel) {
   const stat=await lstat(resolve(root,rel));
   if(stat.isSymbolicLink()) throw new Error('需核对符号链接：'+rel);
   if(stat.isDirectory()) {
     for(const name of (await readdir(resolve(root,rel))).sort()) {
-      if(['node_modules','.git','__pycache__','evidence','private'].includes(name)) continue;
-      if(/^\.env($|\.)|\.(pem|key|pyc)$/i.test(name)) throw new Error('交付目录含私有配置：'+rel+'/'+name);
+      if(['node_modules','.git','__pycache__','evidence'].includes(name)) continue;
+      if(/^(?:\.env(?:$|\.)|\.?private$|\.algoverse-|\.deploy$|.*\.(?:pem|key|pfx|p12|sqlite3?|db|bak|log|dump|pyc)$)/i.test(name)) {
+        throw new Error('交付目录含私有配置：'+rel+'/'+name);
+      }
       await collect(rel+'/'+name);
     }
   } else if(stat.isFile()) files.push(rel);
@@ -37,10 +40,19 @@ const manifest=JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
 const publicCommands=['dev','build','start','setup','site:stop','program:prepare','typecheck'];
 manifest.scripts=Object.fromEntries(publicCommands.map(k=>[k,manifest.scripts[k]]));
 const stage=await mkdtemp(resolve(dir,'release-stage-'));
+const credentialPatterns = [
+  /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/,
+  /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{45,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{28,})\b/,
+  /\b(?:postgres(?:ql)?|mongodb(?:\+srv)?):\/\/[\w.%+-]+:[\w.%+\-]{12,}@/,
+];
 try {
   for (const file of files) {
     const target=resolve(stage,file);
     await mkdir(dirname(target),{recursive:true});
+    if (/(?:\.(?:[cm]?[jt]sx?|d\.ts|json|map|html?|md|txt|ya?ml|sql|ps1|cmd|py|sh|svg)|\.env\.example)$/i.test(file)) {
+      const source = await readFile(resolve(root, file), 'utf8');
+      if (credentialPatterns.some(pattern => pattern.test(source))) throw new Error('疑似凭据，停止打包：'+file);
+    }
     if(file==='package.json') await writeFile(target,JSON.stringify(manifest,null,2)+'\n');
     else await copyFile(resolve(root,file),target);
   }

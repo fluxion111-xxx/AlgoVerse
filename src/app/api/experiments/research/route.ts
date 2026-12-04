@@ -7,6 +7,7 @@ import { agentPlanningTools, callAgentTool, compactAgentCatalog, prepareToolCall
 import { AIRequestError, aiErrorResponse, aiJson, asObject, assertAIRequestOrigin } from "@/lib/server/aiProvider";
 import { createAgentTask, getAgentTask, rememberLabRun, saveAgentTask } from "@/lib/server/experimentRecords";
 import { listLibreChatTaskModels, requestLibreChatTaskJson, requireLibreChatTaskUser } from "@/lib/server/libreChatAI";
+import { readRequestJSON } from "@/lib/server/requestBody";
 import { collectResearchEvidence, researchBrowserLabs, researchWorkspace } from "@/lib/server/researchWorkbench";
 
 const maxRounds = 16;
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
     if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
       return aiJson({ message: "请求格式有误。" }, 415);
     }
-    const body = asObject(await request.json().catch(() => null));
+    const body = asObject(await readRequestJSON(request, 8192));
     if (!body || !["plan", "run", "analyze"].includes(String(body.action)) || !["zh", "en"].includes(String(body.language))) {
       return aiJson({ message: "请选择实验操作与语言。" }, 400);
     }

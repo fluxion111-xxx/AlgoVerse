@@ -1,11 +1,11 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { parseEnv } from 'node:util';
-import { mkdir, open, readFile, unlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, open, readFile, unlink, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { root, services, serviceLabels, startupSummary, containerName, site, arlo, docker, preflight, composeArgs,
   inspectOriginal, validateOriginal, portAvailable, verifyDevRun, verifySite, request, waitFor, startArgs, ensureDocker,
-  siteAdapter, resourceContainer, resourceDatabaseState } from './dev-stack.mjs';
+  siteAdapter, resourceContainer, resourceDatabaseState, bridgeReady, bridgeTokenTarget, originalBridgeFile } from './dev-stack.mjs';
 
 const args = process.argv.slice(2);
 const production = args.includes('--production');
@@ -13,10 +13,22 @@ const starting = args.length === 0 || production;
 const status = Object.fromEntries(Object.keys(serviceLabels).map(service => [service, '未检查']));
 const reused = '运行中（已复用）';
 const started = '运行中（本次启动）';
-let child, lock, cancelled = false, childEnded = false;
+let child, lock, bridgeToken, cancelled = false, childEnded = false;
 const stateDir = resolve(root, '.algoverse-dev');
 const lockPath = resolve(stateDir, 'launcher.lock');
 const runId = randomUUID();
+
+async function legacyBridgeToken() {
+  try { return await readFile(originalBridgeFile, 'utf8'); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  await mkdir(stateDir, { recursive: true });
+  const candidate = `${originalBridgeFile}.${randomUUID()}`;
+  await writeFile(candidate, randomBytes(32).toString('hex'), { flag: 'wx', mode: 0o600 });
+  try { await link(candidate, originalBridgeFile); }
+  catch (error) { if (error.code !== 'EEXIST') throw error; }
+  finally { await unlink(candidate); }
+  return readFile(originalBridgeFile, 'utf8');
+}
 function stopChild() {
   if (!child?.pid || childEnded || child.exitCode !== null || child.signalCode !== null) return;
   if (process.platform === 'win32') spawnSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
@@ -69,11 +81,7 @@ async function serviceReady(service) {
     return true;
   }
   if (service === 'arlo-gateway') return (await request(arlo + '/health')).ok;
-  const response = await fetch('http://127.0.0.1:3087/api/auth/algoverse', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Algoverse-Local': '1' },
-    body: JSON.stringify({ action: 'session' }), redirect: 'error', signal: AbortSignal.timeout(5000),
-  });
-  return response.ok && (await response.json()).user === null;
+  return bridgeReady(3087, bridgeToken);
 }
 
 async function requireIPv6PortFree() {
@@ -130,6 +138,7 @@ async function main() {
   }
   const existingRunId = args.includes('--services') ? null : await acquireLock(starting);
   if (existingRunId) {
+    bridgeToken = (await readFile(originalBridgeFile, 'utf8')).trim();
     const current = await (await request(site + '/health')).json();
     if (current.mode !== (production ? 'production' : 'development')) throw new Error('已有另一种启动模式占用 3000。请在对应 CMD 按 Ctrl+C，再切换模式。');
     await reuseStack(existingRunId);
@@ -148,6 +157,8 @@ async function main() {
     docker(composeArgs('stop', '--timeout', '30', 'arlo-gateway', 'api', 'mongodb'), env);
     console.log('原阿洛已停止。数据保留。'); return;
   }
+  bridgeToken = (await legacyBridgeToken()).trim();
+  if (!/^[a-f0-9]{64}$/.test(bridgeToken)) throw new Error('原阿洛内部桥令牌无效。');
   observeContainers(before);
   const resourcesAlreadyRunning = resourceDatabaseState() === 'running';
   if (!resourcesAlreadyRunning) {
@@ -167,9 +178,10 @@ async function main() {
     const current = inspectOriginal(); validateOriginal(current);
     const c = current.find(c => c.service === service);
     if (c.id !== before.find(b => b.service === service).id) throw new Error('原容器在启动期间发生变化。');
-    const startsNow = c.state !== 'running' || (service === 'api' && !c.unified);
+    const needsBridge = service === 'api' && (!c.unified || !c.mounts.some(mount => mount.Destination === bridgeTokenTarget));
+    const startsNow = c.state !== 'running' || needsBridge;
     if (startsNow) console.log(`正在启动 ${serviceLabels[service]}…`);
-    if (service === 'api' && !c.unified) {
+    if (needsBridge) {
       console.log('更新原 API 的启动配置。');
       docker(composeArgs('up', '-d', '--no-deps', '--force-recreate', '--no-build', '--pull', 'never', 'api'), env, 120000);
     } else if (c.state !== 'running') {
@@ -197,7 +209,8 @@ async function main() {
     env: { ...process.env, NODE_ENV: production ? 'production' : 'development', NEXT_TELEMETRY_DISABLED: '1', ALGOVERSE_RESOURCE_READ_URL: reader,
       ALGOVERSE_NEXT_DIST_DIR: 'main', ALGOVERSE_LOCAL_RUN_ID: runId,
       ALGOVERSE_UNIFIED_LOCAL: 'true', ALGOVERSE_IDENTITY_ENABLED: 'false', ALGOVERSE_BUSINESS_STORAGE: 'file',
-      ALGOVERSE_ARLO_BACKEND: 'librechat', LIBRECHAT_PUBLIC_URL: arlo },
+      ALGOVERSE_ARLO_BACKEND: 'librechat', LIBRECHAT_PUBLIC_URL: arlo,
+      ALGOVERSE_ARLO_BRIDGE_TOKEN: bridgeToken },
   });
   const childExit = new Promise(resolve => {
     child.once('error', () => { childEnded = true; resolve(1); });
@@ -214,7 +227,7 @@ async function main() {
   const stable = before.every(b => {
     const a = after.find(c => c.service === b.service);
     return a.image === b.image && (b.service === 'api' ? a.unified : a.id === b.id) &&
-      b.mounts.filter(m => m.Destination !== siteAdapter).every(m =>
+      b.mounts.filter(m => ![siteAdapter, bridgeTokenTarget].includes(m.Destination)).every(m =>
         a.mounts.some(current => current.Type === m.Type && current.Name === m.Name &&
           current.Destination === m.Destination && current.Source === m.Source));
   });

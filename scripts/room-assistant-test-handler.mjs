@@ -1,4 +1,5 @@
 import { registerHooks } from "node:module";
+import { randomBytes } from "node:crypto";
 
 // Use the real room handler in browser tests with a local session fixture.
 registerHooks({
@@ -14,5 +15,6 @@ registerHooks({
   },
 });
 process.env.ALGOVERSE_UNIFIED_LOCAL = "true";
+process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = randomBytes(32).toString("hex");
 process.env.NODE_ENV = "development";
 export const { POST } = await import("../src/app/api/experiments/assistant/route.ts");

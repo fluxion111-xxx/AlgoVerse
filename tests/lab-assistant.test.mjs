@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 
@@ -42,19 +42,23 @@ const ask = (body, headers) => POST(new Request("https://algoverse.test/api/expe
 
 function setup(t) {
   const environment = process.env.ALGOVERSE_UNIFIED_LOCAL;
+  const previousToken = process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN;
   process.env.ALGOVERSE_UNIFIED_LOCAL = "true";
+  process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = randomBytes(32).toString("hex");
   const cookies = new Map([["refreshToken", { value: "test-native-session" }]]);
   globalThis[cookieScope] = cookies;
   t.after(() => {
     delete globalThis[cookieScope];
     if (environment === undefined) delete process.env.ALGOVERSE_UNIFIED_LOCAL;
     else process.env.ALGOVERSE_UNIFIED_LOCAL = environment;
+    if (previousToken === undefined) delete process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN;
+    else process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = previousToken;
   });
   const calls = [];
   const records = new Map();
   const bridge = { userId, result: { idea: "检查交换次数。", next: "只改输入顺序。", evidence: ["B.swaps"] } };
   t.mock.method(globalThis, "fetch", async (url, init) => {
-    assert.equal(url, "http://127.0.0.1:3087/api/auth/algoverse");
+    assert.equal(String(url), "http://127.0.0.1:3087/api/auth/algoverse");
     assert.equal(init.headers.Cookie, "refreshToken=test-native-session");
     const body = JSON.parse(init.body);
     if (body.action === "session") return Response.json({ user: { id: bridge.userId } });

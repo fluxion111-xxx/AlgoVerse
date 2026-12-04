@@ -1,5 +1,9 @@
 import {readFileSync} from "node:fs";
 import {spawn} from "node:child_process";
+
+const bridgeToken = readFileSync("/run/bridge/token", "utf8").trim();
+if (!/^[a-f0-9]{64}$/.test(bridgeToken)) throw new Error("LibreChat bridge token is invalid");
+process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = bridgeToken;
 // Next sees Docker's bridge gateway as the peer for loopback-published host ports.
 const route = readFileSync("/proc/net/route","utf8").split("\n").map(row => row.trim().split(/\s+/)).find(parts => parts[1] === "00000000");
 if (route && /^[0-9a-f]{8}$/i.test(route[2])) process.env.ALGOVERSE_DOCKER_GATEWAY = [...Buffer.from(route[2],"hex")].reverse().join(".");

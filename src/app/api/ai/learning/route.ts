@@ -6,6 +6,7 @@ import { aiErrorResponse, aiJson, asObject, assertAIRequestOrigin, readAICredent
 import { getLearningActivity, getLearningProgress } from "@/lib/server/experimentRecords";
 import { requestLibreChatTaskJson, requireLibreChatTaskUser } from "@/lib/server/libreChatAI";
 import { getLearningCourse } from "@/lib/learningCatalog";
+import { readRequestJSON } from "@/lib/server/requestBody";
 
 type Advice = { reason: string; practice: string; check: string };
 
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
       return aiJson({ status: "error", message: "请求格式有误。" }, 415);
     }
-    const body = asObject(await request.json().catch(() => null));
+    const body = asObject(await readRequestJSON(request, 8192));
     const courseMode = body?.catalog === "courses";
     const goal = curriculumGroups.find(({ id }) => id === body?.goal);
     const program = getLearningCourse(body?.program);

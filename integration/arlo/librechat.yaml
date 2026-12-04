@@ -3,6 +3,7 @@ cache: true
 interface:
   customWelcome: 今天，卡在哪一步？
   landingHeading: entity
+  autoSubmitFromUrl: false
   theme:
     version: 1
     name: algoverse-neutral
@@ -29,6 +30,18 @@ interface:
           rgb-border-light: '51 51 51'
         appearance:
           controlRadius: '0.25rem'
+
+rateLimits:
+  fileUploads:
+    ipMax: 40
+    ipWindowInMinutes: 15
+    userMax: 20
+    userWindowInMinutes: 15
+  conversationsImport:
+    ipMax: 20
+    ipWindowInMinutes: 15
+    userMax: 10
+    userWindowInMinutes: 15
 
 endpoints:
   custom:

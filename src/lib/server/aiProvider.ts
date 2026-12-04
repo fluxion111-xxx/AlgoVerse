@@ -8,6 +8,7 @@ import { isAIEventStream, readAIEventStream } from "@/lib/aiEventStream";
 import { platformQuotaConfigured, platformVisitor, reservePlatformAttempt } from "./platformLimits";
 import { confirmZeroSiliconFlowPrice } from "./siliconflowPricing";
 import { credentialAuthFailure, savedAICredential } from "./aiCredentialSession";
+import { RequestBodyError } from "./requestBody";
 
 // Official DashScope regional domains accept keys from the matching region.
 const qwenEndpoints = {
@@ -250,6 +251,7 @@ export function aiJson(value: unknown, status = 200, retryAfter?: number) {
 }
 
 export function aiErrorResponse(error: unknown) {
+  if (error instanceof RequestBodyError) return aiJson({ status: "error", message: error.message }, error.status);
   if (error instanceof AIRequestError) {
     return aiJson({ status: "error", message: error.message, ...(error.code && { code: error.code }) }, error.status, error.retryAfter);
   }

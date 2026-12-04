@@ -4,8 +4,15 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 const nextConfig = (phase: string): NextConfig => ({
   distDir: phase === PHASE_DEVELOPMENT_SERVER && process.env.ALGOVERSE_NEXT_DIST_DIR === "business"
     ? ".algoverse-dev/next-business" : phase === PHASE_DEVELOPMENT_SERVER ? ".next" : ".next-release",
+  poweredByHeader: false,
   devIndicators: false,
   experimental: { cpus: 4 },
+  async headers() {
+    return [{ source: "/:path*", headers: [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    ] }];
+  },
   async redirects() {
     return [
       { source: "/learning-path", destination: "/knowledge/study", permanent: false },

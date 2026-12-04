@@ -38,6 +38,8 @@ export function startupSummary(status) {
 }
 export const containerName = service => `${project}-${service}-1`;
 export const siteAdapter = '/app/algoverse-site.cjs';
+export const bridgeTokenTarget = '/run/bridge/token';
+export const originalBridgeFile = resolve(root, '.algoverse-dev/arlo-bridge-token');
 export const siteCommand = ['node', '--require', siteAdapter, 'api/server/index.js'];
 export const volumes = {
   mongodb: { '/data/db': `${project}_mongo-data` },
@@ -81,6 +83,9 @@ export function validateOriginal(containers, workspace = root) {
     '/app/arlo.yaml': 'integration/arlo/librechat.yaml', '/app/librechat.yaml': '.poc/librechat/runtime/librechat.yaml',
   };
   if (api.unified) expectedBinds[siteAdapter] = 'integration/arlo/site.cjs';
+  if (api.mounts.some(mount => mount.Destination === bridgeTokenTarget)) {
+    expectedBinds[bridgeTokenTarget] = '.algoverse-dev/arlo-bridge-token';
+  }
   const gateway = containers.find(c => c.service === 'arlo-gateway');
   const gatewayBinds = { '/etc/nginx/nginx.conf': 'integration/arlo/nginx.conf',
     '/etc/nginx/arlo-navigation-filter.conf': 'integration/arlo/shell/filter.conf',
@@ -116,10 +121,21 @@ export function validateCompose(config, configVolume) {
   if (config.networks?.poc?.external !== true || config.networks.poc.name !== `${project}_poc`) throw new Error('Compose 必须复用原网络。');
   const api = config.services.api;
   const adapter = api.volumes?.find(v => v.target === siteAdapter);
+  const bridge = api.volumes?.find(v => v.target === bridgeTokenTarget);
   if (JSON.stringify(api.command) !== JSON.stringify(siteCommand) || adapter?.type !== 'bind' ||
-      !adapter.read_only || hostPath(adapter.source) !== hostPath(resolve(root, 'integration/arlo/site.cjs'))) {
+      !adapter.read_only || hostPath(adapter.source) !== hostPath(resolve(root, 'integration/arlo/site.cjs')) ||
+      bridge?.type !== 'bind' || !bridge.read_only || hostPath(bridge.source) !== hostPath(originalBridgeFile)) {
     throw new Error('统一账号配置未挂接到原阿洛。');
   }
+}
+
+export async function bridgeReady(port, token) {
+  if (!/^[a-f0-9]{64}$/.test(token ?? '')) return false;
+  const response = await fetch(`http://127.0.0.1:${port}/api/auth/algoverse`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Algoverse-Bridge-Token': token },
+    body: '{"action":"session"}', redirect: 'error', signal: AbortSignal.timeout(5000),
+  });
+  return response.ok && (await response.json()).user === null;
 }
 export async function preflight(run = docker) {
   for (const path of ['.poc/librechat/runtime/.env', 'node_modules/next/dist/bin/next',

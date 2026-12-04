@@ -1,16 +1,27 @@
 // Loaded only in the existing LibreChat API. Keep MongoDB on its private network.
 const { registerHooks } = require('node:module');
 const { readFileSync } = require('node:fs');
+const { timingSafeEqual } = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const nativeAuth = pathToFileURL('/app/api/server/routes/auth.js').href;
 const nativeServer = pathToFileURL('/app/api/server/index.js').href;
+const nativeKeys = pathToFileURL('/app/api/server/routes/keys.js').href;
+const tokenPattern = /^[a-f0-9]{64}$/;
+let bridgeToken;
 
 registerHooks({
   load(url, context, next) {
-    if (url !== nativeAuth && url !== nativeServer) return next(url, context);
+    if (url !== nativeAuth && url !== nativeServer && url !== nativeKeys) return next(url, context);
     let source = readFileSync(new URL(url), 'utf8');
     if (url === nativeAuth) {
       source += '\nrequire("/app/algoverse-site.cjs").mount(router, require("~/models"), logoutController);\n';
+    } else if (url === nativeKeys) {
+      const put = "router.put('/', requireJwtAuth, configMiddleware, async (req, res) => {";
+      if (!source.includes(put)) throw new Error('Pinned LibreChat key route not found');
+      source = source.replace(put, put + `
+        if (!require('/app/algoverse-site.cjs').normalizeKeyRequest(req.body)) {
+          return res.status(400).json({ error: '请填写服务商的 API Key。' });
+        }`);
     } else {
       const parser = "app.use(excludeRumBodyParser(express.json({ limit: '3mb' })));";
       if (!source.includes(parser)) throw new Error('Pinned LibreChat request parser not found');
@@ -25,7 +36,13 @@ registerHooks({
 
 exports.localOnly = (req, res, next) => {
   res.set('Cache-Control', 'private, no-store');
-  if (req.get('x-algoverse-local') !== '1' || req.get('origin') || req.get('sec-fetch-site')) {
+  const presented = req.get('x-algoverse-bridge-token');
+  if (!tokenPattern.test(presented ?? '') || req.get('origin') || req.get('sec-fetch-site')) {
+    return res.sendStatus(404);
+  }
+  try { bridgeToken ??= readFileSync('/run/bridge/token', 'utf8').trim(); }
+  catch { return res.sendStatus(503); }
+  if (!tokenPattern.test(bridgeToken) || !timingSafeEqual(Buffer.from(bridgeToken), Buffer.from(presented))) {
     return res.sendStatus(404);
   }
   return next();
@@ -37,6 +54,26 @@ const taskProviders = new Map([
   ['DeepSeek', { base: 'https://api.deepseek.com/v1', options: { thinking: { type: 'disabled' } } }],
   ['DashScope-Beijing', { base: 'https://dashscope.aliyuncs.com/compatible-mode/v1', options: { enable_thinking: false } }],
 ]);
+
+function normalizedAPIKey(input) {
+  if (typeof input !== 'string' || input.length > 1024) return null;
+  const key = input.trim().replace(/^Bearer\s+/i, '');
+  return /^[\x21-\x7e]{12,512}$/.test(key) ? key : null;
+}
+
+exports.normalizeKeyRequest = function normalizeKeyRequest(body) {
+  if (!taskProviders.has(body?.name)) return true;
+  if (typeof body.value !== 'string' || body.value.length > 4096) return false;
+  try {
+    const value = JSON.parse(body.value);
+    const apiKey = normalizedAPIKey(value?.apiKey);
+    if (!apiKey || value.baseURL) return false;
+    body.value = JSON.stringify({ apiKey });
+    return true;
+  } catch {
+    return false;
+  }
+};
 const aiTasks = new Set(['learning_advice', 'experiment_generation', 'experiment_comparison', 'experiment_diagnosis']);
 const activeAIUsers = new Set();
 const aiAttempts = new Map();
@@ -69,10 +106,10 @@ async function taskCredential(models, candidate, userId, isUserProvided) {
   if (expiresAt !== 'never' && (expiresAt == null || !(new Date(expiresAt).getTime() > Date.now()))) return null;
   try {
     const { apiKey } = await models.getUserKeyValues(query);
-    return typeof apiKey === 'string' && apiKey.trim() ? apiKey.trim() : null;
+    return normalizedAPIKey(apiKey);
   } catch (error) {
     // A key can be removed between the expiry check and the read.
-    if (error.message === '{"type":"no_user_key"}') return null;
+    if (['{"type":"no_user_key"}', '{"type":"invalid_user_key"}'].includes(error.message)) return null;
     throw error;
   }
 }
@@ -233,7 +270,9 @@ exports.mount = function mount(router, models, logout) {
       return res.sendStatus(204);
     }
     if (!['once', 'replace'].includes(action) || typeof payload !== 'string') return res.sendStatus(400);
-    const value = JSON.parse(payload);
+    if (Buffer.byteLength(payload, 'utf8') > 15_000_000) return res.sendStatus(413);
+    let value;
+    try { value = JSON.parse(payload); } catch { return res.sendStatus(400); }
     if (!value || typeof value !== 'object' || Array.isArray(value)) return res.sendStatus(400);
     if (action === 'replace') {
       await records.updateOne(filter, { $set: { payload, updatedAt: new Date() } }, { upsert: true });

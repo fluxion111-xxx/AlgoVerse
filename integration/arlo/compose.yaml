@@ -8,6 +8,16 @@ services:
       APP_TITLE: 阿洛 · 智算万象
       CUSTOM_FOOTER: ''
       CONFIG_PATH: /app/arlo.yaml
+      DEBUG_LOGGING: 'false'
+      DEBUG_CONSOLE: 'false'
+      LIMIT_CONCURRENT_MESSAGES: 'true'
+      CONCURRENT_MESSAGE_MAX: '2'
+      LIMIT_MESSAGE_IP: 'true'
+      MESSAGE_IP_MAX: '40'
+      MESSAGE_IP_WINDOW: '1'
+      LIMIT_MESSAGE_USER: 'true'
+      MESSAGE_USER_MAX: '12'
+      MESSAGE_USER_WINDOW: '1'
     volumes:
       - ${ALGOVERSE_PROJECT_ROOT}/integration/arlo/librechat.yaml:/app/arlo.yaml:ro
   arlo-gateway:

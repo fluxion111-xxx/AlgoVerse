@@ -13,6 +13,7 @@ import { experimentEvidence, evidenceLabels } from "@/lib/experiments/evidence";
 import { AIRequestError, aiErrorResponse, aiJson, asObject, assertAIRequestOrigin } from "@/lib/server/aiProvider";
 import { getDiagnosis, getExperimentRun, getRuntimeRun, saveDiagnosis } from "@/lib/server/experimentRecords";
 import { requestLibreChatTaskJson, requireLibreChatTaskUser } from "@/lib/server/libreChatAI";
+import { readRequestJSON } from "@/lib/server/requestBody";
 import { isLiveRoom, liveRoomInstructions, parseLiveRoomCommand } from "@/lib/experiments/liveRoom";
 import { isGuideStep } from "@/lib/experiments/onboarding";
 import { validateLiveReadSql } from "../../../../../public/lab-runtime/sql-studio.mjs";
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
     if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
       return aiJson({ message: "请求格式有误。" }, 415);
     }
-    const body = asObject(await request.json().catch(() => null));
+    const body = asObject(await readRequestJSON(request, 65536));
     if (!body || !["suggest", "draft", "diagnose", "compare", "frame", "room", "room-plan"].includes(String(body.action))) {
       return aiJson({ message: "请选择实验操作。" }, 400);
     }

@@ -4,4 +4,5 @@ function create(file, value){if(fs.existsSync(file))return;
  try{fs.linkSync(temp,file);}catch(e){if(e.code!=="EEXIST")throw e;}finally{fs.unlinkSync(temp);}
 }
 create("/run/arlo/keys.json",JSON.stringify(Object.fromEntries([["CREDS_KEY",32],["CREDS_IV",16],["JWT_SECRET",48],["JWT_REFRESH_SECRET",48]].map(([name,n])=>[name,crypto.randomBytes(n).toString("hex")]))));
+create("/run/bridge/token",crypto.randomBytes(32).toString("hex"));
 for(const role of ["admin","reader"])create("/run/"+role+"/password",crypto.randomBytes(32).toString("hex"));

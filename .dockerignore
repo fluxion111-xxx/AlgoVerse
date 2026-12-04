@@ -21,3 +21,15 @@
 !scripts/
 !scripts/release/
 !scripts/release/site.mjs
+**/.env*
+**/.private/**
+**/private/**
+**/*.log
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/*.sqlite*
+**/*.db
+**/*.bak
+**/*.dump

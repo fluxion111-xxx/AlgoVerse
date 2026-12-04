@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { registerHooks } from 'node:module';
 import { root, project, services, images, volumes, containerName, validateOriginal,
   validateCompose, startArgs, verifyDevRun, verifySite, site, arlo, startupSummary, siteAdapter, siteCommand,
-  resourceContainer, resourceDatabaseState } from '../scripts/dev-stack.mjs';
+  resourceContainer, resourceDatabaseState, bridgeTokenTarget, originalBridgeFile } from '../scripts/dev-stack.mjs';
 
 test('loopback canonicalization preserves the cookie-bearing Server Action result request', async (t) => {
   const resolver = registerHooks({ resolve(id, context, next) {
@@ -67,7 +67,10 @@ test('Docker Desktop paths resolve to the same workspace without accepting writa
 function config() {
   const servicesByName = Object.fromEntries(services.map(service => [service, { image: 'registry/example@' + images[service] }]));
   servicesByName.api.command = siteCommand;
-  servicesByName.api.volumes = [{ type: 'bind', source: resolve(root, 'integration/arlo/site.cjs'), target: siteAdapter, read_only: true }];
+  servicesByName.api.volumes = [
+    { type: 'bind', source: resolve(root, 'integration/arlo/site.cjs'), target: siteAdapter, read_only: true },
+    { type: 'bind', source: originalBridgeFile, target: bridgeTokenTarget, read_only: true },
+  ];
   return { name: project, services: servicesByName,
     networks: { poc: { external: true, name: `${project}_poc` } },
     volumes: Object.fromEntries(Object.entries({ 'mongo-data': `${project}_mongo-data`, 'mongo-config': 'existing-config-volume',
@@ -78,6 +81,7 @@ test('Compose cannot provision a replacement database or introduce another app',
   for (const mutate of [c => { c.volumes['mongo-data'].external = false; },
     c => { c.volumes.uploads.name = 'new-uploads'; }, c => { c.services.test = {}; },
     c => { c.services.api.volumes[0].read_only = false; },
+    c => { c.services.api.volumes.pop(); }, c => { c.services.api.volumes[1].source = 'C:/another-project/token'; },
     c => { c.services.api.build = '.'; }, c => { c.networks.poc.external = false; }]) {
     const c = config(); mutate(c); assert.throws(() => validateCompose(c, 'existing-config-volume'));
   }

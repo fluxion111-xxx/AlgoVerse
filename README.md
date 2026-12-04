@@ -21,4 +21,4 @@ npm run dev
 | 在原有 POC 数据的电脑使用 Docker | 先运行 `npm run setup`，停止占用 3000 的主站，再运行 `docker compose up -d --build` |
 | 导出可交付源码 | `node scripts/release/package.mjs` |
 
-服务架构、教程、密钥配置、数据卷、备份和故障排查见 [中文部署指南](docs/本地部署.md)。实际运行结果、修改文件和来源分别见 [交付验收记录](docs/deployment/验收.md)、[修改清单](docs/deployment/修改清单.md) 和 [第三方声明](docs/deployment/第三方声明.md)。
+服务架构、密钥配置、数据卷、备份与复现步骤见[中文部署指南](docs/本地部署.md)。本轮实测、风险和遗留项见[最终安全审计](docs/最终安全审计.md)。素材及组件来源见[第三方声明](docs/deployment/第三方声明.md)。

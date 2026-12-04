@@ -8,13 +8,15 @@ export const localArloOrigin = process.env.LIBRECHAT_PUBLIC_URL || "http://local
 export const localGuestCookie = "algoverse_mongo_guest";
 
 export async function localArloRequest(body: object, options?: { signal: AbortSignal; timeoutMs: number }) {
+  const token = process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN;
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) throw new Error("LibreChat bridge is not configured");
   const jar = await cookies();
   const nativeCookies = ["refreshToken", "token_provider", localGuestCookie];
   return fetch(new URL("/api/auth/algoverse", process.env.LIBRECHAT_INTERNAL_URL || "http://127.0.0.1:3087"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Algoverse-Local": "1",
+      "X-Algoverse-Bridge-Token": token,
       Cookie: nativeCookies.flatMap(name => {
         const cookie = jar.get(name);
         return cookie ? [`${name}=${encodeURIComponent(cookie.value)}`] : [];

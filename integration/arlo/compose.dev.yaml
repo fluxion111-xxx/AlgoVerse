@@ -13,6 +13,11 @@ services:
     command: [node, --require, /app/algoverse-site.cjs, api/server/index.js]
     volumes:
       - ${ALGOVERSE_PROJECT_ROOT}/integration/arlo/site.cjs:/app/algoverse-site.cjs:ro
+      - type: bind
+        source: ${ALGOVERSE_PROJECT_ROOT}/.algoverse-dev/arlo-bridge-token
+        target: /run/bridge/token
+        read_only: true
+        bind: {create_host_path: false}
     healthcheck:
       test: [CMD, node, -e, "fetch('http://127.0.0.1:3080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s

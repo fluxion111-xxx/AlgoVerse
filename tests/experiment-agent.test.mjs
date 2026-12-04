@@ -961,7 +961,7 @@ test("learning drawer uses existing records, current courses and private course 
       assert.equal(Object.hasOwn(input.topic, "runs"), false);
       return modelReply(JSON.stringify({ reason: "先核对常数。", practice: "换一组输入。", check: "核对两条界。" }));
     }
-    assert.equal(url, "http://127.0.0.1:3087/api/auth/algoverse");
+    assert.equal(String(url), "http://127.0.0.1:3087/api/auth/algoverse");
     assert.match(init.headers.Cookie, /^refreshToken=test-native-session$/);
     if (body.action === "session") return Response.json({ user });
     if (body.action !== "ai-complete") {
@@ -995,10 +995,14 @@ test("learning drawer uses existing records, current courses and private course 
     });
   });
   const local = process.env.ALGOVERSE_UNIFIED_LOCAL;
+  const previousBridgeToken = process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN;
   process.env.ALGOVERSE_UNIFIED_LOCAL = "true";
+  process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = "a".repeat(64);
   t.after(() => {
     if (local === undefined) delete process.env.ALGOVERSE_UNIFIED_LOCAL;
     else process.env.ALGOVERSE_UNIFIED_LOCAL = local;
+    if (previousBridgeToken === undefined) delete process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN;
+    else process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = previousBridgeToken;
   });
   const generate = () => learningPOST(new Request("https://algoverse.test/api/ai/learning", {
     method: "POST", headers: { "Content-Type": "application/json" },

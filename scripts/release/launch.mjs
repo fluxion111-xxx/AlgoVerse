@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from '
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
-import { root, docker, ensureDocker, project as originalProject, portAvailable, waitFor } from '../dev-stack.mjs';
+import { root, docker, ensureDocker, project as originalProject, portAvailable, waitFor, bridgeReady, bridgeTokenTarget } from '../dev-stack.mjs';
 
 const mode = process.argv[2];
 const compose = ['compose', '-f', join(root, 'compose.yaml')];
@@ -31,7 +31,10 @@ function prepareOriginalDocker() {
   mkdirSync(join(root, '.deploy'), { recursive: true });
   writeFileSync(join(root,'.deploy/original-site.env'), 'ALGOVERSE_RESOURCE_READ_URL=' + reader.href + '\n', {mode:0o600});
   const helpers = ['keys','catalog','mongodb','resources','api','arlo-gateway'].map(name => '  ' + name + ': { profiles: ["fresh-only"] }');
-  writeFileSync(override,[marker,'services:',...helpers,'  site:', '    depends_on: !override {compiler: {condition: service_started}}','    volumes: !override [site-data:/app/.algoverse-data, compiler-ipc:/run/compiler:ro]','    extra_hosts: ["host.docker.internal:host-gateway"]','    env_file: [.deploy/original-site.env]','    environment:','      LIBRECHAT_INTERNAL_URL: http://host.docker.internal:3087','      LIBRECHAT_HEALTH_URL: http://host.docker.internal:3088',''].join('\n'));
+  writeFileSync(override,[marker,'services:',...helpers,'  site:', '    depends_on: !override {compiler: {condition: service_started}}',
+    '    volumes: !override [site-data:/app/.algoverse-data, compiler-ipc:/run/compiler:ro, ./.algoverse-dev/arlo-bridge-token:/run/bridge/token:ro]',
+    '    extra_hosts: ["host.docker.internal:host-gateway"]','    env_file: [.deploy/original-site.env]','    environment:',
+    '      LIBRECHAT_INTERNAL_URL: http://host.docker.internal:3087','      LIBRECHAT_HEALTH_URL: http://host.docker.internal:3088',''].join('\n'));
 }
 async function main() {
   process.chdir(root);
@@ -75,13 +78,16 @@ async function main() {
   if (!await portAvailable(site) || !await portAvailable(site, '::1')) throw new Error('主站端口 ' + site + ' 已占用。请先停止该端口上的主站，或在 .env 设置其他端口。');
   run('docker',[...compose,'up','-d','catalog','arlo-gateway']);
   await waitFor('LibreChat 网关',async () => (await fetch('http://127.0.0.1:' + gateway + '/health',{signal:AbortSignal.timeout(3000)})).ok,180);
+  const bridgeToken = docker([...compose, 'exec', '-T', 'api', 'cat', bridgeTokenTarget]);
+  await waitFor('LibreChat 内部桥', () => bridgeReady(api, bridgeToken), 45);
   const catalog = docker([...compose,'ps','-aq','catalog']);
   if (docker(['wait',catalog], process.env, 600000).trim() !== '0') throw new Error('教材初始化失败。请运行 docker compose logs catalog。');
   const password = docker([...compose,'run','--rm','--no-deps','-T','--entrypoint','cat','catalog','/run/reader/password']).trim();
   if (!/^[a-f0-9]+$/.test(password)) throw new Error('未取得教材只读凭据。');
   const env = {...process.env, NODE_ENV:mode, NEXT_TELEMETRY_DISABLED:'1', ALGOVERSE_UNIFIED_LOCAL:'true',
     ALGOVERSE_ARLO_BACKEND:'librechat', ALGOVERSE_SITE_ORIGIN:'http://localhost:'+site, LIBRECHAT_PUBLIC_URL:'http://localhost:'+gateway,
-    LIBRECHAT_INTERNAL_URL:'http://127.0.0.1:'+api, ALGOVERSE_RESOURCE_READ_URL:'postgresql://algoverse_resources_reader:'+password+'@127.0.0.1:'+pg+'/algoverse_resources'};
+    LIBRECHAT_INTERNAL_URL:'http://127.0.0.1:'+api, ALGOVERSE_ARLO_BRIDGE_TOKEN: bridgeToken,
+    ALGOVERSE_RESOURCE_READ_URL:'postgresql://algoverse_resources_reader:'+password+'@127.0.0.1:'+pg+'/algoverse_resources'};
   const args = mode === 'production' ? ['start'] : ['dev','--webpack'];
   const runId = randomUUID();
   env.ALGOVERSE_LOCAL_RUN_ID = runId;

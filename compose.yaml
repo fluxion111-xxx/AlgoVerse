@@ -7,6 +7,7 @@ services:
     volumes:
       - ./integration/release/keys.cjs:/bootstrap.cjs:ro
       - arlo-keys:/run/arlo
+      - bridge-token:/run/bridge
       - pg-admin:/run/admin
       - pg-reader:/run/reader
   mongodb:
@@ -60,6 +61,16 @@ services:
       ENDPOINTS: custom,agents
       SEARCH: 'false'
       USE_REDIS: 'false'
+      DEBUG_LOGGING: 'false'
+      DEBUG_CONSOLE: 'false'
+      LIMIT_CONCURRENT_MESSAGES: 'true'
+      CONCURRENT_MESSAGE_MAX: '2'
+      LIMIT_MESSAGE_IP: 'true'
+      MESSAGE_IP_MAX: '40'
+      MESSAGE_IP_WINDOW: '1'
+      LIMIT_MESSAGE_USER: 'true'
+      MESSAGE_USER_MAX: '12'
+      MESSAGE_USER_WINDOW: '1'
       ALLOW_EMAIL_LOGIN: 'true'
       ALLOW_REGISTRATION: 'true'
       ALLOW_SOCIAL_LOGIN: 'false'
@@ -71,6 +82,7 @@ services:
       - ./integration/arlo/site.cjs:/app/algoverse-site.cjs:ro
       - ./integration/release/arlo.cjs:/app/boot-arlo.cjs:ro
       - arlo-keys:/run/arlo:ro
+      - bridge-token:/run/bridge:ro
       - app-data:/app/data
       - uploads:/app/uploads
       - images:/app/client/public/images
@@ -134,7 +146,7 @@ services:
       LIBRECHAT_PUBLIC_URL: http://localhost:${ARLO_PORT:-3088}
       LIBRECHAT_INTERNAL_URL: http://api:3080
       LIBRECHAT_HEALTH_URL: http://arlo-gateway
-    volumes: [pg-reader:/run/reader:ro, site-data:/app/.algoverse-data, compiler-ipc:/run/compiler:ro]
+    volumes: [pg-reader:/run/reader:ro, bridge-token:/run/bridge:ro, site-data:/app/.algoverse-data, compiler-ipc:/run/compiler:ro]
     healthcheck:
       test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/health').then(async r=>process.exit((await r.json()).homepage==='copper'?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
@@ -143,6 +155,7 @@ services:
 volumes:
   compiler-ipc: {}
   arlo-keys: {}
+  bridge-token: {}
   pg-admin: {}
   pg-reader: {}
   mongo-data: {}

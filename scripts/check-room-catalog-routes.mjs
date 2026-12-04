@@ -13,7 +13,8 @@ const { labSpaces } = await import("../src/lib/labSpaces.ts");
 const { labDirectory } = await import("../src/lib/experimentCatalog.ts");
 const { nativeLessons } = await import("../src/app/experiments/professional.ts");
 const { labCaseLevel } = await import("../src/lib/experiments/labCaseLevel.ts");
-const base = "http://localhost:3000";
+const base = process.env.ALGOVERSE_TEST_SITE || "http://localhost:3000";
+assert.match(base, /^http:\/\/localhost:\d+$/);
 const args = process.argv.slice(2);
 const browser = await chromium.launch({channel:"chrome",args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 const context = await browser.newContext({viewport:{width:1440,height:900}});
@@ -66,7 +67,9 @@ async function inspectLibrary(room,cases) {
     await page.goto(`${base}/experiments/room/${room.id}`,{waitUntil:"domcontentloaded",timeout:60000});
     const active = page.locator("[data-workbench-active]");
     await active.locator("[data-workspace-switch]:enabled").click();
-    await active.locator("[data-room-library]").click();
+    const library = active.locator("[data-room-library]");
+    await library.waitFor();
+    await library.press("Enter");
     const menu = active.locator(".room-library");
     await menu.waitFor();
     const ids = () => menu.locator("[data-task]").evaluateAll(nodes=>nodes.map(node=>node.dataset.task).sort());
@@ -92,13 +95,14 @@ try {
       await inspect(item);
     }
   }
-  const capstone=args.includes("--capstone"), rooms=args.filter(arg=>arg!=="--capstone");
+  const capstone=args.includes("--capstone"), representative=args.includes("--representative");
+  const rooms=args.filter(arg=>arg!=="--capstone" && arg!=="--representative");
   for (const room of labSpaces) {
     if (rooms.length && !rooms.includes(room.id)) continue;
     const cases = labDirectory.filter(item=>item.space===room.id);
     await inspectLibrary(room,cases);
     if (process.env.AV_AUDIT_LIBRARY_ONLY === "1") continue;
-    const targets=capstone?cases.filter(c=>/(^cap-|-cap-)/.test(c.id)):cases;
+    const targets=representative?cases.slice(0,1):capstone?cases.filter(c=>/(^cap-|-cap-)/.test(c.id)):cases;
     let passed = 0;
     for (let index=0;index<targets.length;index+=2) {
       const results = await Promise.all(targets.slice(index,index+2).map(inspect));

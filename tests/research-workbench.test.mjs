@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 
@@ -20,11 +21,16 @@ const { POST } = await import("../src/app/api/experiments/research/route.ts");
 
 test("LibreChat plans are confirmed before native execution, analyzed from stored evidence, and isolated by owner", async t => {
   const previous = process.env.ALGOVERSE_UNIFIED_LOCAL;
+  const previousToken = process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN;
+  const bridgeToken = randomBytes(32).toString("hex");
   process.env.ALGOVERSE_UNIFIED_LOCAL = "true";
+  process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = bridgeToken;
   t.after(() => {
     delete globalThis[scope];
     if (previous === undefined) delete process.env.ALGOVERSE_UNIFIED_LOCAL;
     else process.env.ALGOVERSE_UNIFIED_LOCAL = previous;
+    if (previousToken === undefined) delete process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN;
+    else process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = previousToken;
   });
   const cookies = new Map();
   globalThis[scope] = {
@@ -37,7 +43,8 @@ test("LibreChat plans are confirmed before native execution, analyzed from store
   let nextModelResponse;
   let meteredCalls = 0;
   t.mock.method(globalThis, "fetch", async (url, init) => {
-    assert.equal(url, "http://127.0.0.1:3087/api/auth/algoverse");
+    assert.equal(String(url), "http://127.0.0.1:3087/api/auth/algoverse");
+    assert.ok(init.headers['X-Algoverse-Bridge-Token'] === bridgeToken);
     const user = users[/(?:^|;\s*)refreshToken=([^;]+)/.exec(init.headers.Cookie)?.[1]];
     const body = JSON.parse(init.body);
     if (body.action === "session") return Response.json({ user: user ?? null });

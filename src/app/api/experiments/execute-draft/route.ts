@@ -9,26 +9,7 @@ import { validatedLabSource } from "@/lib/server/labDraft";
 import { requireLibreChatTaskUser } from "@/lib/server/libreChatAI";
 import { verifyStudioSource } from "@/lib/server/verifyStudioTrial";
 import { containsPossibleAIKey } from "@/lib/aiSettings";
-
-async function readDraftRequest(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) throw new AIRequestError("请求格式有误。", 400);
-  const decoder = new TextDecoder();
-  let raw = "", bytes = 0;
-  for (;;) {
-    const part = await reader.read();
-    if (part.done) break;
-    bytes += part.value.length;
-    if (bytes > 12000) {
-      await reader.cancel();
-      throw new AIRequestError("配置过长。", 413);
-    }
-    raw += decoder.decode(part.value, { stream: true });
-  }
-  const body = asObject(JSON.parse(raw + decoder.decode()));
-  if (!body) throw new AIRequestError("请求格式有误。", 400);
-  return body;
-}
+import { readRequestJSON } from "@/lib/server/requestBody";
 
 export async function POST(request: Request) {
   try {
@@ -36,7 +17,8 @@ export async function POST(request: Request) {
     if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
       throw new AIRequestError("请求格式有误。", 415);
     }
-    const body = await readDraftRequest(request);
+    const body = asObject(await readRequestJSON(request, 12000));
+    if (!body) throw new AIRequestError("请求格式有误。", 400);
     const task = typeof body.experimentId === "string" ? getStudioTask(body.experimentId) : undefined;
     if (!task || !canExecuteStudioDraft(task.space) || !canDraftStudioTask(task)) throw new AIRequestError("请在编辑器中运行。", 404);
     const { topicId, runId, hypothesis, controls } = body;
@@ -77,7 +59,6 @@ export async function POST(request: Request) {
     const saved = await saveRuntimeRun(runId, task.id, topicId, trial, true);
     return aiJson({ runId: saved.id });
   } catch (error) {
-    if (error instanceof SyntaxError) return aiJson({ message: "请求格式有误。" }, 400);
     return aiErrorResponse(error);
   }
 }
