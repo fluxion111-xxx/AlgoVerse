@@ -1,0 +1,8 @@
+{
+  "ticksPerFrame": 4,
+  "bands": [
+    { "start": 88, "end": 132, "step": 2 },
+    { "start": 132, "end": 148, "step": 1 },
+    { "start": 148, "end": 180, "step": 2 }
+  ]
+}

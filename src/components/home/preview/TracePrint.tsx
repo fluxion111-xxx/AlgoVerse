@@ -1,6 +1,21 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 const sequence = [1, 4, 16, 32, 256] as const;
+function canPlay(motion: MediaQueryList) {
+  const net = navigator as Navigator & {
+    connection?: { saveData?: boolean };
+    deviceMemory?: number;
+  };
+  return !motion.matches && !document.hidden && !net.connection?.saveData &&
+    (net.deviceMemory ?? 8) > 2;
+}
+function decodeSamples(images: (HTMLImageElement | null)[]) {
+  return Promise.all(images.map(async (image, i) => {
+    if (!image) return;
+    if (!image.getAttribute("src")) image.src = "/explore-v41/path-" + sequence[i] + ".webp";
+    await image.decode();
+  })).then(() => true, () => false);
+}
 export function TracePrint({
   active,
   near,
@@ -11,17 +26,20 @@ export function TracePrint({
   const [step, setStep] = useState<number>(4);
   const [ready, setReady] = useState(false),
     [armed, setArmed] = useState(false);
-  useEffect(() => {
-    if (near) setArmed(true);
-  }, [near]);
   const buffers = useRef<(HTMLImageElement | null)[]>([]);
+  const prepared = useRef<Promise<boolean> | null>(null);
+  useEffect(() => {
+    if (!near) return;
+    setArmed(true);
+    if (!prepared.current && canPlay(matchMedia("(prefers-reduced-motion: reduce)"))) {
+      // Decode while the knowledge scene is visible. Playback still starts
+      // on entry to the experiment and uses the same plates and timing.
+      prepared.current = decodeSamples(buffers.current);
+    }
+  }, [near]);
   useEffect(() => {
     if (!active) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const net = navigator as Navigator & {
-      connection?: { saveData?: boolean };
-      deviceMemory?: number;
-    };
     let cancelled = false,
       timer = 0,
       run = 0;
@@ -30,24 +48,13 @@ export function TracePrint({
       clearTimeout(timer);
       setReady(false);
       setStep(4);
-      if (
-        motion.matches ||
-        document.hidden ||
-        net.connection?.saveData ||
-        (net.deviceMemory ?? 8) <= 2
-      ) {
+      if (!canPlay(motion)) {
         setReady(true);
         return;
       }
-      const files = buffers.current;
-      try {
-        for (let i = 0; i < files.length; i++) {
-          const img = files[i];
-          if (img && !img.getAttribute("src"))
-            img.src = "/explore-v41/path-" + sequence[i] + ".webp";
-        }
-        await Promise.all(files.map((img) => img?.decode()));
-      } catch {
+      const decoded = await (prepared.current ??= decodeSamples(buffers.current));
+      if (!decoded) {
+        prepared.current = null;
         if (!cancelled && generation === run) setReady(true);
         return;
       }
@@ -99,6 +106,8 @@ export function TracePrint({
               buffers.current[i] = el;
             }}
             aria-hidden="true"
+            fetchPriority="low"
+            decoding="async"
             alt=""
             className="trace-buffer"
             style={{ opacity: shown === i ? 1 : 0 }}

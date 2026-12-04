@@ -5,6 +5,7 @@ const path = require("node:path"),
   sharp = require("sharp");
 const [cad, chrome, mode] = process.argv.slice(2);
 const base = path.resolve("public/explore-v41");
+const refinement = require("../../src/components/home/preview/refinement-plan.json");
 const three = path.resolve("node_modules/three");
 const pageSource =
   '<canvas></canvas><script type="importmap">' +
@@ -118,6 +119,32 @@ const pageSource =
         .toFile(path.join(base, "path-comparison.webp"));
       return;
     }
+    if (mode === "refinement" || mode === "refinement-proof") {
+      const ticks = mode === "refinement-proof"
+        ? [544, 545, 560, 561, 576]
+        : refinement.bands.flatMap(({ start, end, step }) =>
+            Array.from(
+              { length: ((end - start) * refinement.ticksPerFrame) / step },
+              (_, i) => start * refinement.ticksPerFrame + i * step,
+            ).filter((tick) => tick % refinement.ticksPerFrame !== 0),
+          );
+      const output = mode === "refinement-proof"
+        ? path.join(path.dirname(cad), "refinement-proof")
+        : path.join(base, "refinement");
+      for (const folder of ["desktop", "mobile"])
+        await fs.mkdir(path.join(output, folder), { recursive: true });
+      for (const tick of ticks) {
+        const pose = tick / refinement.ticksPerFrame;
+        if (process.argv.includes("--missing")) {
+          const exists = await Promise.all(["desktop", "mobile"].map((folder) =>
+            fs.access(path.join(output, folder, String(tick) + ".webp")).then(() => true, () => false)));
+          if (exists.every(Boolean)) continue;
+        }
+        await writeFrame(page, pose, output, String(tick) + ".webp");
+        console.log("Rendered timeline pose:", pose);
+      }
+      return;
+    }
     const total = 241;
     const quads =
       mode === "copper"
@@ -143,28 +170,7 @@ const pageSource =
       : Array.from({ length: total }, (_, i) => i).filter(
           (i) => mode !== "copper" || i >= firstCopperFrame,
         )) {
-      const png = await page.evaluate((index) => {
-        window.frameAt(index / 180);
-        return document
-          .querySelector("canvas")
-          .toDataURL("image/png")
-          .split(",")[1];
-      }, i);
-      const source = Buffer.from(png, "base64"),
-        name = String(i).padStart(3, "0") + ".webp";
-      await Promise.all(
-        [
-          [1600, "desktop", 89],
-          [720, "mobile", 84],
-        ].map(([w, folder, quality]) =>
-          sharp(source)
-            .extract({ left: 400, top: 96, width: 1600, height: 1458 })
-            .resize({ width: w })
-            .modulate({ saturation: 0.5 })
-            .webp({ quality, alphaQuality: 96, effort: 4 })
-            .toFile(path.join(output, folder, name)),
-        ),
-      );
+      await writeFrame(page, i, output, String(i).padStart(3, "0") + ".webp");
       if (i <= 180) quads[i] = await page.evaluate(() => window.lcdQuad);
       if (i >= 180)
         contacts[i - 180] = await page.evaluate(() => window.probeContacts);
@@ -187,3 +193,22 @@ const pageSource =
   console.error(e);
   process.exitCode = 1;
 });
+
+async function writeFrame(page, pose, output, name) {
+  const png = await page.evaluate((index) => {
+    window.frameAt(index / 180);
+    return document.querySelector("canvas").toDataURL("image/png").split(",")[1];
+  }, pose);
+  const source = Buffer.from(png, "base64");
+  await Promise.all([
+    [1600, "desktop", 89],
+    [720, "mobile", 84],
+  ].map(([width, folder, quality]) =>
+    sharp(source)
+      .extract({ left: 400, top: 96, width: 1600, height: 1458 })
+      .resize({ width })
+      .modulate({ saturation: 0.5 })
+      .webp({ quality, alphaQuality: 96, effort: 4 })
+      .toFile(path.join(output, folder, name)),
+  ));
+}

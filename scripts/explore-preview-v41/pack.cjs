@@ -1,7 +1,21 @@
 const path = require("node:path"),
   fs = require("node:fs/promises"),
   sharp = require("sharp");
-const root = path.resolve("public/explore-v41");
+const refinement = require("../../src/components/home/preview/refinement-plan.json");
+const extra = process.argv.includes("--refinement");
+const root = path.resolve("public/explore-v41", extra ? "refinement" : "");
+const columns = extra ? 2 : 3;
+const perSheet = 2 * columns;
+const names = extra
+  ? refinement.bands.flatMap(({ start, end, step }) =>
+      Array.from(
+        { length: ((end - start) * refinement.ticksPerFrame) / step },
+        (_, i) => start * refinement.ticksPerFrame + i * step,
+      )
+        .filter((tick) => tick % refinement.ticksPerFrame !== 0)
+        .map(String),
+    )
+  : Array.from({ length: 241 }, (_, i) => String(i).padStart(3, "0"));
 (async () => {
   for (const [folder, width] of [
     ["desktop", 896],
@@ -10,26 +24,22 @@ const root = path.resolve("public/explore-v41");
     const dir = path.join(root, folder, "strips");
     await fs.mkdir(dir, { recursive: true });
     const height = Math.round((width * 1458) / 1600);
-    for (let start = 0; start <= 240; start += 6) {
+    for (let start = 0; start < names.length; start += perSheet) {
       const cells = await Promise.all(
-        Array.from({ length: Math.min(6, 241 - start) }, async (_, i) => ({
+        names.slice(start, start + perSheet).map(async (name, i) => ({
           input: await sharp(
-            path.join(
-              root,
-              folder,
-              String(start + i).padStart(3, "0") + ".webp",
-            ),
+            path.join(root, folder, name + ".webp"),
           )
             .resize(width, height)
             .png()
             .toBuffer(),
-          left: (i % 3) * width,
-          top: Math.floor(i / 3) * height,
+          left: (i % columns) * width,
+          top: Math.floor(i / columns) * height,
         })),
       );
       await sharp({
         create: {
-          width: width * 3,
+          width: width * columns,
           height: height * 2,
           channels: 4,
           background: "#00000000",
@@ -41,7 +51,7 @@ const root = path.resolve("public/explore-v41");
           effort: 4,
           alphaQuality: 94,
         })
-        .toFile(path.join(dir, String(start / 6) + ".webp"));
+        .toFile(path.join(dir, String(start / perSheet) + ".webp"));
     }
   }
 })().catch((e) => {

@@ -7,6 +7,7 @@ import { QuickQuestion } from "./QuickQuestion";
 import { lcdDisplay } from "./lcdDisplay";
 import { TracePrint } from "./TracePrint";
 import { probeLabels } from "./probeLabels";
+import { wheelScroll } from "./wheelScroll";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 function ease(from: number, to: number, v: number) {
@@ -37,6 +38,8 @@ export function ExploreStage() {
       deviceMemory?: number;
       connection?: { saveData?: boolean };
     };
+    const prefersQuiet = () =>
+      motion.matches || economy.connection?.saveData === true || (economy.deviceMemory ?? 8) <= 2;
     const lcd = lcdDisplay(screen.current!);
     const probes = probeLabels(
       host.querySelector<SVGSVGElement>(".copper-probes")!,
@@ -44,17 +47,19 @@ export function ExploreStage() {
     const newSequence = () =>
       laptopSequence(surface, (index) => {
         surface.dataset.frame = String(index);
-        surface.style.opacity = "1";
+        if (surface.style.opacity !== "1") surface.style.opacity = "1";
         lcd.frame(index);
         probes.draw(index);
-      });
+      }, schedule);
     let sequence = newSequence(),
       small = innerWidth < 760;
     let scheduled = 0,
       viewportW = 0,
       viewportH = 0,
       range = 1,
-      start = 0;
+      start = 0,
+      lastScroll = NaN,
+      wipeSkew = 0;
     const el = (s: string) => host.querySelector<HTMLElement>(s)!;
     const intro = el(".v41-intro"),
       art = el(".v41-art"),
@@ -62,15 +67,48 @@ export function ExploreStage() {
       lab = el(".v41-experiment");
     const curtain = el(".v41-curtain"),
       poster = el(".v41-poster");
-    let lastPoster = 0;
+    const knowledgeWipe = el(".v41-knowledge-wipe"),
+      experimentWipe = el(".v41-experiment-wipe");
+    let lastPoster = 0,
+      lastSize = -1,
+      lastCopy = -1,
+      lastX = NaN,
+      lastY = NaN,
+      lastK = -1,
+      lastE = -1,
+      lastCurtain = -1,
+      lastAperture = -1,
+      lastScene = 0,
+      lastAsk = false,
+      glassTimer = 0,
+      warmTimer = 0,
+      releaseWarmth = 0,
+      questionPainted = false;
+    function prepareQuestionLayer() {
+      clearTimeout(warmTimer);
+      if (questionPainted || lastScene !== 0 || document.hidden ||
+          document.readyState !== "complete" || prefersQuiet()) return;
+      warmTimer = window.setTimeout(() => {
+        questionPainted = true;
+        container.dataset.questionPrepaint = "true";
+        releaseWarmth = window.setTimeout(() => {
+          delete container.dataset.questionPrepaint;
+        }, 230);
+      }, 180);
+    }
+    function slideReveal(view: HTMLElement, x: number) {
+      // Counter-transform the content so only the diagonal edge moves.
+      view.style.transform = `translateX(${x}px) skewX(${wipeSkew}rad)`;
+      (view.firstElementChild as HTMLElement).style.transform =
+        `skewX(${-wipeSkew}rad) translateX(${-x}px)`;
+    }
     function draw() {
+      cancelAnimationFrame(scheduled);
       scheduled = 0;
+      lastScroll = scrollY;
       const p = clamp((window.scrollY - start) / range),
         h = clamp(p / 0.7);
-      const quiet =
-        motion.matches ||
-        economy.connection?.saveData === true ||
-        (economy.deviceMemory ?? 8) <= 2;
+      const quiet = prefersQuiet();
       const k = ease(0.7, 0.758, p),
         e = ease(0.854, 0.923, p);
       const center = ease(0, 0.31, h),
@@ -105,34 +143,72 @@ export function ExploreStage() {
         (full - initial) * center +
         (inspectionSize - full) * k +
         full * 0.095 * aperture;
-      art.toggleAttribute("data-closeup", aperture > 0.002);
-      art.style.setProperty("--edge-feather", aperture * 18 + "%");
-      art.style.setProperty("--probe-reveal", String(ease(0.736, 0.765, p)));
+      if (lastAperture !== aperture) {
+        art.toggleAttribute("data-closeup", aperture > 0.002);
+        art.style.setProperty("--edge-feather", aperture * 18 + "%");
+        lastAperture = aperture;
+      }
+      const probeOpacity = String(ease(0.736, 0.765, p));
+      if (art.style.getPropertyValue("--probe-reveal") !== probeOpacity) {
+        art.style.setProperty("--probe-reveal", probeOpacity);
+      }
       lcd.set(size, k === 0 && !document.hidden && !quiet);
-      art.style.width = size + "px";
-      art.style.transform =
-        "translate(-50%,-50%) translate(" + x + "px," + y + "px)";
-      intro.style.opacity = String(copy);
-      intro.style.translate = (quiet ? 0 : -42 * (1 - copy)) + "px 0";
-      intro.inert = copy < 0.15;
-      intro.setAttribute("aria-hidden", String(copy < 0.15));
-      knowledge.style.setProperty("--reveal", String(k));
-      lab.style.setProperty("--reveal", String(e));
-      knowledge.style.clipPath =
-        k === 1
-          ? "none"
-          : `polygon(0 0,${(k * 1.18 - 0.18) * 100}% 0,${k * 118}% 100%,0 100%)`;
-      lab.style.clipPath =
-        e === 1
-          ? "none"
-          : `polygon(${100 - e * 118}% 0,100% 0,100% 100%,${118 - e * 118}% 100%)`;
+      if (size !== lastSize) {
+        art.style.width = size + "px";
+        lastSize = size;
+      }
+      if (x !== lastX || y !== lastY) {
+        art.style.transform =
+          "translate(-50%,-50%) translate(" + x + "px," + y + "px)";
+        lastX = x;
+        lastY = y;
+      }
+      if (copy !== lastCopy) {
+        intro.style.opacity = String(copy);
+        const hideCopy = copy < 0.15;
+        if (intro.inert !== hideCopy || !intro.hasAttribute("aria-hidden")) {
+          intro.inert = hideCopy;
+          intro.setAttribute("aria-hidden", String(hideCopy));
+        }
+        lastCopy = copy;
+      }
+      const introOffset = (quiet ? 0 : -42 * (1 - copy)) + "px 0";
+      if (intro.style.translate !== introOffset) intro.style.translate = introOffset;
+      if (k !== lastK) {
+        knowledge.style.setProperty("--reveal", String(k));
+        slideReveal(knowledgeWipe, (k * 1.18 - 1.36) * viewportW);
+        lastK = k;
+      }
+      if (e !== lastE) {
+        lab.style.setProperty("--reveal", String(e));
+        slideReveal(experimentWipe, (1 - e * 1.18) * viewportW);
+        lastE = e;
+      }
       const wipe = k > 0 && k < 1 ? k : e > 0 && e < 1 ? e : 0;
-      curtain.style.opacity = String(
-        quiet ? 0 : Math.sin(wipe * Math.PI) * (k < 1 ? 0.1 : 0.49),
-      );
+      const curtainOpacity = quiet ? 0 : Math.sin(wipe * Math.PI) * (k < 1 ? 0.1 : 0.49);
+      if (curtainOpacity !== lastCurtain) {
+        curtain.style.setProperty("--curtain-alpha", String(curtainOpacity));
+        lastCurtain = curtainOpacity;
+      }
       const scene = e >= 0.5 ? 2 : k >= 0.5 ? 1 : 0;
-      setSection(scene);
-      setShowAsk(k >= 0.98);
+      const ask = k >= 0.98;
+      if (scene !== lastScene) {
+        lastScene = scene;
+        setSection(scene);
+      }
+      if (!questionPainted && !quiet) prepareQuestionLayer();
+      if (ask !== lastAsk) {
+        lastAsk = ask;
+        setShowAsk(ask);
+      }
+      if (!container.hasAttribute("data-glass-ready")) {
+        clearTimeout(glassTimer);
+        // The first backdrop-filter pass can compile GPU shaders. Give it a
+        // stationary scene and keep the existing glass material for revisits.
+        if (ask && !document.hidden) {
+          glassTimer = window.setTimeout(() => { container.dataset.glassReady = "true"; }, 420);
+        }
+      }
       const fallback = p >= 0.71 ? 214 : h < 0.51 ? 0 : 121;
       if (lastPoster !== fallback) {
         lastPoster = fallback;
@@ -140,10 +216,13 @@ export function ExploreStage() {
       }
       const frame = p <= 0.7 ? 180 * h : 180 + 60 * clamp((p - 0.7) / 0.17);
       sequence.set(quiet ? fallback : frame, e < 1 && !document.hidden, quiet);
-      host.dataset.ready = "true";
+      if (!host.dataset.ready) host.dataset.ready = "true";
     }
     function schedule() {
       if (!scheduled) scheduled = requestAnimationFrame(draw);
+    }
+    function scrollChanged() {
+      if (scrollY !== lastScroll) schedule();
     }
     function measure() {
       if (small !== innerWidth < 760) {
@@ -157,11 +236,14 @@ export function ExploreStage() {
       container.style.setProperty("--nav", head + "px");
       viewportW = host.clientWidth;
       viewportH = host.clientHeight;
+      wipeSkew = Math.atan((0.18 * viewportW) / viewportH);
+      lastK = lastE = -1;
       const box = container.getBoundingClientRect();
       start = scrollY + box.top - head;
       range = Math.max(1, container.offsetHeight - host.offsetHeight);
       draw();
     }
+    const releaseWheel = wheelScroll(container, prefersQuiet, draw);
     function homeClick(event: MouseEvent) {
       if (
         event.ctrlKey ||
@@ -192,23 +274,30 @@ export function ExploreStage() {
     if (header) resize.observe(header);
     resize.observe(host);
     document.addEventListener("click", homeClick, true);
-    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scroll", scrollChanged, { passive: true });
     window.addEventListener("resize", measure);
     window.addEventListener("pageshow", measure);
+    window.addEventListener("load", prepareQuestionLayer, { once: true });
     document.addEventListener("visibilitychange", draw);
     motion.addEventListener("change", schedule);
     measure();
     return () => {
+      releaseWheel();
       sequence.dispose();
       lcd.dispose();
       probes.dispose();
       resize.disconnect();
+      clearTimeout(glassTimer);
+      clearTimeout(warmTimer);
+      clearTimeout(releaseWarmth);
+      delete container.dataset.questionPrepaint;
       cancelAnimationFrame(observed);
       cancelAnimationFrame(scheduled);
       document.removeEventListener("click", homeClick, true);
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", scrollChanged);
       window.removeEventListener("resize", measure);
       window.removeEventListener("pageshow", measure);
+      window.removeEventListener("load", prepareQuestionLayer);
       document.removeEventListener("visibilitychange", draw);
       motion.removeEventListener("change", schedule);
       if (original) home?.setAttribute("aria-current", original);
@@ -292,42 +381,42 @@ export function ExploreStage() {
             </div>
           </div>
         </div>
-        <section
-          className="v41-scene v41-knowledge"
-          aria-hidden={section !== 1}
-          inert={section !== 1}
-        >
-          <div className="v41-caption">
-            <h2>从知识出发。</h2>
-            <p>构建你的计算机知识体系。</p>
-            <a className="v41-entry" href="/knowledge">
-              进入知识中心 <span aria-hidden>↗</span>
-            </a>
+        <div className="v41-wipe v41-knowledge-wipe">
+          <div className="v41-wipe-content">
+            <section className="v41-scene v41-knowledge" aria-hidden={section !== 1} inert={section !== 1}>
+              <div className="v41-caption">
+                <h2>从知识出发。</h2>
+                <p>构建你的计算机知识体系。</p>
+                <a className="v41-entry" href="/knowledge">
+                  进入知识中心 <span aria-hidden>↗</span>
+                </a>
+              </div>
+              <span
+                className="copper-description"
+                role="img"
+                aria-label="主板铜层的空间剖面。发送端的两条 PCIe 差分线从处理器模块 U1 出发，经镀铜过孔进入内层，再到达 M.2 接口 J4。滚动可往返观察。"
+              />
+            </section>
           </div>
-          <span
-            className="copper-description"
-            role="img"
-            aria-label="主板铜层的空间剖面。发送端的两条 PCIe 差分线从处理器模块 U1 出发，经镀铜过孔进入内层，再到达 M.2 接口 J4。滚动可往返观察。"
-          />
-        </section>
-        <section
-          className="v41-scene v41-experiment"
-          aria-hidden={section !== 2}
-          inert={section !== 2}
-        >
-          <TracePrint active={section === 2} near={section > 0} />
-          <div className="v41-caption">
-            <h2>
-              让想法
-              <br />
-              成为实验。
-            </h2>
-            <p>在探索与验证中理解计算机。</p>
-            <a className="v41-entry" href="/experiments">
-              进入实验中心 <span aria-hidden>↗</span>
-            </a>
+        </div>
+        <div className="v41-wipe v41-experiment-wipe">
+          <div className="v41-wipe-content">
+            <section className="v41-scene v41-experiment" aria-hidden={section !== 2} inert={section !== 2}>
+              <TracePrint active={section === 2} near={section > 0} />
+              <div className="v41-caption">
+                <h2>
+                  让想法
+                  <br />
+                  成为实验。
+                </h2>
+                <p>在探索与验证中理解计算机。</p>
+                <a className="v41-entry" href="/experiments">
+                  进入实验中心 <span aria-hidden>↗</span>
+                </a>
+              </div>
+            </section>
           </div>
-        </section>
+        </div>
         <div className="v41-curtain" aria-hidden />
       </div>
       <QuickQuestion visible={showAsk} />

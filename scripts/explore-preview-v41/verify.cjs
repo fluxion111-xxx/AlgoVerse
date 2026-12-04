@@ -14,8 +14,7 @@ const summary = {};
 async function opticalState(page) {
   await page.waitForFunction(
     () =>
-      document.querySelector(".v41-art canvas").width ===
-      (innerWidth < 760 ? 720 : 1600),
+      document.querySelector(".v41-art canvas").dataset.quality === "print",
   );
   const pose = await page.evaluate(() => {
     const frame = document.querySelector(".v41-art canvas");
@@ -54,6 +53,7 @@ function rasterDelta(a, b) {
   return { mean: total / a.length, peak, changedChannels: changed };
 }
 const projections = require("../../public/explore-v41/lcd-projection.json");
+const refinement = require("../../src/components/home/preview/refinement-plan.json");
 async function lcdCornerError(page) {
   const lcd = page.locator(".v41-live-lcd");
   await lcd.waitFor({ state: "visible" });
@@ -82,11 +82,17 @@ async function lcdCornerError(page) {
 }
 async function seek(page, progress) {
   await page.evaluate(
-    (p) =>
+    (p) => {
+      const stage = document.querySelector(".v41-stage");
+      const home = stage.closest("main");
+      const nav = document.querySelector("header.av-header");
+      const origin = scrollY + home.getBoundingClientRect().top - nav.getBoundingClientRect().height;
+      const length = home.offsetHeight - stage.offsetHeight;
       window.scrollTo({
-        top: (document.documentElement.scrollHeight - innerHeight) * p,
+        top: Math.round(origin + length * p),
         behavior: "instant",
-      }),
+      });
+    },
     progress,
   );
   await page.waitForFunction(
@@ -98,15 +104,16 @@ async function seek(page, progress) {
   );
   if (progress <= 0.87)
     await page.waitForFunction(
-      () => {
+      ({ ticksPerFrame, bands }) => {
         const el = document.querySelector(".v41-stage");
         const p = Number(el.dataset.progress);
-        const wanted = Math.round(
-          p <= 0.7 ? (p / 0.7) * 180 : 180 + 60 * Math.min(1, (p - 0.7) / 0.17),
-        );
+        const pose = p <= 0.7 ? (p / 0.7) * 180 : 180 + 60 * Math.min(1, (p - 0.7) / 0.17);
+        const band = bands.find(({start, end}) => pose >= start && pose < end);
+        const step = band?.step ?? ticksPerFrame;
+        const wanted = Math.round((pose * ticksPerFrame) / step) * step / ticksPerFrame;
         return Number(el.querySelector("canvas").dataset.frame) === wanted;
       },
-      null,
+      refinement,
       { timeout: 6000 },
     );
 }
@@ -167,8 +174,7 @@ async function seek(page, progress) {
         if (x <= 0.87)
           await p.waitForFunction(
             () =>
-              document.querySelector(".v41-art canvas").width ===
-              (innerWidth < 760 ? 720 : 1600),
+              document.querySelector(".v41-art canvas").dataset.quality === "print",
           );
         if (name === "knowledge") {
           await p.locator(".copper-probes").waitFor({ state: "visible" });
@@ -305,8 +311,7 @@ async function seek(page, progress) {
         }
         await p.mouse.move(w * 0.7, h * 0.7);
         await p.mouse.wheel(0, 380);
-        await p.waitForTimeout(220);
-        assert.ok((await p.evaluate(() => scrollY)) > 0);
+        await p.waitForFunction(() => scrollY > 0, null, { timeout: 2000 });
         await p.keyboard.press("End");
         await seek(p, 1);
         await p.locator('.av-links a[href="/"]').click();
@@ -325,23 +330,25 @@ async function seek(page, progress) {
         ])
           assert.ok(nav.includes(href));
         summary[w].nav = nav;
-        await seek(p, 0.8);
-        await trigger.click();
-        await Promise.all([
-          p.waitForURL(
-            (u) =>
-              u.pathname === "/ai-tutor" ||
-              u.port === "3088" ||
-              u.pathname === "/login",
-            { timeout: 60000 },
-          ),
-          p.getByRole("button", { name: "复制并前往" }).click(),
-        ]);
-        summary[w].ai = p.url();
-        assert.equal(
-          await p.evaluate(() => navigator.clipboard.readText()),
-          "差分信号为什么要成对布线？",
-        );
+        if (!process.env.HOME_QA_VISUAL_ONLY) {
+          await seek(p, 0.8);
+          await trigger.click();
+          await Promise.all([
+            p.waitForURL(
+              (u) =>
+                u.pathname === "/ai-tutor" ||
+                u.port === "3088" ||
+                u.pathname === "/login",
+              { timeout: 60000 },
+            ),
+            p.getByRole("button", { name: "复制并前往" }).click(),
+          ]);
+          summary[w].ai = p.url();
+          assert.equal(
+            await p.evaluate(() => navigator.clipboard.readText()),
+            "差分信号为什么要成对布线？",
+          );
+        }
       }
       assert.deepEqual(errors, []);
       if (w === 1440) {
@@ -409,8 +416,8 @@ async function seek(page, progress) {
     await fallback.close();
     const broken = await browser.newPage();
     await broken.context().addCookies([{ name: "algoverse_entry", value: "guest", url }]);
-    await broken.route(/\/explore-v41\/(desktop|mobile)\/.+\?v=/, (r) =>
-      r.abort(),
+    await broken.route(/\/explore-v41\/(?:refinement\/)?(?:desktop|mobile)\//, (route) =>
+      route.request().resourceType() === "fetch" ? route.abort() : route.continue(),
     );
     await broken.goto(url);
     await broken.waitForSelector(".v41-stage[data-ready=true]");
