@@ -1,0 +1,30 @@
+AlgoVerse / explore-preview · V4.1 · 2026-12-04
+
+MNT Reform Next — September 2024 full assembly
+© 2024 MNT Research GmbH, Berlin, and contributors.
+Ana Dantas (industrial design), Lukas “minute” Hartmann (motherboard, keyboard, and ports), Elen Eisendle (battery pack).
+CERN Open Hardware Licence Version 2 — Strongly Reciprocal (CERN-OHL-S-2.0).
+Licence text: ./CERN-OHL-S-2.0.txt
+Source Location (included unmodified): ./reform-next-source.step.zip
+SHA-256: debe9b8f694e70669b8efb485ec0a838c45be7b027da7d2810d46e1faab6dbb6
+Upstream: https://source.mnt.re/reform/reform-next
+Revision: 9ca0a7289e377ba889578608bddc60b289c135c7
+Covered Source: case-integration-20240924/reform-next-2024-09-20.step.zip
+Hardware overview: https://mntre.com/documentation/reform-next-handbook/hardware.html
+
+Visual adaptation by AlgoVerse, 2026-12-04: tessellation, monochrome surface finishes, applied keyboard legends and computed LCD pixels, softbox lighting, camera framing, reversible exploded transforms, and raster frame encoding. Engineering geometries and component positions originate in the MNT assembly. The aluminium bottom enclosure is the heat sink. The isolated off-assembly construction reference is excluded. The render is a visualisation of this CAD revision. MNT Research does not endorse AlgoVerse.
+Reproduction scripts in the project: scripts/explore-preview-v41/{convert.py,studio.js,experiment.js,render.cjs,pack.cjs}.
+
+Studio Small 09, Sergej Majboroda / Poly Haven. CC0 1.0.
+https://polyhaven.com/a/studio_small_09
+https://polyhaven.com/license
+The HDR environment is an existing local project asset.
+
+Three.js r187 and addons (GLTFLoader, HDRLoader, BufferGeometryUtils, RectAreaLightUniformsLib, ParametricGeometry, ParametricFunctions). MIT. Copyright Three.js Authors.
+https://github.com/mrdoob/three.js
+Licence copy: /home-licenses/three.txt
+
+The LCD contains locally evaluated Mandelbrot escape-time data (148 iterations).
+The knowledge drawing uses the existing treeTraversalEngine preset and its preorder result.
+The Klein surface is rendered directly from the existing kleinBottle workbench geometry. Full coverage, resolution 80, 13,041 vertices, 25,600 triangles.
+Open CASCADE via cadquery-ocp-novtk is used for offline tessellation. Sharp/libvips and Playwright/Chromium are used for offline export and browser checks. Browsing the preview requires no CAD or WebGL runtime.

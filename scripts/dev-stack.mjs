@@ -173,8 +173,9 @@ export async function verifyDevRun(runId, fetchRequest = request) {
 export async function verifySite(fetchRequest = request) {
   const home = await fetchRequest(site, 15000);
   const html = await home.text();
-  if (!home.ok || !html.includes('data-homepage="cinema"') || !html.includes('data-site-navigation="2"') || !html.includes('href="/experiments"') || !html.includes('href="/knowledge"')) {
-    throw new Error('3000 端口未提供智算万象 2.0 摄影首页及统一导航。');
+  const knownHome = /data-homepage="(?:laboratory|cinema)"/.test(html);
+  if (!home.ok || !knownHome || !html.includes('data-site-navigation="2"') || !html.includes('href="/experiments"') || !html.includes('href="/knowledge"')) {
+    throw new Error('3000 端口未提供智算万象首页及统一导航。');
   }
   const identity = await fetchRequest(site + '/api/identity', 15000);
   const data = await identity.json();

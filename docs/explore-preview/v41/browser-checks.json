@@ -1,0 +1,77 @@
+{
+  "390": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 412,
+    "firstFrameObserved": 1420,
+    "header": 91.390625,
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": [],
+    "roundTrips": 3,
+    "nav": [
+      "/",
+      "/",
+      "/knowledge",
+      "/experiments",
+      "/ai-tutor",
+      "/?search=1",
+      "/knowledge?panel=learning"
+    ],
+    "ai": "http://localhost:3000/ai-tutor"
+  },
+  "1366": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 480,
+    "firstFrameObserved": 1511,
+    "header": 68,
+    "viewport": [
+      1366,
+      768
+    ],
+    "errors": [],
+    "roundTrips": 0
+  },
+  "1440": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 44,
+    "firstFrameObserved": 1054,
+    "header": 68,
+    "viewport": [
+      1440,
+      900
+    ],
+    "errors": [],
+    "roundTrips": 3,
+    "nav": [
+      "/",
+      "/",
+      "/knowledge",
+      "/experiments",
+      "/ai-tutor",
+      "/?search=1",
+      "/knowledge?panel=learning"
+    ],
+    "ai": "http://localhost:3000/ai-tutor"
+  },
+  "1920": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "DOMContentLoaded": 110,
+    "firstFrameObserved": 1084,
+    "header": 68,
+    "viewport": [
+      1920,
+      1080
+    ],
+    "errors": [],
+    "roundTrips": 0
+  },
+  "reduced": [
+    "000.webp",
+    "000.webp",
+    "180.webp",
+    "180.webp"
+  ],
+  "failedSequence": "poster and final lab entry available"
+}

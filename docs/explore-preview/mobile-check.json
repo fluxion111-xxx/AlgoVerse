@@ -1,0 +1,51 @@
+{
+  "metrics": {
+    "screen": [
+      390,
+      844
+    ],
+    "title": [
+      22,
+      564.453125,
+      220.21875,
+      84.5625
+    ],
+    "firstLine": [
+      22,
+      564.453125,
+      220.21875,
+      42.28125
+    ],
+    "stage": [
+      0,
+      91.390625,
+      390,
+      752.609375
+    ],
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scrollWidth": 390
+  },
+  "results": [
+    {
+      "before": "曲面面积 33.59 u²",
+      "after": "曲面面积 26.22 u²",
+      "link": "/experiments/room/graphics/render-r2-klein"
+    },
+    {
+      "before": "留出集答对 16 / 16",
+      "after": "留出集答对 10 / 16",
+      "link": "/experiments/room/learning/train-xor-activation"
+    },
+    {
+      "before": "8 → 4 → 2 → 1 …",
+      "after": "1 → 2 → 3 → 4 …",
+      "link": "/experiments/room/structures/tree-traversal"
+    },
+    {
+      "before": "末次窗口 7.76 MSS",
+      "after": "末次窗口 7.22 MSS",
+      "link": "/experiments/room/networks/tcp-congestion"
+    }
+  ],
+  "errors": []
+}

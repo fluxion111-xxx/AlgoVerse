@@ -1,0 +1,62 @@
+[
+  {
+    "progress": 0.7,
+    "milliseconds": 2703,
+    "fps": 162,
+    "medianMs": 6.099999999999909,
+    "p95Ms": 6.2000000000000455,
+    "over33ms": 1,
+    "frames": 181,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0,
+    "milliseconds": 3200,
+    "fps": 164.4,
+    "medianMs": 6.099999999999454,
+    "p95Ms": 6.199999999999818,
+    "over33ms": 0,
+    "frames": 181,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0.4,
+    "milliseconds": 2703,
+    "fps": 165,
+    "medianMs": 6.099999999999454,
+    "p95Ms": 6.199999999999818,
+    "over33ms": 0,
+    "frames": 104,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0.27,
+    "milliseconds": 2703,
+    "fps": 162.4,
+    "medianMs": 6.099999999998545,
+    "p95Ms": 6.200000000000728,
+    "over33ms": 0,
+    "frames": 35,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 1,
+    "milliseconds": 3200,
+    "fps": 151.2,
+    "medianMs": 6.099999999998545,
+    "p95Ms": 6.200000000000728,
+    "over33ms": 3,
+    "frames": 111,
+    "p95FrameDistance": 1
+  },
+  {
+    "progress": 0,
+    "milliseconds": 3200,
+    "fps": 160.9,
+    "medianMs": 6.099999999998545,
+    "p95Ms": 6.200000000000728,
+    "over33ms": 1,
+    "frames": 181,
+    "p95FrameDistance": 1
+  }
+]
