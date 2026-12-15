@@ -124,7 +124,7 @@ npm run build
 `/welcome` 仅为入口预览，登录和注册按钮暂不可用；未启用首次访问拦截。
 P2-A 证书人工确认与真实 OIDC 登录验收通过后，才继续统一登录接线。
 
-最新导航与入口结果见根目录 `AI-PORTAL-INTEGRATION.md`。早期模型实测见 `AI-INTEGRATION-RESULTS.md`。
+当前入口、服务端口及模型密钥配置见[本地部署指南](../../docs/本地部署.md)。
 
 ## 账户菜单文案与退出验收
 

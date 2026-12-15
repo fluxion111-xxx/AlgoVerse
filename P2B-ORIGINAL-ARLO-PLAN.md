@@ -519,5 +519,4 @@ Windows 脚本也不得自动信任证书。
 关联记录：
 [第一阶段实际状态](P2A-CURRENT-STATUS.md)、
 [原阿洛接入说明](integration/arlo/README.md)、
-[原生接入历史](AI-INTEGRATION-RESULTS.md)、
 [中文适配记录](ARLO-LOCALIZATION.md)。

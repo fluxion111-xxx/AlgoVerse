@@ -18,4 +18,4 @@
 
 ## 设计参考
 
-用户提供的视频是主要视觉依据。已通过 FFmpeg 解码全片 932 帧。[逐帧数据与画面拆解](research/video/README.md)列出时间点及拍屏限制。[开源案例实测](research/motion/README.md)记录四个 Codrops 项目的实际运行结果与复用范围。辅助参考采用 landing.love 的 Stripe Press 案例，借鉴其 Showcase 段落里滚动展示与换页动作的区分。[案例与动效分段](https://www.landing.love/sites/stripe-press/)
+用户提供的视频是主要视觉依据。[原片测量与拍屏限制](research/motion-round2/README.md)记录逐帧观察。[开源案例实测](research/motion/README.md)记录四个 Codrops 项目的实际运行结果与复用范围。辅助参考采用 landing.love 的 Stripe Press 案例，借鉴其 Showcase 段落里滚动展示与换页动作的区分。[案例与动效分段](https://www.landing.love/sites/stripe-press/)

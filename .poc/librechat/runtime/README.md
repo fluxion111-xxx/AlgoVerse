@@ -43,7 +43,7 @@ docker compose ps
 docker compose stop
 ```
 
-启动前确认 Docker 引擎正常。实际执行结果写入根目录 `LibreChat-POC.md`。
+启动前确认 Docker 引擎正常。主站的安装与部署见[本地部署指南](../../../docs/本地部署.md)。
 
 ## 2026-11-27 免费基础测试结果
 
