@@ -119,15 +119,20 @@ const pageSource =
         .toFile(path.join(base, "path-comparison.webp"));
       return;
     }
-    if (mode === "refinement" || mode === "refinement-proof") {
+    if (mode === "refinement" || mode === "refinement-proof" || mode === "continuity") {
+      const bandTicks = (bands) => bands.flatMap(({ start, end, step }) =>
+        Array.from(
+          { length: ((end - start) * refinement.ticksPerFrame) / step },
+          (_, i) => start * refinement.ticksPerFrame + i * step,
+        ).filter((tick) => tick % refinement.ticksPerFrame !== 0),
+      );
+      const existing = new Set(bandTicks([...refinement.bands, ...refinement.extraBands]));
       const ticks = mode === "refinement-proof"
         ? [544, 545, 560, 561, 576]
-        : [...new Set([...refinement.bands, ...refinement.extraBands].flatMap(({ start, end, step }) =>
-            Array.from(
-              { length: ((end - start) * refinement.ticksPerFrame) / step },
-              (_, i) => start * refinement.ticksPerFrame + i * step,
-            ).filter((tick) => tick % refinement.ticksPerFrame !== 0),
-          ))].sort((a, b) => a - b);
+        : (mode === "continuity"
+            ? bandTicks(refinement.continuityBands).filter((tick) => !existing.has(tick))
+            : [...existing]
+          ).sort((a, b) => a - b);
       const output = mode === "refinement-proof"
         ? path.join(path.dirname(cad), "refinement-proof")
         : path.join(base, "refinement");

@@ -18,11 +18,14 @@ body:has(.v41) .av-header .v41-records {
   --nav: 68px;
   --edge: clamp(28px, 7.3vw, 148px);
   --previous-page-height: 442.4svh;
-  position: relative;
-  /* Add 5% of the previous teardown travel to the existing sticky span. */
-  height: calc(
-    var(--previous-page-height) - var(--nav) +
+  --base-sticky-travel: calc(
+    var(--previous-page-height) - 100dvh +
     (var(--previous-page-height) - 100dvh) * 0.77 / 1.07 * 0.05
+  );
+  position: relative;
+  height: calc(
+    100dvh - var(--nav) +
+    var(--base-sticky-travel) * (1 + var(--extra-scene-scroll, 0))
   );
   color: #ededed;
   font-family: var(--av-font-sans);
@@ -213,7 +216,12 @@ body:has(.v41) .av-header .v41-records {
 }
 .v41-experiment-wipe {
   z-index: 3;
-  transform: translateX(100%);
+  --wipe-x: 100vw;
+  --wipe-skew: 0rad;
+  transform: translate3d(var(--wipe-x), 0, 0) skewX(var(--wipe-skew));
+}
+.v41-experiment-wipe > .v41-wipe-content {
+  transform: skewX(calc(-1 * var(--wipe-skew))) translate3d(calc(-1 * var(--wipe-x)), 0, 0);
 }
 .v41-curtain {
   z-index: 4;
@@ -262,15 +270,18 @@ body:has(.v41) .av-header .v41-records {
 }
 .v41-experiment .v41-caption {
   width: 32%;
+  transform: translateY(calc((1 - var(--caption-reveal, 0)) * 8px));
 }
 .v41-curtain {
   pointer-events: none;
   --curtain-alpha: 0;
+  opacity: var(--curtain-alpha);
+  will-change: opacity;
   background: linear-gradient(
     115deg,
-    rgb(5 5 6 / var(--curtain-alpha)),
-    rgb(16 17 19 / var(--curtain-alpha)) 56%,
-    rgb(8 9 10 / var(--curtain-alpha))
+    rgb(5 5 6),
+    rgb(16 17 19) 56%,
+    rgb(8 9 10)
   );
 }
 .v41-ask {

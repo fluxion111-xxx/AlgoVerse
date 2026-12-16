@@ -5,6 +5,7 @@ import "./collage.css";
 import "./theme.css";
 import { Header } from "@/components/Header";
 import { AuthEntryProvider } from "@/components/AuthEntryProvider";
+import { NavigationFeedback } from "@/components/NavigationFeedback";
 
 export const metadata: Metadata = {
   title: "智算万象 AlgoVerse｜动手学算法",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN" data-scroll-behavior="smooth">
-      <body><AuthEntryProvider><Header />{children}</AuthEntryProvider></body>
+      <body><AuthEntryProvider><Header />{children}</AuthEntryProvider><NavigationFeedback /></body>
     </html>
   );
 }

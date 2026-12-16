@@ -19,11 +19,17 @@ export function probeLabels(svg: SVGSVGElement) {
         })
         .catch(() => {});
     }
-    const contacts = points?.[frame - 180];
+    const index = Math.floor(frame) - 180;
+    const contacts = points?.[index];
     svg.style.visibility = contacts ? "visible" : "hidden";
     if (!contacts) return;
+    const next = points?.[index + 1];
+    const mix = next ? frame - Math.floor(frame) : 0;
     for (const [i, g] of groups.entries()) {
-      const [u, v] = contacts[i],
+      const [fromU, fromV] = contacts[i];
+      const [toU, toV] = next?.[i] ?? contacts[i];
+      const u = fromU + mix * (toU - fromU),
+        v = fromV + mix * (toV - fromV),
         x = u * 1000,
         y = v * 911.25;
       const side = i === 0 ? 1 : -1;

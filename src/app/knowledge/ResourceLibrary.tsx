@@ -8,12 +8,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LocalIcon as Icon } from "@/components/LocalIcon";
 import { NavigationLink } from "@/components/NavigationLink";
+import { PageContentLoading } from "@/components/NavigationFeedback";
 import { courseMaterialsHref, courseStudyHref } from "@/lib/courseRoutes";
 import { learningRecordsHref } from "@/lib/learningRecords";
 import { kindLabels, knowledgeHref, languageLabel, type Catalog, type ResourceDetail, type ResourceFilters, type ResourceSummary } from "./resources";
 
 const ResourceReader = dynamic(() => import("./ResourceReader"), {
-  loading: () => <p className="knowledge-notice" role="status">正在打开阅读页…</p>,
+  loading: () => <PageContentLoading />,
 });
 const pageSize = 12;
 const initialFilters: ResourceFilters = { q: "", subject: "", kind: "", page: 1 };
@@ -72,12 +73,13 @@ export function ResourceLibrary() {
   if (source) {
     if (failure) return failure;
     if (!state || !("payload" in state) || !("chapters" in state.payload)) {
-      return <p className="knowledge-notice" role="status">正在载入资源…</p>;
+      return <PageContentLoading />;
     }
     return <ResourceReader key={`${source}:${chapter}`} resource={state.payload} filters={filters} />;
   }
 
   return <>
+    <PageContentLoading pending={!state} />
     <section className="knowledge-cover" data-filtered={Boolean(q || subject || kind || course)} aria-labelledby="knowledge-title">
       <div className="knowledge-cover-film" aria-hidden="true">
         <Image src="/knowledge/cover.webp" alt="" fill sizes="(max-width: 640px) 76vw, 62vw" preload />
@@ -107,7 +109,7 @@ export function ResourceLibrary() {
         </div>
       </Form>
       {failure ?? (previousCatalog ? <CatalogResults catalog={previousCatalog} filters={filters} busy={!catalog} /> :
-        <p id="resource-results" className="knowledge-notice" role="status">正在载入资源…</p>)}
+        <div id="resource-results" />)}
     </section>
   </>;
 }

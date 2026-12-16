@@ -1,31 +1,4 @@
-type Pulse = { start: number; distance: number; duration: number; ramp: number };
-
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-function rampSpeed(time: number, width: number) {
-  const t = clamp(time / width, 0, 1);
-  return t * t * (3 - 2 * t);
-}
-
-function rampArea(time: number, width: number) {
-  const t = clamp(time / width, 0, 1);
-  return width * t ** 3 * (1 - t / 2) + Math.max(0, time - width);
-}
-
-// A short rise and fall around a constant-speed portion. Identical pulses
-// spaced one duration apart share their rise and fall without changing pace.
-function remaining(pulse: Pulse, now: number) {
-  const elapsed = now - pulse.start;
-  const covered = rampArea(elapsed, pulse.ramp) -
-    rampArea(elapsed - pulse.duration, pulse.ramp);
-  return pulse.distance * (1 - covered / pulse.duration);
-}
-
-function speed(pulse: Pulse, now: number) {
-  const elapsed = now - pulse.start;
-  return pulse.distance / pulse.duration *
-    (rampSpeed(elapsed, pulse.ramp) - rampSpeed(elapsed - pulse.duration, pulse.ramp));
-}
 
 export function wheelScroll(
   container: HTMLElement,
@@ -35,20 +8,39 @@ export function wheelScroll(
   let frame = 0;
   let written = scrollY;
   let requested = Math.round(written);
+  let visual: number | undefined;
   let target = written;
-  let pulses: Pulse[] = [];
-  let lastInput = 0;
-  let cadence = 0;
-  let direction = 0;
+  let position = written;
+  let velocity = 0;
+  let updated = 0;
+  let response = 0.027;
+  let top = 0;
+  let bottom = 0;
+  let limit = 0;
 
-  function cancel() {
+  function cancel(redraw = true) {
     cancelAnimationFrame(frame);
     frame = 0;
-    written = target = scrollY;
+    const resync = visual !== undefined;
+    visual = undefined;
+    written = target = position = scrollY;
     requested = Math.round(written);
-    pulses = [];
-    cadence = 0;
-    direction = 0;
+    velocity = 0;
+    if (resync && redraw) onMove();
+  }
+  function advance(now: number) {
+    const elapsed = now - updated;
+    updated = now;
+    // Exact critically damped response, with time in milliseconds. A new
+    // target carries over both position and velocity from the previous one.
+    const offset = position - target;
+    // Close the last few pixels quickly while keeping the incoming velocity.
+    const damping = response + 0.022 * clamp(1 - Math.abs(offset) / 18, 0, 1);
+    const slope = velocity + damping * offset;
+    const decay = Math.exp(-damping * elapsed);
+    const next = target + (offset + slope * elapsed) * decay;
+    position = clamp(next, 0, limit);
+    velocity = position === next ? (velocity - damping * slope * elapsed) * decay : 0;
   }
   function step() {
     frame = 0;
@@ -56,87 +48,74 @@ export function wheelScroll(
       cancel();
       return;
     }
-    const now = performance.now();
-    pulses = pulses.filter(p => now - p.start < p.duration + p.ramp);
-    const position = target - pulses.reduce((pending, pulse) => pending + remaining(pulse, now), 0);
-    const next = Math.round(position);
+    const previous = visual ?? written;
+    advance(performance.now());
+    const moving = Math.abs(target - position) > 0.08 || Math.abs(velocity) > 0.014;
+    const next = Math.round(moving ? position : target);
     if (requested !== next) {
       requested = next;
       window.scrollTo({ top: next, behavior: "instant" });
-      if (written !== scrollY) {
-        written = scrollY;
-        onMove();
-      }
+      written = scrollY;
     }
-    if (pulses.length) frame = requestAnimationFrame(step);
+    // Preserve subpixel input at rest as well as during motion. The next
+    // gesture starts at this same pose even when the document rounded it.
+    visual = moving ? position : target;
+    if ((visual ?? written) !== previous) onMove();
+    if (moving) frame = requestAnimationFrame(step);
+    else {
+      position = target;
+      velocity = 0;
+    }
   }
   function wheel(event: WheelEvent) {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || reduced() ||
         Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
         event.target instanceof Element &&
         event.target.closest("input,textarea,select,[contenteditable],.v41-ask")) return;
-    const bounds = container.getBoundingClientRect();
-    if (bounds.bottom <= 0 || bounds.top >= innerHeight) return;
+    if (bottom <= scrollY || top >= scrollY + innerHeight) return;
     const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE
       ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? innerHeight : 1;
     const delta = event.deltaY * unit;
     if (!delta) return;
-    const limit = document.documentElement.scrollHeight - innerHeight;
     if (!event.cancelable) return;
     if (Math.abs(scrollY - written) > 2 || (!frame && scrollY !== written)) cancel();
     if (!frame && (scrollY <= 0 && delta < 0 || scrollY >= limit && delta > 0)) return;
     event.preventDefault();
     const nextTarget = clamp(target + delta, 0, limit);
-    const amount = nextTarget - target;
-    if (!amount) return;
+    if (nextTarget === target) return;
     const now = performance.now();
-    const sign = Math.sign(delta);
-    const gap = now - lastInput;
-    if (sign === direction && gap < 145) {
-      cadence = cadence ? 0.3 * cadence + 0.7 * gap : gap;
-    } else if (gap >= 145) {
-      cadence = 0;
-    }
-    const shallow = Math.abs(delta) < 32;
-    const burstNotches = cadence > 0 && cadence < 58 ? Math.max(2, Math.round(105 / cadence)) : 1;
-    // Use whole notch intervals so rapid inputs overlap across a similar
-    // window to a single notch instead of stacking abrupt, short pulses.
-    let duration = shallow
-      ? clamp(cadence || 14 + Math.abs(delta), 14, 46)
-      : clamp(cadence * burstNotches || 104, 78, 121);
-    let travel = amount;
-    if (direction && direction !== sign && pulses.length) {
-      // Keep the current position and briefly taper its velocity. Fold the
-      // remaining signed displacement into this gesture so it cannot rebound.
-      const pending = pulses.reduce((sum, pulse) => sum + remaining(pulse, now), 0);
-      const velocity = pulses.reduce((sum, pulse) => sum + speed(pulse, now), 0);
-      const brake = Math.min(12, 8 / Math.max(Math.abs(velocity), 0.001));
-      pulses = velocity ? [{ start: now - brake, distance: velocity * brake, duration: brake, ramp: brake }] : [];
-      travel += pending - velocity * brake / 2;
-      duration = Math.max(22, duration * Math.min(1, Math.abs(travel / amount)));
-    }
-    if (travel) pulses.push({
-      start: now,
-      distance: travel,
-      duration,
-      ramp: shallow ? 12 : !cadence ? 14 : clamp(duration * 0.18, 14, 22),
-    });
+    if (frame) advance(now);
+    else updated = now;
+    const braking = velocity * (nextTarget - target) < 0;
+    response = braking ? 0.055 : Math.abs(delta) < 32 ? 0.043 : 0.027;
     target = nextTarget;
-    direction = sign;
-    lastInput = now;
     if (!frame) frame = requestAnimationFrame(step);
   }
+  const cancelInput = () => cancel();
   window.addEventListener("wheel", wheel, { passive: false });
-  window.addEventListener("keydown", cancel);
-  window.addEventListener("pointerdown", cancel, { passive: true });
-  window.addEventListener("touchstart", cancel, { passive: true });
-  document.addEventListener("visibilitychange", cancel);
-  return () => {
-    cancel();
+  window.addEventListener("keydown", cancelInput);
+  window.addEventListener("pointerdown", cancelInput, { passive: true });
+  window.addEventListener("touchstart", cancelInput, { passive: true });
+  document.addEventListener("visibilitychange", cancelInput);
+  function dispose() {
+    cancel(false);
     window.removeEventListener("wheel", wheel);
-    window.removeEventListener("keydown", cancel);
-    window.removeEventListener("pointerdown", cancel);
-    window.removeEventListener("touchstart", cancel);
-    document.removeEventListener("visibilitychange", cancel);
+    window.removeEventListener("keydown", cancelInput);
+    window.removeEventListener("pointerdown", cancelInput);
+    window.removeEventListener("touchstart", cancelInput);
+    document.removeEventListener("visibilitychange", cancelInput);
+  }
+  function measure() {
+    const bounds = container.getBoundingClientRect();
+    top = bounds.top + scrollY;
+    bottom = bounds.bottom + scrollY;
+    limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    if (frame && target > limit) cancel();
+  }
+  return {
+    get position() { return scrollY === written ? visual ?? written : scrollY; },
+    get targetPosition() { return scrollY === written && visual !== undefined ? target : scrollY; },
+    measure,
+    dispose,
   };
 }

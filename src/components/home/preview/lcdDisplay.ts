@@ -65,8 +65,15 @@ export function lcdDisplay(canvas: HTMLCanvasElement) {
       requested = true;
       void prepare();
     }
-    if (!draw || !quads[frame]) return;
-    canvas.style.transform = projection(quads[frame], width);
+    const lower = Math.floor(frame);
+    const quad = quads[lower];
+    if (!draw || !quad) return;
+    const upper = quads[lower + 1];
+    const fraction = frame - lower;
+    const corners = fraction && upper
+      ? quad.map((coordinate, i) => coordinate + fraction * (upper[i] - coordinate))
+      : quad;
+    canvas.style.transform = projection(corners, width);
     canvas.style.opacity = String(Math.min(1, (56 - frame) / 9) * 0.96);
     canvas.style.visibility = "visible";
     if (!timer) {

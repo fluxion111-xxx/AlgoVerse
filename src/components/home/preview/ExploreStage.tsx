@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
 import { laptopSequence } from "./laptopSequence";
 import { QuickQuestion } from "./QuickQuestion";
 import { lcdDisplay } from "./lcdDisplay";
@@ -11,7 +12,21 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const teardownEnd = 0.7;
 const teardownTravel = teardownEnd * 1.1 * 1.05;
 const teardownScrollEnd = teardownTravel / (teardownTravel + 1 - teardownEnd);
-function sceneProgress(scroll: number) {
+const teardownStretch = 1.05;
+const teardownExtra = teardownScrollEnd * (teardownStretch - 1);
+const experimentStart = 0.854;
+const experimentEnd = 0.923;
+const experimentStretch = 1.1 * 1.15;
+const afterTeardownScale = (1 - teardownScrollEnd) / (1 - teardownEnd);
+const experimentScrollStart = teardownScrollEnd + (experimentStart - teardownEnd) * afterTeardownScale;
+const experimentScrollSpan = (experimentEnd - experimentStart) * afterTeardownScale;
+const experimentExtra = experimentScrollSpan * (experimentStretch - 1);
+const extraScroll = teardownExtra + experimentExtra;
+
+function sceneProgress(travel: number) {
+  const afterTeardown = Math.max(travel / teardownStretch, travel - teardownExtra);
+  const experimentTravel = Math.max(0, afterTeardown - experimentScrollStart);
+  const scroll = clamp(afterTeardown - Math.min(experimentExtra, experimentTravel * (1 - 1 / experimentStretch)));
   return scroll <= teardownScrollEnd
     ? scroll / teardownScrollEnd * teardownEnd
     : teardownEnd + (scroll - teardownScrollEnd) / (1 - teardownScrollEnd) * (1 - teardownEnd);
@@ -19,6 +34,17 @@ function sceneProgress(scroll: number) {
 function ease(from: number, to: number, v: number) {
   const t = clamp((v - from) / (to - from));
   return t * t * (3 - 2 * t);
+}
+function experimentReveal(progress: number) {
+  const t = clamp((progress - experimentStart) / (experimentEnd - experimentStart));
+  const entry = 0.24, exit = 0.34;
+  const distance = 1 - (entry + exit) / 2;
+  const ramp = (edge: number, width: number) =>
+    (edge - width / Math.PI * Math.sin(Math.PI * edge / width)) / 2;
+  // An even middle connects a short entrance to a more gradual stop.
+  if (t < entry) return ramp(t, entry) / distance;
+  if (t > 1 - exit) return 1 - ramp(1 - t, exit) / distance;
+  return (t - entry / 2) / distance;
 }
 function teardownPose(progress: number) {
   // Both offsets taper to zero with zero velocity and acceleration at either
@@ -29,13 +55,27 @@ function teardownPose(progress: number) {
   const boardOffset = 0.022 * (4 * board * (1 - board)) ** 3 * (1 - 2 * board);
   return progress + releaseOffset + boardOffset;
 }
+
+function sequenceFrame(progress: number, pose: number) {
+  if (progress <= teardownEnd) return 180 * pose;
+  const inspection = progress - teardownEnd;
+  const join = 0.022;
+  const t = clamp(inspection / join);
+  // Match the incoming scroll-to-pose velocity at the handoff, then rejoin
+  // the authored inspection progress with the same position and velocity.
+  const incomingRate = 180 * afterTeardownScale / (teardownScrollEnd * teardownStretch);
+  const inspectionRate = 60 / 0.17;
+  return 180 + 60 * clamp(inspection / 0.17) -
+    (inspectionRate - incomingRate) * join * t * (1 - t) ** 2;
+}
 export function ExploreStage() {
   const root = useRef<HTMLElement>(null),
     stage = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     screen = useRef<HTMLCanvasElement>(null);
   const [section, setSection] = useState(0),
-    [showAsk, setShowAsk] = useState(false);
+    [showAsk, setShowAsk] = useState(false),
+    [playTrace, setPlayTrace] = useState(false);
   useEffect(() => {
     const container = root.current!,
       host = stage.current!,
@@ -82,6 +122,9 @@ export function ExploreStage() {
       poster = el(".v41-poster");
     const knowledgeWipe = el(".v41-knowledge-wipe"),
       experimentWipe = el(".v41-experiment-wipe");
+    const knowledgeCaption = el(".v41-knowledge .v41-caption"),
+      labCaption = el(".v41-experiment .v41-caption");
+    let knowledgeCut = 0, labClear = 1, tracePlaying = false;
     let lastPoster = 0,
       lastSize = -1,
       lastCopy = -1,
@@ -119,12 +162,12 @@ export function ExploreStage() {
       cancelAnimationFrame(scheduled);
       scheduled = 0;
       lastScroll = scrollY;
-      const p = sceneProgress(clamp((window.scrollY - start) / range)),
+      const p = sceneProgress((wheel.position - start) / range),
         h = clamp(p / teardownEnd);
       const quiet = prefersQuiet();
       const pose = quiet ? h : teardownPose(h);
       const k = ease(teardownEnd, 0.758, p),
-        e = ease(0.854, 0.923, p);
+        e = quiet ? ease(experimentStart, experimentEnd, p) : experimentReveal(p);
       const center = ease(0, 0.31, h),
         copy = 1 - ease(0.006, 0.265, h);
       host.dataset.progress = p.toFixed(5);
@@ -195,11 +238,19 @@ export function ExploreStage() {
       }
       if (e !== lastE) {
         lab.style.setProperty("--reveal", String(e));
-        slideReveal(experimentWipe, (1 - e * 1.18) * viewportW);
+        experimentWipe.style.setProperty("--wipe-x", (1 - e * 1.18) * viewportW + "px");
         lastE = e;
       }
+      const knowledgeOpacity = quiet ? 1 : 1 - ease(knowledgeCut - 0.19, knowledgeCut, e);
+      const labOpacity = quiet ? 1 : ease(labClear - 0.035, Math.min(1, labClear + 0.13), e);
+      if (knowledgeCaption.style.opacity !== String(knowledgeOpacity))
+        knowledgeCaption.style.opacity = String(knowledgeOpacity);
+      if (labCaption.style.opacity !== String(labOpacity)) {
+        labCaption.style.opacity = String(labOpacity);
+        labCaption.style.setProperty("--caption-reveal", String(labOpacity));
+      }
       const wipe = k > 0 && k < 1 ? k : e > 0 && e < 1 ? e : 0;
-      const curtainOpacity = quiet ? 0 : Math.sin(wipe * Math.PI) * (k < 1 ? 0.1 : 0.49);
+      const curtainOpacity = quiet ? 0 : Math.sin(wipe * Math.PI) * (k < 1 ? 0.1 : 0.12);
       if (curtainOpacity !== lastCurtain) {
         curtain.style.setProperty("--curtain-alpha", String(curtainOpacity));
         lastCurtain = curtainOpacity;
@@ -209,6 +260,12 @@ export function ExploreStage() {
       if (scene !== lastScene) {
         lastScene = scene;
         setSection(scene);
+      }
+      // Hold the reference plate through entry. Small reverse movements can
+      // expose the same image without restarting its sampling demonstration.
+      if (e === 1 && !tracePlaying || e === 0 && tracePlaying) {
+        tracePlaying = e === 1;
+        setPlayTrace(tracePlaying);
       }
       if (!questionPainted && !quiet) prepareQuestionLayer();
       if (ask !== lastAsk) {
@@ -228,11 +285,12 @@ export function ExploreStage() {
         lastPoster = fallback;
         poster.dataset.pose = String(fallback);
       }
-      const frame = quiet ? fallback : p <= teardownEnd
-        ? 180 * pose : 180 + 60 * clamp((p - teardownEnd) / 0.17);
+      const frame = quiet ? fallback : sequenceFrame(p, pose);
+      const goal = sceneProgress((wheel.targetPosition - start) / range);
+      const goalFrame = quiet || goal === p ? frame : sequenceFrame(goal, teardownPose(clamp(goal / teardownEnd)));
       const frameTarget = String(frame);
       if (host.dataset.targetFrame !== frameTarget) host.dataset.targetFrame = frameTarget;
-      sequence.set(frame, e < 1 && !document.hidden, quiet);
+      sequence.set(frame, e < 1 && !document.hidden, quiet, goalFrame);
       if (!host.dataset.ready) host.dataset.ready = "true";
     }
     function schedule() {
@@ -254,14 +312,30 @@ export function ExploreStage() {
       viewportW = host.clientWidth;
       viewportH = host.clientHeight;
       wipeSkew = Math.atan((0.18 * viewportW) / viewportH);
+      experimentWipe.style.setProperty("--wipe-skew", wipeSkew + "rad");
+      const text = document.createRange();
+      let knowledgeWidth = 0;
+      for (const line of knowledgeCaption.children) {
+        text.selectNodeContents(line);
+        knowledgeWidth = Math.max(knowledgeWidth, text.getBoundingClientRect().width);
+      }
+      const slope = Math.tan(wipeSkew);
+      knowledgeCut = clamp((viewportW + slope * knowledgeCaption.offsetTop -
+        knowledgeCaption.offsetLeft - knowledgeWidth) / (1.18 * viewportW));
+      labClear = clamp((viewportW + slope * (labCaption.offsetTop + labCaption.offsetHeight + 8) -
+        labCaption.offsetLeft) / (1.18 * viewportW));
       lastK = lastE = -1;
       const box = container.getBoundingClientRect();
       start = scrollY + box.top - head;
-      range = Math.max(1, container.offsetHeight - host.offsetHeight);
-      host.dataset.teardownScrollEnd = String(teardownScrollEnd);
+      const stageHeight = host.getBoundingClientRect().height;
+      const originalHeight = stageHeight + (box.height - stageHeight) / (1 + extraScroll);
+      range = Math.max(1, Math.round(originalHeight) - host.offsetHeight);
+      wheel.measure();
+      const fullRange = container.offsetHeight - host.offsetHeight;
+      host.dataset.teardownScrollEnd = String(teardownScrollEnd * teardownStretch * range / Math.max(1, fullRange));
       draw();
     }
-    const releaseWheel = wheelScroll(container, prefersQuiet, draw);
+    const wheel = wheelScroll(container, prefersQuiet, draw);
     function homeClick(event: MouseEvent) {
       if (
         event.ctrlKey ||
@@ -291,6 +365,7 @@ export function ExploreStage() {
     });
     if (header) resize.observe(header);
     resize.observe(host);
+    resize.observe(document.body);
     document.addEventListener("click", homeClick, true);
     window.addEventListener("scroll", scrollChanged, { passive: true });
     window.addEventListener("resize", measure);
@@ -300,7 +375,7 @@ export function ExploreStage() {
     motion.addEventListener("change", schedule);
     measure();
     return () => {
-      releaseWheel();
+      wheel.dispose();
       sequence.dispose();
       lcd.dispose();
       probes.dispose();
@@ -323,7 +398,8 @@ export function ExploreStage() {
     };
   }, []);
   return (
-    <main className="v41" data-homepage="copper" ref={root}>
+    <main className="v41" data-homepage="copper" ref={root}
+      style={{ "--extra-scene-scroll": extraScroll } as CSSProperties}>
       <div className="v41-stage" ref={stage}>
         <div className="v41-opening" aria-hidden={section !== 0}>
           <div
@@ -383,12 +459,12 @@ export function ExploreStage() {
             </h1>
             <p>用 AI 理解知识，用实验验证想法。</p>
             <div className="v41-actions">
-              <a className="v41-primary" href="/knowledge">
+              <Link className="v41-primary" href="/knowledge">
                 开始学习
-              </a>
-              <a className="v41-secondary" href="/experiments">
+              </Link>
+              <Link className="v41-secondary" href="/experiments">
                 探索实验
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -398,9 +474,9 @@ export function ExploreStage() {
               <div className="v41-caption">
                 <h2>从知识出发。</h2>
                 <p>构建你的计算机知识体系。</p>
-                <a className="v41-entry" href="/knowledge">
+                <Link className="v41-entry" href="/knowledge">
                   进入知识中心 <span aria-hidden>↗</span>
-                </a>
+                </Link>
               </div>
               <span
                 className="copper-description"
@@ -413,7 +489,7 @@ export function ExploreStage() {
         <div className="v41-wipe v41-experiment-wipe">
           <div className="v41-wipe-content">
             <section className="v41-scene v41-experiment" aria-hidden={section !== 2} inert={section !== 2}>
-              <TracePrint active={section === 2} near={section > 0} />
+              <TracePrint active={playTrace} near={section > 0} />
               <div className="v41-caption">
                 <h2>
                   让想法
@@ -421,9 +497,9 @@ export function ExploreStage() {
                   成为实验。
                 </h2>
                 <p>在探索与验证中理解计算机。</p>
-                <a className="v41-entry" href="/experiments">
+                <Link className="v41-entry" href="/experiments">
                   进入实验中心 <span aria-hidden>↗</span>
-                </a>
+                </Link>
               </div>
             </section>
           </div>

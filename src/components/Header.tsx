@@ -28,9 +28,13 @@ export function Header() {
   const text = query.trim();
   const labs = experimentResults?.query === text ? experimentResults : undefined;
   function cancelWarm() { clearTimeout(warmTimer.current); }
-  function warm(href: string) {
+  function warm(href: string, delay = 90) {
     cancelWarm();
-    if (href !== pathname) warmTimer.current = setTimeout(() => router.prefetch(href), 160);
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (href !== pathname && !connection?.saveData) {
+      if (delay) warmTimer.current = setTimeout(() => router.prefetch(href), delay);
+      else router.prefetch(href);
+    }
   }
   useEffect(() => () => clearTimeout(warmTimer.current), []);
 
@@ -86,9 +90,9 @@ export function Header() {
         <CinemaIcon name="layers" /><span>AlgoVerse<small>智算万象</small></span>
       </NavigationLink>
       <nav className="av-links" aria-label="主导航">
-        {siteNavigation.map(({ href, label }) => <NavigationLink prefetch={false} key={href} href={href}
+        {siteNavigation.map(({ href, label }) => <NavigationLink key={href} href={href}
           onPointerEnter={(event) => { if (event.pointerType === "mouse") warm(href); }} onPointerLeave={cancelWarm}
-          onFocus={() => warm(href)} onBlur={cancelWarm}
+          onFocus={() => warm(href, 0)} onBlur={cancelWarm}
           aria-current={(href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/")) ? "page" : undefined}>{label}</NavigationLink>)}
       </nav>
       <div className="av-tools">
@@ -115,7 +119,7 @@ export function Header() {
         {text && catalog && !labs && <p>正在查找实验…</p>}
         {labs?.failed && <p>实验搜索暂不可用。</p>}
         {catalog && labs && !catalog.failed && !labs.failed && items.length === 0 && <p>没找到。换个词试试。</p>}
-        <a href={catalogHref}>打开知识中心</a>
+        <Link href={catalogHref} prefetch={false} onNavigate={() => search.current?.close()}>打开知识中心</Link>
       </div>
     </dialog>
   </>;

@@ -99,11 +99,6 @@
   font-weight: var(--av-weight-semibold);
 }
 .knowledge-center :is(a, button, input, summary):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.knowledge-center .nav-pending-status[data-nav-pending] {
-  border-color: var(--text);
-  color: var(--text);
-  background: linear-gradient(115deg, var(--av-surface), var(--av-bg));
-}
 .knowledge-center #resource-results { scroll-margin-top: 76px; }
 .knowledge-results { min-width: 0; }
 .knowledge-results-head {

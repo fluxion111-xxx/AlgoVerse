@@ -12,6 +12,7 @@ import { getLearningProgress } from "@/lib/server/experimentRecords";
 import { CourseStudy } from "./CourseStudy";
 import { StudyChapter } from "./StudyChapter";
 import { StudyTopicReader } from "./StudyTopicReader";
+import { PageContentLoading } from "@/components/NavigationFeedback";
 import "katex/dist/katex.min.css";
 import "../home-editorial.css";
 import "../story-editorial.css";
@@ -31,7 +32,7 @@ export default async function LearningPathPage({ searchParams }: { searchParams:
     Array.isArray(runId) || Array.isArray(view) || Array.isArray(source) || Array.isArray(chapter)) notFound();
   if (program) {
     if (view !== undefined && view !== "materials") notFound();
-    return <Suspense fallback={<p className="knowledge-notice course-loading" role="status">正在打开课程…</p>}>
+    return <Suspense fallback={<div className="course-loading"><PageContentLoading /></div>}>
       <CourseStudy course={program} unit={unit} topic={topic} runId={runId}
         materialsView={view === "materials"} source={source} textbookChapter={chapter} />
     </Suspense>;

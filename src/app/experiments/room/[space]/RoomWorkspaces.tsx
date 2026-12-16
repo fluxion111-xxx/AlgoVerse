@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "
 import { RoomShell, type RoomShellProps } from "./RoomShell";
 import type { RoomShortcut } from "./workspace";
 import { readRoomLanguage } from "@/lib/experiments/roomLanguage";
+import { PageContentLoading } from "@/components/NavigationFeedback";
 
 type Workspace = { id: string; href: string; props: RoomShellProps; body?: ReactNode };
 type Entry = { roomSession: string; id: string; previous?: string };
@@ -138,8 +139,9 @@ export function RoomWorkspaces({ initial, shortcuts, children }: {
   }, [navigate]);
 
   return <>
-    {status && <p className="workbench-loading" role={status === "error" ? "alert" : "status"}>
-      {language === "en" ? status === "loading" ? "Opening workbench…" : "Could not open this workbench. Try again." : status === "loading" ? "正在打开工作台…" : "工作台加载失败。可再次尝试。"}
+    <PageContentLoading pending={status === "loading"} />
+    {status === "error" && <p className="workbench-loading" role="alert">
+      {language === "en" ? "Could not open this workbench. Try again." : "工作台加载失败。可再次尝试。"}
     </p>}
     {spaces.map(({ id, props, body }) => <div key={id} hidden={view.id !== id} data-workbench-active={view.id === id ? "" : undefined}>
       <RetainedRoomShell {...props} exploreHref={lastInquiry.current.get(props.room) ?? props.exploreHref}

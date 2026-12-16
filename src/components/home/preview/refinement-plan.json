@@ -1,5 +1,9 @@
 {
   "ticksPerFrame": 4,
+  "continuityBands": [
+    { "start": 18, "end": 88, "step": 2 },
+    { "start": 88, "end": 112, "step": 1 }
+  ],
   "bands": [
     { "start": 88, "end": 132, "step": 2 },
     { "start": 132, "end": 148, "step": 1 },

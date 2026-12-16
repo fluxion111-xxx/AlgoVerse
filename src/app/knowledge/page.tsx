@@ -6,6 +6,7 @@ import { catalogSubject, courseForSource, courseSubjects, getLearningCourse, lea
 import { CourseGallery } from "./CourseGallery";
 import { approvedPhotos } from "./coursePhotography";
 import { ResourceLibrary } from "./ResourceLibrary";
+import { PageContentLoading } from "@/components/NavigationFeedback";
 import "katex/dist/katex.min.css";
 import "../home-editorial.css";
 import "./knowledge.css";
@@ -57,7 +58,7 @@ export default async function KnowledgeCenterPage({ searchParams }: { searchPara
   return <div className="editorial-home knowledge-center">
     <a className="editorial-skip" href="#knowledge-content">跳到正文</a>
     <main id="knowledge-content" tabIndex={-1}>
-      <Suspense fallback={<p className="knowledge-notice" role="status">正在载入知识中心…</p>}>
+      <Suspense fallback={<PageContentLoading />}>
         <ResourceLibrary />
       </Suspense>
     </main>

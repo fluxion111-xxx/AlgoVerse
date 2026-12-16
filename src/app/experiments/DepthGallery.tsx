@@ -74,9 +74,7 @@ export function DepthGallery({ rooms, emptyFilter }: { rooms: GalleryRoom[]; emp
           空间加载失败。<a href="/experiments">重新打开</a>
         </p>
       )}
-      {opening && <p className="spatial-error" role="status">正在打开实验室…
-        {opening.showLink && <> <a href={opening.href}>直接打开</a></>}
-      </p>}
+      {opening?.showLink && <p className="spatial-error"><a href={opening.href}>直接打开实验室</a></p>}
       <noscript>请启用 JavaScript 进入实验空间。</noscript>
     </main>
   );

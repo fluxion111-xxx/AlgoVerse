@@ -3,7 +3,8 @@ const path = require("node:path"),
   sharp = require("sharp");
 const refinement = require("../../src/components/home/preview/refinement-plan.json");
 const dense = process.argv.includes("--dense");
-const extra = dense || process.argv.includes("--refinement");
+const continuity = process.argv.includes("--continuity");
+const extra = dense || continuity || process.argv.includes("--refinement");
 const root = path.resolve("public/explore-v41", extra ? "refinement" : "");
 const columns = extra ? 2 : 3;
 const perSheet = 2 * columns;
@@ -14,15 +15,18 @@ const ticks = (bands) => bands.flatMap(({ start, end, step }) =>
   ).filter((tick) => tick % refinement.ticksPerFrame !== 0),
 );
 const regular = new Set(ticks(refinement.bands));
+const denseTicks = ticks(refinement.extraBands).filter((tick) => !regular.has(tick));
+const original = new Set([...regular, ...denseTicks]);
 const names = extra
-  ? (dense ? ticks(refinement.extraBands).filter((tick) => !regular.has(tick)) : [...regular]).map(String)
+  ? (continuity ? ticks(refinement.continuityBands).filter((tick) => !original.has(tick)) :
+    dense ? denseTicks : [...regular]).map(String)
   : Array.from({ length: 241 }, (_, i) => String(i).padStart(3, "0"));
 (async () => {
   for (const [folder, width] of [
     ["desktop", 896],
     ["mobile", 544],
   ]) {
-    const dir = path.join(root, folder, dense ? "strips-dense" : "strips");
+    const dir = path.join(root, folder, continuity ? "strips-continuity" : dense ? "strips-dense" : "strips");
     await fs.mkdir(dir, { recursive: true });
     const height = Math.round((width * 1458) / 1600);
     for (let start = 0; start < names.length; start += perSheet) {
