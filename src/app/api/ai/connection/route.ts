@@ -1,6 +1,7 @@
 import { isAIProvider } from "@/lib/aiSettings";
 import { clearSavedCredential, credentialMetadata, readCredentialSession, saveVerifiedCredential } from "@/lib/server/aiCredentialSession";
 import { AIRequestError, AIUnverifiedError, aiErrorResponse, aiJson, asObject, assertAIRequestOrigin, platformAIConfigured, readAICredentials, requestAIJson } from "@/lib/server/aiProvider";
+import { readRequestJSON } from "@/lib/server/requestBody";
 
 function configuration(session: ReturnType<typeof readCredentialSession>) {
   return { platformConfigured: platformAIConfigured(), ...credentialMetadata(session) };
@@ -34,29 +35,9 @@ export async function DELETE(request: Request) {
 }
 
 async function hasEmptyPayload(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) return true;
-  const decoder = new TextDecoder();
-  let bytes = 0;
-  let text = "";
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > 512) {
-        void reader.cancel().catch(() => {});
-        return false;
-      }
-      text += decoder.decode(value, { stream: true });
-    }
-    const payload = asObject(JSON.parse(text + decoder.decode()));
-    return !!payload && Object.keys(payload).length === 0;
-  } catch {
-    return false;
-  } finally {
-    reader.releaseLock();
-  }
+  if (!request.body) return true;
+  const payload = asObject(await readRequestJSON(request, 512).catch(() => null));
+  return !!payload && Object.keys(payload).length === 0;
 }
 
 export async function POST(request: Request) {

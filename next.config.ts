@@ -12,7 +12,7 @@ const nextConfig = (phase: string): NextConfig => ({
   distDir: phase === PHASE_DEVELOPMENT_SERVER ? developmentDirectory() : ".next-release",
   poweredByHeader: false,
   devIndicators: false,
-  experimental: { cpus: 4 },
+  experimental: { cpus: 4, agentUpgrade: false },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

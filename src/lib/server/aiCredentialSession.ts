@@ -17,10 +17,17 @@ function credentialDirectory() {
   return resolve(process.env.ALGOVERSE_DATA_DIR ?? resolve(process.cwd(), ".algoverse-data"), "ai-credentials");
 }
 
-function credentialPath(id: string, provider: AIProvider) {
+function credentialFingerprint(id: string) {
   // The cookie is the encryption key. Store only its hash in the file name.
-  const fingerprint = createHash("sha256").update(id).digest("hex");
-  return resolve(credentialDirectory(), `${fingerprint}.${provider}.credential`);
+  return createHash("sha256").update(id).digest("hex");
+}
+
+function credentialPath(id: string, provider: AIProvider) {
+  return resolve(credentialDirectory(), `${credentialFingerprint(id)}.${provider}.credential`);
+}
+
+function revocationPath(id: string) {
+  return resolve(credentialDirectory(), `${credentialFingerprint(id)}.revoked`);
 }
 
 function fileModifiedAt(path: string) {
@@ -46,6 +53,7 @@ function withLock<T>(path: string, update: () => T): T | undefined {
 }
 
 function readCredential(id: string, provider: AIProvider): SavedCredential | undefined {
+  if (fileModifiedAt(revocationPath(id)) !== undefined) return undefined;
   let record: Buffer;
   try {
     record = readFileSync(credentialPath(id, provider));
@@ -92,9 +100,13 @@ function activeSessions(directory: string) {
   const expiredBefore = Date.now() - lifetimeMs;
   const active = new Set<string>();
   for (const name of names) {
+    const path = resolve(directory, name);
+    if (/^[a-f0-9]{64}\.revoked$/.test(name)) {
+      if ((fileModifiedAt(path) ?? Infinity) <= expiredBefore - lockLifetimeMs) rmSync(path, { force: true });
+      continue;
+    }
     const fingerprint = /^([a-f0-9]{64})\.[a-z]+\.credential$/.exec(name)?.[1];
     if (!fingerprint) continue;
-    const path = resolve(directory, name);
     const modifiedAt = fileModifiedAt(path);
     if (modifiedAt === undefined) continue;
     if (modifiedAt > expiredBefore) active.add(fingerprint);
@@ -118,6 +130,24 @@ function credentialSessionId(request: Pick<Request, "headers">) {
     if (current) return current;
   }
   return cookie?.match(/(?:^|;\s*)algoverse_ai_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+}
+
+export function revokeCredentialSessions(request: Pick<Request, "headers">, responseHeaders: Headers) {
+  const cookie = request.headers.get("cookie") ?? "";
+  // A browser can present both cookie names after a local-to-production upgrade.
+  for (const entry of cookie.split(/;\s*/)) {
+    const id = /^__Host-algoverse_ai_session=(v1\.[a-f0-9]{64})$/.exec(entry)?.[1]
+      ?? /^algoverse_ai_session=([a-f0-9]{64})$/.exec(entry)?.[1];
+    if (!id || !aiProviderIds.some(provider => readCredential(id, provider))) continue;
+    const marker = revocationPath(id);
+    try {
+      writeFileSync(marker, "", { flag: "wx", mode: 0o600 });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    }
+  }
+  responseHeaders.append("Set-Cookie", `${secureCookie}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict; Secure`);
+  responseHeaders.append("Set-Cookie", `${legacyCookie}=; Path=/api; Max-Age=0; HttpOnly; SameSite=Strict`);
 }
 
 export function readCredentialSession(request: Pick<Request, "headers">): CredentialSession | undefined {
@@ -195,7 +225,7 @@ export function saveVerifiedCredential(request: Request, selection: AISelection,
       }
     }
     writeCredential(path, id, provider, saved);
-    const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+    const secure = production || new URL(request.url).protocol === "https:" ? "; Secure" : "";
     const name = production ? secureCookie : legacyCookie;
     const cookie = `${name}=${id}; Path=${production ? "/" : "/api"}; Max-Age=${lifetimeSeconds}; HttpOnly; SameSite=Strict${secure}`;
     return { session: { id, providers: { ...session?.providers, [provider]: saved } }, cookie };

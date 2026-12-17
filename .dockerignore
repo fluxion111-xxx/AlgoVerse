@@ -26,11 +26,15 @@
 **/.private/**
 **/private/**
 **/*.log
+**/*.har
+**/*.headers
 **/*.pem
 **/*.key
+**/*.p8
 **/*.pfx
 **/*.p12
 **/*.sqlite*
 **/*.db
 **/*.bak
 **/*.dump
+**/*.pgdump

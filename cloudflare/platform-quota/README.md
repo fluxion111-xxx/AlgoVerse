@@ -26,8 +26,9 @@ npx wrangler secret put PLATFORM_AI_QUOTA_SECRET --config cloudflare/platform-qu
 | `SILICONFLOW_API_KEY` | 硅基流动推理密钥 |
 | `PLATFORM_AI_QUOTA_URL` | 配额 Worker 的 HTTPS 地址 |
 | `PLATFORM_AI_QUOTA_SECRET` | 与配额 Worker 一致的随机口令 |
+| `PLATFORM_AI_INGRESS_SECRET` | 用于校验反向代理身份的独立服务端口令 |
 
-公开站点应经由 Cloudflare 访问，让入口提供 `CF-Connecting-IP`，并限制绕过代理直接访问源站。共享上网 IP 会共用一个限流桶。全站每分钟最多 20 次，每个 IP 每分钟最多 6 次，全站每日最多 120 次。每日额度按 UTC 零点刷新。测试、失败请求与备用模型尝试都会占用额度。
+公开站点应限制绕过代理直接访问源站。可信入口用经过验证的访客 IP 覆盖 `CF-Connecting-IP`，并将独立服务端口令写入 `X-Algoverse-Quota-Ingress`。代理需要替换客户端提交的两个同名请求头。未通过入口校验的请求共用一个限流桶，共享上网 IP 也共用一个桶。全站每分钟最多 20 次，每个桶每分钟最多 6 次，全站每日最多 1000 次。每日额度按 UTC 零点刷新。测试、失败请求与备用模型尝试都会占用额度。
 
 每次推理前，服务端检查硅基流动官网的零价数据。涨价、缺项、页面改版或核价超时会暂停对应调用，并在服务日志中留下管理员可排查的提示。平台响应不会回传密钥。
 

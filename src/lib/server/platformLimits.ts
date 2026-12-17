@@ -1,5 +1,6 @@
 import "server-only";
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
 import { reservePlatformCall, type QuotaState } from "@/lib/platformQuota";
 
 type Decision = { blocked: "daily" | "minute"; retryAfter: number };
@@ -17,10 +18,14 @@ function quotaEndpoint() {
 }
 
 export function platformVisitor(request: Request) {
-  // On production, let the trusted Cloudflare ingress supply this header.
-  // Requests without the header share one bucket.
+  const ingressSecret = process.env.PLATFORM_AI_INGRESS_SECRET?.trim();
+  const presented = request.headers.get("x-algoverse-quota-ingress");
+  const trustedIngress = process.env.NODE_ENV !== "production" || Boolean(ingressSecret && presented &&
+    Buffer.byteLength(presented) === Buffer.byteLength(ingressSecret) &&
+    timingSafeEqual(Buffer.from(presented), Buffer.from(ingressSecret)));
+  // Unverified requests share a bucket, including requests that set their own IP header.
   const ip = request.headers.get("cf-connecting-ip");
-  const visitor = ip && /^[\da-f.:]{2,45}$/i.test(ip) ? ip.toLowerCase() : "local";
+  const visitor = trustedIngress && ip && isIP(ip) ? ip.toLowerCase() : "local";
   return createHmac("sha256", process.env.PLATFORM_AI_QUOTA_SECRET?.trim() ?? "local")
     .update(visitor).digest("hex");
 }

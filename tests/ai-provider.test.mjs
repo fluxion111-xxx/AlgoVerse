@@ -36,8 +36,10 @@ const { POST, GET: configurationGET, DELETE: configurationDELETE } = await impor
 const { POST: tutorPOST } = await import("../src/app/api/ai/tutor/route.ts");
 const { fetchAI, readAIResponse } = await import("../src/lib/aiHttp.ts");
 const { AIRequestError, readAICredentials, requestAIJson, reusePendingAI } = await import("../src/lib/server/aiProvider.ts");
+const { revokeCredentialSessions } = await import("../src/lib/server/aiCredentialSession.ts");
 const { confirmZeroSiliconFlowPrice, hasZeroSiliconFlowPrice } = await import("../src/lib/server/siliconflowPricing.ts");
 const { reservePlatformCall } = await import("../src/lib/platformQuota.ts");
+const { platformVisitor } = await import("../src/lib/server/platformLimits.ts");
 const { platformQuota } = await import("../src/lib/platformAI.ts");
 const { aiKeyProviderMessage, aiProviders, aiRequestHeaders, availableAIModels, containsPossibleAIKey, isApiKey, isMaskedApiKey, modelSelectionMessage, normalizeApiKeyDraft, parseAISelection, parseQwenWorkspace, qwenRegions } = await import("../src/lib/aiSettings.ts");
 const { getAIModelChoices, selectPlatformAIModel, setAIConfiguration } = await import("../src/lib/temporaryAI.ts");
@@ -1025,6 +1027,34 @@ test("production saves a replacement credential only under a new host-bound sess
   assert.deepEqual((await configurationGET(request({ Cookie: copiedToLegacy }, "")).json()).providers, {});
 });
 
+test("sign-out revokes both presented BYOK sessions without affecting another browser", async (t) => {
+  isolatePersonalLimits(t);
+  const originalEnvironment = process.env.NODE_ENV;
+  t.after(() => {
+    if (originalEnvironment === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = originalEnvironment;
+  });
+  t.mock.method(globalThis, "fetch", async () => completion(undefined, "deepseek-flash"));
+  const save = { ...deepseek(), "X-AI-Save-Credential": "1" };
+  process.env.NODE_ENV = "test";
+  const legacy = (await POST(request(save, "sk-fixture-logout-legacy"))).headers.get("Set-Cookie").split(";")[0];
+  process.env.NODE_ENV = "production";
+  const secure = (await POST(request(save, "sk-fixture-logout-secure"))).headers.get("Set-Cookie").split(";")[0];
+  const other = (await POST(request(save, "sk-fixture-logout-other"))).headers.get("Set-Cookie").split(";")[0];
+  const signOut = request({ Cookie: `${legacy}; ${secure}` }, "");
+  const responseHeaders = new Headers();
+  revokeCredentialSessions(signOut, responseHeaders);
+  revokeCredentialSessions(signOut, new Headers());
+  assert.deepEqual(responseHeaders.getSetCookie().map(value => value.split(";")[0]), [
+    "__Host-algoverse_ai_session=", "algoverse_ai_session=",
+  ]);
+  for (const cookie of [legacy, secure]) {
+    assert.deepEqual((await configurationGET(request({ Cookie: cookie }, "")).json()).providers, {});
+    assert.throws(() => readAICredentials(request({ ...deepseek(), Cookie: cookie }, "")), { status: 400 });
+  }
+  assert.ok((await configurationGET(request({ Cookie: other }, "")).json()).providers.deepseek);
+});
+
 test("a temporary upstream failure retries the same personal chat model", async (t) => {
   isolatePersonalLimits(t);
   let attempts = 0;
@@ -1865,6 +1895,19 @@ function setTestEnv(t, key, value) {
     else process.env[key] = previous;
   });
 }
+
+test("production quota ignores visitor headers unless the trusted ingress presents its secret", (t) => {
+  setTestEnv(t, "NODE_ENV", "production");
+  setTestEnv(t, "PLATFORM_AI_INGRESS_SECRET", "quota-ingress-test-only");
+  const visitor = (headers) => platformVisitor(new Request("https://algoverse.test/", { headers }));
+  const fallback = visitor({});
+  assert.equal(visitor({ "CF-Connecting-IP": "192.0.2.1" }), fallback);
+  assert.equal(visitor({ "CF-Connecting-IP": "192.0.2.2", "X-Algoverse-Quota-Ingress": "quota-ingress-test-xxxx" }), fallback);
+  const proof = { "X-Algoverse-Quota-Ingress": "quota-ingress-test-only" };
+  assert.notEqual(visitor({ ...proof, "CF-Connecting-IP": "192.0.2.1" }), fallback);
+  assert.notEqual(visitor({ ...proof, "CF-Connecting-IP": "192.0.2.1" }), visitor({ ...proof, "CF-Connecting-IP": "192.0.2.2" }));
+  assert.equal(visitor({ ...proof, "CF-Connecting-IP": "192.0.2.1, 192.0.2.2" }), fallback);
+});
 
 test("tutor accepts multiline code and null recommendations while preserving verified citations and history", async (t) => {
   const codeBlocks = [{ language: "python", lines: ["for i in range(3):", "    print(i)"] }];

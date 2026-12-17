@@ -65,7 +65,12 @@ function sequenceFrame(progress: number, pose: number) {
   // the authored inspection progress with the same position and velocity.
   const incomingRate = 180 * afterTeardownScale / (teardownScrollEnd * teardownStretch);
   const inspectionRate = 60 / 0.17;
-  return 180 + 60 * clamp(inspection / 0.17) -
+  // Keep the original ending position while easing the last few poses to
+  // zero velocity before the experiment wipe finishes.
+  const endLead = 0.012;
+  const end = clamp((inspection - (0.17 - endLead)) / endLead);
+  const easeOut = end ** 3 * (1 - end) * (4 - 3 * end);
+  return 180 + 60 * clamp(inspection / 0.17) + inspectionRate * endLead * easeOut -
     (inspectionRate - incomingRate) * join * t * (1 - t) ** 2;
 }
 export function ExploreStage() {
@@ -118,7 +123,8 @@ export function ExploreStage() {
       art = el(".v41-art"),
       knowledge = el(".v41-knowledge"),
       lab = el(".v41-experiment");
-    const curtain = el(".v41-curtain"),
+    const plate = el(".v41-plate"),
+      curtain = el(".v41-curtain"),
       poster = el(".v41-poster");
     const knowledgeWipe = el(".v41-knowledge-wipe"),
       experimentWipe = el(".v41-experiment-wipe");
@@ -127,6 +133,7 @@ export function ExploreStage() {
     let knowledgeCut = 0, labClear = 1, tracePlaying = false;
     let lastPoster = 0,
       lastSize = -1,
+      lastPlateWidth = 0,
       lastCopy = -1,
       lastX = NaN,
       lastY = NaN,
@@ -136,22 +143,7 @@ export function ExploreStage() {
       lastAperture = -1,
       lastScene = 0,
       lastAsk = false,
-      glassTimer = 0,
-      warmTimer = 0,
-      releaseWarmth = 0,
-      questionPainted = false;
-    function prepareQuestionLayer() {
-      clearTimeout(warmTimer);
-      if (questionPainted || lastScene !== 0 || document.hidden ||
-          document.readyState !== "complete" || prefersQuiet()) return;
-      warmTimer = window.setTimeout(() => {
-        questionPainted = true;
-        container.dataset.questionPrepaint = "true";
-        releaseWarmth = window.setTimeout(() => {
-          delete container.dataset.questionPrepaint;
-        }, 230);
-      }, 180);
-    }
+      glassTimer = 0;
     function slideReveal(view: HTMLElement, x: number) {
       // Counter-transform the content so only the diagonal edge moves.
       view.style.transform = `translateX(${x}px) skewX(${wipeSkew}rad)`;
@@ -209,9 +201,18 @@ export function ExploreStage() {
       if (art.style.getPropertyValue("--probe-reveal") !== probeOpacity) {
         art.style.setProperty("--probe-reveal", probeOpacity);
       }
-      lcd.set(size, k === 0 && !document.hidden && !quiet);
-      if (size !== lastSize) {
+      // Keep the photographic layers at a stable CSS size during a gesture.
+      // The shadow and annotations still follow the original layout width.
+      const plateWidth = full * 1.095;
+      const plateResized = plateWidth !== lastPlateWidth;
+      if (plateResized) {
+        plate.style.setProperty("--plate-width", plateWidth + "px");
+        lastPlateWidth = plateWidth;
+      }
+      lcd.set(plateWidth, k === 0 && !document.hidden && !quiet);
+      if (size !== lastSize || plateResized) {
         art.style.width = size + "px";
+        plate.style.setProperty("--plate-scale", String(size / plateWidth));
         lastSize = size;
       }
       if (x !== lastX || y !== lastY) {
@@ -267,7 +268,6 @@ export function ExploreStage() {
         tracePlaying = e === 1;
         setPlayTrace(tracePlaying);
       }
-      if (!questionPainted && !quiet) prepareQuestionLayer();
       if (ask !== lastAsk) {
         lastAsk = ask;
         setShowAsk(ask);
@@ -290,11 +290,18 @@ export function ExploreStage() {
       const goalFrame = quiet || goal === p ? frame : sequenceFrame(goal, teardownPose(clamp(goal / teardownEnd)));
       const frameTarget = String(frame);
       if (host.dataset.targetFrame !== frameTarget) host.dataset.targetFrame = frameTarget;
-      sequence.set(frame, e < 1 && !document.hidden, quiet, goalFrame);
+      sequence.set(frame, e < 1 && !document.hidden, quiet, goalFrame,
+        aperture > 0.002 ? aperture * 0.18 : 0, size);
       if (!host.dataset.ready) host.dataset.ready = "true";
     }
     function schedule() {
-      if (!scheduled) scheduled = requestAnimationFrame(draw);
+      if (!scheduled) {
+        scheduled = requestAnimationFrame(() => {
+          scheduled = 0;
+          // The wheel step paints with this refresh's new position.
+          if (!wheel.requestRepaint()) draw();
+        });
+      }
     }
     function scrollChanged() {
       if (scrollY !== lastScroll) schedule();
@@ -370,9 +377,15 @@ export function ExploreStage() {
     window.addEventListener("scroll", scrollChanged, { passive: true });
     window.addEventListener("resize", measure);
     window.addEventListener("pageshow", measure);
-    window.addEventListener("load", prepareQuestionLayer, { once: true });
     document.addEventListener("visibilitychange", draw);
     motion.addEventListener("change", schedule);
+    // Do the first raster during the initial paint. Rescheduling it from
+    // draw() can land the cold GPU work on the visitor's next wheel notch.
+    const primeQuestion = !document.hidden && !prefersQuiet();
+    if (primeQuestion) container.dataset.questionPrepaint = "true";
+    const questionTimer = primeQuestion ? window.setTimeout(() => {
+      delete container.dataset.questionPrepaint;
+    }, 180) : 0;
     measure();
     return () => {
       wheel.dispose();
@@ -381,8 +394,7 @@ export function ExploreStage() {
       probes.dispose();
       resize.disconnect();
       clearTimeout(glassTimer);
-      clearTimeout(warmTimer);
-      clearTimeout(releaseWarmth);
+      clearTimeout(questionTimer);
       delete container.dataset.questionPrepaint;
       cancelAnimationFrame(observed);
       cancelAnimationFrame(scheduled);
@@ -390,7 +402,6 @@ export function ExploreStage() {
       window.removeEventListener("scroll", scrollChanged);
       window.removeEventListener("resize", measure);
       window.removeEventListener("pageshow", measure);
-      window.removeEventListener("load", prepareQuestionLayer);
       document.removeEventListener("visibilitychange", draw);
       motion.removeEventListener("change", schedule);
       if (original) home?.setAttribute("aria-current", original);
@@ -407,33 +418,36 @@ export function ExploreStage() {
             role="img"
             aria-label="MNT Reform Next，随滚动逐层展示屏幕、机械键盘、主板、电池与铝制散热底壳"
           >
-            <div className="v41-poster" data-pose="0">
-              {[0, 121, 214].map((i) => (
-                <picture key={i} data-poster={i}>
-                  <source
-                    media="(max-width:700px)"
-                    srcSet={
-                      "/explore-v41/mobile/" +
-                      String(i).padStart(3, "0") +
-                      ".webp"
-                    }
-                  />
-                  <img
-                    alt=""
-                    decoding="async"
-                    loading={i ? "lazy" : "eager"}
-                    fetchPriority={i ? "low" : "high"}
-                    src={
-                      "/explore-v41/desktop/" +
-                      String(i).padStart(3, "0") +
-                      ".webp"
-                    }
-                  />
-                </picture>
-              ))}
+            <div className="v41-art-shadow" aria-hidden="true" />
+            <div className="v41-plate">
+              <div className="v41-poster" data-pose="0">
+                {[0, 121, 214].map((i) => (
+                  <picture key={i} data-poster={i}>
+                    <source
+                      media="(max-width:700px)"
+                      srcSet={
+                        "/explore-v41/mobile/" +
+                        String(i).padStart(3, "0") +
+                        ".webp"
+                      }
+                    />
+                    <img
+                      alt=""
+                      decoding="async"
+                      loading={i ? "lazy" : "eager"}
+                      fetchPriority={i ? "low" : "high"}
+                      src={
+                        "/explore-v41/desktop/" +
+                        String(i).padStart(3, "0") +
+                        ".webp"
+                      }
+                    />
+                  </picture>
+                ))}
+              </div>
+              <canvas aria-hidden ref={canvas} />
+              <canvas className="v41-live-lcd" ref={screen} aria-hidden="true" />
             </div>
-            <canvas aria-hidden ref={canvas} />
-            <canvas className="v41-live-lcd" ref={screen} aria-hidden="true" />
             <svg
               className="copper-probes"
               aria-hidden="true"

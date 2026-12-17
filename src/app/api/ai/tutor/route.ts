@@ -11,6 +11,7 @@ import { containsSavedAIKey, readCredentialSession } from "@/lib/server/aiCreden
 import { readAgentFocus, readPlanFocus, recentAgentTurns, replyToAgentMessage, type TutorResolution } from "@/lib/server/experimentAgent";
 import { createAgentTask, getAgentTask, getExperimentRun, getTopicPractice, saveAgentTask } from "@/lib/server/experimentRecords";
 import { getDeepLesson } from "@/content/lessons/index";
+import { readRequestJSON } from "@/lib/server/requestBody";
 import { formatTutorFormulas, maxTutorTextLength, normalizeTutorFencedReply, normalizeTutorFormulaJSON, normalizeTutorReplyJson, readPlainTutorPreview, readTutorAnswerPreview, readTutorCodeBlocks, requestedPythonVerbatimLine, splitTutorText, tutorMetaMarker, tutorPlanMarker, type TutorCodeBlock } from "@/lib/tutorReply";
 
 const tutorInstructions = [
@@ -94,7 +95,8 @@ function streamTutorReply(run: (delta: (text: string) => void) => Promise<Respon
 export async function POST(request: Request) {
   const started = Date.now();
   try {
-    const payload = asObject(await request.json().catch(() => null));
+    // Allow all supported history turns, including JSON-escaped text and code blocks.
+    const payload = asObject(await readRequestJSON(request, 128 * 1024));
     const shared = payload?.conversation === true;
     const changingContext = shared && payload.action === "context";
     const starting = shared && payload.action === "start";

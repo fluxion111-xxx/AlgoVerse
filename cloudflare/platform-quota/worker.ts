@@ -1,4 +1,5 @@
 import { reservePlatformCall, type QuotaState } from "../../src/lib/platformQuota";
+import { readRequestJSON } from "../../src/lib/server/requestBody";
 
 type QuotaNamespace = {
   idFromName(name: string): unknown;
@@ -15,7 +16,7 @@ export class PlatformAIQuota {
   }
 
   async fetch(request: Request) {
-    const body = await request.json().catch(() => null) as { visitor?: unknown } | null;
+    const body = await readRequestJSON(request, 512).catch(() => null) as { visitor?: unknown } | null;
     const visitor = body?.visitor;
     if (typeof visitor !== "string" || !/^[a-f0-9]{64}$/.test(visitor)) return new Response(null, { status: 400 });
     // Synchronous storage operations execute together in the same Durable Object turn.

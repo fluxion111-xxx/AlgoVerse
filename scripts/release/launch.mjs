@@ -65,6 +65,7 @@ function prepareOriginalDocker() {
 async function main() {
   process.chdir(root);
   if (existsSync('.env')) process.loadEnvFile('.env');
+  if (process.env.ALGOVERSE_MONGO_AUTH === '1') compose.push('-f', join(root, 'compose.mongo-auth.yaml'));
   if (process.argv.includes('--podman')) process.env.ALGOVERSE_CONTAINER_ENGINE = 'podman';
   if (!['development','production','setup','check'].includes(mode)) throw new Error('启动模式无效。');
   const site = listenPort('SITE_PORT',3000), gateway = listenPort('ARLO_PORT',3088);
@@ -117,6 +118,7 @@ async function main() {
     build();
   }
   if (original) {
+    if (process.env.ALGOVERSE_MONGO_AUTH === '1') throw new Error('既有阿洛实例需先单独确认 MongoDB 鉴权迁移。');
     if (site !== 3000 || gateway !== 3088 || api !== 3087 || pg !== 35433) throw new Error('原数据实例使用固定端口。独立测试请设置不同的 COMPOSE_PROJECT_NAME 和所有端口。');
     if (mode === 'setup') { prepareOriginalDocker(); return; }
     originalServices(...(mode === 'production' ? ['--production'] : []));

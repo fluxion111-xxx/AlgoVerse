@@ -6,6 +6,7 @@ export function wheelScroll(
   onMove: () => void,
 ) {
   let frame = 0;
+  let repaintPending = false;
   let written = scrollY;
   let requested = Math.round(written);
   let visual: number | undefined;
@@ -21,7 +22,8 @@ export function wheelScroll(
   function cancel(redraw = true) {
     cancelAnimationFrame(frame);
     frame = 0;
-    const resync = visual !== undefined;
+    const resync = visual !== undefined || repaintPending;
+    repaintPending = false;
     visual = undefined;
     written = target = position = scrollY;
     requested = Math.round(written);
@@ -29,27 +31,28 @@ export function wheelScroll(
     if (resync && redraw) onMove();
   }
   function advance(now: number) {
-    const elapsed = now - updated;
-    updated = now;
-    // Exact critically damped response, with time in milliseconds. A new
-    // target carries over both position and velocity from the previous one.
+    // A wheel event can run after the timestamp of the pending refresh.
+    // Keep the spring clock monotonic across the two callbacks.
+    const elapsed = Math.max(0, now - updated);
+    updated += elapsed;
     const offset = position - target;
-    // Close the last few pixels quickly while keeping the incoming velocity.
-    const damping = response + 0.022 * clamp(1 - Math.abs(offset) / 18, 0, 1);
+    // Enter the faster settling band with a continuous slope.
+    const close = clamp(1 - Math.abs(offset) / 18, 0, 1);
+    const damping = response + 0.022 * close * close * (3 - 2 * close);
     const slope = velocity + damping * offset;
     const decay = Math.exp(-damping * elapsed);
     const next = target + (offset + slope * elapsed) * decay;
     position = clamp(next, 0, limit);
     velocity = position === next ? (velocity - damping * slope * elapsed) * decay : 0;
   }
-  function step() {
+  function step(timestamp: number) {
     frame = 0;
     if (document.hidden || reduced() || Math.abs(scrollY - written) > 2) {
       cancel();
       return;
     }
     const previous = visual ?? written;
-    advance(performance.now());
+    advance(timestamp);
     const moving = Math.abs(target - position) > 0.08 || Math.abs(velocity) > 0.014;
     const next = Math.round(moving ? position : target);
     if (requested !== next) {
@@ -60,7 +63,9 @@ export function wheelScroll(
     // Preserve subpixel input at rest as well as during motion. The next
     // gesture starts at this same pose even when the document rounded it.
     visual = moving ? position : target;
-    if ((visual ?? written) !== previous) onMove();
+    const repaint = repaintPending || visual !== previous;
+    repaintPending = false;
+    if (repaint) onMove();
     if (moving) frame = requestAnimationFrame(step);
     else {
       position = target;
@@ -86,8 +91,13 @@ export function wheelScroll(
     const now = performance.now();
     if (frame) advance(now);
     else updated = now;
-    const braking = velocity * (nextTarget - target) < 0;
-    response = braking ? 0.055 : Math.abs(delta) < 32 ? 0.043 : 0.027;
+    // An opposite notch may only cancel outstanding travel. A stronger
+    // spring belongs to a reversal of the rendered motion, not that debt.
+    const braking = velocity * (nextTarget - position) < 0;
+    // Nearby wheel deltas should produce nearby responses even when the
+    // browser groups input differently from one event to the next.
+    const notch = clamp((Math.abs(delta) - 24) / 24, 0, 1);
+    response = braking ? 0.055 : 0.043 - (0.016 * notch * notch * (3 - 2 * notch));
     target = nextTarget;
     if (!frame) frame = requestAnimationFrame(step);
   }
@@ -115,6 +125,11 @@ export function wheelScroll(
   return {
     get position() { return scrollY === written ? visual ?? written : scrollY; },
     get targetPosition() { return scrollY === written && visual !== undefined ? target : scrollY; },
+    requestRepaint() {
+      if (!frame) return false;
+      repaintPending = true;
+      return true;
+    },
     measure,
     dispose,
   };

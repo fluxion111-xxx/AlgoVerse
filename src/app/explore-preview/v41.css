@@ -79,10 +79,14 @@ body:has(.v41) .av-header .v41-records {
   isolation: isolate;
   pointer-events: none;
 }
-.v41-art::before {
+.v41-art-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.v41-art-shadow::before {
   content: "";
   position: absolute;
-  z-index: -1;
   left: 14%;
   right: 10%;
   bottom: -1%;
@@ -90,6 +94,15 @@ body:has(.v41) .av-header .v41-records {
   background: radial-gradient(ellipse, #0009, transparent 66%);
   transform: rotate(-7deg);
   filter: blur(6px);
+}
+.v41-plate {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--plate-width, 100%);
+  aspect-ratio: 1600/1458;
+  transform: scale(var(--plate-scale, 1));
+  transform-origin: 0 0;
+  will-change: transform;
 }
 .v41-art canvas,
 .v41-poster,
@@ -213,6 +226,7 @@ body:has(.v41) .av-header .v41-records {
 .v41-knowledge-wipe {
   z-index: 2;
   transform: translateX(-116%);
+  will-change: transform;
 }
 .v41-experiment-wipe {
   z-index: 3;
@@ -310,7 +324,7 @@ body:has(.v41) .av-header .v41-records {
 .v41-ask[data-open="true"] {
   backdrop-filter: blur(18px);
 }
-/* Prime the closed layer while the hero is stationary, below visible contrast. */
+/* Prime the closed panel with the initial scene paint. */
 .v41[data-question-prepaint] .v41-ask[data-shown="false"] {
   opacity: 0.006;
   transition: none;

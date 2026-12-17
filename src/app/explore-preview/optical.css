@@ -3,7 +3,10 @@
 .v41 .v41-knowledge {
   background: transparent;
 }
-.v41-art[data-closeup] {
+.v41-art[data-closeup][data-gpu-plate] .v41-art-shadow {
+  visibility: hidden;
+}
+.v41-art[data-closeup]:not([data-gpu-plate]) {
   mask-image:
     linear-gradient(
       to right,

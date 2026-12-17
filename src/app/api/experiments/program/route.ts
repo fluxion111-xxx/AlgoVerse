@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { composeProgram } from "@/lib/server/composeProgram";
 import { isProgramResult, parseProgramRequest, type ProgramRequest, type ProgramResult } from "@/lib/experiments/programRunner";
+import { readRequestJSON } from "@/lib/server/requestBody";
 
 export const runtime = "nodejs";
 const image = "algoverse-program-runner:local";
@@ -12,25 +13,6 @@ function localRequest(request: Request) {
   const host = request.headers.get("host");
   const port = new URL(process.env.ALGOVERSE_SITE_ORIGIN || "http://localhost:3000").port;
   return (host === `localhost:${port}` || host === `127.0.0.1:${port}`) && request.headers.get("origin") === `http://${host}`;
-}
-
-async function limitedBody(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) return;
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  const deadline = setTimeout(() => { void reader.cancel().catch(() => {}); }, 2500);
-  let source = "";
-  let total = 0;
-  try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) return parseProgramRequest(JSON.parse(source + decoder.decode()));
-      total += value.byteLength;
-      if (total > 64_000) { await reader.cancel(); return; }
-      source += decoder.decode(value, { stream: true });
-    }
-  } catch { return undefined; }
-  finally { clearTimeout(deadline); reader.releaseLock(); }
 }
 
 class RunnerUnavailable extends Error {}
@@ -74,7 +56,7 @@ export async function POST(request: Request) {
   if (active >= 2) return Response.json({ error: "busy" }, { status: 429 });
   active++;
   try {
-    const input = await limitedBody(request);
+    const input = parseProgramRequest(await readRequestJSON(request, 64_000, 2500).catch(() => undefined));
     if (!input) return Response.json({ error: "invalid" }, { status: 400 });
     const result = process.env.ALGOVERSE_COMPOSE_COMPILER === "1"
       ? await composeProgram(input, request.signal).catch(() => { throw new RunnerUnavailable(); })

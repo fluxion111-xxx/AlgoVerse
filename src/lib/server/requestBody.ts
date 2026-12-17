@@ -7,7 +7,7 @@ export class RequestBodyError extends Error {
   }
 }
 
-export async function readRequestJSON(request: Request, maxBytes: number): Promise<unknown> {
+export async function readRequestJSON(request: Request, maxBytes: number, timeoutMs = 5000): Promise<unknown> {
   if (Number(request.headers.get("content-length")) > maxBytes) throw new RequestBodyError(413);
   const reader = request.body?.getReader();
   if (!reader) throw new RequestBodyError(400);
@@ -17,7 +17,7 @@ export async function readRequestJSON(request: Request, maxBytes: number): Promi
   let bytes = 0;
   let timedOut = false;
   const stop = () => { void reader.cancel().catch(() => {}); };
-  const deadline = setTimeout(() => { timedOut = true; stop(); }, 5000);
+  const deadline = setTimeout(() => { timedOut = true; stop(); }, timeoutMs);
   request.signal.addEventListener("abort", stop, { once: true });
   if (request.signal.aborted) stop();
   try {

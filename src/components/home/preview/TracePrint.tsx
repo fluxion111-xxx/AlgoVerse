@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 const sequence = [1, 4, 16, 32, 256] as const;
 function canPlay(motion: MediaQueryList) {
   const net = navigator as Navigator & {
@@ -9,12 +9,50 @@ function canPlay(motion: MediaQueryList) {
   return !motion.matches && !document.hidden && !net.connection?.saveData &&
     (net.deviceMemory ?? 8) > 2;
 }
-function decodeSamples(images: (HTMLImageElement | null)[]) {
-  return Promise.all(images.map(async (image, i) => {
-    if (!image) return;
-    if (!image.getAttribute("src")) image.src = "/explore-v41/path-" + sequence[i] + ".webp";
+async function loadPlate(
+  image: HTMLImageElement | null | undefined,
+  canvas: HTMLCanvasElement | null | undefined,
+  source: string,
+  signal: AbortSignal,
+) {
+  if (!image || !canvas || signal.aborted) return false;
+  if (image.hasAttribute("data-painted")) return true;
+  const ctx = typeof window.createImageBitmap === "function"
+    ? canvas.getContext("bitmaprenderer") : null;
+  if (ctx) {
+    try {
+      const response = await fetch(source, { signal, cache: "force-cache", priority: "low" });
+      if (response.ok) {
+        const bitmap = await createImageBitmap(await response.blob());
+        try {
+          if (signal.aborted) return false;
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          ctx.transferFromImageBitmap(bitmap);
+          image.dataset.painted = "true";
+          if (image.alt) {
+            canvas.removeAttribute("aria-hidden");
+            canvas.setAttribute("role", "img");
+            canvas.setAttribute("aria-label", image.alt);
+            image.setAttribute("aria-hidden", "true");
+          }
+          return true;
+        } finally {
+          bitmap.close();
+        }
+      }
+    } catch {
+      // The source image can still display if bitmap transfer is unavailable.
+    }
+  }
+  if (signal.aborted) return false;
+  try {
+    if (!image.getAttribute("src")) image.src = source;
     await image.decode();
-  })).then(() => true, () => false);
+    return !signal.aborted;
+  } catch {
+    return false;
+  }
 }
 export function TracePrint({
   active,
@@ -24,19 +62,44 @@ export function TracePrint({
   near: boolean;
 }) {
   const [step, setStep] = useState<number>(4);
-  const [ready, setReady] = useState(false),
-    [armed, setArmed] = useState(false);
+  const [ready, setReady] = useState(false);
   const buffers = useRef<(HTMLImageElement | null)[]>([]);
+  const reference = useRef<HTMLImageElement>(null);
+  const referencePlate = useRef<HTMLCanvasElement>(null);
+  const samplePlates = useRef<(HTMLCanvasElement | null)[]>([]);
+  const controller = useRef<AbortController | null>(null);
+  const referenceReady = useRef<Promise<boolean> | null>(null);
   const prepared = useRef<Promise<boolean> | null>(null);
   useEffect(() => {
+    const load = new AbortController();
+    controller.current = load;
+    return () => {
+      load.abort();
+      referenceReady.current = null;
+      prepared.current = null;
+    };
+  }, []);
+  const prepare = useCallback((samples: boolean) => {
+    const signal = controller.current?.signal;
+    if (!signal) return Promise.resolve(false);
+    referenceReady.current ??= loadPlate(reference.current, referencePlate.current,
+      "/explore-v41/path-comparison.webp", signal);
+    if (!samples) return referenceReady.current;
+    prepared.current ??= referenceReady.current.then(async () => {
+      // The next scene prepares one backing store at a time while the
+      // laptop is still drawing. Playback uses the original sample cadence.
+      for (let i = 0; i < sequence.length - 1; i++) {
+        if (!await loadPlate(buffers.current[i], samplePlates.current[i],
+          "/explore-v41/path-" + sequence[i] + ".webp", signal)) return false;
+      }
+      return true;
+    });
+    return prepared.current;
+  }, []);
+  useEffect(() => {
     if (!near) return;
-    setArmed(true);
-    if (!prepared.current && canPlay(matchMedia("(prefers-reduced-motion: reduce)"))) {
-      // Decode while the knowledge scene is visible. Playback still starts
-      // on entry to the experiment and uses the same plates and timing.
-      prepared.current = decodeSamples(buffers.current);
-    }
-  }, [near]);
+    void prepare(canPlay(matchMedia("(prefers-reduced-motion: reduce)")));
+  }, [near, prepare]);
   useEffect(() => {
     if (!active) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -52,7 +115,7 @@ export function TracePrint({
         setReady(true);
         return;
       }
-      const decoded = await (prepared.current ??= decodeSamples(buffers.current));
+      const decoded = await prepare(true);
       if (!decoded) {
         prepared.current = null;
         if (!cancelled && generation === run) setReady(true);
@@ -79,7 +142,7 @@ export function TracePrint({
       motion.removeEventListener("change", play);
       document.removeEventListener("visibilitychange", play);
     };
-  }, [active]);
+  }, [active, prepare]);
   const shown = active ? step : 4;
   return (
     <figure
@@ -93,25 +156,35 @@ export function TracePrint({
       </header>
       <div className="trace-film">
         <img
+          ref={reference}
           className="trace-reference"
-          src={armed ? "/explore-v41/path-comparison.webp" : undefined}
-          loading="lazy"
           decoding="async"
+          fetchPriority="low"
           alt="室内间接光与抛光金属反射，五次反弹的路径追踪结果"
         />
+        <canvas className="trace-reference" ref={referencePlate} aria-hidden="true" />
         {sequence.slice(0, 4).map((n, i) => (
-          <img
-            key={n}
-            ref={(el) => {
-              buffers.current[i] = el;
-            }}
-            aria-hidden="true"
-            fetchPriority="low"
-            decoding="async"
-            alt=""
-            className="trace-buffer"
-            style={{ opacity: shown === i ? 1 : 0 }}
-          />
+          <Fragment key={n}>
+            <img
+              ref={(el) => {
+                buffers.current[i] = el;
+              }}
+              aria-hidden="true"
+              fetchPriority="low"
+              decoding="async"
+              alt=""
+              className="trace-buffer"
+              style={{ opacity: shown === i ? 1 : 0 }}
+            />
+            <canvas
+              ref={(el) => {
+                samplePlates.current[i] = el;
+              }}
+              aria-hidden="true"
+              className="trace-buffer"
+              style={{ opacity: shown === i ? 1 : 0 }}
+            />
+          </Fragment>
         ))}
         <div className="trace-split" aria-hidden>
           <span>1 SPP</span>

@@ -6,11 +6,12 @@ import { dirname, resolve } from 'node:path';
 import { root } from '../dev-stack.mjs';
 
 const entries = ['.dockerignore','.gitattributes','.gitignore','.env.example','package.json','package-lock.json','Dockerfile',
-  'compose.yaml','compose.original.yaml','README.md','docs/本地部署.md','docs/最终安全审计.md','next.config.ts','tsconfig.json','next-env.d.ts','postcss.config.mjs',
+  'compose.yaml','compose.original.yaml','compose.mongo-auth.yaml','docs/本地部署.md','docs/最终安全审计.md','next.config.ts','tsconfig.json','next-env.d.ts','postcss.config.mjs',
   'src','public','prototype-v2/dist','integration/arlo/shell','integration/arlo/site.cjs','integration/arlo/arlo.css','integration/arlo/nginx.conf',
   'integration/arlo/librechat.yaml','integration/arlo/compose.yaml','integration/arlo/compose.dev.yaml',
   'integration/arlo/build-navigation.mjs','integration/program-runner','integration/release',
-  'scripts/dev-stack.mjs','scripts/dev-all.mjs','scripts/release','scripts/explore-preview-v41','Start-Dev.cmd','Start-Dev.ps1','DEV-ALL.md',
+  'scripts/dev-stack.mjs','scripts/dev-all.mjs','scripts/release','scripts/explore-preview-v41','Start-Dev.cmd','Start-Dev.ps1',
+  'scripts/windows/Start-Dev.cmd','scripts/windows/Start-Dev.ps1',
   'scripts/check-live-experiment-loop.mjs','scripts/check-room-catalog-routes.mjs','scripts/room-assistant-test-handler.mjs','scripts/verify-final-programs.mjs',
   'tests/dev-stack.test.mjs','tests/ai-provider.test.mjs','tests/arlo-integration.test.mjs','tests/librechat-ai.test.mjs',
   'docs/explore-preview/refinement/1440-experiment.png'];
@@ -23,7 +24,7 @@ async function collect(rel) {
   if(stat.isDirectory()) {
     for(const name of (await readdir(resolve(root,rel))).sort()) {
       if(['node_modules','.git','__pycache__','evidence'].includes(name)) continue;
-      if(/^(?:\.env(?:$|\.)|\.?private$|\.algoverse-|\.deploy$|.*\.(?:pem|key|pfx|p12|sqlite3?|db|bak|log|dump|pyc)$)/i.test(name)) {
+      if(/^(?:\.env(?:$|\.)|\.dev\.vars(?:$|\.)|\.?private$|\.algoverse-|\.deploy$|.*\.(?:pem|key|p8|pfx|p12|sqlite3?|db|bak|log|dump|pgdump|har|headers|pyc)$)/i.test(name)) {
         throw new Error('交付目录含私有配置：'+rel+'/'+name);
       }
       await collect(rel+'/'+name);
@@ -45,7 +46,8 @@ const stage=await mkdtemp(resolve(dir,'release-stage-'));
 const credentialPatterns = [
   /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/,
   /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{45,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{28,})\b/,
-  /\b(?:postgres(?:ql)?|mongodb(?:\+srv)?):\/\/[\w.%+-]+:[\w.%+\-]{12,}@/,
+  /\b(?:ASIA[A-Z0-9]{16}|AIza[A-Za-z0-9_-]{35}|npm_[A-Za-z0-9]{30,}|hf_[A-Za-z0-9]{30,}|xox[baprs]-\d+-\d+-[A-Za-z0-9-]{12,})\b/,
+  /\b(?:postgres(?:ql)?|mongodb(?:\+srv)?|mysql|rediss?):\/\/[\w.%+-]+:[\w.%+\-]{12,}@/,
 ];
 try {
   for (const file of files) {

@@ -3,6 +3,7 @@ import { symmetricDecrypt } from "better-auth/crypto";
 import { identityEnabled } from "@/lib/auth/config";
 import { getIdentityService } from "@/lib/auth/server";
 import { localArloRequest, localIdentityEnabled, localSiteOrigin } from "@/lib/auth/local";
+import { revokeCredentialSessions } from "@/lib/server/aiCredentialSession";
 
 export async function POST(request: NextRequest) {
   if (localIdentityEnabled()) {
@@ -20,6 +21,7 @@ export async function POST(request: NextRequest) {
           headers.append("Set-Cookie", `${name}=; Path=/; Max-Age=0; SameSite=Strict; HttpOnly`);
         }
       }
+      revokeCredentialSessions(request, headers);
       return Response.json({ success: true, url: "/" }, { headers });
     } catch {
       return new Response(null, { status: 503 });
@@ -51,5 +53,7 @@ export async function POST(request: NextRequest) {
   url.searchParams.set("id_token_hint", hint);
   const headers = new Headers(response.headers);
   headers.delete("content-length"); headers.delete("location"); headers.set("Cache-Control", "no-store");
+  try { revokeCredentialSessions(request, headers); }
+  catch { return new Response(null, { status: 503 }); }
   return Response.json({ success: true, url: url.href }, { headers });
 }

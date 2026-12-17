@@ -4,6 +4,8 @@ import { isWorkbenchFocus } from "@/lib/workbenchHistory";
 import { parseEvidencePosition } from "@/lib/experiments/evidencePosition";
 import { containsSavedAIKey } from "@/lib/server/aiCredentialSession";
 import { createWorkflowDraft, getWorkbenchHistory, saveWorkbenchView } from "@/lib/server/experimentRecords";
+import { asObject } from "@/lib/server/aiProvider";
+import { readRequestJSON } from "@/lib/server/requestBody";
 
 const headers = { "Cache-Control": "private, no-store" };
 const json = (body: object, status = 200) => Response.json(body, { status, headers });
@@ -29,7 +31,7 @@ function containsKey(request: Request, text: string) {
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return json({ message: "请在本站操作。" }, 403);
-  const body = await request.json().catch(() => null);
+  const body = asObject(await readRequestJSON(request, 4096).catch(() => null));
   if (typeof body?.question !== "string" || body.question.length > maxQuestionLength) return json({ message: "问题最多 300 字。" }, 400);
   if (containsKey(request, body.question)) return json({ message: "请移除问题里的 Key。" }, 400);
   try { return json({ id: await createWorkflowDraft(body.question.trim()) }, 201); }
@@ -38,10 +40,10 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   if (!sameOrigin(request)) return json({ message: "请在本站操作。" }, 403);
-  const body = await request.json().catch(() => null);
-  if (!isWorkbenchFocus(body?.focus)
+  const body = asObject(await readRequestJSON(request, 4096).catch(() => null));
+  if (!body || !isWorkbenchFocus(body.focus)
     || (body.runId !== undefined && typeof body.runId !== "string")
-    || (body.evidence !== undefined && (body.focus !== "run" || !body.runId || !parseEvidencePosition(body.evidence)))
+    || (body.evidence !== undefined && (typeof body.evidence !== "string" || body.focus !== "run" || !body.runId || !parseEvidencePosition(body.evidence)))
     || (body.hypothesis !== undefined && (typeof body.hypothesis !== "string" || body.hypothesis.length > 120))
     || (body.draftQuestion !== undefined && (typeof body.draftQuestion !== "string" || body.draftQuestion.length > maxQuestionLength))) {
     return json({ message: "会话内容有误。" }, 400);

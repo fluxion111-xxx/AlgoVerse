@@ -39,6 +39,7 @@ export function laptopSequence(
   onDraw: (index: number) => void,
   onReady: () => void,
 ) {
+  const art = canvas.closest(".v41-art");
   const ctx = canvas.getContext("2d");
   const mobile = matchMedia("(max-width:759px)").matches;
   const folder = mobile ? "mobile" : "desktop";
@@ -72,6 +73,11 @@ export function laptopSequence(
   let shownLower = -1;
   let shownUpper = -1;
   let shownWarped = false;
+  let shownOnGpu = false;
+  let feather = 0;
+  let shownFeather = 0;
+  let artWidth = 0;
+  let shownArtWidth = 0;
   let direction = 1;
   let velocity = 0;
   let recentSpeed = 0;
@@ -213,11 +219,18 @@ export function laptopSequence(
     if (key.startsWith("continuity/")) return Math.abs(continuityTicks[index * 4] / ticksPerFrame - current) <= 6;
     return Math.abs(detailTicks[index * 4] / ticksPerFrame - current) <= 24;
   }
+  function prepareNextAtlas() {
+    const here = Math.floor(current / 6);
+    const ahead = Math.floor((current + direction * 1.25) / 6);
+    mixer?.prepareAtlas(active && !quiet && ahead !== here
+      ? cache.get("base/" + ahead) : undefined, fastScrub());
+  }
   function trim() {
     const order = priorities();
     const baseIndex = Math.floor(current / 6);
     // Keep the decoded runway protected while incoming fine strips finish.
-    const protectedKeys = ["base/" + baseIndex, "base/" + (baseIndex + direction)];
+    const protectedKeys = ["base/" + baseIndex, "base/" + (baseIndex + direction),
+      "base/" + (baseIndex - direction)];
     if (!mobile) protectedKeys.push("base/" + (baseIndex + 2 * direction));
     if (!fastScrub()) protectedKeys.push(sheet(poses[lower]), sheet(poses[upper]));
     for (const key of [...cache.keys()].sort((a, b) =>
@@ -236,14 +249,15 @@ export function laptopSequence(
     try {
       const image = await decode(url(key), controller, urgent ? "high" : "low");
       // Once createImageBitmap starts it cannot be cancelled. Keep its result
-      // if a base sheet is back in range by the time the decode completes.
-      if (dead || controller.signal.aborted && !(active && key.startsWith("base/") && nearby(key))) {
+      // if the strip is back in range by the time the decode completes.
+      if (dead || controller.signal.aborted && !(active && nearby(key))) {
         image.close();
         return;
       }
       cache.set(key, image);
       bytes += image.width * image.height * 4;
       trim();
+      if (key.startsWith("base/")) prepareNextAtlas();
       if (shown !== current * ticksPerFrame || quality === "atlas" &&
           (key === sheet(poses[lower]) || key === sheet(poses[upper]))) onReady();
     } catch {
@@ -287,17 +301,24 @@ export function laptopSequence(
   function output(first: ImageBitmap, a: number, second: ImageBitmap, b: number, tick: number, full: boolean) {
     if (!ctx) return;
     const detail = full ? "print" : "atlas";
+    const useGpu = mixer?.available === true;
     const canWarp = a !== b && mixer?.ready(a, b) === true;
     if (shownLower === a && shownUpper === b && quality === detail &&
-        shownWarped === canWarp && Math.abs(shown - tick) < 0.002 * ticksPerFrame) return;
+        shownWarped === canWarp && shownOnGpu === useGpu && shownFeather === feather &&
+        (!feather || shownArtWidth === artWidth) &&
+        Math.abs(shown - tick) < 0.002 * ticksPerFrame) return;
     const firstRect = region(first, a, full);
     const secondRect = region(second, b, full);
     const mix = a === b ? 0 : (tick - a) / (b - a);
-    // Composite WebGL directly, avoiding a GPU-to-2D copy on every update.
-    const warped = canWarp && mixer?.render(first, firstRect, second, secondRect, a, b, mix) === true;
-    if (warped !== shownWarped) {
-      canvas.style.visibility = warped ? "hidden" : "";
-      if (mixer) mixer.canvas.style.opacity = warped ? "1" : "";
+    // Keep the same composited surface while a motion field is loading.
+    const gpuDraw = useGpu &&
+      mixer?.render(first, firstRect, second, secondRect, a, b, mix, full, canWarp, feather, artWidth) === true;
+    const warped = gpuDraw && canWarp;
+    if (gpuDraw !== shownOnGpu) {
+      canvas.style.visibility = gpuDraw ? "hidden" : "";
+      if (mixer) mixer.canvas.style.opacity = gpuDraw ? "1" : "";
+      art?.toggleAttribute("data-gpu-plate", gpuDraw);
+      shownOnGpu = gpuDraw;
     }
     // The output surface stays at native still resolution throughout a visit.
     // Switching from an atlas to a still never resets its backing store.
@@ -307,7 +328,7 @@ export function laptopSequence(
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
     }
-    if (!warped) {
+    if (!gpuDraw) {
       ctx.clearRect(0, 0, width, height);
       if (a === b) ctx.drawImage(first, ...firstRect, 0, 0, width, height);
       else {
@@ -326,6 +347,8 @@ export function laptopSequence(
     shownLower = a;
     shownUpper = b;
     shownWarped = warped;
+    shownFeather = feather;
+    shownArtWidth = artWidth;
     if (warped) canvas.dataset.interpolation = "motion";
     else if (canvas.dataset.interpolation) delete canvas.dataset.interpolation;
     if (quality !== detail) canvas.dataset.quality = quality = detail;
@@ -370,17 +393,19 @@ export function laptopSequence(
       output(first, aPose, second, bPose, tick, false);
       return;
     }
-    const exact = cache.get(sheet(wanted));
-    if (exact) {
-      output(exact, wanted, exact, wanted, wanted, false);
-      return;
+    if (shown < 0) {
+      const exact = cache.get(sheet(wanted));
+      if (exact) {
+        output(exact, wanted, exact, wanted, wanted, false);
+        return;
+      }
     }
     // Only advance toward the current target. A completed old decode cannot
     // reverse the animation or overtake the requested fractional pose.
-    const towardTarget = shown < 0 ? direction : Math.sign(wanted - shown);
+    const towardTarget = shown < 0 ? direction : Math.sign(tick - shown);
     if (!towardTarget) return;
     let nearest = -1;
-    for (let i = target; i >= 0 && i < poses.length; i -= towardTarget) {
+    for (let i = towardTarget > 0 ? lower : upper; i >= 0 && i < poses.length; i -= towardTarget) {
       const candidate = poses[i];
       if (shown >= 0 && (candidate - shown) * towardTarget <= 0) break;
       if (cache.has(sheet(candidate))) { nearest = candidate; break; }
@@ -430,7 +455,7 @@ export function laptopSequence(
   }
 
   return {
-    set(frame: number, visible: boolean, reduced: boolean, goalFrame: number) {
+    set(frame: number, visible: boolean, reduced: boolean, goalFrame: number, edgeFeather: number, displayWidth: number) {
       frame = Math.max(0, Math.min(LAST, frame));
       const tick = frame * ticksPerFrame;
       upper = ceilingPose(tick);
@@ -455,6 +480,8 @@ export function laptopSequence(
       target = next;
       active = visible;
       quiet = reduced;
+      feather = edgeFeather;
+      artWidth = displayWidth;
       const stillTicks = stillPair();
       if (changed) {
         clearTimeout(settleTimer);
@@ -462,6 +489,7 @@ export function laptopSequence(
         if (stillRequested !== stillTicks.join("/") || !active) stillController?.abort();
       }
       if (!active) {
+        mixer?.prepareAtlas(undefined);
         for (const controller of loading.values()) controller.abort();
         return;
       }
@@ -470,6 +498,9 @@ export function laptopSequence(
         mixer?.warm(poses[a], poses[lower === upper ? a + 1 : upper]);
       }
       paint();
+      // Prime only the adjacent strip at a boundary. The decoded cache owns
+      // the bitmap and cancels the upload if it evicts the strip.
+      prepareNextAtlas();
       pump();
       if (changed && !quiet && velocity !== 0) {
         // A gesture can end on a fractional pose. Stop planning for the old
@@ -490,6 +521,7 @@ export function laptopSequence(
       clearTimeout(stillTimer);
       stillController?.abort();
       mixer?.dispose();
+      art?.removeAttribute("data-gpu-plate");
       canvas.style.visibility = "";
       for (const controller of loading.values()) controller.abort();
       for (const image of cache.values()) image.close();

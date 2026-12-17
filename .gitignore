@@ -5,13 +5,17 @@ node_modules
 compose.override.yaml
 .algoverse-dev/
 .algoverse-data/
+.algoverse-study/
 **/.private/
 **/private/
 **/runtime/.env*
 tmp/
 *.log
+*.har
+*.headers
 *.pem
 *.key
+*.p8
 *.pfx
 *.p12
 *.sqlite
@@ -19,6 +23,7 @@ tmp/
 *.db
 *.bak
 *.dump
+*.pgdump
 out
 .env*
 !.env.example
