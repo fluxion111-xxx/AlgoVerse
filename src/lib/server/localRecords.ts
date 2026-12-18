@@ -2,8 +2,13 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { currentLocalUser, localArloRequest, localGuestCookie } from "@/lib/auth/local";
+import { getMcpTrustedUserId } from "./mcpContext";
 
 export async function localRecordOwner(create = false) {
+  const trustedMcpUserId = getMcpTrustedUserId();
+  if (trustedMcpUserId && /^[a-f0-9]{24}$/.test(trustedMcpUserId)) {
+    return "user." + trustedMcpUserId;
+  }
   const user = await currentLocalUser();
   if (user) return "user." + user.id;
   const jar = await cookies();

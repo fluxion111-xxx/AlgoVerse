@@ -9,10 +9,34 @@ import { agentTools, prepareToolCall } from "./agentTools";
 import {
   getExperimentSnapshot,
   getLearningActivity,
+  getLearningProgress,
   listExperimentSnapshots,
   saveExperimentSnapshot,
 } from "./experimentRecords";
+import { getMcpContext } from "./mcpContext";
 import { resourcePool, searchResources } from "./resourceCatalog";
+
+function siteOrigin(): string {
+  const raw = (process.env.ALGOVERSE_SITE_ORIGIN || process.env.NEXT_PUBLIC_SITE_ORIGIN || "http://localhost:3000").trim();
+  return raw.replace(/\/+$/, "");
+}
+
+function absoluteSiteUrl(href: string): string {
+  if (!href.startsWith("/")) return href;
+  return `${siteOrigin()}${href}`;
+}
+
+function splitSearchTerms(query: string): string[] {
+  return Array.from(
+    new Set(
+      query
+        .toLowerCase()
+        .split(/[\s,，、/|]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 1),
+    ),
+  ).slice(0, 6);
+}
 
 export type McpToolDefinition = {
   name: string;
@@ -105,60 +129,125 @@ export async function invokeMcpTool(name: string, args: Record<string, unknown> 
       const query = typeof args.query === "string" ? args.query.trim().slice(0, 120) : "";
       if (!query) return { error: "请提供检索关键词 query。" };
       const limit = Math.max(1, Math.min(10, Number(args.limit) || 5));
-      const matchedTopics = knowledgeEntries
-        .filter((e) => `${e.topic.title} ${e.topic.summary} ${e.topic.id} ${e.course.title}`.toLowerCase().includes(query.toLowerCase()))
+      const terms = splitSearchTerms(query);
+      const scoredTopics = knowledgeEntries
+        .map((e) => {
+          const hay = `${e.topic.title} ${e.topic.summary} ${e.topic.id} ${e.course.title}`.toLowerCase();
+          let score = hay.includes(query.toLowerCase()) ? 10 : 0;
+          for (const term of terms) {
+            if (hay.includes(term)) score += term.length >= 3 ? 3 : 2;
+          }
+          return { e, score };
+        })
+        .filter((item) => item.score > 0)
+        .sort((a, b) => b.score - a.score)
         .slice(0, limit)
-        .map((e) => ({
-          kind: "topic",
-          id: e.topic.id,
-          title: `${e.course.title} · ${e.topic.title}`,
-          summary: e.topic.summary,
-          href: knowledgeTopicRoute(e),
-        }));
+        .map(({ e }) => {
+          const href = knowledgeTopicRoute(e);
+          return {
+            kind: "topic",
+            id: e.topic.id,
+            title: `${e.course.title} · ${e.topic.title}`,
+            summary: e.topic.summary,
+            href,
+            url: absoluteSiteUrl(href),
+          };
+        });
 
-      let resources: { kind: string; id: string; title: string; chapter?: string; href: string }[] = [];
+      let resources: { kind: string; id: string; title: string; chapter?: string; href: string; url: string }[] = [];
       try {
         const db = resourcePool();
         if (db) {
-          const found = await searchResources(db, {
-            query,
-            subject: "",
-            kind: "",
-            course: "",
-            nonCommercial: true,
-            page: 1,
-            size: limit,
-          });
-          resources = found.resources.slice(0, limit).map((r) => {
-            const first = r.matches[0];
-            const params = new URLSearchParams({ source: r.id });
-            if (first) params.set("chapter", first.path);
-            return {
-              kind: first ? "chapter" : "book",
-              id: r.id,
-              title: first ? `${first.title} · ${r.metadata.title}` : r.metadata.title,
-              chapter: first?.path,
-              href: `/knowledge?${params.toString()}`,
-            };
-          });
+          const candidates = [query, ...terms.filter((t) => t !== query.toLowerCase() && t.length >= 2)];
+          const seen = new Set<string>();
+          for (const q of candidates) {
+            if (resources.length >= limit) break;
+            const found = await searchResources(db, {
+              query: q,
+              subject: "",
+              kind: "",
+              course: "",
+              nonCommercial: true,
+              page: 1,
+              size: limit,
+            });
+            for (const r of found.resources) {
+              if (resources.length >= limit) break;
+              const first = r.matches[0];
+              const dedupeKey = `${r.id}:${first?.path ?? ""}`;
+              if (seen.has(dedupeKey)) continue;
+              seen.add(dedupeKey);
+              const params = new URLSearchParams({ source: r.id });
+              if (first) params.set("chapter", first.path);
+              const href = `/knowledge?${params.toString()}`;
+              resources.push({
+                kind: first ? "chapter" : "book",
+                id: r.id,
+                title: first ? `${first.title} · ${r.metadata.title}` : r.metadata.title,
+                chapter: first?.path,
+                href,
+                url: absoluteSiteUrl(href),
+              });
+            }
+          }
         }
       } catch {
         // Return curriculum topics even if resource catalog pool is temporarily unreachable.
       }
 
-      return { query, topicCount: matchedTopics.length, resourceCount: resources.length, topics: matchedTopics, resources };
+      return { query, topicCount: scoredTopics.length, resourceCount: resources.length, topics: scoredTopics, resources };
     }
 
     case "algoverse_get_learning_profile": {
-      const [activity, snapshots] = await Promise.all([
+      const [activity, progress, snapshots] = await Promise.all([
         getLearningActivity().catch(() => null),
+        getLearningProgress().catch(() => null),
         listExperimentSnapshots().catch(() => []),
       ]);
+      const readTopics = activity ? [...activity.readTopics] : [];
+      const recentTopics = activity
+        ? [...activity.activityAt.entries()]
+            .sort((a, b) => b[1].localeCompare(a[1]))
+            .slice(0, 6)
+            .map(([topicId, lastAt]) => {
+              const found = getKnowledgeTopic(topicId);
+              return {
+                topicId,
+                title: found ? `${found.course.title} · ${found.topic.title}` : topicId,
+                lastAt,
+              };
+            })
+        : [];
+      const mistakes: { topicId: string; topicTitle: string; exerciseId: string; attemptedAt?: string }[] = [];
+      if (activity) {
+        for (const [topicId, exercises] of Object.entries(activity.practice)) {
+          const found = getKnowledgeTopic(topicId);
+          for (const [exerciseId, correct] of Object.entries(exercises)) {
+            if (correct === false) {
+              mistakes.push({
+                topicId,
+                topicTitle: found ? found.topic.title : topicId,
+                exerciseId,
+                attemptedAt: activity.practiceDetails[topicId]?.[exerciseId]?.attemptedAt,
+              });
+            }
+          }
+        }
+      }
+      const engineSummary = progress
+        ? Object.entries(progress.byEngine).map(([engineId, info]) => ({
+            engineId,
+            runCount: info?.count ?? 0,
+            latestAt: info?.latest.completedAt,
+          }))
+        : [];
       return {
-        progress: activity?.progress ?? [],
-        recentTopics: activity?.recent?.slice(0, 6) ?? [],
-        mistakeCount: activity?.mistakeCount ?? 0,
-        mistakes: (activity?.mistakes ?? []).slice(0, 8),
+        identityBound: Boolean(getMcpContext()?.trustedUserId || readTopics.length || snapshots.length || mistakes.length),
+        readTopicCount: readTopics.length,
+        recentTopics,
+        engineSummary,
+        mistakeCount: mistakes.length,
+        mistakes: mistakes.slice(0, 8),
         snapshotCount: snapshots.length,
         recentSnapshots: snapshots.slice(0, 6).map((s) => ({
           id: s.id,
@@ -166,7 +255,9 @@ export async function invokeMcpTool(name: string, args: Record<string, unknown> 
           space: s.space,
           createdAt: s.createdAt,
           reportHref: `/experiments/snapshots/${s.id}`,
+          reportUrl: absoluteSiteUrl(`/experiments/snapshots/${s.id}`),
           restoreHref: s.restoreHref,
+          restoreUrl: absoluteSiteUrl(s.restoreHref),
         })),
       };
     }
@@ -201,6 +292,7 @@ export async function invokeMcpTool(name: string, args: Record<string, unknown> 
       for (const [k, v] of Object.entries(metrics)) {
         fields[`实测·${k}`] = v;
       }
+      fields.__engineConfigJson = JSON.stringify(prepared.config);
 
       let snapshotId: string | undefined;
       try {
@@ -212,13 +304,17 @@ export async function invokeMcpTool(name: string, args: Record<string, unknown> 
           environment: { runtime: `服务端真实引擎 (${spec.tool} v${spec.version})`, engineId: spec.tool, engineVersion: spec.version },
           summary: `通过阿洛 MCP 真实运行 ${spec.title}。`,
           fields,
-          restoreHref: `/experiments/create`,
+          restoreHref: `/experiments/create?engine=${encodeURIComponent(spec.tool)}`,
         });
         snapshotId = snap.id;
       } catch {
-        // Saving snapshot requires request cookie/session; still return verified computation metrics.
+        // Saving snapshot requires authenticated/visitor identity; still return verified computation metrics.
       }
 
+      const restoreHref = snapshotId
+        ? `/experiments/create?engine=${encodeURIComponent(spec.tool)}&snapshot=${snapshotId}`
+        : `/experiments/create?engine=${encodeURIComponent(spec.tool)}`;
+      const reportHref = snapshotId ? `/experiments/snapshots/${snapshotId}` : undefined;
       return {
         verified: true,
         source: "server_engine_execution",
@@ -227,7 +323,10 @@ export async function invokeMcpTool(name: string, args: Record<string, unknown> 
         config: prepared.config,
         metrics,
         snapshotId,
-        reportHref: snapshotId ? `/experiments/snapshots/${snapshotId}` : undefined,
+        reportHref,
+        reportUrl: reportHref ? absoluteSiteUrl(reportHref) : undefined,
+        restoreHref,
+        restoreUrl: absoluteSiteUrl(restoreHref),
       };
     }
 
@@ -237,12 +336,14 @@ export async function invokeMcpTool(name: string, args: Record<string, unknown> 
       const [a, b] = await Promise.all([getExperimentSnapshot(idA), getExperimentSnapshot(idB)]);
       if (!a || !b) return { error: "未找到指定的两份实验快照，请先确认快照 UUID。" };
       const diff = buildComparisonRows(a, b);
+      const compareReportHref = `/experiments/snapshots/${a.id}?compareWith=${b.id}`;
       return {
         snapshotA: { id: a.id, title: a.title, space: a.space },
         snapshotB: { id: b.id, title: b.title, space: b.space },
         changedCount: diff.filter((r) => r.changed).length,
         diff,
-        compareReportHref: `/experiments/snapshots/${a.id}?compareWith=${b.id}`,
+        compareReportHref,
+        compareReportUrl: absoluteSiteUrl(compareReportHref),
       };
     }
 
@@ -252,9 +353,11 @@ export async function invokeMcpTool(name: string, args: Record<string, unknown> 
       const topicId = typeof args.topicId === "string" ? args.topicId.trim() : undefined;
       const room = typeof args.room === "string" ? args.room.trim() : undefined;
       const template = matchCounterexample({ topicId, prompt, room });
+      const labHref = counterexampleHref(template, { topicId, prompt });
       return {
         template,
-        labHref: counterexampleHref(template, { topicId, prompt }),
+        labHref,
+        labUrl: absoluteSiteUrl(labHref),
       };
     }
 
@@ -272,11 +375,13 @@ export async function invokeMcpTool(name: string, args: Record<string, unknown> 
       const params = new URLSearchParams();
       if (topic) params.set("topic", topic.topic.id);
       const suffix = params.toString();
+      const href = suffix ? `/experiments/room/${space.id}?${suffix}` : `/experiments/room/${space.id}`;
       return {
         space: space.id,
         name: space.name,
         caption: space.caption,
-        href: suffix ? `/experiments/room/${space.id}?${suffix}` : `/experiments/room/${space.id}`,
+        href,
+        url: absoluteSiteUrl(href),
       };
     }
 
@@ -299,7 +404,9 @@ export async function handleMcpJsonRpc(payload: unknown) {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "algoverse-mcp-hub", version: "1.0.0" },
+        serverInfo: { name: "algoverse-mcp-hub", version: "1.1.0" },
+        instructions:
+          "当学生询问智算万象课程教材、个人学习进度/错题、希望运行真实实验计算、对比实验快照、或针对错题构造反例实验时，请优先调用对应的 algoverse_* MCP 工具，严格依据工具返回的实测数据回答。给出站内跳转链接时，必须原样使用工具返回的 url / labUrl / reportUrl / restoreUrl / compareReportUrl 字段，严禁自行编造域名（例如 algoverse.space）。",
       },
     };
   }

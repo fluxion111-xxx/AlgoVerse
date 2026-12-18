@@ -29,11 +29,14 @@ import {
 import { TaskObservation } from "@/lib/experiments/taskObservation";
 import { CourseLanguage } from "../../lab/[id]/CourseLanguage";
 import type { ProgramAdapter } from "./ProgramWorkbench";
+import type { PageControlPayload } from "./PageWorkbench";
 import type { NativeLesson } from "../../professional";
 import type { PracticeAdapter } from "@/lib/experiments/practiceFiles";
 import { inquiryHref, inquiryThemes } from "@/lib/experiments/inquiryThemes";
 import { PracticeFiles } from "./PracticeFiles";
 import { CounterexampleBanner } from "@/components/CounterexampleBanner";
+import type { CounterexamplePayload } from "@/lib/experiments/counterexamples";
+import type { ExperimentSnapshot } from "@/lib/experiments/snapshotTypes";
 const ProgramWorkbench = dynamic(() => import("./ProgramWorkbench"), { ssr: false });
 const DatabaseTerminal = dynamic(() => import("./DatabaseTerminal").then(module => module.DatabaseTerminal), { ssr: false });
 const RenderStudio = dynamic(() => import("./RenderStudio"), { ssr: false });
@@ -117,6 +120,7 @@ export function RoomShell({
   const [panel, setPanel] = useState<SideView>();
   const [savingSnapshot, setSavingSnapshot] = useState(false);
   const [savedSnapshot, setSavedSnapshot] = useState<{ reportHref: string; compareHref: string } | null>(null);
+  const [restoredSnapshot, setRestoredSnapshot] = useState<{ id: string; title: string; status: "restoring" | "restored" | "partial" } | null>(null);
   const shell = useRef<HTMLElement>(null);
   const overlayChange = useRef(0);
   const lastPanelTrigger = useRef<HTMLElement | null>(null);
@@ -128,9 +132,12 @@ export function RoomShell({
     practice = useRef<PracticeAdapter | null>(null),
     program = useRef<ProgramAdapter | null>(null),
     sqlRun = useRef<((command: DatabaseCommand) => Promise<void>) | null>(null),
+    sqlRestore = useRef<((sql: string, autoRun?: boolean) => Promise<void>) | null>(null),
+    pageControl = useRef<((next: PageControlPayload) => void) | null>(null),
     sqlGuide = useRef<DatabaseGuideTools | null>(null),
     sql = useRef<Record<string, string>>({}),
     observation = useRef<Record<string, string>>({});
+  const restoredSnapshotIdRef = useRef("");
   const [src] = useState(() => {
     if (!path) return "";
     const url = new URL(path, "http://localhost/professional/");
@@ -196,6 +203,45 @@ export function RoomShell({
   const themes = inquiryThemes(room);
   const theme = themes.find(item => item.id === inquiry);
   const programWorkspace = room === "programming" && (kind === "free" || caseView === "program") && !path && !task;
+
+  const waitUntil = useCallback(async (check: () => Promise<boolean> | boolean, maxMs = 6000) => {
+    const start = Date.now();
+    while (Date.now() - start < maxMs) {
+      try {
+        if (await check()) return true;
+      } catch {
+        // Retry while worker/editor/iframe finishes mounting.
+      }
+      await new Promise((r) => setTimeout(r, 220));
+    }
+    return false;
+  }, []);
+
+  const applyCounterexamplePayload = useCallback(async (payload: CounterexamplePayload): Promise<boolean> => {
+    if (payload.kind === "database" && room === "database" && !path) {
+      return waitUntil(async () => {
+        if (!sqlRestore.current) return false;
+        await sqlRestore.current(payload.sql, false);
+        return true;
+      });
+    }
+    if (payload.kind === "program" && programWorkspace) {
+      return waitUntil(() => {
+        if (!program.current?.restoreState) return false;
+        program.current.restoreState({ language: payload.language, code: payload.code, stdin: payload.stdin });
+        return true;
+      });
+    }
+    if (payload.kind === "paging" && caseView === "paging") {
+      return waitUntil(() => {
+        if (!pageControl.current) return false;
+        pageControl.current({ references: payload.references, frameCount: payload.frameCount, cursor: payload.references.length });
+        return true;
+      });
+    }
+    return false;
+  }, [caseView, path, programWorkspace, room, waitUntil]);
+
   function practiceAdapter(): PracticeAdapter | null {
     if (practice.current) return practice.current;
     const iframe = frame.current;
@@ -380,6 +426,137 @@ export function RoomShell({
       showOverlay({ href, label: /^\/knowledge(\/|$)/.test(url.pathname) ? "reading" : "records" });
     }
   }
+  useEffect(() => {
+    if (!workspaceActive) return;
+    const params = new URLSearchParams(window.location.search);
+    const snapshotId = params.get("snapshot");
+    if (!snapshotId || restoredSnapshotIdRef.current === snapshotId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/experiments/snapshots?id=${encodeURIComponent(snapshotId)}`, { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { snapshot?: ExperimentSnapshot };
+        const snap = data.snapshot;
+        if (!snap || cancelled) return;
+        restoredSnapshotIdRef.current = snapshotId;
+        setRestoredSnapshot({ id: snap.id, title: snap.title, status: "restoring" });
+        const fields = snap.fields ?? {};
+        let applied = false;
+
+        if (room === "database" && !path) {
+          const targetSql = (fields.draft || fields.lastSql || "").trim();
+          if (targetSql) {
+            const shouldRun = Boolean(fields.lastSql && /^\s*(?:SELECT|EXPLAIN)\b/i.test(targetSql));
+            applied = await waitUntil(async () => {
+              if (!sqlRestore.current) return false;
+              await sqlRestore.current(targetSql, shouldRun);
+              return true;
+            });
+          }
+        } else if (programWorkspace) {
+          let parsedPractice: { language?: "python" | "c" | "cpp"; drafts?: Record<"python" | "c" | "cpp", string>; stdin?: string } | null = null;
+          if (fields.__practiceState) {
+            try { parsedPractice = JSON.parse(fields.__practiceState); } catch { /* ignore */ }
+          }
+          const lang = (parsedPractice?.language ?? fields.language) as "python" | "c" | "cpp" | undefined;
+          const code = fields.source;
+          if (parsedPractice?.drafts || code) {
+            applied = await waitUntil(() => {
+              if (!program.current?.restoreState) return false;
+              program.current.restoreState({
+                language: lang,
+                drafts: parsedPractice?.drafts,
+                code: parsedPractice?.drafts ? undefined : code,
+                stdin: parsedPractice?.stdin,
+              });
+              return true;
+            });
+          }
+        } else if (caseView === "paging" && fields.processes) {
+          try {
+            const parsed = JSON.parse(fields.processes) as { references?: number[]; frameCount?: number };
+            const cursorMatch = /^(\d+)\//.exec(fields.playback ?? "");
+            applied = await waitUntil(() => {
+              if (!pageControl.current) return false;
+              pageControl.current({
+                references: parsed.references,
+                frameCount: parsed.frameCount,
+                cursor: cursorMatch ? Number(cursorMatch[1]) : undefined,
+              });
+              return true;
+            });
+          } catch { /* ignore */ }
+        } else if (fields.__practiceState && path) {
+          try {
+            const practiceData = JSON.parse(fields.__practiceState);
+            applied = await waitUntil(async () => {
+              const adapter = practiceAdapter();
+              if (!adapter) return false;
+              await adapter.restore(practiceData);
+              return true;
+            }, 7000);
+          } catch { /* ignore */ }
+        }
+
+        if (!cancelled) {
+          setRestoredSnapshot({ id: snap.id, title: snap.title, status: applied ? "restored" : "partial" });
+        }
+      } catch {
+        // Leave workspace usable even if snapshot fetch fails.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [caseView, path, programWorkspace, room, waitUntil, workspaceActive]);
+
+  const saveCurrentSnapshot = useCallback(async (source: "room" | "counterexample") => {
+    if (savingSnapshot) return;
+    setSavingSnapshot(true);
+    setSavedSnapshot(null);
+    try {
+      const obs = await observe().catch(() => ({ summary: "", fields: {} as Record<string, string> }));
+      const fields: Record<string, string> = { ...(obs.fields ?? {}) };
+      const adapter = practiceAdapter();
+      if (adapter) {
+        try {
+          const state = await adapter.read();
+          const serialized = JSON.stringify(state);
+          if (serialized && serialized.length <= 30000) {
+            fields.__practiceState = serialized;
+          }
+        } catch {
+          // Non-practice workspaces still persist observation fields.
+        }
+      }
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("snapshot");
+      const restoreHref = cleanUrl.pathname + cleanUrl.search;
+      const baseTitle = lesson?.title ? `${name} · ${lesson.title}` : `${name}实验快照`;
+      const res = await fetch("/api/experiments/snapshots", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source,
+          space: room,
+          task: selectedTask ?? task,
+          topicId: topic,
+          language,
+          title: source === "counterexample" ? `反例验证 · ${baseTitle}` : baseTitle,
+          summary: obs.summary ?? "",
+          fields,
+          environment: { runtime: nativeName || `${name}工作台` },
+          restoreHref,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setSavedSnapshot({ reportHref: data.reportHref, compareHref: data.compareHref });
+      }
+    } finally {
+      setSavingSnapshot(false);
+    }
+  }, [language, lesson?.title, name, nativeName, observe, room, savingSnapshot, selectedTask, task, topic]);
+
   const overview = (lesson && !task) || steps ? <>
     <h3>{lesson ? (en ? tasks.find(item => item.id === lesson.id)?.englishTitle : undefined) ?? lesson.title : nativeName}</h3>
     {lesson && <p>{en ? lesson.englishDescription ?? nativeName : lesson.description}</p>}
@@ -429,35 +606,7 @@ export function RoomShell({
         }} : undefined}
         snapshot={{
           saving: savingSnapshot,
-          onSave: async () => {
-            if (savingSnapshot) return;
-            setSavingSnapshot(true);
-            setSavedSnapshot(null);
-            try {
-              const obs = await observe().catch(() => ({ summary: "", fields: {} as Record<string, string> }));
-              const res = await fetch("/api/experiments/snapshots", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  space: room,
-                  task: selectedTask ?? task,
-                  topicId: topic,
-                  language,
-                  title: lesson?.title ? `${name} · ${lesson.title}` : `${name}实验快照`,
-                  summary: obs.summary ?? "",
-                  fields: obs.fields ?? {},
-                  environment: { runtime: nativeName || `${name}工作台` },
-                  restoreHref: window.location.pathname + window.location.search,
-                }),
-              });
-              if (res.ok) {
-                const data = await res.json();
-                setSavedSnapshot({ reportHref: data.reportHref, compareHref: data.compareHref });
-              }
-            } finally {
-              setSavingSnapshot(false);
-            }
-          },
+          onSave: () => void saveCurrentSnapshot("room"),
         }}
         tutorOpen={open} tutor={native || task ? (event) => {
           if (open) closeOverlay();
@@ -469,37 +618,47 @@ export function RoomShell({
           setGuidePrompt({ question });
           showOverlay("tutor");
         }}
-        onSaveSnapshot={async () => {
-          if (savingSnapshot) return;
-          setSavingSnapshot(true);
-          setSavedSnapshot(null);
-          try {
-            const obs = await observe().catch(() => ({ summary: "", fields: {} as Record<string, string> }));
-            const res = await fetch("/api/experiments/snapshots", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                source: "counterexample",
-                space: room,
-                task: selectedTask ?? task,
-                topicId: topic,
-                language,
-                title: `反例验证 · ${lesson?.title ? `${name} · ${lesson.title}` : name}`,
-                summary: obs.summary ?? "",
-                fields: obs.fields ?? {},
-                environment: { runtime: nativeName || `${name}工作台` },
-                restoreHref: window.location.pathname + window.location.search,
-              }),
-            });
-            if (res.ok) {
-              const data = await res.json();
-              setSavedSnapshot({ reportHref: data.reportHref, compareHref: data.compareHref });
-            }
-          } finally {
-            setSavingSnapshot(false);
-          }
-        }}
+        onSaveSnapshot={() => void saveCurrentSnapshot("counterexample")}
+        onApplyPayload={applyCounterexamplePayload}
       />
+      {restoredSnapshot && (
+        <div
+          role="status"
+          data-restored-snapshot-banner={restoredSnapshot.id}
+          data-restore-status={restoredSnapshot.status}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 14,
+            padding: "8px 18px",
+            borderBottom: "1px solid #2f4b3c",
+            background: "#131a16",
+            color: "#e6f4ec",
+            fontSize: 13,
+          }}
+        >
+          <span>
+            {restoredSnapshot.status === "restoring"
+              ? (en ? `Restoring snapshot: ${restoredSnapshot.title}...` : `正在恢复实验快照：${restoredSnapshot.title}…`)
+              : restoredSnapshot.status === "restored"
+                ? (en ? `Restored snapshot state: ${restoredSnapshot.title}` : `已完整恢复实验快照状态：${restoredSnapshot.title}`)
+                : (en ? `Loaded snapshot workspace: ${restoredSnapshot.title}` : `已定位至快照实验环境：${restoredSnapshot.title}`)}
+          </span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
+            <Link href={`/experiments/snapshots/${restoredSnapshot.id}`} style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
+              {en ? "Snapshot Report ↗" : "查看快照报告 ↗"}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setRestoredSnapshot(null)}
+              style={{ background: "none", border: 0, color: "#9eb8a9", cursor: "pointer", padding: 0 }}
+            >
+              ×
+            </button>
+          </span>
+        </div>
+      )}
       {savedSnapshot && (
         <div
           role="status"
@@ -575,7 +734,7 @@ export function RoomShell({
         ) : caseView === "cyk" ? (
           <CykWorkbench language={language} observation={observation} />
         ) : caseView === "paging" ? (
-          <PageWorkbench key={selectedTask} lesson={selectedTask} language={language} observation={observation} />
+          <PageWorkbench key={selectedTask} lesson={selectedTask} language={language} observation={observation} controlRef={pageControl} />
         ) : caseView === "pathfinding" ? (
           <SearchPathsWorkbench language={language} observation={observation} />
         ) : caseView === "git-index" ? (
@@ -604,7 +763,7 @@ export function RoomShell({
             referrerPolicy="no-referrer"
           />
         ) : native && room === "database" ? (
-          <DatabaseTerminal language={language} observationRef={sql} starterSql={starterSql} runRef={sqlRun} lessonId={selectedTask} owner={databaseOwner} guideTools={compatible ? sqlGuide : undefined} free={kind === "free"} />
+          <DatabaseTerminal language={language} observationRef={sql} starterSql={starterSql} runRef={sqlRun} restoreRef={sqlRestore} lessonId={selectedTask} owner={databaseOwner} guideTools={compatible ? sqlGuide : undefined} free={kind === "free"} />
         ) : (
           <section className="room-migration-pending">
             <p>{en ? "The matching teaching environment is still pending." : "对应的专业实验尚未迁入。"}</p>

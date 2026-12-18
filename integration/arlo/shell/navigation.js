@@ -83,6 +83,10 @@
 
   const topic = entry.searchParams.get('av_topic');
   const run = entry.searchParams.get('av_run');
+  const snapshot = entry.searchParams.get('av_snapshot');
+  const compare = entry.searchParams.get('av_compare');
+  const source = entry.searchParams.get('av_source');
+  const chapter = entry.searchParams.get('av_chapter');
   function mount() {
     const wrapper = document.getElementById('algoverse-navigation');
     const root = document.getElementById('root');
@@ -157,8 +161,13 @@
     const refreshSize=()=>document.documentElement.style.setProperty('--algoverse-navigation-height',`${wrapper.getBoundingClientRect().height}px`);
     new ResizeObserver(refreshSize).observe(wrapper);refreshSize();
     const query=new URLSearchParams();
+    const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
     if(topic&&/^[a-z0-9-]{1,100}$/.test(topic))query.set('topic',topic);
-    if(run&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(run))query.set('runId',run);
+    if(run&&uuidPattern.test(run))query.set('runId',run);
+    if(snapshot&&uuidPattern.test(snapshot))query.set('snapshotId',snapshot);
+    if(compare&&uuidPattern.test(compare))query.set('compareWith',compare);
+    if(source&&/^[a-z0-9_-]{1,80}$/i.test(source))query.set('source',source);
+    if(chapter&&chapter.length<=180)query.set('chapter',chapter);
     if(query.size){
       const link=document.createElement('a');link.className='algoverse-context-link';
       link.textContent='学习资料';link.href=`${wrapper.dataset.mainOrigin}/api/ai/arlo/context?${query}`;

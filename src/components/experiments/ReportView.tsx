@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { buildComparisonRows } from "@/lib/experiments/reportBuilder";
-import type { ExperimentReport } from "@/lib/experiments/snapshotTypes";
+import { visibleSnapshotFields, type ExperimentReport } from "@/lib/experiments/snapshotTypes";
 
 export function ReportView({ initial }: { initial: ExperimentReport }) {
   const [report, setReport] = useState(initial);
@@ -113,6 +113,18 @@ export function ReportView({ initial }: { initial: ExperimentReport }) {
         <button type="button" className="av-report-btn" onClick={copyMarkdown}>
           {copied ? "已复制 Markdown" : "复制 Markdown"}
         </button>
+        {report.snapshots[0]?.id && (
+          <Link
+            href={
+              report.snapshots[1]?.id
+                ? `/ai-tutor?snapshotId=${report.snapshots[0].id}&compareWith=${report.snapshots[1].id}`
+                : `/ai-tutor?snapshotId=${report.snapshots[0].id}`
+            }
+            className="av-report-btn"
+          >
+            带这份数据问阿洛 ↗
+          </Link>
+        )}
         {report.mode !== "ai" && (
           <button type="button" className="av-report-btn" disabled={generating} onClick={enrichWithAI}>
             {generating ? "正在调用阿洛生成分析…" : "用阿洛 AI 深化诊断"}
@@ -140,13 +152,13 @@ export function ReportView({ initial }: { initial: ExperimentReport }) {
               模块：{snap.space}{snap.task ? ` / ${snap.task}` : ""} · 环境：{snap.environment.runtime}
               {snap.summary ? ` · ${snap.summary}` : ""}
             </p>
-            {Object.keys(snap.fields).length > 0 && (
+            {visibleSnapshotFields(snap.fields).length > 0 && (
               <table className="av-report-table">
                 <thead>
                   <tr><th style={{ width: "34%" }}>参数 / 观测项</th><th>实测值</th></tr>
                 </thead>
                 <tbody>
-                  {Object.entries(snap.fields).map(([k, v]) => (
+                  {visibleSnapshotFields(snap.fields).map(([k, v]) => (
                     <tr key={k}><td>{k}</td><td>{v}</td></tr>
                   ))}
                 </tbody>

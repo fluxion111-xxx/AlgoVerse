@@ -1,11 +1,11 @@
-import type { ExperimentReport, ExperimentSnapshot } from "./snapshotTypes";
+import { visibleSnapshotFields, type ExperimentReport, type ExperimentSnapshot } from "./snapshotTypes";
 
 function escapeCell(value: string) {
   return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ").slice(0, 180);
 }
 
 export function buildComparisonRows(a: ExperimentSnapshot, b: ExperimentSnapshot) {
-  const keys = Array.from(new Set([...Object.keys(a.fields), ...Object.keys(b.fields)]));
+  const keys = Array.from(new Set([...Object.keys(a.fields), ...Object.keys(b.fields)])).filter((k) => !k.startsWith("__"));
   return keys.map((key) => {
     const left = a.fields[key] ?? "—";
     const right = b.fields[key] ?? "—";
@@ -34,7 +34,7 @@ export function renderReportMarkdown(report: Omit<ExperimentReport, "markdown">)
     lines.push(`- **采集时间**：${new Date(snap.createdAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false })}`);
     if (snap.summary) lines.push(`- **状态摘要**：${snap.summary}`);
     lines.push(`- **复现入口**：\`${snap.restoreHref}\``);
-    const entries = Object.entries(snap.fields);
+    const entries = visibleSnapshotFields(snap.fields);
     if (entries.length > 0) {
       lines.push("", "| 参数 / 观测项 | 实测值 |", "|---|---|");
       for (const [k, v] of entries) {
@@ -88,7 +88,7 @@ export function buildDeterministicReport(
   const analysis = isCompare
     ? `本次共对比 ${snapshots.length} 组真实实验快照，其中共有 ${changedCount} 项参数或观测指标发生变化。所有对比数据均直接采自实验室运行态，可在上方对照表中逐项核验关键指标差异，并点击复现链接回到原环境继续调整参数。`
     : `本次快照完整采集了实验在「${primary?.environment.runtime ?? "实验室环境"}」下的 ${
-        Object.keys(primary?.fields ?? {}).length
+        visibleSnapshotFields(primary?.fields ?? {}).length
       } 项参数与观测字段。${primary?.summary ? `核心状态摘要：${primary.summary}` : "建议调整一组关键控制变量后再次保存快照，进行双轮对照分析。"}`;
 
   const conclusion = isCompare

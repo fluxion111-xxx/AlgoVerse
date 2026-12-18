@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { getMcpTrustedUserId } from "@/lib/server/mcpContext";
 
 export const localIdentityEnabled = () => process.env.ALGOVERSE_UNIFIED_LOCAL === "true";
 export const localSiteOrigin = process.env.ALGOVERSE_SITE_ORIGIN || "http://localhost:3000";
@@ -12,6 +13,8 @@ export async function localArloRequest(body: object, options?: { signal: AbortSi
   if (!token || !/^[a-f0-9]{64}$/.test(token)) throw new Error("LibreChat bridge is not configured");
   const jar = await cookies();
   const nativeCookies = ["refreshToken", "token_provider", localGuestCookie];
+  const mcpUserId = getMcpTrustedUserId();
+  const payload = mcpUserId && /^[a-f0-9]{24}$/.test(mcpUserId) ? { ...body, mcpUserId } : body;
   return fetch(new URL("/api/auth/algoverse", process.env.LIBRECHAT_INTERNAL_URL || "http://127.0.0.1:3087"), {
     method: "POST",
     headers: {
@@ -22,7 +25,7 @@ export async function localArloRequest(body: object, options?: { signal: AbortSi
         return cookie ? [`${name}=${encodeURIComponent(cookie.value)}`] : [];
       }).join("; "),
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
     cache: "no-store",
     redirect: "error",
     signal: options ? AbortSignal.any([options.signal, AbortSignal.timeout(options.timeoutMs)]) : AbortSignal.timeout(8000),

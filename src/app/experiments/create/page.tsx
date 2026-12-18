@@ -4,15 +4,17 @@ import { currentLocalUser, localIdentityEnabled } from "@/lib/auth/local";
 import { labDirectory, labHref } from "@/lib/experimentCatalog";
 import { getExperimentEngine } from "@/lib/experimentEngines";
 import { getExperimentContext, type ExperimentSearch } from "@/lib/server/experimentContext";
-import { getAgentTask, getQuickStart, getRuntimeRun, getWorkbenchResume, getWorkbenchView } from "@/lib/server/experimentRecords";
+import { getAgentTask, getExperimentSnapshot, getQuickStart, getRuntimeRun, getWorkbenchResume, getWorkbenchView } from "@/lib/server/experimentRecords";
+import { visibleSnapshotFields } from "@/lib/experiments/snapshotTypes";
 import { researchWorkspace } from "@/lib/server/researchWorkbench";
 import { ResearchWorkbench } from "./ResearchWorkbench";
 import "./research.css";
 
 export const metadata = { title: "问阿洛 · 实验中心" };
-type Search = ExperimentSearch & { agentId?: string; research?: string; mode?: string; guide?: string; engine?: string; step?: string; focus?: string; diagnose?: string };
+type Search = ExperimentSearch & { agentId?: string; research?: string; mode?: string; guide?: string; engine?: string; step?: string; focus?: string; diagnose?: string; snapshot?: string };
 export default async function AskPage({ searchParams }: { searchParams: Promise<Search> }) {
   const query = await searchParams;
+  const restoredSnapshot = query.snapshot ? await getExperimentSnapshot(query.snapshot) : null;
   const analysis = query.step === "diagnosis" || query.focus === "analysis" || query.diagnose === "1";
   if (query.mode === "quick-start" && query.sessionId) {
     const saved = await getQuickStart(query.sessionId);
@@ -24,7 +26,7 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
     const { item } = await getWorkbenchResume();
     if (item) redirect(item.href);
   }
-  if (query.engine && !query.sessionId && !query.runId) {
+  if (query.engine && !query.sessionId && !query.runId && !restoredSnapshot) {
     if (!labDirectory.some(lab => lab.id === query.engine)) notFound();
     redirect(labHref(query.engine));
   }
@@ -47,8 +49,28 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
   const research = owner ? await getAgentTask(query.research) : null;
   if (owner && !research?.researchStudio) notFound();
   const question = view?.draftQuestion || task?.experimentGoal || task?.goal || context.workflow?.question ||
+    (restoredSnapshot ? `基于快照「${restoredSnapshot.title}」继续验证参数变化对实测指标的影响` : "") ||
     (query.guide === "1" || query.mode === "quick-start" ? "输入相同，冒泡和快排各比较几次？" : "");
   return <main className="lab-frame"><nav className="lab-crumb"><Link href="/experiments">← 实验目录</Link><Link href="/experiments/compare">我的记录 ↗</Link></nav>
+    {restoredSnapshot && (
+      <section className="lab-block" data-restored-snapshot={restoredSnapshot.id}>
+        <h2>已恢复实验快照 · {restoredSnapshot.title}</h2>
+        <p>{restoredSnapshot.summary || `运行环境：${restoredSnapshot.environment.runtime}`}</p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 12, fontSize: 13 }}>
+          <Link href={`/experiments/snapshots/${restoredSnapshot.id}`}>查看完整实验报告 ↗</Link>
+          <Link href={`/experiments/compare?snapA=${restoredSnapshot.id}`}>加入多快照对比 ↗</Link>
+          {restoredSnapshot.environment.engineId && labDirectory.some(lab => lab.id === restoredSnapshot.environment.engineId) && (
+            <Link href={labHref(restoredSnapshot.environment.engineId)}>打开对应实验台 ↗</Link>
+          )}
+        </div>
+        {visibleSnapshotFields(restoredSnapshot.fields).length > 0 && (
+          <details open>
+            <summary>已恢复参数与实测指标（{visibleSnapshotFields(restoredSnapshot.fields).length} 项）</summary>
+            <pre>{JSON.stringify(Object.fromEntries(visibleSnapshotFields(restoredSnapshot.fields)), null, 2)}</pre>
+          </details>
+        )}
+      </section>
+    )}
     <ResearchWorkbench initialQuestion={question} initialHypothesis={view?.hypothesis}
       initialResearch={research ? researchWorkspace(research) : undefined} initialResearchOwner={owner?.id} />
     {task && <section className="lab-block"><h2>已保存的研究</h2><p>{task.goal}</p>

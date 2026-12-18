@@ -70,6 +70,7 @@ export function CompareDiffPanel({
               <div className="av-snap-links">
                 <Link href={snap.restoreHref}>恢复实验 ↗</Link>
                 <Link href={`/experiments/snapshots/${snap.id}`}>实验报告 ↗</Link>
+                <Link href={`/ai-tutor?snapshotId=${snap.id}`}>问阿洛 ↗</Link>
               </div>
             </div>
           ))}

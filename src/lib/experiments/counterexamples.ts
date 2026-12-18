@@ -1,3 +1,8 @@
+export type CounterexamplePayload =
+  | { kind: "paging"; references: number[]; frameCount: number; altFrameCount?: number; label?: string }
+  | { kind: "database"; sql: string; altSql?: string; label?: string }
+  | { kind: "program"; language: "python" | "c" | "cpp"; code: string; stdin?: string; label?: string };
+
 export type CounterexampleTemplate = {
   id: string;
   space: string;
@@ -9,19 +14,38 @@ export type CounterexampleTemplate = {
   expectedObservation: string;
   nextStepHint: string;
   tutorQuestion: string;
+  payload?: CounterexamplePayload;
 };
+
+export type DynamicCounterexampleRecord = {
+  template: CounterexampleTemplate;
+  prompt?: string;
+  wrongCode?: string;
+  mode: "curated" | "dynamic" | "ai";
+  createdAt: string;
+};
+
+export const DYNAMIC_CE_STORAGE_PREFIX = "algoverse-ce-dynamic:";
 
 export const counterexampleTemplates: readonly CounterexampleTemplate[] = [
   {
     id: "belady-fifo-paging",
     space: "systems",
+    task: "page-replacement",
     title: "页置换 Belady 异常反例（FIFO vs LRU）",
     keywords: ["页置换", "fifo", "lru", "缺页", "belady", "虚拟内存", "分页", "page"],
     misconception: "直觉认为“增加物理页框数一定能减少缺页次数”。",
     counterexampleSetup: "在页置换工作台输入经典序列 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5，分别对比页框数 = 3 与 页框数 = 4 下的 FIFO 缺页数。",
     expectedObservation: "页框从 3 增至 4 时，FIFO 缺页次数反而从 9 次上升到 10 次（Belady 异常），而 LRU 保持单调不增。",
-    nextStepHint: "切换为 LRU 再跑一次并保存快照，对比两种算法的缺页率变化。",
+    nextStepHint: "切换为 4 页框再观察一次并保存快照，做双轮对比验证 Belady 异常。",
     tutorQuestion: "请结合当前页置换实验的实测缺页次数，解释为什么 FIFO 会出现 Belady 异常，而具备栈性质的 LRU 不会？",
+    payload: {
+      kind: "paging",
+      references: [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5],
+      frameCount: 3,
+      altFrameCount: 4,
+      label: "Belady 经典序列 (3 → 4 页框)",
+    },
   },
   {
     id: "quicksort-sorted-degradation",
@@ -49,16 +73,23 @@ export const counterexampleTemplates: readonly CounterexampleTemplate[] = [
     id: "sql-index-full-scan",
     space: "database",
     title: "数据库索引失效与全表扫描反例",
-    keywords: ["sql", "索引", "查询计划", "explain", "b+", "数据库", "事务", "全表", "database", "index"],
+    keywords: ["sql", "索引", "查询计划", "explain", "b+", "数据库", "事务", "全表", "database", "index", "select", "where"],
     misconception: "直觉认为“只要字段建了索引，查询就一定会走 Index Scan 变快”。",
-    counterexampleSetup: "在 SQL 终端分别运行带索引列等值查询与对索引列施加函数/高选择率范围条件查询，使用 EXPLAIN ANALYZE 对比执行计划。",
-    expectedObservation: "当条件包裹函数或返回行数占比过高时，PostgreSQL 优化器会放弃索引转而选择 Seq Scan（全表扫描）。",
-    nextStepHint: "改写为等价范围条件再跑一次 EXPLAIN ANALYZE，并保存快照对比执行计划。",
+    counterexampleSetup: "在 SQL 终端运行对索引列施加表达式（WHERE bucket + 0 = 42）与等价裸列等值查询（WHERE bucket = 42），使用 EXPLAIN (ANALYZE, FORMAT JSON) 对比执行计划。",
+    expectedObservation: "当条件包裹算术/函数表达式时，PostgreSQL 优化器无法直接利用 B+ 树索引，被迫退化为 Seq Scan（全表扫描）。",
+    nextStepHint: "点击「切换对照 SQL」改写为等价裸列条件再运行一次并保存快照，对比执行计划。",
     tutorQuestion: "请结合当前 PostgreSQL 的 EXPLAIN ANALYZE 执行计划，解释优化器为什么在反例查询中放弃了索引扫描？",
+    payload: {
+      kind: "database",
+      sql: "EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT * FROM public.orders WHERE bucket + 0 = 42;",
+      altSql: "EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT * FROM public.orders WHERE bucket = 42;",
+      label: "索引列包裹表达式 vs 裸列等值",
+    },
   },
   {
     id: "cpu-sjf-starvation",
     space: "systems",
+    task: "cpu-scheduling",
     title: "短任务优先调度饥饿与抢占反例",
     keywords: ["调度", "进程", "线程", "饥饿", "抢占", "sjf", "srtf", "cpu", "操作系统", "schedule"],
     misconception: "直觉认为“短作业优先总是兼顾吞吐量与公平性”。",
@@ -70,13 +101,28 @@ export const counterexampleTemplates: readonly CounterexampleTemplate[] = [
   {
     id: "program-stack-trace",
     space: "programming",
-    title: "程序执行调用栈与变量可变性反例",
-    keywords: ["python", "c++", "指针", "递归", "栈", "闭包", "变量", "引用", "编程", "程序", "函数"],
-    misconception: "直觉容易混淆“值传递 / 引用共享”或忽略递归调用栈帧的独立作用域。",
-    counterexampleSetup: "在程序执行实验室单步跟踪默认参数或递归栈帧变化，观察每一步内存对象引用与局部变量帧。",
-    expectedObservation: "单步追踪清晰暴露共享对象的原地修改或深层递归栈帧增长，与直觉预期不同。",
-    nextStepHint: "修改源码解除共享引用后重新单步运行，保存快照对比变量轨迹。",
+    title: "程序执行调用栈与可变默认参数反例",
+    keywords: ["python", "c++", "指针", "递归", "栈", "闭包", "变量", "引用", "编程", "程序", "函数", "列表", "数组"],
+    misconception: "直觉容易认为“函数默认列表参数每次调用都会新建空列表”，或混淆值传递与引用共享。",
+    counterexampleSetup: "在程序执行实验室单步跟踪 Python 可变默认参数 bucket=[] 在连续三次调用中的内存对象引用变化。",
+    expectedObservation: "单步追踪清晰暴露三次调用共享同一个堆上 list 对象，返回值依次累积为 [1]、[1, 2]、[1, 2, 3]。",
+    nextStepHint: "将默认参数改为 bucket=None 并在函数体内初始化后重新运行，保存快照对比变量轨迹。",
     tutorQuestion: "请结合当前程序单步执行的调用栈与变量快照，指出导致结果偏离预期的具体代码行与内存机制。",
+    payload: {
+      kind: "program",
+      language: "python",
+      code: [
+        "def append_item(x, bucket=[]):",
+        "    bucket.append(x)",
+        "    return bucket",
+        "",
+        "print('第1次:', append_item(1))",
+        "print('第2次:', append_item(2))",
+        "print('第3次:', append_item(3))",
+        "",
+      ].join("\n"),
+      label: "Python 可变默认参数反例",
+    },
   },
   {
     id: "circuit-carry-chain",
@@ -148,7 +194,85 @@ export function matchCounterexample(input: {
       best = item;
     }
   }
-  return bestScore > 0 ? best : counterexampleTemplates[5]; // default: program-stack-trace
+  return bestScore > 0 ? best : counterexampleTemplates[5];
+}
+
+export function extractDynamicPayload(input: {
+  prompt?: string;
+  wrongCode?: string;
+  room?: string;
+  fallback?: CounterexamplePayload;
+}): { payload?: CounterexamplePayload; spaceOverride?: string; taskOverride?: string; isCustom: boolean } {
+  const code = (input.wrongCode ?? "").trim();
+  const text = `${input.prompt ?? ""}\n${code}`.trim();
+
+  // 1. Detect explicit SQL snippet
+  if (
+    /\b(SELECT|EXPLAIN|INSERT|UPDATE|DELETE|CREATE\s+TABLE|WITH)\b/i.test(code) ||
+    (input.room === "database" && /\b(SELECT|EXPLAIN)\b/i.test(text))
+  ) {
+    const sqlSource = code || text.match(/(?:EXPLAIN|SELECT)[\s\S]{5,600}/i)?.[0] || "";
+    if (sqlSource.trim()) {
+      const normalized = sqlSource.trim().endsWith(";") ? sqlSource.trim() : `${sqlSource.trim()};`;
+      return {
+        spaceOverride: "database",
+        payload: {
+          kind: "database",
+          sql: normalized,
+          altSql: input.fallback?.kind === "database" ? input.fallback.altSql : undefined,
+          label: "自定义错题 SQL 反例",
+        },
+        isCustom: true,
+      };
+    }
+  }
+
+  // 2. Detect explicit C / C++ / Python code snippet
+  if (code.length >= 8) {
+    const isCpp = /#include\s*<iostream>|std::|vector<|cout\s*<</.test(code);
+    const isC = !isCpp && /#include\s*<stdio\.h>|printf\s*\(|int\s+main\s*\(/.test(code);
+    const isPy = !isCpp && !isC && (/\bdef\s+\w+|\bprint\s*\(|\bfor\s+\w+\s+in\b|\bimport\s+\w+|:\s*$/m.test(code) || input.room === "programming");
+    if (isCpp || isC || isPy) {
+      return {
+        spaceOverride: "programming",
+        payload: {
+          kind: "program",
+          language: isCpp ? "cpp" : isC ? "c" : "python",
+          code,
+          label: `自定义 ${isCpp ? "C++" : isC ? "C" : "Python"} 反例代码`,
+        },
+        isCustom: true,
+      };
+    }
+  }
+
+  // 3. Detect custom paging reference sequence (e.g. "1,2,3,4,1,2,5" or "7 0 1 2 0 3 0 4")
+  const seqMatch = text.match(/(?:\b\d{1,2}\b[\s,，]+){4,47}\b\d{1,2}\b/);
+  if (seqMatch && (/页|fifo|lru|opt|belady|缺页|frame|page/i.test(text) || input.room === "systems")) {
+    const refs = seqMatch[0]
+      .split(/[\s,，]+/)
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n >= 0 && n <= 99)
+      .slice(0, 48);
+    if (refs.length >= 5) {
+      const frameMatch = text.match(/(?:页框|frames?)\s*[=为:：]?\s*([1-8])/i);
+      const frameCount = frameMatch ? Number(frameMatch[1]) : 3;
+      return {
+        spaceOverride: "systems",
+        taskOverride: "page-replacement",
+        payload: {
+          kind: "paging",
+          references: refs,
+          frameCount,
+          altFrameCount: Math.min(8, frameCount + 1),
+          label: `自定义页访问序列 (${refs.length} 步)`,
+        },
+        isCustom: true,
+      };
+    }
+  }
+
+  return { payload: input.fallback, isCustom: false };
 }
 
 export function getCounterexampleById(id: string | null | undefined): CounterexampleTemplate | undefined {
@@ -156,9 +280,16 @@ export function getCounterexampleById(id: string | null | undefined): Counterexa
   return counterexampleTemplates.find((item) => item.id === id);
 }
 
-export function counterexampleHref(template: CounterexampleTemplate, options?: { topicId?: string; prompt?: string }) {
+export function counterexampleHref(
+  template: CounterexampleTemplate,
+  options?: { topicId?: string; prompt?: string; dynamicKey?: string },
+) {
   const params = new URLSearchParams({ counterexample: template.id });
   if (options?.topicId) params.set("topic", options.topicId);
   if (options?.prompt) params.set("cePrompt", options.prompt.slice(0, 120));
-  return `/experiments/room/${template.space}?${params.toString()}`;
+  if (options?.dynamicKey) params.set("ceKey", options.dynamicKey);
+  const basePath = template.task
+    ? `/experiments/room/${template.space}/${template.task}`
+    : `/experiments/room/${template.space}`;
+  return `${basePath}?${params.toString()}`;
 }

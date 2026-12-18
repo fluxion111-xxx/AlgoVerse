@@ -12,6 +12,7 @@ import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import { LocalIcon as Icon } from "@/components/LocalIcon";
+import { CounterexampleComposer } from "@/components/CounterexampleComposer";
 import reviewedFigures from "../../../integration/resources/reading-figures.json";
 import type { Element } from "hast";
 import { LessonCode, codeLanguageLabel, lessonLanguage } from "./LessonCode";
@@ -155,6 +156,7 @@ export default function ResourceReader({ resource, filters, embedded = false }: 
   const [outline, setOutline] = useState<{ id: string; title: string; exercise: boolean }[]>([]);
   const [chapterQuery, setChapterQuery] = useState("");
   const [chapterListOpen, setChapterListOpen] = useState(true);
+  const [ceOpen, setCeOpen] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const { pdf, translated: hasTranslation } = readingPresentation(resource, mode);
   const translated = hasTranslation || resource.chapter_parts?.some(part => part.chinese_body);
@@ -225,6 +227,9 @@ export default function ResourceReader({ resource, filters, embedded = false }: 
             <ChapterTitle id="knowledge-chapter-title">{(mode === "source" || mode === "raw") && translated ? chapter.original_title ?? chapter.title : chapter.title}</ChapterTitle>
             <div className="lesson-toolbar">
               <Link href={`/ai-tutor?${new URLSearchParams({ source: resource.id, chapter: chapter.path }).toString()}`}>向阿洛提问 <Icon icon="lucide:arrow-up-right" width={15} aria-hidden="true" /></Link>
+              <button type="button" data-reader-counterexample-toggle aria-expanded={ceOpen} onClick={() => setCeOpen(v => !v)}>
+                {ceOpen ? "收起反例实验" : "构造反例实验"}
+              </button>
               {mode !== "raw" && (chapter.bilingual_reading ? <div className="lesson-reading-modes" role="group" aria-label="教材语言">
                 {reviewedModes.map(([value, label]) => <button key={value} type="button" disabled={!ready} aria-pressed={mode === value}
                   onClick={() => setMode(value)}>{label}</button>)}
@@ -237,6 +242,15 @@ export default function ResourceReader({ resource, filters, embedded = false }: 
             {mode !== "raw" && chapter.reading_edits && <p className="lesson-note">本站整理版 · {chapter.reading_edits}</p>}
             {chapter.bilingual_reading && (mode === "parallel" || mode === "reading") &&
               <p className="lesson-note">仅显示已校译中文。待校译段保留原文。</p>}
+            {ceOpen && (
+              <div style={{ marginTop: 12 }}>
+                <CounterexampleComposer
+                  topicId={course?.id}
+                  initialPrompt={`${metadata.title} · ${chapter.title}`}
+                  compact
+                />
+              </div>
+            )}
           </header>
           {outline.length > 0 && mode !== "raw" && <details className="lesson-points">
             <summary>本章知识点 · {outline.length}</summary>

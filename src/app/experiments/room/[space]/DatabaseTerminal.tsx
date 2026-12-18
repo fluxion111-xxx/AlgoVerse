@@ -83,11 +83,12 @@ function loadDatabases(key: string): LocalDatabase[] {
   } catch { return []; }
 }
 
-export function DatabaseTerminal({ language, observationRef, starterSql, runRef, lessonId, owner, guideTools, free }: {
+export function DatabaseTerminal({ language, observationRef, starterSql, runRef, restoreRef, lessonId, owner, guideTools, free }: {
   language: "zh" | "en";
   observationRef: React.RefObject<Record<string, string>>;
   starterSql?: string;
   runRef: React.RefObject<((command: DatabaseCommand) => Promise<void>) | null>;
+  restoreRef?: React.RefObject<((sql: string, autoRun?: boolean) => Promise<void>) | null>;
   lessonId?: string;
   free?: boolean;
   owner?: string;
@@ -344,8 +345,23 @@ export function DatabaseTerminal({ language, observationRef, starterSql, runRef,
         await requestSql.current(command.sql);
       }
     };
-    return () => { runRef.current = null; };
-  }, [runRef, session, createTable]);
+    if (restoreRef) {
+      restoreRef.current = async (nextSql: string, autoRun = false) => {
+        const cleanSql = nextSql.trim();
+        if (!cleanSql) return;
+        setView("query");
+        observationRef.current.draft = cleanSql.slice(0, 2048);
+        loadExample({ sql: cleanSql, key: crypto.randomUUID() });
+        if (autoRun && requestSql.current) {
+          await requestSql.current(cleanSql);
+        }
+      };
+    }
+    return () => {
+      runRef.current = null;
+      if (restoreRef) restoreRef.current = null;
+    };
+  }, [runRef, restoreRef, observationRef, session, createTable]);
 
   function stopCurrentSession() {
     runRef.current = null;

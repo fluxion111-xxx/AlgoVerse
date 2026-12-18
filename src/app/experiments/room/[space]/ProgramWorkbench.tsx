@@ -95,7 +95,17 @@ type State = {
   language: ProgramLanguage; drafts: Record<ProgramLanguage, string>; stdin: string; revision: number;
   busy: boolean; mode?: ProgramMode; failure: Failure; result?: ProgramResult; step: number; prediction?: string;
 };
-export type ProgramAdapter = { read: () => RoomObservation; execute: (command: ProgramCommand, revision: string) => Promise<RoomObservation> };
+export type ProgramRestorePayload = {
+  language?: ProgramLanguage;
+  code?: string;
+  stdin?: string;
+  drafts?: Partial<Record<ProgramLanguage, string>>;
+};
+export type ProgramAdapter = {
+  read: () => RoomObservation;
+  execute: (command: ProgramCommand, revision: string) => Promise<RoomObservation>;
+  restoreState?: (next: ProgramRestorePayload) => void;
+};
 
 function errorKey(value: unknown): Failure {
   return value === "local-only" || value === "busy" || value === "invalid" ? value : "unavailable";
@@ -262,14 +272,42 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
     } };
   }, [lesson, exercise]);
   useEffect(() => {
-    adapter.current = { read, async execute(command, revision) {
-      if (revision !== String(live.current.revision) || command.language !== live.current.language || live.current.busy) throw Error("Program changed after review");
-      if (command.mode === "edit" && command.source) {
-        update({ drafts: { ...live.current.drafts, [command.language]: command.source }, result: undefined, step: 0, failure: "ready", mode: undefined });
-        setFrame(0); setChannel("output"); setEditing(true); setPlaying(false);
-      } else if (command.mode !== "edit") await run(command.mode, command.source);
-      return read();
-    } };
+    adapter.current = {
+      read,
+      async execute(command, revision) {
+        if (revision !== String(live.current.revision) || command.language !== live.current.language || live.current.busy) throw Error("Program changed after review");
+        if (command.mode === "edit" && command.source) {
+          update({ drafts: { ...live.current.drafts, [command.language]: command.source }, result: undefined, step: 0, failure: "ready", mode: undefined });
+          setFrame(0); setChannel("output"); setEditing(true); setPlaying(false);
+        } else if (command.mode !== "edit") await run(command.mode, command.source);
+        return read();
+      },
+      restoreState(next) {
+        if (live.current.busy && request.current) {
+          request.current.abort();
+          request.current = null;
+        }
+        const targetLang = next.language && programLanguages.includes(next.language) ? next.language : live.current.language;
+        const mergedDrafts = { ...live.current.drafts };
+        if (next.drafts) {
+          for (const lang of programLanguages) {
+            const val = next.drafts[lang];
+            if (typeof val === "string" && [...val].length <= programSourceLimit) mergedDrafts[lang] = val;
+          }
+        }
+        if (typeof next.code === "string" && [...next.code].length <= programSourceLimit) {
+          mergedDrafts[targetLang] = next.code;
+        }
+        const nextStdin = typeof next.stdin === "string" && [...next.stdin].length <= programStdinLimit
+          ? next.stdin
+          : live.current.stdin;
+        update({ busy: false, language: targetLang, drafts: mergedDrafts, stdin: nextStdin, result: undefined, step: 0, failure: "ready", mode: undefined });
+        setFrame(0);
+        setChannel("output");
+        setEditing(true);
+        setPlaying(false);
+      },
+    };
     return () => { adapter.current = null; request.current?.abort(); };
   }, [adapter, read, run, update]);
   useEffect(() => {

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { identityEnabled } from "@/lib/auth/config";
 import { currentIdentity } from "@/lib/auth/server";
 import { businessDatabase } from "./businessDatabase";
+import { getMcpTrustedUserId } from "./mcpContext";
 
 export const businessGuestCookie = () => process.env.NODE_ENV === "production" ? "__Host-algoverse_business_visitor" : "algoverse_business_visitor";
 export async function businessUser() {
@@ -12,6 +13,14 @@ export async function businessUser() {
   return identity ? { userId: identity.user.id, ...identity.principal } : null;
 }
 export async function businessOwner(create = false): Promise<string | null> {
+  const trustedMcpUserId = getMcpTrustedUserId();
+  if (trustedMcpUserId && /^[a-zA-Z0-9._-]{4,128}$/.test(trustedMcpUserId)) {
+    return (await businessDatabase()).user({
+      userId: trustedMcpUserId,
+      issuer: "librechat-bridge",
+      subject: trustedMcpUserId,
+    });
+  }
   const actor = await businessUser();
   if (actor) return (await businessDatabase()).user(actor);
   const jar = await cookies();

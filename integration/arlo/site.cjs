@@ -9,6 +9,23 @@ const nativeKeys = pathToFileURL('/app/api/server/routes/keys.js').href;
 const tokenPattern = /^[a-f0-9]{64}$/;
 let bridgeToken;
 
+// Expose bridge token & MCP URL into LibreChat process env before CONFIG_PATH loads,
+// keeping secrets out of librechat.yaml while remaining overrideable via env on Railway.
+if (!process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN) {
+  try {
+    const fileToken = readFileSync('/run/bridge/token', 'utf8').trim();
+    if (tokenPattern.test(fileToken)) {
+      bridgeToken = fileToken;
+      process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = fileToken;
+    }
+  } catch {
+    // Non-local deployments provide ALGOVERSE_ARLO_BRIDGE_TOKEN via environment.
+  }
+}
+if (!process.env.ALGOVERSE_MCP_URL) {
+  process.env.ALGOVERSE_MCP_URL = 'http://host.docker.internal:3000/api/mcp';
+}
+
 registerHooks({
   load(url, context, next) {
     if (url !== nativeAuth && url !== nativeServer && url !== nativeKeys) return next(url, context);
@@ -245,9 +262,14 @@ exports.mount = function mount(router, models, logout) {
     }
 
     const guest = req.cookies?.algoverse_mongo_guest;
-    const actualOwner = user ? 'user.' + user.id :
+    let actualOwner = user ? 'user.' + user.id :
       typeof guest === 'string' && /^[a-f0-9]{64}$/.test(guest) ?
         'guest.' + createHash('sha256').update(guest).digest('hex') : null;
+    // Allow verified bridge calls from Next.js MCP hub to act for a real LibreChat user.
+    if (!actualOwner && typeof req.body?.mcpUserId === 'string' && /^[a-f0-9]{24}$/.test(req.body.mcpUserId)) {
+      const mcpUser = await models.getUserById(req.body.mcpUserId);
+      if (mcpUser) actualOwner = 'user.' + String(mcpUser._id);
+    }
     if (!actualOwner || actualOwner !== owner) return res.sendStatus(403);
     if (typeof namespace !== 'string' || !namespaces.test(namespace)) return res.sendStatus(400);
     const records = mongoose.connection.db.collection('algoverse_records');

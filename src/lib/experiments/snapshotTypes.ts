@@ -51,8 +51,13 @@ export function sanitizeFieldMap(raw: unknown, maxEntries = 48, maxValueLen = 20
     if (!key) continue;
     const val = typeof v === "string" ? v : JSON.stringify(v);
     if (val === undefined) continue;
-    out[key] = val.slice(0, maxValueLen);
+    const limit = key.startsWith("__") ? 32000 : maxValueLen;
+    out[key] = val.slice(0, limit);
     count++;
   }
   return out;
+}
+
+export function visibleSnapshotFields(fields: Record<string, string>): [string, string][] {
+  return Object.entries(fields).filter(([k]) => !k.startsWith("__"));
 }

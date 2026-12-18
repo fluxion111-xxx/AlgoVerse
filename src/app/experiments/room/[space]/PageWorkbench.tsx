@@ -16,8 +16,13 @@ const copy = {
 };
 const frameOptions = [1, 2, 3, 4, 5, 6, 7, 8];
 
-export function PageWorkbench({ language, observation, lesson }: {
-  language: RoomLanguage; observation: RefObject<Record<string, string>>; lesson?: string;
+export type PageControlPayload = { references?: number[]; frameCount?: number; cursor?: number };
+
+export function PageWorkbench({ language, observation, lesson, controlRef }: {
+  language: RoomLanguage;
+  observation: RefObject<Record<string, string>>;
+  lesson?: string;
+  controlRef?: RefObject<((next: PageControlPayload) => void) | null>;
 }) {
   const labels = copy[language];
   const sample = useMemo(() => pagingPreset(lesson) ?? pageReplacementEngine.preset(0), [lesson]);
@@ -27,6 +32,28 @@ export function PageWorkbench({ language, observation, lesson }: {
   const [cursor, setCursor] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [invalid, setInvalid] = useState(false);
+  useEffect(() => {
+    if (!controlRef) return;
+    controlRef.current = (next) => {
+      setPlaying(false);
+      setInvalid(false);
+      const nextFrames = typeof next.frameCount === "number" && frameOptions.includes(next.frameCount) ? next.frameCount : frameCount;
+      const nextRefs = Array.isArray(next.references) && next.references.length > 0 && next.references.length <= 48
+        ? next.references.map((n) => Math.max(0, Math.min(99, Math.round(Number(n) || 0))))
+        : references;
+      if (typeof next.frameCount === "number" && frameOptions.includes(next.frameCount)) setFrames(nextFrames);
+      if (Array.isArray(next.references) && next.references.length > 0) {
+        setReferences(nextRefs);
+        setInput(nextRefs.join(" "));
+      }
+      if (typeof next.cursor === "number" && Number.isFinite(next.cursor)) {
+        setCursor(Math.max(0, Math.min(nextRefs.length, Math.round(next.cursor))));
+      } else {
+        setCursor(Math.min(1, nextRefs.length));
+      }
+    };
+    return () => { controlRef.current = null; };
+  }, [controlRef, frameCount, references]);
   const { policies } = useMemo(() => pageReplacementEngine.run({ ...sample, frameCount, references }), [sample, frameCount, references]);
   useEffect(() => {
     observation.current = { algorithm: "FIFO / LRU / OPT", processes: JSON.stringify({ references, frameCount }),

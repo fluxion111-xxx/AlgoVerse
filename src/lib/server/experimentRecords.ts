@@ -922,12 +922,25 @@ export async function getWorkbenchResume() {
 type StoredSnapshot = ExperimentSnapshot & { recordKind: "snapshot" };
 type StoredReport = ExperimentReport & { recordKind: "report" };
 
+function withSnapshotQuery(href: string, id: string): string {
+  if (!href.startsWith("/experiments/")) return href;
+  try {
+    const url = new URL(href, "http://algoverse.local");
+    url.searchParams.set("snapshot", id);
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return href;
+  }
+}
+
 export async function saveExperimentSnapshot(snapshot: Omit<ExperimentSnapshot, "id" | "createdAt">): Promise<ExperimentSnapshot> {
   const owner = await ensureVisitor();
+  const id = randomUUID();
   const record: StoredSnapshot = {
     ...snapshot,
-    id: randomUUID(),
+    id,
     createdAt: new Date().toISOString(),
+    restoreHref: withSnapshotQuery(snapshot.restoreHref, id),
     recordKind: "snapshot",
   };
   return writeOnce(recordPath(owner, "quick-starts", record.id), record);
