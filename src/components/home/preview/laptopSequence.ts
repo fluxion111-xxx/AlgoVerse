@@ -242,7 +242,7 @@ export function laptopSequence(
     if (key.startsWith("base/")) {
       // Keep an in-flight decode within the fast-scroll and reversal runway.
       const distance = (index * 6 + 2.5 - current) * direction;
-      return slowNet() ? distance >= -90 && distance <= 150 : distance >= -30 && distance <= 48;
+      return slowNet() ? distance >= -18 && distance <= 36 : distance >= -30 && distance <= 48;
     }
     if (key.startsWith("dense/")) return Math.abs(denseTicks[index * 4] / ticksPerFrame - current) <= 4;
     if (key.startsWith("continuity/")) return Math.abs(continuityTicks[index * 4] / ticksPerFrame - current) <= 10;
@@ -314,7 +314,7 @@ export function laptopSequence(
   }
   function scheduleDiskPreload() {
     if (dead || !active || quiet || document.hidden || navigationPendingSince() !== null) return;
-    if (loading.size >= 3 || warmingDisk.size >= 2) return;
+    if (loading.size > 0 || warmingDisk.size >= 2 || Math.abs(velocity) > 0.01) return;
     const maxBase = Math.floor(LAST / 6);
     const startIdx = Math.max(0, Math.floor(current / 6));
     // Pre-warm all 41 base strips (13.36 MB total) in directional order into HTTP disk cache.
@@ -393,8 +393,6 @@ export function laptopSequence(
     const now = performance.now();
     for (const [key, entry] of loading) {
       const isBase = key.startsWith("base/");
-      // On high-latency links, NEVER abort an in-flight base strip: let it complete into 7-day HTTP cache.
-      if (highLatency && isBase) continue;
       if (!order.includes(key) && (!nearby(key) || baseOnly && !isBase)) {
         entry.controller.abort();
       }
@@ -407,7 +405,8 @@ export function laptopSequence(
           const baseIndex = Math.floor(current / 6);
           const maxBase = Math.floor(LAST / 6);
           const list: string[] = [];
-          for (let step = 0; step <= 8; step++) {
+          // Always put the exact current base strip and immediate directional neighbors first.
+          for (let step = 0; step <= 6; step++) {
             const idx = baseIndex + step * direction;
             if (idx >= 0 && idx <= maxBase) list.push("base/" + idx);
           }
@@ -416,6 +415,18 @@ export function laptopSequence(
           return list;
         })()
       : order;
+    // If current base strip is missing and all slots are busy with other strips, free a non-current slot immediately.
+    if (highLatency) {
+      const currentBaseKey = "base/" + Math.floor(current / 6);
+      if (!cache.has(currentBaseKey) && !loading.has(currentBaseKey) && loading.size >= maxConcurrent) {
+        for (const [key, entry] of loading) {
+          if (key !== currentBaseKey && !queue.slice(0, 2).includes(key)) {
+            entry.controller.abort();
+            break;
+          }
+        }
+      }
+    }
     for (const [index, key] of queue.entries()) {
       if (loading.size >= maxConcurrent) break;
       if (baseOnly && !key.startsWith("base/")) continue;
@@ -577,6 +588,8 @@ export function laptopSequence(
     const key = ticks.join("/");
     if (dead || !active || !ctx || !window.createImageBitmap || ticks.every(tick => still.has(tick)) ||
         (stillRequested === key && stillController && !stillController.signal.aborted)) return;
+    // On high-latency links, do not let heavy full-res stills compete before the current base atlas is cached.
+    if (slowNet() && !quiet && !cache.has("base/" + Math.floor(current / 6))) return;
     const controller = new AbortController();
     stillController = controller;
     stillRequested = key;
