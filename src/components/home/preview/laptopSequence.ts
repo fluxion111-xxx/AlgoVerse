@@ -303,7 +303,7 @@ export function laptopSequence(
   }
   function scheduleDiskPreload() {
     if (dead || !active || quiet || document.hidden || navigationPendingSince() !== null) return;
-    if (loading.size > 0 || warmingDisk.size >= 2) return;
+    if (loading.size > 0 || warmingDisk.size >= 4) return;
     const maxBase = Math.floor(LAST / 6);
     const startIdx = Math.max(0, Math.floor(current / 6));
     for (let offset = 0; offset <= maxBase; offset++) {
@@ -327,7 +327,7 @@ export function laptopSequence(
             scheduleIdleWarm();
           }
         });
-      if (warmingDisk.size >= 2) break;
+      if (warmingDisk.size >= 4) break;
     }
   }
   function scheduleIdleWarm() {

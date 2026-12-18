@@ -13,8 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const exploreAssetBase = process.env.NEXT_PUBLIC_EXPLORE_ASSET_BASE?.trim() || undefined;
   return (
-    <html lang="zh-CN" data-scroll-behavior="smooth">
+    <html lang="zh-CN" data-scroll-behavior="smooth" data-explore-asset-base={exploreAssetBase}>
       <body><AuthEntryProvider><Header />{children}</AuthEntryProvider><NavigationFeedback /></body>
     </html>
   );

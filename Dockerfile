@@ -4,7 +4,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 FROM deps AS build
-ENV NEXT_TELEMETRY_DISABLED=1 ALGOVERSE_UNIFIED_LOCAL=true
+ARG NEXT_PUBLIC_EXPLORE_ASSET_BASE=""
+ENV NEXT_TELEMETRY_DISABLED=1 ALGOVERSE_UNIFIED_LOCAL=true NEXT_PUBLIC_EXPLORE_ASSET_BASE=$NEXT_PUBLIC_EXPLORE_ASSET_BASE
 COPY next.config.ts tsconfig.json next-env.d.ts postcss.config.mjs ./
 COPY src ./src
 COPY integration/arlo/shell/typography.css ./integration/arlo/shell/typography.css

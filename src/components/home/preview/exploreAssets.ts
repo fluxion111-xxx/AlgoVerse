@@ -1,4 +1,4 @@
-const configuredCdnBase = (process.env.NEXT_PUBLIC_EXPLORE_ASSET_BASE ?? "").trim().replace(/\/+$/, "");
+const buildTimeCdnBase = (process.env.NEXT_PUBLIC_EXPLORE_ASSET_BASE ?? "").trim().replace(/\/+$/, "");
 
 let cdnFailures = 0;
 
@@ -8,11 +8,20 @@ function isLocalRuntime(): boolean {
   return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
 }
 
+function resolveCdnBase(): string {
+  if (buildTimeCdnBase) return buildTimeCdnBase;
+  if (typeof document !== "undefined") {
+    return (document.documentElement.dataset.exploreAssetBase ?? "").trim().replace(/\/+$/, "");
+  }
+  return "";
+}
+
 export function exploreAssetBase(): string {
-  if (!configuredCdnBase || isLocalRuntime() || cdnFailures >= 3) {
+  const configured = resolveCdnBase();
+  if (!configured || isLocalRuntime() || cdnFailures >= 3) {
     return "/explore-v41";
   }
-  return configuredCdnBase;
+  return configured;
 }
 
 export async function fetchExploreAsset(
