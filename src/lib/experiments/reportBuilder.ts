@@ -1,15 +1,27 @@
-import { visibleSnapshotFields, type ExperimentReport, type ExperimentSnapshot } from "./snapshotTypes";
+import type { ExperimentReport, ExperimentSnapshot } from "./snapshotTypes";
+import {
+  formatDiffValue,
+  formatFieldLabel,
+  formatSnapshotFieldsForDisplay,
+  isReportDisplayField,
+} from "./reportFormatters";
 
 function escapeCell(value: string) {
   return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ").slice(0, 180);
 }
 
 export function buildComparisonRows(a: ExperimentSnapshot, b: ExperimentSnapshot) {
-  const keys = Array.from(new Set([...Object.keys(a.fields), ...Object.keys(b.fields)])).filter((k) => !k.startsWith("__"));
+  const keys = Array.from(new Set([...Object.keys(a.fields), ...Object.keys(b.fields)])).filter(isReportDisplayField);
   return keys.map((key) => {
-    const left = a.fields[key] ?? "—";
-    const right = b.fields[key] ?? "—";
-    return { key, left, right, changed: left !== right };
+    const rawLeft = a.fields[key] ?? "—";
+    const rawRight = b.fields[key] ?? "—";
+    return {
+      key,
+      label: formatFieldLabel(key),
+      left: formatDiffValue(key, rawLeft),
+      right: formatDiffValue(key, rawRight),
+      changed: rawLeft !== rawRight,
+    };
   });
 }
 
@@ -34,11 +46,11 @@ export function renderReportMarkdown(report: Omit<ExperimentReport, "markdown">)
     lines.push(`- **采集时间**：${new Date(snap.createdAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false })}`);
     if (snap.summary) lines.push(`- **状态摘要**：${snap.summary}`);
     lines.push(`- **复现入口**：\`${snap.restoreHref}\``);
-    const entries = visibleSnapshotFields(snap.fields);
+    const entries = formatSnapshotFieldsForDisplay(snap.fields);
     if (entries.length > 0) {
-      lines.push("", "| 参数 / 观测项 | 实测值 |", "|---|---|");
-      for (const [k, v] of entries) {
-        lines.push(`| ${escapeCell(k)} | ${escapeCell(v)} |`);
+      lines.push("", "| 参数 / 观测项 | 实测结果 |", "|---|---|");
+      for (const item of entries) {
+        lines.push(`| ${escapeCell(item.label)} | ${escapeCell(item.text)} |`);
       }
     }
     lines.push("");
@@ -51,7 +63,7 @@ export function renderReportMarkdown(report: Omit<ExperimentReport, "markdown">)
     lines.push(`| 对比项 | 快照 1（${escapeCell(report.snapshots[0].title)}） | 快照 2（${escapeCell(report.snapshots[1].title)}） | 变化 |`);
     lines.push("|---|---|---|---|");
     for (const row of (changed.length ? changed : rows).slice(0, 24)) {
-      lines.push(`| ${escapeCell(row.key)} | ${escapeCell(row.left)} | ${escapeCell(row.right)} | ${row.changed ? "已变化" : "一致"} |`);
+      lines.push(`| ${escapeCell(row.label)} | ${escapeCell(row.left)} | ${escapeCell(row.right)} | ${row.changed ? "已变化" : "一致"} |`);
     }
     lines.push("");
   }
@@ -79,21 +91,21 @@ export function buildDeterministicReport(
     ? buildComparisonRows(snapshots[0], snapshots[1]).filter((r) => r.changed).length
     : 0;
 
+  const displayCount = primary ? formatSnapshotFieldsForDisplay(primary.fields).length : 0;
+
   const purpose = primary
-    ? `围绕「${primary.title}」（模块：${primary.space}）记录真实运行参数与观测指标，${
-        isCompare ? `并对 ${snapshots.length} 组实验快照进行对照验证，分析参数变化对系统行为的影响。` : "沉淀可复现的实验基线状态以便后续对比与诊断。"
-      }`
-    : "记录并总结实验运行过程与实测观测结果。";
+    ? isCompare
+      ? `对比「${primary.title}」与「${snapshots[1].title}」两组实验快照，观察参数调整对实测结果的影响。`
+      : `记录「${primary.title}」（${primary.environment.runtime}）的当前参数与运行指标，作为后续对照与复现基线。`
+    : "记录实验运行参数与观测结果。";
 
   const analysis = isCompare
-    ? `本次共对比 ${snapshots.length} 组真实实验快照，其中共有 ${changedCount} 项参数或观测指标发生变化。所有对比数据均直接采自实验室运行态，可在上方对照表中逐项核验关键指标差异，并点击复现链接回到原环境继续调整参数。`
-    : `本次快照完整采集了实验在「${primary?.environment.runtime ?? "实验室环境"}」下的 ${
-        visibleSnapshotFields(primary?.fields ?? {}).length
-      } 项参数与观测字段。${primary?.summary ? `核心状态摘要：${primary.summary}` : "建议调整一组关键控制变量后再次保存快照，进行双轮对照分析。"}`;
+    ? `本次对照了 ${snapshots.length} 组实验快照，共有 ${changedCount} 项参数或指标发生变化。具体差异见上方对照表，可通过复现链接回到原工作台继续调整变量。`
+    : `本次快照记录了 ${displayCount} 项有效参数与观测结果。${primary?.summary ? `${primary.summary}` : "建议调整一组控制变量后再次保存快照，与当前结果进行对照。"}`;
 
   const conclusion = isCompare
-    ? "通过对照两组真实实验快照的参数与实测输出，明确了关键变量对算法/系统指标的实际影响。建议将当前实验快照与知识中心对应知识点结合复习。"
-    : "已完成当前实验态的完整保存与基线记录，后续可通过复现链接一键还原参数并继续开展多轮对比实验。";
+    ? "两组快照的实测差异清晰反映了关键参数对算法或系统行为的影响，可结合对应章节进一步核对原理。"
+    : "当前实验参数与运行结果已完整保存，后续可一键恢复至该状态继续验证。";
 
   const followUpQuestions = [
     "如果将当前实验中的核心规模或边界条件扩大一倍，关键指标会呈线性还是非线性变化？",

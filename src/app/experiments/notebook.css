@@ -28,21 +28,45 @@
   outline-offset: 3px;
 }
 .lab-notebook :is(button, .lab-button) {
-  background: linear-gradient(125deg, #2c2c2c, #222);
-  border: 1px solid #545454;
-  border-radius: 2px;
-  padding: 0.6em 0.9em;
+  background: #ffffff0e;
+  border: 1px solid #ffffff26;
+  border-radius: 9999px;
+  padding: 0.52em 1.05em;
   cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.lab-notebook :is(button, .lab-button):hover:not(:disabled) {
+  background: #ffffff1a;
+  border-color: #ffffff40;
+}
+.lab-notebook :is(button, .lab-button).av-pill-primary {
+  background: #f5f5f5;
+  color: #101010;
+  border-color: #f5f5f5;
+  font-weight: 600;
+}
+.lab-notebook :is(button, .lab-button).av-pill-primary:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+.lab-notebook :is(button, .lab-button).av-pill-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #bdbdbd;
+}
+.lab-notebook :is(button, .lab-button).av-pill-ghost:hover:not(:disabled) {
+  background: #ffffff12;
+  color: #f5f5f5;
 }
 .lab-notebook button:disabled {
   opacity: 0.42;
   cursor: default;
 }
 .lab-notebook :is(input:not([type="range"], [type="checkbox"], [type="hidden"]), select, textarea) {
-  background: linear-gradient(130deg, #1c1c1c, #171717);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 0.64em 0.8em;
+  background: #171717;
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  padding: 0.58em 0.85em;
   max-width: 100%;
 }
 .lab-frame {

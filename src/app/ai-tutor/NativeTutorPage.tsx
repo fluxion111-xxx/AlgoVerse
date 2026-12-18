@@ -77,7 +77,11 @@ export default async function NativeTutorPage({ searchParams }: { searchParams: 
   const config = getArloIntegration();
   const params = await searchParams;
   const local = localIdentityEnabled();
-  if (local && config.chatUrl && !await currentLocalUser()) {
+  const [localUser, available] = await Promise.all([
+    local && config.chatUrl ? currentLocalUser() : Promise.resolve(null),
+    config.chatUrl ? isArloAvailable(config.origin) : Promise.resolve(false),
+  ]);
+  if (local && config.chatUrl && !localUser) {
     return <div className="editorial-home arlo-offline">
       <main><p>AI 助教</p><h1>和阿洛聊聊</h1>
         <p>登录后，阿洛会保存聊天。</p>
@@ -93,7 +97,6 @@ export default async function NativeTutorPage({ searchParams }: { searchParams: 
     const returnTo = "/ai-tutor" + (context.size ? "?" + context : "");
     redirect("/login?" + new URLSearchParams({ returnTo }));
   }
-  const available = await isArloAvailable(config.origin);
   if (available && config.chatUrl) {
     const prompt = await buildEntryPrompt(params);
     const target = arloChatLink(config.chatUrl, { ...params, prompt });

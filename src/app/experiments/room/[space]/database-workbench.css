@@ -15,21 +15,29 @@
 .db-workbench h3 { font-size: 1rem; }
 .db-workbench small, .db-hint, .db-explorer p, .db-table-view > p, .db-pagination span { color: var(--db-muted); }
 .db-workbench :is(button, select, input) { font: inherit; }
-.db-workbench :is(button, select, input:not([type=checkbox])) {
+.db-workbench :is(select, input:not([type=checkbox])) {
   color: #eee;
-  background: #222;
-  border: 1px solid var(--db-line);
-  border-radius: 3px;
-  padding: .4rem .65rem;
+  background: #1c1c1c;
+  border: 1px solid #ffffff22;
+  border-radius: 10px;
+  padding: .42rem .75rem;
+}
+.db-workbench button {
+  color: #eee;
+  background: #ffffff0c;
+  border: 1px solid #ffffff22;
+  border-radius: 9999px;
+  padding: .4rem .9rem;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
 .db-workbench button:enabled { cursor: pointer; }
-.db-workbench button:enabled:hover, .db-workbench button[aria-pressed=true] { background: #383838; }
+.db-workbench button:enabled:hover, .db-workbench button[aria-pressed=true] { background: #ffffff20; border-color: #ffffff3c; }
 .db-workbench :is(button, input, select):focus-visible { outline: 2px solid #ddd; outline-offset: 2px; }
-.db-workbench button:disabled { opacity: .55; }
-.db-workbench button.db-icon { display: grid; place-items: center; background: transparent; border: 0; width: 30px; height: 30px; padding: 0; }
+.db-workbench button:disabled { opacity: .48; }
+.db-workbench button.db-icon { display: grid; place-items: center; background: transparent; border: 0; border-radius: 9999px; width: 32px; height: 32px; padding: 0; }
 .db-workbench button.db-icon:enabled:hover { background: #ffffff14; }
-.db-workbench button.db-primary:enabled { color: #181818; background: #ebebeb; border-color: transparent; font-weight: 600; }
-.db-workbench button.db-primary:enabled:hover { background: #fff; }
+.db-workbench button.db-primary:enabled { color: #111; background: #f2f2f2; border-color: #f2f2f2; font-weight: 600; }
+.db-workbench button.db-primary:enabled:hover { background: #fff; border-color: #fff; }
 .db-more { position: relative; }
 .db-more summary::-webkit-details-marker { display: none; }
 .db-more > div { position: absolute; z-index: 5; inset-inline-end: 0; min-width: 9rem; display: grid; gap: .25rem; padding: .4rem; background: linear-gradient(150deg, #272727, #191919); border: 1px solid var(--db-line); border-radius: 6px; }

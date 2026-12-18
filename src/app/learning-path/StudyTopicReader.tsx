@@ -2,6 +2,7 @@ import { environments } from "../experiments/professional";
 import { practiceName } from "@/lib/experiments/inquiryThemes";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { LocalIcon as Icon } from "@/components/LocalIcon";
 import { TopicTextbook } from "@/app/knowledge/ResourceReader";
 import { LessonCode } from "@/app/knowledge/LessonCode";
 import { knowledgeHref } from "@/app/knowledge/resources";
@@ -99,16 +100,38 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId, inCour
       hasCode={reference?.kind === "code"} platformConfigured={platformAIConfigured()}
       attempts={Object.values(progress.practice[topic.id] ?? {})} /></div>
     </>}
-    {Object.entries(environments).filter(([, env])=>env.path && env.topic===topic.id).map(([space,env])=>
-      <Link key={space} className="catalog-jump" href={"/experiments/room/"+space+"?mode=explore"}>{practiceName(space, false)} · {env.name}</Link>
+    {(Object.entries(environments).some(([, env]) => env.path && env.topic === topic.id) || labsForTopic(topic.id).length > 0) && (
+      <section className="study-lab-list" aria-label="相关实验">
+        <h6>相关实验</h6>
+        <ul>
+          {Object.entries(environments).filter(([, env]) => env.path && env.topic === topic.id).map(([space, env]) => (
+            <li key={space}>
+              <Link className="study-lab-row" href={"/experiments/room/" + space + "?mode=explore"}>
+                <div className="study-lab-row-copy">
+                  <strong>{practiceName(space, false)} · {env.name}</strong>
+                  <span>自由修改参数并观察变化。</span>
+                </div>
+                <Icon icon="lucide:arrow-up-right" width={16} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+          {labsForTopic(topic.id).map(lab => {
+            const link = topic.experiments.find(x => x.engineId === lab.id);
+            return (
+              <li key={lab.id}>
+                <Link className="study-lab-row" href={topicLabHref(lab.route, topic.id)}>
+                  <div className="study-lab-row-copy">
+                    <strong>{link?.label ?? "进入 " + lab.title}</strong>
+                    <span>{link?.prompt ?? lab.description}</span>
+                  </div>
+                  <Icon icon="lucide:arrow-up-right" width={16} aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     )}
-    {labsForTopic(topic.id).map(lab => {
-      const link = topic.experiments.find(x => x.engineId === lab.id);
-      return <section className="study-topic-lab" key={lab.id}>
-        <p>{link?.prompt ?? lab.description}</p>
-        <Link className="catalog-jump" href={topicLabHref(lab.route, topic.id)}>{link?.label ?? "进入"+lab.title}</Link>
-      </section>;
-    })}
     {!!topic.relatedTopicIds?.length && <section className="study-topic-related">
       <h6>接着读</h6>
       {topic.relatedTopicIds.map((id) => {
@@ -120,8 +143,12 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId, inCour
       <h6>参考资料</h6>
       <ul>{topic.sources.map(({ title, href }) => <li key={href}><a className="catalog-direct" href={href}>{title}</a></li>)}</ul>
       <div className="study-topic-links">
-        <Link className="catalog-direct" href={`/ai-tutor?${new URLSearchParams({ topic: topic.id, ...((run || observed) && { runId: (run || observed)!.id }) })}`}>问 AI 助教</Link>
-        <Link className="catalog-direct" href={program ? courseMaterialsHref(program.id) : knowledgeHref({ q: "", subject: "", kind: "", page: 1 })}>教材目录</Link>
+        <Link className="av-pill-btn av-pill-secondary" href={`/ai-tutor?${new URLSearchParams({ topic: topic.id, ...((run || observed) && { runId: (run || observed)!.id }) })}`}>
+          <Icon icon="lucide:message-square" width={15} aria-hidden="true" /> 问 AI 助教
+        </Link>
+        <Link className="av-pill-btn av-pill-secondary" href={program ? courseMaterialsHref(program.id) : knowledgeHref({ q: "", subject: "", kind: "", page: 1 })}>
+          <Icon icon="lucide:book-open" width={15} aria-hidden="true" /> 教材目录
+        </Link>
       </div>
     </footer>
   </article>;

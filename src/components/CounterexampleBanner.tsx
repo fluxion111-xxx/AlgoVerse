@@ -114,57 +114,32 @@ export function CounterexampleBanner({
       style={{
         display: "grid",
         gap: 6,
-        padding: "10px 18px",
-        borderBottom: "1px solid #383838",
-        background: "linear-gradient(95deg, #1b1b1b, #121212)",
-        color: "#f2f2f2",
+        padding: "10px clamp(14px, 2vw, 24px)",
+        borderBottom: "1px solid #ffffff16",
+        background: "#151515",
+        color: "#e8e8e8",
         fontSize: 13,
         lineHeight: 1.55,
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <strong>反例验证实验 · {template.title}</strong>
-          <span style={{ fontSize: 11, color: "#bdbdbd", border: "1px solid #3c3c3c", padding: "1px 6px" }}>
-            {mode === "ai" ? "AI 动态定制" : mode === "dynamic" ? "自定义反例" : "精选反例"}
-          </span>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <strong style={{ color: "#f5f5f5", fontWeight: 600 }}>{template.title}</strong>
           {payload && applyStatus === "applied" && (
-            <span data-ce-injected="true" style={{ fontSize: 11, color: "#a7f3d0", border: "1px solid #2b4f3e", padding: "1px 6px" }}>
-              {usingAlt ? "已切换对照参数并填入工作台" : "已自动填入反例参数 / 代码"}
+            <span data-ce-injected="true" style={{ fontSize: 12, color: "#9fd6b7" }}>
+              · {usingAlt ? "已切换对照参数" : "已填入参数"}
             </span>
           )}
+          {mode === "ai" && <span style={{ fontSize: 12, color: "#a3a3a3" }}>· 阿洛定制</span>}
         </div>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {payload && onApplyPayload && (
-            <button
-              type="button"
-              data-ce-apply
-              onClick={() => void applyVariant(false)}
-              style={{
-                padding: "4px 10px",
-                border: "1px solid #666",
-                background: "#1f1f1f",
-                color: "#f5f5f5",
-                fontSize: 12,
-                cursor: "pointer",
-              }}
-            >
-              重新填入反例
-            </button>
-          )}
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
           {hasAlt && onApplyPayload && (
             <button
               type="button"
               data-ce-toggle-alt
+              className="av-pill-btn av-pill-primary"
+              style={{ minHeight: 30, padding: "0 13px", fontSize: 12 }}
               onClick={() => void applyVariant(!usingAlt)}
-              style={{
-                padding: "4px 10px",
-                border: "1px solid #888",
-                background: usingAlt ? "#2c2c2c" : "transparent",
-                color: "#f5f5f5",
-                fontSize: 12,
-                cursor: "pointer",
-              }}
             >
               {payload?.kind === "paging"
                 ? usingAlt
@@ -175,65 +150,56 @@ export function CounterexampleBanner({
                   : "切换对照 SQL"}
             </button>
           )}
+          {payload && onApplyPayload && (
+            <button
+              type="button"
+              data-ce-apply
+              className="av-pill-btn av-pill-secondary"
+              style={{ minHeight: 30, padding: "0 12px", fontSize: 12 }}
+              onClick={() => void applyVariant(false)}
+            >
+              重置参数
+            </button>
+          )}
           <button
             type="button"
+            className="av-pill-btn av-pill-secondary"
+            style={{ minHeight: 30, padding: "0 12px", fontSize: 12 }}
             onClick={() => onDiagnose(template.tutorQuestion)}
-            style={{
-              padding: "4px 10px",
-              border: "1px solid #f2f2f2",
-              background: "#f2f2f2",
-              color: "#111",
-              fontSize: 12,
-              fontWeight: 500,
-              cursor: "pointer",
-            }}
           >
-            打开 AI 助教诊断
+            问阿洛
           </button>
           <button
             type="button"
+            className="av-pill-btn av-pill-secondary"
+            style={{ minHeight: 30, padding: "0 12px", fontSize: 12 }}
             onClick={onSaveSnapshot}
-            style={{
-              padding: "4px 10px",
-              border: "1px solid #555",
-              background: "transparent",
-              color: "#ededed",
-              fontSize: 12,
-              cursor: "pointer",
-            }}
           >
-            保存反例快照
+            保存快照
           </button>
           <button
             type="button"
+            className="av-pill-btn av-pill-ghost"
+            style={{ minHeight: 30, padding: "0 10px", fontSize: 12 }}
             onClick={() => setComposerOpen((v) => !v)}
-            style={{
-              padding: "4px 10px",
-              border: "1px solid #444",
-              background: "transparent",
-              color: "#cccccc",
-              fontSize: 12,
-              cursor: "pointer",
-            }}
           >
-            {composerOpen ? "收起自定义" : "换一题 / 贴错代码"}
+            {composerOpen ? "收起" : "自定义"}
           </button>
           <button
             type="button"
             aria-label="收起反例指引"
+            className="av-pill-btn av-pill-ghost"
+            style={{ minHeight: 28, width: 28, padding: 0, fontSize: 16 }}
             onClick={() => setDismissed(true)}
-            style={{ background: "none", border: 0, color: "#999", cursor: "pointer", fontSize: 16, lineHeight: 1 }}
           >
             ×
           </button>
         </div>
       </div>
-      {prompt && <div style={{ color: "#bdbdbd", fontSize: 12 }}>来源错题：{prompt}</div>}
-      <div style={{ display: "grid", gap: 3, color: "#d4d4d4" }}>
-        <span><strong>常见误区：</strong>{template.misconception}</span>
-        <span><strong>反例操作：</strong>{template.counterexampleSetup}</span>
-        <span><strong>预期现象：</strong>{template.expectedObservation}</span>
-      </div>
+      {prompt && <div style={{ color: "#9e9e9e", fontSize: 12 }}>来源：{prompt}</div>}
+      <p style={{ margin: 0, color: "#bdbdbd", fontSize: 13 }}>
+        {template.counterexampleSetup} {template.expectedObservation}
+      </p>
       {composerOpen && (
         <div style={{ marginTop: 6 }}>
           <CounterexampleComposer

@@ -276,7 +276,31 @@ export function createCourseOrbit(canvas: HTMLCanvasElement, onTextureUpdate: ()
 
   return {
     lowPower,
-    preload(courses: GalleryCourse[]) { courses.forEach(load); },
+    preload(courses: GalleryCourse[]) {
+      const immediate = courses.slice(0, 5);
+      immediate.forEach(load);
+      const rest = courses.slice(5);
+      if (!rest.length) return;
+      let cursor = 0;
+      const stepLoad = () => {
+        if (disposed || gl!.isContextLost()) return;
+        const batch = rest.slice(cursor, cursor + 3);
+        batch.forEach(load);
+        cursor += batch.length;
+        if (cursor < rest.length) {
+          if (typeof window.requestIdleCallback === "function") {
+            window.requestIdleCallback(stepLoad, { timeout: 600 });
+          } else {
+            window.setTimeout(stepLoad, 120);
+          }
+        }
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(stepLoad, { timeout: 400 });
+      } else {
+        window.setTimeout(stepLoad, 120);
+      }
+    },
     resize(quality = resolution) {
       resolution = quality;
       const bounds = canvas.getBoundingClientRect();
@@ -327,6 +351,7 @@ export function createCourseOrbit(canvas: HTMLCanvasElement, onTextureUpdate: ()
         course, index, distance: ((index - position + length * 1.5) % length + length) % length - length * .5,
       })).sort((a, b) => Math.abs(a.distance) - Math.abs(b.distance));
       nearToFar.forEach(({ course, index, distance }) => {
+        if (!covers.has(course.id)) load(course);
         const texture = covers.get(course.id)?.texture;
         if (!texture) return;
         const angle = distance * step;

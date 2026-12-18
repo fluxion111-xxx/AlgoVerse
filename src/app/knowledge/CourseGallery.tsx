@@ -306,6 +306,11 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
     leaving.current = true;
     dialog.current?.close();
     if (!reduced.current && status === "ready") setDeparting(true);
+    window.clearTimeout(navTimer.current);
+    navTimer.current = window.setTimeout(() => {
+      leaving.current = false;
+      setDeparting(false);
+    }, 3500);
     router.push(course.href);
   }
 
@@ -400,10 +405,10 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
       onPointerLeave={() => { motion.current.x = 0; motion.current.y = 0; redraw.current = true; }} />
     <div className="orbit-vignette" aria-hidden="true" />
     <div className="orbit-toolbar">
-      <button type="button" onClick={() => openIndex(true)} aria-label="搜索课程" aria-controls="orbit-course-index" aria-expanded={open}>
-        <Icon icon="lucide:search" width={17} aria-hidden="true" /> <span>搜索</span>
+      <button type="button" className="orbit-search-btn" onClick={() => openIndex(true)} aria-label="搜索课程" title="搜索课程" aria-controls="orbit-course-index" aria-expanded={open}>
+        <Icon icon="lucide:search" width={17} aria-hidden="true" />
       </button>
-      <button type="button" onClick={() => openIndex()} aria-controls="orbit-course-index" aria-expanded={open}>
+      <button type="button" className="orbit-index-btn" onClick={() => openIndex()} aria-controls="orbit-course-index" aria-expanded={open}>
         <Icon icon="lucide:panel-top" width={17} aria-hidden="true" /> <span>课程索引</span>
         <span className="orbit-tool-count">{filtered.length}</span>
       </button>

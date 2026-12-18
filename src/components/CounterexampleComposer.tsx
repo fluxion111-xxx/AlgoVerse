@@ -95,32 +95,34 @@ export function CounterexampleComposer({
     <div
       data-counterexample-composer
       style={{
-        border: "1px solid #333",
-        background: "#141414",
-        padding: compact ? "12px 14px" : "16px 18px",
+        border: "1px solid #ffffff1c",
+        borderRadius: 14,
+        background: "#151515",
+        padding: compact ? "14px 16px" : "18px 20px",
         display: "grid",
-        gap: 10,
+        gap: 12,
         fontSize: 13,
         color: "#ededed",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <strong>自定义错题 / 错误代码反例生成器</strong>
-        <span style={{ color: "#9a9a9a", fontSize: 12 }}>支持自动解析 SQL、Python/C/C++、页置换序列并预填实验台</span>
+        <strong>自定义反例</strong>
+        <span style={{ color: "#9a9a9a", fontSize: 12 }}>支持 SQL、Python/C/C++ 或页访问序列</span>
       </div>
       <form onSubmit={submit} style={{ display: "grid", gap: 8 }}>
         <label style={{ display: "grid", gap: 4 }}>
-          <span style={{ color: "#bdbdbd", fontSize: 12 }}>你的错题描述或直觉假设</span>
+          <span style={{ color: "#bdbdbd", fontSize: 12 }}>问题或假设</span>
           <input
             type="text"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="例如：页框从 3 增加到 4 缺页一定变少？或：为什么加了索引还是全表扫描？"
+            placeholder="例如：页框从 3 增到 4 缺页一定变少？或：为什么加了索引仍全表扫描？"
             style={{
               width: "100%",
-              padding: "7px 10px",
-              border: "1px solid #3a3a3a",
-              background: "#0d0d0d",
+              padding: "8px 12px",
+              border: "1px solid #ffffff24",
+              borderRadius: 10,
+              background: "#0e0e0e",
               color: "#f5f5f5",
               font: "inherit",
             }}
@@ -135,9 +137,10 @@ export function CounterexampleComposer({
             placeholder="例如：SELECT * FROM orders WHERE bucket + 0 = 42; 或 Python/C++ 代码 或 1 2 3 4 1 2 5 1 2 3 4 5"
             style={{
               width: "100%",
-              padding: "7px 10px",
-              border: "1px solid #3a3a3a",
-              background: "#0d0d0d",
+              padding: "8px 12px",
+              border: "1px solid #ffffff24",
+              borderRadius: 10,
+              background: "#0e0e0e",
               color: "#f5f5f5",
               fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
               fontSize: 12,
@@ -148,21 +151,14 @@ export function CounterexampleComposer({
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
           <label style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#bdbdbd", fontSize: 12, cursor: "pointer" }}>
             <input type="checkbox" checked={useAI} onChange={(e) => setUseAI(e.target.checked)} />
-            <span>优先调用已配置的阿洛模型深化反例（未配置 Key 时自动回退本地解析）</span>
+            <span>使用阿洛定制反例（未配置 Key 时自动本地解析）</span>
           </label>
           <button
             type="submit"
             disabled={busy}
-            style={{
-              padding: "6px 14px",
-              border: "1px solid #f5f5f5",
-              background: "#f5f5f5",
-              color: "#101010",
-              fontWeight: 500,
-              cursor: busy ? "wait" : "pointer",
-            }}
+            className="av-pill-btn av-pill-primary"
           >
-            {busy ? "正在构造反例…" : "生成专属反例实验"}
+            {busy ? "生成中…" : "生成反例"}
           </button>
         </div>
       </form>
@@ -192,17 +188,10 @@ export function CounterexampleComposer({
           <div>
             <button
               type="button"
+              className="av-pill-btn av-pill-primary"
               onClick={() => router.push(preview.href)}
-              style={{
-                padding: "6px 12px",
-                border: "1px solid #ededed",
-                background: "#ededed",
-                color: "#101010",
-                fontWeight: 500,
-                cursor: "pointer",
-              }}
             >
-              前往实验室并自动填入验证 ↗
+              进入实验室 ↗
             </button>
           </div>
         </div>

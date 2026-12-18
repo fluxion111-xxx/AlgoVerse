@@ -320,7 +320,6 @@ export function createGallery(
       panel.pool.visible = panel.solid.visible;
       if (panel.label.visible || panel === flight?.panel) {
         loadPrint(panel);
-        if (!connection?.saveData && ahead > 0 && ahead < 26) prepare(panel.room.href);
       }
       else if (panel.started && (ahead > 82 || ahead < -22)) {
         panel.photo.onload = null;
@@ -403,11 +402,11 @@ export function createGallery(
       from: camera.position.clone(),
       rotation: camera.quaternion.clone(),
       start: performance.now(),
-      entered: false,
+      entered: true,
     };
     host.dataset.travelling = "true";
     invalidate();
-    prepare(panel.room.href);
+    navigation.enter(panel.room.href);
   }
   for (const panel of panels) {
     panel.link.addEventListener(

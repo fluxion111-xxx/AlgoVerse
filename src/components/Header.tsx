@@ -12,6 +12,8 @@ type SearchItem = { title: string; href: string; type: string };
 type SearchResult = { query: string; items: SearchItem[]; failed?: true };
 type Resource = { id: string; metadata: { title: string }; matches: { path: string; title: string }[] };
 
+const prefetchedNavRoutes = new Set<string>();
+
 export function CinemaIcon({ name }: { name: string }) {
   return <svg aria-hidden="true"><use href={`${cinemaIcons}#${name}`} /></svg>;
 }
@@ -39,11 +41,15 @@ export function Header() {
   useEffect(() => () => clearTimeout(warmTimer.current), []);
 
   useEffect(() => {
+    if (process.env.NODE_ENV !== "production") return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
     const prefetchNav = () => {
       for (const { href } of siteNavigation) {
-        if (href !== pathname && href !== "/ai-tutor") router.prefetch(href);
+        if (href !== pathname && href !== "/ai-tutor" && !prefetchedNavRoutes.has(href)) {
+          prefetchedNavRoutes.add(href);
+          router.prefetch(href);
+        }
       }
     };
     if (typeof window.requestIdleCallback === "function") {
@@ -107,7 +113,7 @@ export function Header() {
       </NavigationLink>
       <nav className="av-links" aria-label="主导航">
         {siteNavigation.map(({ href, label }) => <NavigationLink key={href} href={href}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") warm(href); }} onPointerLeave={cancelWarm}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") warm(href, 120); }} onPointerLeave={cancelWarm}
           onFocus={() => warm(href, 0)} onBlur={cancelWarm}
           aria-current={(href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/")) ? "page" : undefined}>{label}</NavigationLink>)}
       </nav>

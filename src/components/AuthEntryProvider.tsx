@@ -72,6 +72,8 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
   const returnTo = useRef<string | null>(null);
   const previousUser = useRef<string | null | undefined>(undefined);
   const attempt = useRef(0);
+  const lastIdentitySync = useRef(0);
+  const inflightIdentity = useRef(false);
 
   const rememberPreference = useCallback(async () => {
     dismissed.current = true;
@@ -84,15 +86,25 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     let request: AbortController | undefined;
-    const refresh = async () => {
+    const refresh = async (force = false) => {
+      const url = new URL(location.href);
+      const requestedIntent = url.searchParams.get("auth");
+      const hasAuthParam = requestedIntent === "login" || requestedIntent === "register" || requestedIntent === "guest";
+      const now = Date.now();
+      if (!force && !hasAuthParam && lastIdentitySync.current > 0 && now - lastIdentitySync.current < 15_000) {
+        return;
+      }
+      if (inflightIdentity.current && !force && !hasAuthParam) return;
       request?.abort();
       const controller = new AbortController();
       request = controller;
+      inflightIdentity.current = true;
       try {
         const response = await fetch("/api/identity", { cache: "no-store", signal: controller.signal });
         if (![200, 401].includes(response.status)) throw new Error("Identity unavailable");
         const data = await response.json();
         if (!active || controller.signal.aborted) return;
+        lastIdentitySync.current = Date.now();
         const nextUser: User | null = data.user ?? null;
         const changed = previousUser.current !== undefined && previousUser.current !== (nextUser?.id ?? null);
         previousUser.current = nextUser?.id ?? null;
@@ -104,8 +116,6 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
         setUser(nextUser); setEnabled(data.enabled === true); setEmbeddedLogin(data.embeddedLogin === true);
         setNativeOrigin(isNativeOrigin(data.nativeOrigin) ? data.nativeOrigin : null);
         if (changed) router.refresh();
-        const url = new URL(location.href);
-        const requestedIntent = url.searchParams.get("auth");
         const requested = requestedIntent === "login" || requestedIntent === "register";
         const guestReturn = requestedIntent === "guest";
         if (guestReturn) {
@@ -130,19 +140,22 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
         }
       } catch {
         if (!active || controller.signal.aborted) return;
-        setUser(null);
+        if (lastIdentitySync.current === 0) setUser(null);
         // A transient outage must not display a stale account or force a popup.
+      } finally {
+        inflightIdentity.current = false;
       }
     };
-    const visible = () => { if (document.visibilityState === "visible") void refresh(); };
-    const restored = () => { setBusy(false); void refresh(); };
-    void refresh();
-    window.addEventListener("focus", refresh);
+    const visible = () => { if (document.visibilityState === "visible") void refresh(false); };
+    const restored = () => { setBusy(false); void refresh(true); };
+    const onFocus = () => { void refresh(false); };
+    void refresh(false);
+    window.addEventListener("focus", onFocus);
     window.addEventListener("pageshow", restored);
     document.addEventListener("visibilitychange", visible);
     return () => {
       active = false; request?.abort();
-      window.removeEventListener("focus", refresh); window.removeEventListener("pageshow", restored);
+      window.removeEventListener("focus", onFocus); window.removeEventListener("pageshow", restored);
       document.removeEventListener("visibilitychange", visible);
     };
   }, [pathname, router, rememberPreference]);

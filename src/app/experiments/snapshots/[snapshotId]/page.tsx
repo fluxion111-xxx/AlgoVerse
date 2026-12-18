@@ -20,9 +20,11 @@ export default async function SnapshotReportPage({
     const existing = await getExperimentReport(query.report);
     if (existing) return <ReportView initial={existing} />;
   }
-  const primary = await getExperimentSnapshot(snapshotId);
+  const [primary, second] = await Promise.all([
+    getExperimentSnapshot(snapshotId),
+    query.compareWith ? getExperimentSnapshot(query.compareWith) : Promise.resolve(null),
+  ]);
   if (!primary) notFound();
-  const second = query.compareWith ? await getExperimentSnapshot(query.compareWith) : null;
   const snapshots = second ? [primary, second] : [primary];
   const title = second ? `${primary.title} vs ${second.title} · 对照实验报告` : `${primary.title} · 实验报告`;
   const report = buildDeterministicReport(randomUUID(), title, snapshots);

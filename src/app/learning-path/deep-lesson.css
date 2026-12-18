@@ -58,9 +58,10 @@
 .lesson-demonstration .simulation-panels { min-width: 0; }
 .lesson-demonstration.creator-canvas .simulation-sort > section p { color: var(--av-text); }
 .lesson-engine-form { max-width: 520px; padding-block: 8px; }
-.lesson-engine-form .simulation-fields select {
-  display: block; min-height: 42px; padding: 4px 9px; appearance: auto;
-  color: var(--av-text); background: linear-gradient(115deg, var(--av-surface), var(--av-surface));
+.lesson-engine-form .simulation-fields select,
+.lesson-engine-form .simulation-fields input {
+  display: block; min-height: 40px; padding: 6px 11px; border: 1px solid #ffffff22; border-radius: 8px;
+  color: var(--av-text); background: #141414;
 }
 .lesson-engine-form .simulation-fields :is(label, .simulation-table) { color: var(--av-text); }
 .lesson-engine-form .simulation-fields > input { max-width: 9rem; }
@@ -74,16 +75,27 @@
 .lesson-model-table { table-layout: fixed; }
 .lesson-model-table :is(th, td) { overflow-wrap: anywhere; }
 .lesson-engine-demo .experiment-sheets { --lab-muted: var(--studio-dim); --lab-line: var(--av-line); }
-.lesson-exercise-sheet { padding: 11px 0 10px; border-bottom: 1px solid var(--lesson-line); }
-.lesson-exercise legend > small { display: block; color: var(--lesson-rust); font-size: 12px; }
-.lesson-exercise legend > span { display: block; }
-.lesson-retry, .lesson-prompts button { min-height: 44px; color: var(--av-muted); text-decoration: underline; text-underline-offset: 4px; font-size: 14px; }
-.lesson-attempt-note { margin-inline-start: 9px; color: var(--av-muted); }
-.knowledge-exercise label.lesson-answer-input { display: grid; grid-template-columns: minmax(72px, .4fr) minmax(0, 1fr); align-items: center; }
-.lesson-answer-input input { min-width: 0; min-height: 42px; padding: 5px 7px; border: 1px solid var(--av-line); background: linear-gradient(115deg, var(--av-surface),var(--av-surface)); }
+.lesson-exercise-sheet { padding: 0; border-bottom: 0; }
+.lesson-prompts button { min-height: 36px; padding: 0 14px; border-radius: 9999px; border: 1px solid #ffffff20; color: var(--av-text); background: #ffffff0a; font-size: 13px; text-decoration: none; }
+.lesson-prompts button:hover:not(:disabled) { background: #ffffff16; border-color: #ffffff38; }
 .lesson-original-practice { margin-top: 12px; }
 .lesson-original-practice summary { cursor: pointer; min-height: 44px; }
-.lesson-tutor { padding: clamp(12px, 2.5vw, 24px); background: linear-gradient(128deg, var(--av-surface), var(--av-surface)); border-top: 2px solid var(--lesson-rust); }
+.lesson-tutor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin-top: clamp(20px, 3vw, 32px);
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid #ffffff14;
+  background: #161616;
+}
+.lesson-tutor-copy { display: grid; gap: 4px; min-width: 0; }
+.lesson-tutor-copy h6 { margin: 0; font-size: 16px; font-weight: var(--av-weight-semibold); color: #f5f5f5; }
+.lesson-tutor-copy p { margin: 0; font-size: 13.5px; color: var(--av-muted); line-height: 1.55; }
+.lesson-tutor-cta { flex: none; }
 .lesson-prompts, .lesson-ai-reply { display: flex; flex-wrap: wrap; gap: 2px 11px; border-top: 1px solid var(--lesson-line); padding-top: 5px; }
 .lesson-prompts button:disabled { opacity: .58; }
 .lesson-tutor form { display: grid; justify-items: start; gap: 4px; }

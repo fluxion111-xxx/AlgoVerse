@@ -47,10 +47,20 @@ export function arloIdentityLink(chatUrl: string) {
   return entry.href;
 }
 
+const arloHealthCache = new Map<string, { ok: boolean; expiresAt: number }>();
+
 export async function isArloAvailable(origin: string | null) {
   if (!origin) return false;
+  const now = Date.now();
+  const cached = arloHealthCache.get(origin);
+  if (cached && cached.expiresAt > now) return cached.ok;
   try {
     const response = await fetch(new URL("/health", process.env.LIBRECHAT_HEALTH_URL || origin), { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(1800) });
-    return response.ok;
-  } catch { return false; }
+    const ok = response.ok;
+    arloHealthCache.set(origin, { ok, expiresAt: now + (ok ? 5000 : 1500) });
+    return ok;
+  } catch {
+    arloHealthCache.set(origin, { ok: false, expiresAt: now + 1500 });
+    return false;
+  }
 }

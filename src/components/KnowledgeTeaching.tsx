@@ -1,4 +1,5 @@
-import { answerKnowledgeExercise } from "@/app/learning-path/actions";
+import { answerKnowledgeExercise, answerSwitchedExercise } from "@/app/learning-path/actions";
+import { buildPracticeAlternatives } from "@/lib/practiceVariants";
 import type { KnowledgeTopic } from "@/lib/knowledge";
 import { KnowledgeExercise } from "./KnowledgeExercise";
 import "@/app/knowledge-reading.css";
@@ -40,8 +41,10 @@ export function KnowledgeTeaching({ topic }: { topic: KnowledgeTopic }) {
     </section>}
     <section className="knowledge-copy knowledge-practice" id="knowledge-practice" tabIndex={-1} aria-label="练习与解析">
       <h3>练习与解析</h3>
-      {teaching.exercises.map(({ id, prompt, options }) => <KnowledgeExercise key={id} id={`${topic.id}-${id}`} topicId={topic.id}
-        prompt={prompt} options={options} submit={answerKnowledgeExercise.bind(null, topic.id, id)} />)}
+      {teaching.exercises.map(({ id, prompt, options }, idx) => <KnowledgeExercise key={id} id={`${topic.id}-${id}`} index={idx} topicId={topic.id}
+        prompt={prompt} options={options} submit={answerKnowledgeExercise.bind(null, topic.id, id)}
+        submitSwitched={answerSwitchedExercise}
+        alternatives={buildPracticeAlternatives(topic.id, id)} />)}
     </section>
   </>;
 }

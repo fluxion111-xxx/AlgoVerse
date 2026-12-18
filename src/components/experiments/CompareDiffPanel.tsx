@@ -29,26 +29,29 @@ export function CompareDiffPanel({
   return (
     <section className="lab-block">
       <style>{`
-        .av-snap-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 4px; border-top: 1px solid var(--av-line, #333); }
+        .av-snap-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; transition: background-color .15s ease; }
+        .av-snap-row:hover { background: #ffffff0a; }
         .av-snap-meta { display: grid; gap: 3px; min-width: 0; }
         .av-snap-meta strong { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .av-snap-meta small { color: var(--av-muted, #a3a3a3); font-size: 12px; }
         .av-snap-links { display: inline-flex; gap: 12px; font-size: 12px; white-space: nowrap; }
         .av-snap-links a { text-decoration: underline; text-underline-offset: 4px; color: var(--av-text, #f5f5f5); }
-        .av-diff-box { margin-top: 18px; border: 1px solid #333; padding: 16px; background: #141414; }
+        .av-diff-box { margin-top: 18px; border: 1px solid #ffffff16; border-radius: 14px; padding: 18px; background: #151515; }
         .av-diff-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-        .av-diff-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .av-diff-table th, .av-diff-table td { border: 1px solid #2a2a2a; padding: 7px 10px; text-align: left; }
+        .av-diff-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; border: 1px solid #ffffff16; border-radius: 10px; overflow: hidden; }
+        .av-diff-table th, .av-diff-table td { border-bottom: 1px solid #ffffff12; border-right: 1px solid #ffffff0e; padding: 8px 11px; text-align: left; }
+        .av-diff-table th:last-child, .av-diff-table td:last-child { border-right: 0; }
+        .av-diff-table tbody tr:last-child td { border-bottom: 0; }
         .av-diff-table th { background: #1c1c1c; color: #b5b5b5; font-weight: 500; }
         .av-diff-changed { background: #ffffff0c; }
       `}</style>
       <div className="lab-section-head">
-        <h2>可复现实验快照</h2>
-        <span>{snapshots.length} 份{selected.length > 0 ? ` · 已选 ${selected.length}/2 份对比` : ""}</span>
+        <h2>实验快照</h2>
+        <span>{snapshots.length} 份{selected.length > 0 ? ` · 已选 ${selected.length}/2` : ""}</span>
       </div>
       {snapshots.length === 0 ? (
         <p className="lab-empty">
-          还没有保存的实验快照。在任意实验室点击顶部「保存快照」即可记录当前参数与实测结果，用于恢复、对比与生成报告。
+          暂无快照。在实验室顶部点击「保存快照」即可记录当前参数与结果。
         </p>
       ) : (
         <div>
@@ -100,7 +103,7 @@ export function CompareDiffPanel({
             <tbody>
               {rows.map((row) => (
                 <tr key={row.key} className={row.changed ? "av-diff-changed" : undefined}>
-                  <td>{row.key}</td>
+                  <td style={{ color: "#cfcfcf" }}>{row.label}</td>
                   <td>{row.left}</td>
                   <td>{row.right}</td>
                   <td>{row.changed ? "已变化" : "一致"}</td>

@@ -20,13 +20,14 @@
 .arlo-offline main a { display: inline-block; margin-top: 22px; border-bottom: 1px solid var(--signal); padding-block: 10px; }
 .arlo-offline .account-entry button {
   margin-top: 16px;
-  padding: 10px 20px;
+  padding: 10px 22px;
   border: 1px solid var(--av-button);
+  border-radius: 9999px;
   background: var(--av-button);
   color: var(--av-on-button);
-  font-weight: var(--av-weight-medium);
+  font-weight: var(--av-weight-semibold);
   cursor: pointer;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition: opacity 0.18s ease, transform 0.14s ease;
 }
 .arlo-offline .account-entry button:hover { opacity: 0.9; }
 .arlo-offline .account-entry button:active { transform: translateY(1px); }

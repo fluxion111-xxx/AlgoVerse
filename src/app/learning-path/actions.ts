@@ -17,6 +17,16 @@ export async function answerDeepExercise(topicId: string, exerciseId: string, _p
   return result;
 }
 
+export async function answerSwitchedExercise(_previous: PracticeResult | null, form: FormData) {
+  const targetTopicId = form.get("_topicId");
+  const targetExerciseId = form.get("_exerciseId");
+  if (typeof targetTopicId !== "string" || typeof targetExerciseId !== "string") return null;
+  const choices = form.getAll("choices");
+  const result = await submitKnowledgeExercise(targetTopicId, targetExerciseId, choices.length ? choices : form.get("choice"));
+  if (result) revalidatePath("/knowledge/study");
+  return result;
+}
+
 export async function updateStudyReading(topicId: string, form: FormData) {
   const choice = form.get("read");
   if (choice !== "yes" && choice !== "no") return;

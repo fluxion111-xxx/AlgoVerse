@@ -6,7 +6,8 @@ import { getKnowledgeTopic, type KnowledgeEntry } from "@/lib/knowledge";
 import { platformAIConfigured } from "@/lib/server/aiProvider";
 import { isTeachingModel } from "@/lib/lessons/teachingModels";
 import type { LearningProgress } from "@/lib/server/experimentRecords";
-import { answerDeepExercise, answerKnowledgeExercise } from "./actions";
+import { answerDeepExercise, answerKnowledgeExercise, answerSwitchedExercise } from "./actions";
+import { buildPracticeAlternatives } from "@/lib/practiceVariants";
 import { DeepExercise } from "./DeepExercise";
 import { LessonDemo } from "./LessonDemo";
 import { LessonTutor } from "./LessonTutor";
@@ -61,12 +62,17 @@ export function DeepStudyLesson({ entry, lesson, progress, toTopic }: {
     {isTeachingModel(lesson.demo) ? <LessonDemo model={lesson.demo} /> : <LessonDemo demo={lesson.demo} />}
     <section className="lesson-section knowledge-practice" id="knowledge-practice" tabIndex={-1} aria-labelledby="lesson-practice-title">
       <h6 id="lesson-practice-title">练习与解析</h6>
-      {lesson.exercises.map(({ id, kind, level, prompt, ...item }) => <DeepExercise key={id} id={`lesson-exercise-${id}`}
+      {lesson.exercises.map(({ id, kind, level, prompt, ...item }, idx) => <DeepExercise key={id} id={`lesson-exercise-${id}`}
+        index={idx} topicId={topic.id}
         kind={kind} level={level} prompt={prompt} options={"options" in item ? item.options : undefined}
-        saved={results[id]} submit={answerDeepExercise.bind(null, topic.id, id)} />)}
+        saved={results[id]} submit={answerDeepExercise.bind(null, topic.id, id)}
+        submitSwitched={answerSwitchedExercise}
+        alternatives={buildPracticeAlternatives(topic.id, id, level)} />)}
       {legacy.length > 0 && <details className="lesson-original-practice"><summary>原有练习</summary>
-        {legacy.map(({ id, prompt, options }) => <KnowledgeExercise key={id} id={`${topic.id}-${id}`}
-          prompt={prompt} options={options} submit={answerKnowledgeExercise.bind(null, topic.id, id)} />)}
+        {legacy.map(({ id, prompt, options }, idx) => <KnowledgeExercise key={id} id={`${topic.id}-${id}`} index={idx} topicId={topic.id}
+          prompt={prompt} options={options} submit={answerKnowledgeExercise.bind(null, topic.id, id)}
+          submitSwitched={answerSwitchedExercise}
+          alternatives={buildPracticeAlternatives(topic.id, id)} />)}
       </details>}
     </section>
     <LessonTutor topicId={topic.id} returnTo={toTopic(entry).replace("#knowledge-topic", "#lesson-tutor")}

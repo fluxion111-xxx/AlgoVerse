@@ -4,6 +4,7 @@ const content = new Set<symbol>();
 let committed: string | undefined;
 let route: { from: string; to: string } | undefined;
 let pendingSince: number | null = null;
+let routeSafetyTimer: ReturnType<typeof setTimeout> | undefined;
 
 function address(url: URL) {
   return url.pathname + url.search;
@@ -41,6 +42,12 @@ export function beginRouteFeedback(href: string, traverse = false) {
   const to = address(url);
   if (route?.to !== to) route = to !== from ? { from, to } : undefined;
   const entry = route;
+  if (routeSafetyTimer) clearTimeout(routeSafetyTimer);
+  if (entry) {
+    routeSafetyTimer = setTimeout(() => {
+      if (route === entry) clearRouteFeedback();
+    }, 8000);
+  }
   publish();
   return () => {
     if (entry && route === entry) clearRouteFeedback();
@@ -50,10 +57,14 @@ export function beginRouteFeedback(href: string, traverse = false) {
 export function commitRouteFeedback(href: string) {
   const next = address(new URL(href, location.href));
   committed = next;
-  if (route && next !== route.from) clearRouteFeedback();
+  if (route && (next === route.to || next !== route.from)) clearRouteFeedback();
 }
 
 export function clearRouteFeedback() {
+  if (routeSafetyTimer) {
+    clearTimeout(routeSafetyTimer);
+    routeSafetyTimer = undefined;
+  }
   route = undefined;
   publish();
 }

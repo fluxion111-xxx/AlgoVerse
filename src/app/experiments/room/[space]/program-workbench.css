@@ -2,11 +2,11 @@
 .program-controls, .program-editor-header, .program-console-head, .program-inspector-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
 .program-controls { min-height: 43px; padding: 3px clamp(10px, 1.5vw, 22px); border-bottom: 1px solid #ffffff16; }
 .program-languages, .program-actions { display: flex; align-items: center; gap: .2rem; flex-wrap: wrap; }
-.lab-notebook .program-workbench button:not(.room-icon-control) { padding: .42rem .56rem; border: 0; border-radius: 4px; background: transparent; color: #c8c8c8; font-size: .82rem; }
-.lab-notebook .program-workbench button:not(:disabled):hover { background: #ffffff12; color: #fff; }
-.lab-notebook .program-workbench button.program-primary { background: #ededed; color: #171717; font-weight: var(--av-weight-semibold); min-width: 3.4rem; }
-.lab-notebook .program-workbench button.program-primary:not(:disabled):hover { background: #fff; color: #151515; }
-.lab-notebook .program-languages button[aria-pressed=true] { color: #f4f4f4; box-shadow: inset 0 -2px #c6c6c6; border-radius: 0; }
+.lab-notebook .program-workbench button:not(.room-icon-control) { padding: .42rem .85rem; border: 1px solid transparent; border-radius: 9999px; background: transparent; color: #c8c8c8; font-size: .82rem; transition: background-color .16s ease, color .16s ease, border-color .16s ease; }
+.lab-notebook .program-workbench button:not(:disabled):hover { background: #ffffff14; color: #fff; }
+.lab-notebook .program-workbench button.program-primary { background: #f2f2f2; color: #121212; border-color: #f2f2f2; font-weight: var(--av-weight-semibold); min-width: 4.2rem; }
+.lab-notebook .program-workbench button.program-primary:not(:disabled):hover { background: #fff; color: #101010; }
+.lab-notebook .program-languages button[aria-pressed=true] { color: #111; background: #f2f2f2; font-weight: 600; }
 .program-body { display: grid; grid-template-columns: minmax(0, 2.42fr) minmax(15rem, 1fr); }
 .program-main, .program-inspector { min-width: 0; }
 .program-editor-header { padding: .5rem .86rem; background: #171717; border-bottom: 1px solid #ffffff13; }

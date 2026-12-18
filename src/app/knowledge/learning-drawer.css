@@ -50,7 +50,7 @@
   width: 100%;
   max-height: 100%;
   overflow: clip;
-  border-radius: 10px;
+  border-radius: 16px;
   border: 1px solid #ffffff22;
   background: linear-gradient(145deg, #30312ff0, #202120f2 33%, #191a19f5 88%);
   box-shadow: inset 0 1px 0 #ffffff0b, -4px 8px 28px #0003;
@@ -93,7 +93,7 @@
   color: var(--panel-secondary);
   background: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: 9999px;
 }
 .orbit-learning-head > button { width: 34px; }
 .orbit-learning-head > button:hover { background: #ffffff09; color: white; }
@@ -223,7 +223,7 @@
 .orbit-learning-mistakes li a { grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding-block: 6px; }
 .orbit-learning-mistakes li :is(small,time) { display: block; margin-top: 2px; }
 .orbit-question-number { color: var(--panel-muted); font: var(--av-type-caption)/var(--av-leading-control) var(--av-font-mono); }
-.orbit-learning-advice { position: relative; padding: 15px 16px; background: linear-gradient(105deg, #ffffff0b, #ffffff04); border-radius: 4px; }
+.orbit-learning-advice { position: relative; padding: 15px 16px; background: linear-gradient(105deg, #ffffff0b, #ffffff04); border-radius: 14px; }
 .orbit-learning-advice > svg { position: absolute; left: 16px; top: 18px; color: var(--panel-secondary); }
 .orbit-learning-advice .study-advice { padding: 0; margin: 0; border: 0; }
 .orbit-learning-advice h3 { padding-left: 24px; margin-bottom: 6px; }
@@ -243,7 +243,7 @@
   text-underline-offset: 4px;
   text-decoration-color: #ffffff48;
 }
-.orbit-learning-advice .study-advice-actions button { padding-inline: 10px; background: #e1e2dc; color: #242522; border-radius: 3px; text-decoration: none; }
+.orbit-learning-advice .study-advice-actions button { padding: 6px 14px; background: #f2f2f2; color: #121212; border-radius: 9999px; font-weight: 500; text-decoration: none; }
 .orbit-learning-advice .study-advice-actions a:hover, .orbit-learning-error button:hover { text-decoration-color: currentColor; }
 .orbit-learning-advice .study-advice-result { margin-top: 12px; padding-top: 10px; border: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .orbit-learning-advice .study-advice-angle { font-size: 14px; font-weight: 600; color: var(--panel-ink); }

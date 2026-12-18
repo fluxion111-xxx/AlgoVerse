@@ -557,34 +557,53 @@ export function RoomShell({
     }
   }, [language, lesson?.title, name, nativeName, observe, room, savingSnapshot, selectedTask, task, topic]);
 
-  const overview = (lesson && !task) || steps ? <>
-    <h3>{lesson ? (en ? tasks.find(item => item.id === lesson.id)?.englishTitle : undefined) ?? lesson.title : nativeName}</h3>
-    {lesson && <p>{en ? lesson.englishDescription ?? nativeName : lesson.description}</p>}
-    {lesson?.reference && <p><a href={lesson.reference} target="_blank" rel="noreferrer">{en ? "Reference source" : "参考源码"}</a></p>}
-    {lesson?.reference && src && <button type="button" className="room-icon-control" onClick={() => frame.current?.contentWindow?.location.replace(src)}>
-      {en ? "Reset exercise" : "重置课例"}
-    </button>}
-    {lesson && !courseSteps && !en && lesson.steps && <ol>{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>}
-    {courseSteps && hasGuide && <ol>{courseSteps.map(step => <li key={step[0]}>{step[en ? 1 : 0]}</li>)}</ol>}
+  const overview = (lesson && !task) || steps ? <div className="workbench-overview-stack">
+    <div className="workbench-overview-head">
+      <h3>{lesson ? (en ? tasks.find(item => item.id === lesson.id)?.englishTitle : undefined) ?? lesson.title : nativeName}</h3>
+      {lesson && <p className="workbench-overview-desc">{en ? lesson.englishDescription ?? nativeName : lesson.description}</p>}
+      {(lesson?.reference || (lesson?.reference && src)) && (
+        <div className="workbench-overview-links">
+          {lesson?.reference && <a className="av-pill-btn av-pill-secondary" href={lesson.reference} target="_blank" rel="noreferrer">{en ? "Reference source ↗" : "参考源码 ↗"}</a>}
+          {lesson?.reference && src && <button type="button" className="av-pill-btn av-pill-ghost" onClick={() => frame.current?.contentWindow?.location.replace(src)}>
+            {en ? "Reset exercise" : "重置课例"}
+          </button>}
+        </div>
+      )}
+    </div>
+    {((lesson && !courseSteps && !en && lesson.steps) || (courseSteps && hasGuide)) && (
+      <section className="workbench-overview-card" aria-label={en ? "Procedure" : "操作步骤"}>
+        <h4>{en ? "Recommended Steps" : "建议操作步骤"}</h4>
+        {lesson && !courseSteps && !en && lesson.steps && <ol className="workbench-step-list">{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>}
+        {courseSteps && hasGuide && <ol className="workbench-step-list">{courseSteps.map(step => <li key={step[0]}>{step[en ? 1 : 0]}</li>)}</ol>}
+      </section>
+    )}
     {steps && <section className="workbench-observe-guide" aria-label={en ? "Observation guide" : "观察引导"}>
-      <h4>{en ? "Observation guide" : "观察引导"} <small>{readingStep + 1} / {steps.length}</small></h4>
-      <p aria-live="polite">{steps[readingStep][en ? 1 : 0]}</p>
-      <div>
-        <button type="button" disabled={!readingStep} onClick={() => setReadingStep(readingStep - 1)}>{en ? "Previous" : "上一步"}</button>
-        <button type="button" disabled={readingStep === steps.length - 1} onClick={() => setReadingStep(readingStep + 1)}>{en ? "Next" : "下一步"}</button>
-        <button type="button" onClick={() => setReadingStep(0)}>{en ? "Restart" : "重新开始"}</button>
-        <button type="button" onClick={() => closeOverlay()}>{en ? "Return to experiment" : "回到实验"}</button>
+      <div className="workbench-observe-head">
+        <h4>{en ? "Observation Guide" : "观察引导"}</h4>
+        <span className="workbench-observe-badge">{readingStep + 1} / {steps.length}</span>
       </div>
-      <button type="button" onClick={() => {
-        const instruction = steps[readingStep][en ? 1 : 0];
-        setGuidePrompt({question: (en ? "Based on my current experiment, help me with this step: " : "结合我当前的实验状态，解释这一步。") + instruction});
-        showOverlay("tutor");
-      }}>{en ? "Ask about this step" : "向助教问这一步"}</button>
+      <div className="workbench-observe-progress" aria-hidden="true">
+        <span style={{ width: `${((readingStep + 1) / steps.length) * 100}%` }} />
+      </div>
+      <p className="workbench-observe-text" aria-live="polite">{steps[readingStep][en ? 1 : 0]}</p>
+      <div className="workbench-observe-actions">
+        <button type="button" className="av-pill-btn av-pill-secondary" disabled={!readingStep} onClick={() => setReadingStep(readingStep - 1)}>{en ? "Previous" : "上一步"}</button>
+        <button type="button" className="av-pill-btn av-pill-primary" disabled={readingStep === steps.length - 1} onClick={() => setReadingStep(readingStep + 1)}>{en ? "Next" : "下一步"}</button>
+        <button type="button" className="av-pill-btn av-pill-ghost" onClick={() => setReadingStep(0)}>{en ? "Restart" : "重新开始"}</button>
+        <button type="button" className="av-pill-btn av-pill-secondary" onClick={() => closeOverlay()}>{en ? "Return to lab" : "回到实验"}</button>
+      </div>
+      <div className="workbench-observe-ask">
+        <button type="button" className="av-pill-btn av-pill-secondary" onClick={() => {
+          const instruction = steps[readingStep][en ? 1 : 0];
+          setGuidePrompt({question: (en ? "Based on my current experiment, help me with this step: " : "结合我当前的实验状态，解释这一步。") + instruction});
+          showOverlay("tutor");
+        }}>{en ? "Ask Arlo about this step" : "向助教问这一步"}</button>
+      </div>
     </section>}
-    {lesson?.limited && <p role="status">{room === "database"
+    {lesson?.limited && <p className="workbench-overview-note" role="status">{room === "database"
       ? en ? "The workspace has one connection. Multi-connection experiments are pending." : "当前仅有单连接。多连接实验待接入。"
       : en ? "Build your topology on the canvas. This task has no preset yet." : "请在画布上搭建拓扑。此任务暂无预设。"}</p>}
-  </> : undefined;
+  </div> : undefined;
   return (
     <main ref={shell} className="professional-room" lang={en ? "en" : "zh-CN"} onClickCapture={followInternal}>
       <RoomToolbar room={room} name={name} path={path} language={language} hydrated={hydrated} kind={kind}
@@ -640,10 +659,10 @@ export function RoomShell({
         >
           <span>
             {restoredSnapshot.status === "restoring"
-              ? (en ? `Restoring snapshot: ${restoredSnapshot.title}...` : `正在恢复实验快照：${restoredSnapshot.title}…`)
+              ? (en ? `Restoring: ${restoredSnapshot.title}...` : `正在恢复快照：${restoredSnapshot.title}…`)
               : restoredSnapshot.status === "restored"
-                ? (en ? `Restored snapshot state: ${restoredSnapshot.title}` : `已完整恢复实验快照状态：${restoredSnapshot.title}`)
-                : (en ? `Loaded snapshot workspace: ${restoredSnapshot.title}` : `已定位至快照实验环境：${restoredSnapshot.title}`)}
+                ? (en ? `Restored: ${restoredSnapshot.title}` : `已恢复快照：${restoredSnapshot.title}`)
+                : (en ? `Opened snapshot workspace: ${restoredSnapshot.title}` : `已定位至快照环境：${restoredSnapshot.title}`)}
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
             <Link href={`/experiments/snapshots/${restoredSnapshot.id}`} style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
@@ -674,10 +693,10 @@ export function RoomShell({
             fontSize: 13,
           }}
         >
-          <span>{en ? "Reproducible snapshot saved." : "已保存可复现实验快照。"}</span>
+          <span>{en ? "Snapshot saved." : "快照已保存。"}</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
             <Link href={savedSnapshot.reportHref} style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
-              {en ? "View Report ↗" : "生成实验报告 ↗"}
+              {en ? "View Report ↗" : "查看报告 ↗"}
             </Link>
             <Link href={savedSnapshot.compareHref} style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
               {en ? "Compare ↗" : "去对比 ↗"}
