@@ -402,45 +402,17 @@ export function laptopSequence(
     const now = performance.now();
     for (const [key, entry] of [...loading]) {
       const isBase = key.startsWith("base/");
-      if (highLatency && isBase) {
-        // Keep nearby in-flight base strips to avoid wasted aborts during continuous scrolling,
-        // but abort stale strips far behind/ahead after a fast jump so they never choke the pipe.
-        const stripIdx = Number(key.slice(5));
-        if (!order.includes(key) && Math.abs(stripIdx - baseIndex) > 5) {
-          entry.controller.abort();
-          loading.delete(key);
-        }
-        continue;
-      }
+      // On high-latency links, NEVER abort an in-flight base strip: aborting at 70-90%
+      // download wastes bandwidth and prevents later teardown strips (180-240) from completing.
+      if (highLatency && isBase) continue;
       if (!order.includes(key) && (!nearby(key) || baseOnly && !isBase)) {
         entry.controller.abort();
         loading.delete(key);
       }
     }
-    // Allocate the cache budget before decoding. Keep concurrency tight on high-latency links
-    // so HTTP/2 streams do not starve the visible strip.
-    const maxConcurrent = highLatency ? 3 : (baseOnly ? 6 : 4);
-    if (highLatency && !currentBaseCached && !loading.has(currentBaseKey) &&
-        performance.now() - (failed.get(currentBaseKey) ?? -Infinity) >= 2500) {
-      if (loading.size >= maxConcurrent) {
-        let victimKey: string | undefined;
-        let victimDist = 2;
-        for (const key of loading.keys()) {
-          const dist = key.startsWith("base/") ? Math.abs(Number(key.slice(5)) - baseIndex) : 100;
-          if (dist > victimDist) {
-            victimDist = dist;
-            victimKey = key;
-          }
-        }
-        if (victimKey) {
-          loading.get(victimKey)?.controller.abort();
-          loading.delete(victimKey);
-        }
-      }
-      const controller = new AbortController();
-      loading.set(currentBaseKey, { controller, startedAt: now });
-      void load(currentBaseKey, controller, true);
-    }
+    // Allocate the cache budget before decoding. Strictly cap concurrency on high-latency links
+    // so HTTP/2 streams finish quickly instead of piling up and choking each other.
+    const maxConcurrent = highLatency ? 4 : (baseOnly ? 6 : 4);
     const queue = highLatency && baseOnly
       ? (() => {
           const list: string[] = [];
@@ -682,7 +654,13 @@ export function laptopSequence(
       }
       if (!active) {
         mixer?.prepareAtlas(undefined);
-        for (const entry of loading.values()) entry.controller.abort();
+        for (const [key, entry] of [...loading]) {
+          // On high-latency links, let in-flight base strips finish into cache when the user
+          // scrolls past into Experiment Center so frames 180-240 are never aborted at 90%.
+          if (slowNet() && key.startsWith("base/")) continue;
+          entry.controller.abort();
+          loading.delete(key);
+        }
         return;
       }
       if (!quiet && (!slowNet() || (cache.has("base/" + Math.floor(current / 6)) && !fastScrub()))) {
