@@ -1,8 +1,12 @@
-export function localHeaders(sitePort = "3000", chatPort = "3088") {
+export function localHeaders(sitePort = "3000", chatPort = "3088", siteOrigins?: readonly string[], chatOrigin?: string) {
+    const origins = siteOrigins && siteOrigins.length > 0
+      ? siteOrigins
+      : [`http://localhost:${sitePort}`, `http://127.0.0.1:${sitePort}`];
+    const professionalConnect = origins.map((origin) => `${origin}/professional/`).join(" ");
+    const notebookAssets = origins.map((origin) => `${origin}/professional/notebook-lab/`).join(" ");
+    const notebookBridge = origins.map((origin) => `${origin}/professional/bridge.js`).join(" ");
     const isolated =
-      `sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data:; worker-src blob:; connect-src http://localhost:${sitePort}/professional/ http://127.0.0.1:${sitePort}/professional/ blob: data:; frame-ancestors 'self'; form-action 'none'; object-src 'none'; base-uri 'none'`;
-    const notebookAssets = `http://localhost:${sitePort}/professional/notebook-lab/ http://127.0.0.1:${sitePort}/professional/notebook-lab/`;
-    const notebookBridge = `http://localhost:${sitePort}/professional/bridge.js http://127.0.0.1:${sitePort}/professional/bridge.js`;
+      `sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data:; worker-src blob:; connect-src ${professionalConnect} blob: data:; frame-ancestors 'self'; form-action 'none'; object-src 'none'; base-uri 'none'`;
     // JupyterLab compiles schema validators inside a frame with an opaque origin.
     const notebookPolicy = isolated
       .replace("sandbox allow-scripts;", "sandbox allow-scripts allow-downloads;")
@@ -55,5 +59,5 @@ export function localHeaders(sitePort = "3000", chatPort = "3088") {
         ),
       },
       { source: "/navigation/account", headers: [{ key: "Content-Security-Policy",
-      value: `frame-ancestors 'self' http://localhost:${chatPort}` }] }];
+      value: `frame-ancestors 'self' ${chatOrigin || `http://localhost:${chatPort}`}` }] }];
   }

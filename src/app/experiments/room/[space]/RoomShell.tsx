@@ -542,7 +542,7 @@ export function RoomShell({
           topicId: topic,
           language,
           title: source === "counterexample" ? `反例验证 · ${baseTitle}` : baseTitle,
-          summary: obs.summary ?? "",
+          summary: "summary" in obs ? obs.summary : "",
           fields,
           environment: { runtime: nativeName || `${name}工作台` },
           restoreHref,

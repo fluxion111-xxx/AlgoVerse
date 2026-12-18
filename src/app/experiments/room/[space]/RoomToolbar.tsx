@@ -115,7 +115,7 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
       {snapshot && <button type="button" className="room-icon-control" data-room-snapshot disabled={!hydrated || snapshot.saving}
         title={en ? "Save reproducible snapshot" : "保存可复现快照"} aria-label={en ? "Save reproducible snapshot" : "保存可复现快照"}
         onClick={() => { close(); snapshot.onSave(); }} style={{ width: "auto", paddingInline: 9, gap: 5, fontSize: 12 }}>
-        <WorkbenchIcon icon="bookmark" width={15} /><span>{snapshot.saving ? (en ? "Saving…" : "保存中…") : (en ? "Snapshot" : "保存快照")}</span>
+        <WorkbenchIcon icon="clipboard-list" width={15} /><span>{snapshot.saving ? (en ? "Saving…" : "保存中…") : (en ? "Snapshot" : "保存快照")}</span>
       </button>}
       {guide && <button type="button" className="room-icon-control" data-guide-launch disabled={!hydrated} title={guide.label} aria-label={guide.label} aria-expanded={guide.open}
         onClick={() => { close(); guide.toggle(); }}><WorkbenchIcon icon="circle-help" width={17} /></button>}

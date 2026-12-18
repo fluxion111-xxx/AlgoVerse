@@ -44,6 +44,10 @@ async function authorizeMcpRequest(request: NextRequest): Promise<
   | { ok: true; isBridgeCaller: boolean; trustedUserId?: string }
   | { ok: false }
 > {
+  const configuredToken = process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN?.trim() ?? "";
+  if (process.env.NODE_ENV === "production" && !BRIDGE_TOKEN_RE.test(configuredToken)) {
+    return { ok: false };
+  }
   if (verifyBridgeToken(request.headers.get("x-algoverse-bridge-token"))) {
     return {
       ok: true,
