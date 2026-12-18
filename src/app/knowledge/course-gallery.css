@@ -130,9 +130,12 @@
   font-size: 14px;
   font-weight: var(--av-weight-semibold);
   pointer-events: auto;
-  transition: background .18s ease, box-shadow .18s ease;
+  transition: background .18s ease, box-shadow .18s ease, transform .16s ease;
 }
-.orbit-enter:hover { background: #fff5df; box-shadow: 0 0 26px #e7d1ae35; }
+.orbit-enter:hover { background: #fff5df; box-shadow: 0 6px 24px #e7d1ae2e; transform: translateY(-1px); }
+.orbit-enter:active { transform: translateY(0) scale(.985); }
+.orbit-enter svg, .orbit-enter span { transition: transform .18s ease; }
+.orbit-enter:hover svg { transform: translate(2px, -2px); }
 .orbit-empty button { pointer-events: auto; margin-top: 14px; }
 
 .orbit-toolbar {
@@ -156,9 +159,10 @@
   background: #161311a8;
   cursor: pointer;
   font-size: 13px;
-  transition: border-color .18s ease, background .18s ease;
+  transition: border-color .18s ease, background .18s ease, transform .14s ease;
 }
 :is(.orbit-toolbar,.orbit-transport,.orbit-empty) button:hover { border-color: #c5ac83; background: #342b21; }
+:is(.orbit-toolbar,.orbit-transport,.orbit-empty) button:active { transform: scale(.96); }
 .orbit-tool-count { color: #b9a98f; font: .75rem/1.25 var(--av-font-mono); padding-left: 3px; }
 
 .orbit-footer {
@@ -239,9 +243,10 @@
 .orbit-index-status { margin: 0 0 8px; color: var(--orbit-muted); font-size: 12px; }
 .orbit-index ul { list-style: none; margin: 0; padding: 0; }
 .orbit-index-courses > li { display: flex; border-top: 1px solid var(--orbit-hair); }
-.orbit-index-courses button { display: flex; min-height: 46px; width: 100%; justify-content: space-between; align-items: center; gap: 10px; padding: 0 10px; text-align: left; }
+.orbit-index-courses button { display: flex; min-height: 46px; width: 100%; justify-content: space-between; align-items: center; gap: 10px; padding: 0 10px; text-align: left; transition: background-color .16s ease, padding-left .16s ease; }
 .orbit-index-courses button[aria-current] { box-shadow: inset 2px 0 #c3a878; background: #aa8b5f26; }
 .orbit-index-courses :is(button, a):hover { background: #aa8b5f30; }
+.orbit-index-courses button:hover { padding-left: 14px; }
 .orbit-index-courses small, .orbit-index-resources small { color: var(--orbit-muted); white-space: nowrap; }
 .orbit-index-courses a { display: grid; place-items: center; min-width: 43px; color: var(--orbit-ink); border-left: 1px solid var(--orbit-hair); }
 .orbit-index-resources { margin-top: 22px; font-size: 13px; }
@@ -255,9 +260,9 @@
 @media (max-width: 760px) {
   .course-orbit {
     --orbit-pad: 19px;
-    height: calc(100svh - 88px);
-    min-height: 625px;
-    scroll-margin-top: 88px;
+    height: calc(100svh - 92px);
+    min-height: 580px;
+    scroll-margin-top: 92px;
   }
   .orbit-copy { inset: 22px var(--orbit-pad) 91px; transform: none; width: auto; display: flex; flex-direction: column; justify-content: space-between; }
   .orbit-copy h1 { margin: 0; }

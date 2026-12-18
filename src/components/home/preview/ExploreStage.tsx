@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { laptopSequence } from "./laptopSequence";
+import { laptopSequence, OPENING_STILL } from "./laptopSequence";
 import { QuickQuestion } from "./QuickQuestion";
 import { lcdDisplay } from "./lcdDisplay";
 import { TracePrint } from "./TracePrint";
@@ -57,7 +57,12 @@ function teardownPose(progress: number) {
 }
 
 function sequenceFrame(progress: number, pose: number) {
-  if (progress <= teardownEnd) return 180 * pose;
+  if (progress <= teardownEnd) {
+    const frame = 180 * pose;
+    // Frames 0–3 have identical photography and LCD geometry. Start at the
+    // last duplicate and rejoin the authored timeline in the opening shot.
+    return frame + OPENING_STILL * (1 - ease(0, 12, frame));
+  }
   const inspection = progress - teardownEnd;
   const join = 0.022;
   const t = clamp(inspection / join);
@@ -89,8 +94,8 @@ export function ExploreStage() {
     const home = header?.querySelector<HTMLAnchorElement>(
       '.av-links a[href="/"]',
     );
-    const original = home?.getAttribute("aria-current");
-    home?.setAttribute("aria-current", "page");
+    const addedCurrent = Boolean(home && !home.hasAttribute("aria-current"));
+    if (addedCurrent) home?.setAttribute("aria-current", "page");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const economy = navigator as Navigator & {
       deviceMemory?: number;
@@ -206,18 +211,19 @@ export function ExploreStage() {
       const plateWidth = full * 1.095;
       const plateResized = plateWidth !== lastPlateWidth;
       if (plateResized) {
+        art.style.width = plateWidth + "px";
+        art.style.setProperty("--inspection-scale", String(inspectionSize / plateWidth));
         plate.style.setProperty("--plate-width", plateWidth + "px");
         lastPlateWidth = plateWidth;
       }
       lcd.set(plateWidth, k === 0 && !document.hidden && !quiet);
       if (size !== lastSize || plateResized) {
-        art.style.width = size + "px";
-        plate.style.setProperty("--plate-scale", String(size / plateWidth));
+        art.style.setProperty("--plate-scale", String(size / plateWidth));
         lastSize = size;
       }
       if (x !== lastX || y !== lastY) {
         art.style.transform =
-          "translate(-50%,-50%) translate(" + x + "px," + y + "px)";
+          "translate3d(calc(-50% + " + x + "px),calc(-50% + " + y + "px),0)";
         lastX = x;
         lastY = y;
       }
@@ -243,7 +249,7 @@ export function ExploreStage() {
         lastE = e;
       }
       const knowledgeOpacity = quiet ? 1 : 1 - ease(knowledgeCut - 0.19, knowledgeCut, e);
-      const labOpacity = quiet ? 1 : ease(labClear - 0.035, Math.min(1, labClear + 0.13), e);
+      const labOpacity = quiet ? 1 : ease(Math.max(0, labClear - 0.14), Math.min(1, labClear + 0.08), e);
       if (knowledgeCaption.style.opacity !== String(knowledgeOpacity))
         knowledgeCaption.style.opacity = String(knowledgeOpacity);
       if (labCaption.style.opacity !== String(labOpacity)) {
@@ -329,7 +335,7 @@ export function ExploreStage() {
       const slope = Math.tan(wipeSkew);
       knowledgeCut = clamp((viewportW + slope * knowledgeCaption.offsetTop -
         knowledgeCaption.offsetLeft - knowledgeWidth) / (1.18 * viewportW));
-      labClear = clamp((viewportW + slope * (labCaption.offsetTop + labCaption.offsetHeight + 8) -
+      labClear = clamp((viewportW + slope * (labCaption.offsetTop + labCaption.offsetHeight * 0.42) -
         labCaption.offsetLeft) / (1.18 * viewportW));
       lastK = lastE = -1;
       const box = container.getBoundingClientRect();
@@ -404,8 +410,7 @@ export function ExploreStage() {
       window.removeEventListener("pageshow", measure);
       document.removeEventListener("visibilitychange", draw);
       motion.removeEventListener("change", schedule);
-      if (original) home?.setAttribute("aria-current", original);
-      else home?.removeAttribute("aria-current");
+      if (addedCurrent && location.pathname !== "/") home?.removeAttribute("aria-current");
     };
   }, []);
   return (

@@ -2,6 +2,7 @@ import refinement from "./refinement-plan.json";
 import { poseMixer } from "./poseMixer";
 
 const LAST = 240;
+export const OPENING_STILL = 3;
 const { ticksPerFrame, bands, extraBands, continuityBands } = refinement;
 const fractionalTicks = (ranges: typeof bands) => ranges.flatMap(({ start, end, step }) =>
   Array.from(
@@ -54,9 +55,10 @@ export function laptopSequence(
     mixer.canvas.setAttribute("aria-hidden", "true");
     canvas.after(mixer.canvas);
   }
-  // A bounded six-sheet working set covers the fractional/base boundaries
-  // and one reverse gesture without re-decoding those same sheets.
-  const pixelBudget = (mobile ? 32 : 112) * 1024 * 1024;
+  // A bounded working set covers fractional/base boundaries and rapid
+  // direction reversals without evicting or re-decoding neighboring sheets.
+  const pixelBudget = (mobile ? 56 : 240) * 1024 * 1024;
+  const maxPlannedSheets = mobile ? 6 : 12;
   const cache = new Map<string, ImageBitmap>();
   const loading = new Map<string, AbortController>();
   const failed = new Map<string, number>();
@@ -72,6 +74,9 @@ export function laptopSequence(
   let shown = -1;
   let shownLower = -1;
   let shownUpper = -1;
+  let shownFirst: ImageBitmap | undefined;
+  let shownSecond: ImageBitmap | undefined;
+  let coarseInterval = -1;
   let shownWarped = false;
   let shownOnGpu = false;
   let feather = 0;
@@ -84,6 +89,7 @@ export function laptopSequence(
   let movedAt = 0;
   let settleTimer = 0;
   let stillTimer = 0;
+  let idleWarmHandle: number | undefined;
   let stillController: AbortController | null = null;
   let still = new Map<number, ImageBitmap>();
   let stillRequested = "";
@@ -145,9 +151,11 @@ export function laptopSequence(
     if (fastScrub()) {
       addBase(baseIndex);
       addBase(baseIndex + direction);
-      if (Math.abs(goalIndex - baseIndex) <= 3) addBase(goalIndex);
+      addBase(baseIndex + 2 * direction);
+      addBase(goalIndex);
+      addBase(baseIndex + 4 * direction);
       addBase(baseIndex - direction);
-      for (let step = 2; step <= 4; step++) addBase(baseIndex + step * direction);
+      for (let step = 3; step <= 6; step++) addBase(baseIndex + step * direction);
     } else {
       if (speed >= 0.065) {
         addBase(baseIndex);
@@ -195,14 +203,15 @@ export function laptopSequence(
       addDetail("detail/", -direction, 2);
       addDetail("continuity/", -direction, 4);
     }
-    if (order.size < 6) addBase(baseIndex + 2 * direction);
+    if (order.size < maxPlannedSheets) addBase(baseIndex + 2 * direction);
+    if (!mobile && order.size < maxPlannedSheets) addBase(baseIndex + 3 * direction);
     let planned = 0;
     return [...order].filter((key) => {
       const size = sheetBytes(key);
       if (planned + size > pixelBudget) return false;
       planned += size;
       return true;
-    }).slice(0, 6);
+    }).slice(0, maxPlannedSheets);
   }
   function sheetBytes(key: string) {
     return cellWidth * cellHeight * 4 * (key.startsWith("base/") ? 6 : 4);
@@ -210,14 +219,13 @@ export function laptopSequence(
   function nearby(key: string) {
     const index = Number(key.split("/")[1]);
     if (key.startsWith("base/")) {
-      // Keep an in-flight decode within the fast-scroll runway even when the
-      // requested velocity briefly drops and the priority list contracts.
+      // Keep an in-flight decode within the fast-scroll and reversal runway.
       const distance = (index * 6 + 2.5 - current) * direction;
-      return distance >= -18 && distance <= 32;
+      return distance >= -30 && distance <= 48;
     }
-    if (key.startsWith("dense/")) return Math.abs(denseTicks[index * 4] / ticksPerFrame - current) <= 2;
-    if (key.startsWith("continuity/")) return Math.abs(continuityTicks[index * 4] / ticksPerFrame - current) <= 6;
-    return Math.abs(detailTicks[index * 4] / ticksPerFrame - current) <= 24;
+    if (key.startsWith("dense/")) return Math.abs(denseTicks[index * 4] / ticksPerFrame - current) <= 4;
+    if (key.startsWith("continuity/")) return Math.abs(continuityTicks[index * 4] / ticksPerFrame - current) <= 10;
+    return Math.abs(detailTicks[index * 4] / ticksPerFrame - current) <= 30;
   }
   function prepareNextAtlas() {
     const here = Math.floor(current / 6);
@@ -257,7 +265,10 @@ export function laptopSequence(
       cache.set(key, image);
       bytes += image.width * image.height * 4;
       trim();
-      if (key.startsWith("base/")) prepareNextAtlas();
+      if (cache.has(key)) {
+        if (key.startsWith("base/")) prepareNextAtlas();
+        else if (active && !quiet) mixer?.prepareAtlas(image, fastScrub());
+      }
       if (shown !== current * ticksPerFrame || quality === "atlas" &&
           (key === sheet(poses[lower]) || key === sheet(poses[upper]))) onReady();
     } catch {
@@ -265,7 +276,30 @@ export function laptopSequence(
     } finally {
       if (loading.get(key) === controller) loading.delete(key);
       pump();
+      scheduleIdleWarm();
     }
+  }
+  function scheduleIdleWarm() {
+    if (dead || mobile || !active || quiet || !ctx || !window.createImageBitmap ||
+        idleWarmHandle !== undefined || typeof window.requestIdleCallback !== "function") return;
+    idleWarmHandle = window.requestIdleCallback((deadline) => {
+      idleWarmHandle = undefined;
+      if (dead || !active || quiet || document.hidden || deadline.timeRemaining() < 6) return;
+      if (loading.size >= 2 || bytes >= pixelBudget - sheetBytes("base/0")) return;
+      const baseIndex = Math.floor(current / 6);
+      const maxBase = Math.floor(LAST / 6);
+      for (let step = 1; step <= 10; step++) {
+        const idx = baseIndex + step * direction;
+        if (idx < 0 || idx > maxBase) continue;
+        const key = "base/" + idx;
+        if (cache.has(key) || loading.has(key)) continue;
+        if (performance.now() - (failed.get(key) ?? -Infinity) < 2500) continue;
+        const controller = new AbortController();
+        loading.set(key, controller);
+        void load(key, controller, false);
+        break;
+      }
+    }, { timeout: 900 });
   }
   function pump() {
     if (dead || !active || quiet || !ctx || !window.createImageBitmap) return;
@@ -278,8 +312,9 @@ export function laptopSequence(
     }
     // Allocate the cache budget before decoding. Never decode sheets which
     // would immediately be evicted and requested again.
+    const maxConcurrent = baseOnly ? 6 : 4;
     for (const [index, key] of order.entries()) {
-      if (loading.size >= 4) break;
+      if (loading.size >= maxConcurrent) break;
       if (baseOnly && !key.startsWith("base/")) continue;
       if (loading.size >= 3 && !key.startsWith("base/")) continue;
       if (cache.has(key) || loading.has(key)) continue;
@@ -298,21 +333,23 @@ export function laptopSequence(
     return [(cell % columns) * cellWidth, Math.floor(cell / columns) * cellHeight, cellWidth, cellHeight];
   }
 
-  function output(first: ImageBitmap, a: number, second: ImageBitmap, b: number, tick: number, full: boolean) {
+  function output(first: ImageBitmap, a: number, second: ImageBitmap, b: number, tick: number,
+    fullFirst: boolean, fullSecond = fullFirst) {
     if (!ctx) return;
-    const detail = full ? "print" : "atlas";
+    const detail = fullFirst && fullSecond ? "print" : fullFirst || fullSecond ? "mixed" : "atlas";
     const useGpu = mixer?.available === true;
     const canWarp = a !== b && mixer?.ready(a, b) === true;
-    if (shownLower === a && shownUpper === b && quality === detail &&
+    if (shownLower === a && shownUpper === b && shownFirst === first && shownSecond === second &&
         shownWarped === canWarp && shownOnGpu === useGpu && shownFeather === feather &&
         (!feather || shownArtWidth === artWidth) &&
         Math.abs(shown - tick) < 0.002 * ticksPerFrame) return;
-    const firstRect = region(first, a, full);
-    const secondRect = region(second, b, full);
+    const firstRect = region(first, a, fullFirst);
+    const secondRect = region(second, b, fullSecond);
     const mix = a === b ? 0 : (tick - a) / (b - a);
     // Keep the same composited surface while a motion field is loading.
     const gpuDraw = useGpu &&
-      mixer?.render(first, firstRect, second, secondRect, a, b, mix, full, canWarp, feather, artWidth) === true;
+      mixer?.render(first, firstRect, second, secondRect, a, b, mix,
+        fullFirst, fullSecond, canWarp, feather, artWidth) === true;
     const warped = gpuDraw && canWarp;
     if (gpuDraw !== shownOnGpu) {
       canvas.style.visibility = gpuDraw ? "hidden" : "";
@@ -346,6 +383,8 @@ export function laptopSequence(
     shown = tick;
     shownLower = a;
     shownUpper = b;
+    shownFirst = first;
+    shownSecond = second;
     shownWarped = warped;
     shownFeather = feather;
     shownArtWidth = artWidth;
@@ -353,6 +392,10 @@ export function laptopSequence(
     else if (canvas.dataset.interpolation) delete canvas.dataset.interpolation;
     if (quality !== detail) canvas.dataset.quality = quality = detail;
     if (changed) onDraw(tick / ticksPerFrame);
+  }
+
+  function source(pose: number) {
+    return still.get(pose) ?? cache.get(sheet(pose));
   }
 
   function paint() {
@@ -363,7 +406,9 @@ export function laptopSequence(
     const b = poses[quiet ? target : upper];
     const stillA = still.get(a);
     const stillB = still.get(b);
-    if (stillA && stillB) {
+    const baseA = Math.floor(current) * ticksPerFrame;
+    if (coarseInterval !== baseA) coarseInterval = -1;
+    if (stillA && stillB && (coarseInterval === -1 || velocity === 0 || quiet)) {
       output(stillA, a, stillB, b, quiet ? wanted : tick, true);
       return;
     }
@@ -372,25 +417,30 @@ export function laptopSequence(
     // decoded neighbors. This bridges a strip boundary without waiting on I/O.
     let lo = lower;
     let hi = upper;
-    while (lo >= 0 && tick - poses[lo] <= ticksPerFrame && !cache.has(sheet(poses[lo]))) lo--;
-    while (hi < poses.length && poses[hi] - tick <= ticksPerFrame && !cache.has(sheet(poses[hi]))) hi++;
+    while (lo >= 0 && tick - poses[lo] <= ticksPerFrame && !source(poses[lo])) lo--;
+    while (hi < poses.length && poses[hi] - tick <= ticksPerFrame && !source(poses[hi])) hi++;
     const bracketed = lo >= 0 && hi < poses.length && poses[hi] - poses[lo] <= ticksPerFrame;
     const aPose = poses[lo];
     const bPose = poses[hi];
-    const first = bracketed ? cache.get(sheet(aPose)) : undefined;
-    const second = bracketed ? cache.get(sheet(bPose)) : undefined;
-    if (lo !== hi && !mixer?.ready(aPose, bPose)) {
-      const baseA = Math.floor(current) * ticksPerFrame;
+    const first = bracketed ? source(aPose) : undefined;
+    const second = bracketed ? source(bPose) : undefined;
+    if (coarseInterval === baseA || (lo !== hi && !mixer?.ready(aPose, bPose))) {
       const baseB = Math.ceil(current) * ticksPerFrame;
-      const baseFirst = cache.get(sheet(baseA));
-      const baseSecond = cache.get(sheet(baseB));
+      const baseFirst = source(baseA);
+      const baseSecond = source(baseB);
       if (baseA !== baseB && baseFirst && baseSecond && mixer?.ready(baseA, baseB)) {
-        output(baseFirst, baseA, baseSecond, baseB, tick, false);
+        // A late fine strip can describe a different path through this same
+        // pose. Change paths at the next shared authored frame.
+        coarseInterval = baseA;
+        output(baseFirst, baseA, baseSecond, baseB, tick, still.has(baseA), still.has(baseB));
         return;
       }
     }
     if (first && second) {
-      output(first, aPose, second, bPose, tick, false);
+      if (aPose === baseA && bPose === baseA + ticksPerFrame &&
+          (poses[lower] !== aPose || poses[upper] !== bPose)) coarseInterval = baseA;
+      // Keep a decoded still at the shared endpoint as its weight fades out.
+      output(first, aPose, second, bPose, tick, still.has(aPose), still.has(bPose));
       return;
     }
     if (shown < 0) {
@@ -512,13 +562,17 @@ export function laptopSequence(
       }
       if (changed && !stillTicks.every(tick => still.has(tick))) {
         stillTimer = window.setTimeout(() => void prepareStill(stillTicks),
-          quiet || shown < 0 && target === 0 ? 0 : 240);
+          quiet || shown < 0 && current <= OPENING_STILL ? 0 : 450);
       }
+      scheduleIdleWarm();
     },
     dispose() {
       dead = true;
       clearTimeout(settleTimer);
       clearTimeout(stillTimer);
+      if (idleWarmHandle !== undefined && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleWarmHandle);
+      }
       stillController?.abort();
       mixer?.dispose();
       art?.removeAttribute("data-gpu-plate");

@@ -33,6 +33,7 @@ import type { NativeLesson } from "../../professional";
 import type { PracticeAdapter } from "@/lib/experiments/practiceFiles";
 import { inquiryHref, inquiryThemes } from "@/lib/experiments/inquiryThemes";
 import { PracticeFiles } from "./PracticeFiles";
+import { CounterexampleBanner } from "@/components/CounterexampleBanner";
 const ProgramWorkbench = dynamic(() => import("./ProgramWorkbench"), { ssr: false });
 const DatabaseTerminal = dynamic(() => import("./DatabaseTerminal").then(module => module.DatabaseTerminal), { ssr: false });
 const RenderStudio = dynamic(() => import("./RenderStudio"), { ssr: false });
@@ -114,6 +115,8 @@ export function RoomShell({
     [visited, setVisited] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [panel, setPanel] = useState<SideView>();
+  const [savingSnapshot, setSavingSnapshot] = useState(false);
+  const [savedSnapshot, setSavedSnapshot] = useState<{ reportHref: string; compareHref: string } | null>(null);
   const shell = useRef<HTMLElement>(null);
   const overlayChange = useRef(0);
   const lastPanelTrigger = useRef<HTMLElement | null>(null);
@@ -424,10 +427,112 @@ export function RoomShell({
         } } : steps ? {label: guideLabels.open, open: panel?.label === "overview", toggle: () => {
           if (panel?.label === "overview") closeOverlay(); else showOverlay({label:"overview"});
         }} : undefined}
+        snapshot={{
+          saving: savingSnapshot,
+          onSave: async () => {
+            if (savingSnapshot) return;
+            setSavingSnapshot(true);
+            setSavedSnapshot(null);
+            try {
+              const obs = await observe().catch(() => ({ summary: "", fields: {} as Record<string, string> }));
+              const res = await fetch("/api/experiments/snapshots", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  space: room,
+                  task: selectedTask ?? task,
+                  topicId: topic,
+                  language,
+                  title: lesson?.title ? `${name} · ${lesson.title}` : `${name}实验快照`,
+                  summary: obs.summary ?? "",
+                  fields: obs.fields ?? {},
+                  environment: { runtime: nativeName || `${name}工作台` },
+                  restoreHref: window.location.pathname + window.location.search,
+                }),
+              });
+              if (res.ok) {
+                const data = await res.json();
+                setSavedSnapshot({ reportHref: data.reportHref, compareHref: data.compareHref });
+              }
+            } finally {
+              setSavingSnapshot(false);
+            }
+          },
+        }}
         tutorOpen={open} tutor={native || task ? (event) => {
           if (open) closeOverlay();
           else { lastPanelTrigger.current = event.currentTarget; showOverlay("tutor"); }
         } : undefined} />
+      <CounterexampleBanner
+        room={room}
+        onDiagnose={(question) => {
+          setGuidePrompt({ question });
+          showOverlay("tutor");
+        }}
+        onSaveSnapshot={async () => {
+          if (savingSnapshot) return;
+          setSavingSnapshot(true);
+          setSavedSnapshot(null);
+          try {
+            const obs = await observe().catch(() => ({ summary: "", fields: {} as Record<string, string> }));
+            const res = await fetch("/api/experiments/snapshots", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                source: "counterexample",
+                space: room,
+                task: selectedTask ?? task,
+                topicId: topic,
+                language,
+                title: `反例验证 · ${lesson?.title ? `${name} · ${lesson.title}` : name}`,
+                summary: obs.summary ?? "",
+                fields: obs.fields ?? {},
+                environment: { runtime: nativeName || `${name}工作台` },
+                restoreHref: window.location.pathname + window.location.search,
+              }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              setSavedSnapshot({ reportHref: data.reportHref, compareHref: data.compareHref });
+            }
+          } finally {
+            setSavingSnapshot(false);
+          }
+        }}
+      />
+      {savedSnapshot && (
+        <div
+          role="status"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 14,
+            padding: "8px 18px",
+            borderBottom: "1px solid #2b2b2b",
+            background: "#161616",
+            color: "#ededed",
+            fontSize: 13,
+          }}
+        >
+          <span>{en ? "Reproducible snapshot saved." : "已保存可复现实验快照。"}</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
+            <Link href={savedSnapshot.reportHref} style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
+              {en ? "View Report ↗" : "生成实验报告 ↗"}
+            </Link>
+            <Link href={savedSnapshot.compareHref} style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
+              {en ? "Compare ↗" : "去对比 ↗"}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setSavedSnapshot(null)}
+              style={{ background: "none", border: 0, color: "#a3a3a3", cursor: "pointer", padding: 0 }}
+            >
+              ×
+            </button>
+          </span>
+        </div>
+      )}
       {theme && <section className="room-inquiry" data-inquiry={theme.id}>
         <label>{en ? "Inquiry topic" : "探究主题"}
           <select value={theme.id} onChange={event => {

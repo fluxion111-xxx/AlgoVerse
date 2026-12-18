@@ -20,6 +20,11 @@
   user-select: none;
   overscroll-behavior: contain;
   outline-offset: -3px !important;
+  opacity: 0;
+  transition: opacity 0.36s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.spatial-stage[data-ready="true"] {
+  opacity: 1;
 }
 .spatial-stage > canvas,
 .spatial-optics {
@@ -106,8 +111,10 @@
   text-decoration: underline;
   text-decoration-color: #ffffff60;
   text-underline-offset: 4px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease, transform 0.16s ease;
 }
-.spatial-research:hover { text-decoration-color: currentColor; }
+.spatial-research:hover { color: #ffffff; text-decoration-color: currentColor; transform: translateY(-1px); }
+.spatial-research:active { transform: translateY(0); }
 .spatial-heading {
   top: clamp(20px, 5.6vh, 74px);
 }
@@ -176,6 +183,23 @@
   opacity: 0;
   pointer-events: none;
 }
+.spatial-loading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  margin: 0;
+  color: #a3a3a3;
+  font-size: var(--av-type-caption);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  animation: spatial-pulse 1.4s ease-in-out infinite;
+}
+@keyframes spatial-pulse {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 0.92; }
+}
 .spatial-error {
   position: absolute;
   left: 6%;
@@ -199,9 +223,13 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .spatial-stage,
+  .spatial-loading,
   .spatial-instruments,
   .spatial-heading,
+  .spatial-research,
   .print-caption b {
     transition: none;
+    animation: none;
   }
 }

@@ -40,7 +40,7 @@ export function KnowledgeTeaching({ topic }: { topic: KnowledgeTopic }) {
     </section>}
     <section className="knowledge-copy knowledge-practice" id="knowledge-practice" tabIndex={-1} aria-label="练习与解析">
       <h3>练习与解析</h3>
-      {teaching.exercises.map(({ id, prompt, options }) => <KnowledgeExercise key={id} id={`${topic.id}-${id}`}
+      {teaching.exercises.map(({ id, prompt, options }) => <KnowledgeExercise key={id} id={`${topic.id}-${id}`} topicId={topic.id}
         prompt={prompt} options={options} submit={answerKnowledgeExercise.bind(null, topic.id, id)} />)}
     </section>
   </>;

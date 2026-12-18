@@ -30,15 +30,16 @@ export function wheelScroll(
     velocity = 0;
     if (resync && redraw) onMove();
   }
-  function advance(now: number) {
-    // A wheel event can run after the timestamp of the pending refresh.
-    // Keep the spring clock monotonic across the two callbacks.
-    const elapsed = Math.max(0, now - updated);
-    updated += elapsed;
+  function advance(timestamp: number) {
+    // Drive the spring strictly from the monotonic rAF VSYNC clock so
+    // wheel events arriving just before rAF never cause zero-delta/double-jump frames.
+    const rawElapsed = updated ? Math.max(0, timestamp - updated) : 16.67;
+    const elapsed = Math.min(20, rawElapsed);
+    updated = timestamp;
     const offset = position - target;
-    // Enter the faster settling band with a continuous slope.
-    const close = clamp(1 - Math.abs(offset) / 18, 0, 1);
-    const damping = response + 0.022 * close * close * (3 - 2 * close);
+    // Keep damping smooth into rest without a harsh brake cliff.
+    const close = clamp(1 - Math.abs(offset) / 10, 0, 1);
+    const damping = response + 0.006 * close * close * (3 - 2 * close);
     const slope = velocity + damping * offset;
     const decay = Math.exp(-damping * elapsed);
     const next = target + (offset + slope * elapsed) * decay;
@@ -70,6 +71,7 @@ export function wheelScroll(
     else {
       position = target;
       velocity = 0;
+      updated = 0;
     }
   }
   function wheel(event: WheelEvent) {
@@ -83,21 +85,17 @@ export function wheelScroll(
     const delta = event.deltaY * unit;
     if (!delta) return;
     if (!event.cancelable) return;
-    if (Math.abs(scrollY - written) > 2 || (!frame && scrollY !== written)) cancel();
+    if (Math.abs(scrollY - written) > 2 || (!frame && Math.abs(scrollY - written) > 1.2)) cancel();
     if (!frame && (scrollY <= 0 && delta < 0 || scrollY >= limit && delta > 0)) return;
     event.preventDefault();
     const nextTarget = clamp(target + delta, 0, limit);
     if (nextTarget === target) return;
-    const now = performance.now();
-    if (frame) advance(now);
-    else updated = now;
-    // An opposite notch may only cancel outstanding travel. A stronger
-    // spring belongs to a reversal of the rendered motion, not that debt.
+    if (!frame) updated = 0;
+    // Keep small and medium wheel clicks on a consistent, smooth response curve
+    // so consecutive notches blend continuously without lurch-and-brake steps.
     const braking = velocity * (nextTarget - position) < 0;
-    // Nearby wheel deltas should produce nearby responses even when the
-    // browser groups input differently from one event to the next.
-    const notch = clamp((Math.abs(delta) - 24) / 24, 0, 1);
-    response = braking ? 0.055 : 0.043 - (0.016 * notch * notch * (3 - 2 * notch));
+    const notch = clamp((Math.abs(delta) - 24) / 60, 0, 1);
+    response = braking ? 0.042 : 0.028 - (0.005 * notch * notch * (3 - 2 * notch));
     target = nextTarget;
     if (!frame) frame = requestAnimationFrame(step);
   }
@@ -123,8 +121,8 @@ export function wheelScroll(
     if (frame && target > limit) cancel();
   }
   return {
-    get position() { return scrollY === written ? visual ?? written : scrollY; },
-    get targetPosition() { return scrollY === written && visual !== undefined ? target : scrollY; },
+    get position() { return Math.abs(scrollY - written) <= 1.2 ? visual ?? written : scrollY; },
+    get targetPosition() { return Math.abs(scrollY - written) <= 1.2 && visual !== undefined ? target : scrollY; },
     requestRepaint() {
       if (!frame) return false;
       repaintPending = true;

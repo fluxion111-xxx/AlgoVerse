@@ -139,7 +139,7 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
     function frame(now: number) {
       if (!running) return;
       raf = window.requestAnimationFrame(frame);
-      if (!orbit || !visible.current || document.hidden || now - painted < (orbit.lowPower ? 28 : 14)) return;
+      if (!orbit || !visible.current || document.hidden || now - painted < (orbit.lowPower ? 24 : 5)) return;
       const dt = previous ? Math.min((now - previous) / 1000, .05) : .016;
       previous = now;
       const list = filteredRef.current;
@@ -149,7 +149,7 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
       if (state.target !== null && !drag.current) {
         const delta = state.target - state.position;
         if (Math.abs(delta) < .003 || reduced.current) { state.position = state.target; state.target = null; }
-        else state.position += delta * (1 - Math.exp(-dt * 11));
+        else state.position += delta * (1 - Math.exp(-dt * 15));
       } else if (moving && !drag.current && now > state.hold && list.length > 1) {
         state.position += dt * .22;
       }
@@ -232,12 +232,16 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
     const count = filteredRef.current.length;
     if (!count) return;
     const state = motion.current;
-    state.target = nearestStop(wrapIndex(index, count), projected, count);
+    const wrapped = wrapIndex(index, count);
+    state.target = nearestStop(wrapped, projected, count);
     state.hold = performance.now() + 7200;
+    const targetCourse = filteredRef.current[wrapped];
+    if (targetCourse && targetCourse.id !== activeId.current) {
+      activeId.current = targetCourse.id;
+      setActive(targetCourse.id);
+    }
     if (reduced.current || status !== "ready") {
       state.position = state.target;
-      activeId.current = filteredRef.current[wrapIndex(index, count)]?.id;
-      setActive(activeId.current);
     }
     redraw.current = true;
   }
@@ -287,14 +291,22 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
     motion.current.hold = performance.now() + 4200;
   }
 
+  useEffect(() => {
+    const href = focused?.href;
+    if (!href) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    const timer = window.setTimeout(() => router.prefetch(href), 180);
+    return () => window.clearTimeout(timer);
+  }, [focused?.href, router]);
+
   function navigate(course: GalleryCourse) {
     if (leaving.current) return;
     try { sessionStorage.setItem(storageKey, course.id); } catch { /* Storage is optional. */ }
     leaving.current = true;
     dialog.current?.close();
-    if (reduced.current || status !== "ready") { router.push(course.href); return; }
-    setDeparting(true);
-    navTimer.current = window.setTimeout(() => router.push(course.href), 235);
+    if (!reduced.current && status === "ready") setDeparting(true);
+    router.push(course.href);
   }
 
   function point(event: PointerEvent<HTMLCanvasElement>) {

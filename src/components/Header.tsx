@@ -28,7 +28,7 @@ export function Header() {
   const text = query.trim();
   const labs = experimentResults?.query === text ? experimentResults : undefined;
   function cancelWarm() { clearTimeout(warmTimer.current); }
-  function warm(href: string, delay = 90) {
+  function warm(href: string, delay = 0) {
     cancelWarm();
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (href !== pathname && !connection?.saveData) {
@@ -37,6 +37,22 @@ export function Header() {
     }
   }
   useEffect(() => () => clearTimeout(warmTimer.current), []);
+
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    const prefetchNav = () => {
+      for (const { href } of siteNavigation) {
+        if (href !== pathname && href !== "/ai-tutor") router.prefetch(href);
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(prefetchNav, { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(prefetchNav, 400);
+    return () => window.clearTimeout(timer);
+  }, [pathname, router]);
 
   useEffect(() => {
     const url = new URL(location.href);

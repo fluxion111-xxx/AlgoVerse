@@ -239,6 +239,18 @@ export function createGallery(
     hover: Panel | undefined,
     prepareTimer: ReturnType<typeof setTimeout> | undefined;
   const prepared = new Set<string>();
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (!connection?.saveData) {
+    const warmInitial = () => {
+      if (disposed) return;
+      for (const panel of panels.slice(0, 3)) prepare(panel.room.href);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(warmInitial, { timeout: 1200 });
+    } else {
+      window.setTimeout(warmInitial, 250);
+    }
+  }
   let flight: {
     panel: Panel;
     from: THREE.Vector3;
@@ -276,7 +288,7 @@ export function createGallery(
     let moving = false;
     let arrived = false;
     if (flight) {
-      const t = reduced.matches ? 1 : clamp((time - flight.start) / 900, 0, 1);
+      const t = reduced.matches ? 1 : clamp((time - flight.start) / 320, 0, 1);
       const ease = t * t * (3 - 2 * t);
       const panel = flight.panel;
       const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -287,7 +299,7 @@ export function createGallery(
       camera.position.lerpVectors(flight.from, towards, ease);
       camera.quaternion.slerpQuaternions(flight.rotation, panel.solid.quaternion, ease);
       moving = t < 1;
-      arrived = !moving && !flight.entered;
+      arrived = (t >= 0.35 || !moving) && !flight.entered;
     } else {
       const blend = reduced.matches ? 1 : 1 - Math.exp(-dt * 8);
       position = THREE.MathUtils.lerp(position, destination, blend);
@@ -306,7 +318,10 @@ export function createGallery(
       panel.label.visible = ahead > 0 && ahead < 58;
       panel.solid.visible = ahead > -0.8 && ahead < 76;
       panel.pool.visible = panel.solid.visible;
-      if (panel.label.visible || panel === flight?.panel) loadPrint(panel);
+      if (panel.label.visible || panel === flight?.panel) {
+        loadPrint(panel);
+        if (!connection?.saveData && ahead > 0 && ahead < 26) prepare(panel.room.href);
+      }
       else if (panel.started && (ahead > 82 || ahead < -22)) {
         panel.photo.onload = null;
         panel.photo.removeAttribute("src");
@@ -338,13 +353,14 @@ export function createGallery(
     const portrait = camera.aspect < 0.85;
     for (const [i, panel] of panels.entries()) {
       const { shape, solid, face, edge, label, wires } = panel;
-      const scale = portrait ? Math.min(0.84, lateral * 1.7) : Math.min(1.12, lateral);
+      const scale = portrait ? Math.min(0.64, lateral * 1.12) : Math.min(1.12, lateral);
       const width = shape.w * scale,
         height = shape.h * scale;
       // Alternate the hanging arrangement to keep the next room in view beyond each group.
       const side = Math.floor(i / hanging.length) % 2 === 0 ? 1 : -1;
-      solid.rotation.y = side * shape.turn;
-      solid.position.set(side * shape.x * lateral, shape.y * (portrait ? 1.45 : 1), depthOf(i));
+      const lateralSpread = portrait ? lateral * 0.64 : lateral;
+      solid.rotation.y = side * shape.turn * (portrait ? 0.7 : 1);
+      solid.position.set(side * shape.x * lateralSpread, shape.y * (portrait ? 1.35 : 1), depthOf(i));
       face.scale.set(width, height, 1);
       panel.pool.position.set(solid.position.x, floorY + 0.008, solid.position.z + 0.65);
       panel.pool.scale.set(width * 2.1, height * 1.4, 1);

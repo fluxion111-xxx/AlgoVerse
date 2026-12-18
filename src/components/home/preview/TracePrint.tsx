@@ -86,9 +86,18 @@ export function TracePrint({
       "/explore-v41/path-comparison.webp", signal);
     if (!samples) return referenceReady.current;
     prepared.current ??= referenceReady.current.then(async () => {
-      // The next scene prepares one backing store at a time while the
-      // laptop is still drawing. Playback uses the original sample cadence.
+      // The next scene prepares one backing store at a time during idle slices
+      // while the laptop is still drawing so scrolling never drops a frame.
+      const yieldIdle = () => new Promise<void>((resolve) => {
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(() => resolve(), { timeout: 260 });
+        } else {
+          window.setTimeout(resolve, 16);
+        }
+      });
       for (let i = 0; i < sequence.length - 1; i++) {
+        await yieldIdle();
+        if (signal.aborted) return false;
         if (!await loadPlate(buffers.current[i], samplePlates.current[i],
           "/explore-v41/path-" + sequence[i] + ".webp", signal)) return false;
       }

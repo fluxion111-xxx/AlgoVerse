@@ -11,7 +11,7 @@ import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
 export type WorkspaceKind = "course" | "free" | "notebook" | "tree" | "archive";
 
 export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks, selectedTask,
-  exploreHref, guidedHref, databaseSupplement, change, previous, detailsOpen, details, guide, tutorOpen, tutor, practiceFiles,
+  exploreHref, guidedHref, databaseSupplement, change, previous, detailsOpen, details, guide, snapshot, tutorOpen, tutor, practiceFiles,
 }: {
   room: string; name: string; path?: string; language: RoomLanguage; hydrated: boolean; kind: WorkspaceKind;
   tasks: RoomCatalogTask[]; selectedTask?: string;
@@ -19,6 +19,7 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
   change: (value: RoomLanguage) => void; previous?: () => void;
   detailsOpen: boolean; details: (event: MouseEvent<HTMLButtonElement>) => void;
   guide?: { label: string; open: boolean; toggle: () => void };
+  snapshot?: { saving: boolean; onSave: () => void };
   tutorOpen: boolean; tutor?: (event: MouseEvent<HTMLButtonElement>) => void;
   practiceFiles?: ReactNode;
 }) {
@@ -111,6 +112,11 @@ export function RoomToolbar({ room, name, path, language, hydrated, kind, tasks,
           {practiceFiles}
         </div>}
       </div>
+      {snapshot && <button type="button" className="room-icon-control" data-room-snapshot disabled={!hydrated || snapshot.saving}
+        title={en ? "Save reproducible snapshot" : "保存可复现快照"} aria-label={en ? "Save reproducible snapshot" : "保存可复现快照"}
+        onClick={() => { close(); snapshot.onSave(); }} style={{ width: "auto", paddingInline: 9, gap: 5, fontSize: 12 }}>
+        <WorkbenchIcon icon="bookmark" width={15} /><span>{snapshot.saving ? (en ? "Saving…" : "保存中…") : (en ? "Snapshot" : "保存快照")}</span>
+      </button>}
       {guide && <button type="button" className="room-icon-control" data-guide-launch disabled={!hydrated} title={guide.label} aria-label={guide.label} aria-expanded={guide.open}
         onClick={() => { close(); guide.toggle(); }}><WorkbenchIcon icon="circle-help" width={17} /></button>}
       {tutor && <button type="button" className="room-tutor-trigger" data-room-ai disabled={!hydrated} title={copy.aiTutor} aria-expanded={tutorOpen} aria-controls="room-tutor" onClick={(event) => { close(); tutor(event); }}>

@@ -43,6 +43,8 @@
   height: 100%;
   visibility: hidden;
   overflow: visible;
+  transform: scale(var(--plate-scale, 1));
+  transform-origin: center center;
 }
 .copper-probes path {
   fill: none;
@@ -63,9 +65,9 @@
   stroke-width: 3px;
 }
 .copper-caption {
-  left: 9%;
-  right: 6%;
-  bottom: 5.2%;
+  left: calc(50% - 41% * var(--inspection-scale, 1));
+  right: calc(50% - 44% * var(--inspection-scale, 1));
+  bottom: calc(50% - 44.8% * var(--inspection-scale, 1));
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -96,7 +98,7 @@
     padding-top: clamp(20px, 8dvh, 82px);
   }
   .copper-caption {
-    bottom: 2%;
+    bottom: calc(50% - 48% * var(--inspection-scale, 1));
     padding-top: 6px;
   }
   .copper-probes text {

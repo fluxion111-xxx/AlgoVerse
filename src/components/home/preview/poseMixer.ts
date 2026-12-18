@@ -125,9 +125,11 @@ export function poseMixer(width: number, height: number, onReady: () => void) {
   const loading = new Set<number>();
   const unavailable = new Set<number>();
   const controller = new AbortController();
+  const maxAtlases = window.matchMedia("(max-width:759px)").matches ? 6 : 14;
+  const fieldWindow = window.matchMedia("(max-width:759px)").matches ? 3 : 6;
   let primary = -1;
   let idleUpload: number | undefined;
-  let nextAtlas: ImageBitmap | undefined;
+  const pendingAtlases = new Set<ImageBitmap>();
   let deferNeighborFields = false;
 
   function upload(bitmap: ImageBitmap, unit: number) {
@@ -156,12 +158,12 @@ export function poseMixer(width: number, height: number, onReady: () => void) {
     const texture = upload(bitmap, unit);
     if (!texture) return false;
     images.set(bitmap, texture);
-    if (images.size > (full ? 2 : 4)) release(images.keys().next().value!);
+    if (images.size > (full ? 2 : maxAtlases)) release(images.keys().next().value!);
     return true;
   }
 
   function release(bitmap: ImageBitmap) {
-    if (nextAtlas === bitmap) nextAtlas = undefined;
+    pendingAtlases.delete(bitmap);
     const texture = atlases.get(bitmap) ?? stills.get(bitmap);
     if (texture) gpu.deleteTexture(texture);
     atlases.delete(bitmap);
@@ -169,13 +171,19 @@ export function poseMixer(width: number, height: number, onReady: () => void) {
   }
 
   function prepareAtlas(bitmap: ImageBitmap | undefined, deferNeighbors = false) {
-    nextAtlas = bitmap && !atlases.has(bitmap) ? bitmap : undefined;
+    if (bitmap && !atlases.has(bitmap)) {
+      pendingAtlases.add(bitmap);
+      if (pendingAtlases.size > 4) {
+        const oldest = pendingAtlases.values().next().value;
+        if (oldest) pendingAtlases.delete(oldest);
+      }
+    }
     deferNeighborFields = deferNeighbors;
     queueIdleUpload();
   }
 
   function queueIdleUpload() {
-    if ((!nextAtlas && (deferNeighborFields || decodedFields.size === 0)) || idleUpload !== undefined ||
+    if ((pendingAtlases.size === 0 && (deferNeighborFields || decodedFields.size === 0)) || idleUpload !== undefined ||
         !window.requestIdleCallback) return;
     const prepare = (deadline: IdleDeadline) => {
       idleUpload = undefined;
@@ -184,14 +192,18 @@ export function poseMixer(width: number, height: number, onReady: () => void) {
         queueIdleUpload();
         return;
       }
-      const ready = nextAtlas;
-      nextAtlas = undefined;
+      const ready = pendingAtlases.values().next().value;
       if (ready) {
+        pendingAtlases.delete(ready);
         if (!atlases.has(ready)) uploadPose(ready, 0, false);
+        if (pendingAtlases.size > 0 || (!deferNeighborFields && decodedFields.size > 0)) queueIdleUpload();
         return;
       }
       const sheet = deferNeighborFields ? undefined : decodedFields.keys().next().value;
-      if (sheet !== undefined) installField(sheet);
+      if (sheet !== undefined) {
+        installField(sheet);
+        if (decodedFields.size > 0) queueIdleUpload();
+      }
     };
     idleUpload = window.requestIdleCallback(prepare);
   }
@@ -212,12 +224,12 @@ export function poseMixer(width: number, height: number, onReady: () => void) {
 
   function trim() {
     for (const [sheet, texture] of fields) {
-      if (Math.abs(sheet - primary) <= 2) continue;
+      if (Math.abs(sheet - primary) <= fieldWindow) continue;
       gpu.deleteTexture(texture);
       fields.delete(sheet);
     }
     for (const [sheet, bitmap] of decodedFields) {
-      if (Math.abs(sheet - primary) <= 2) continue;
+      if (Math.abs(sheet - primary) <= fieldWindow) continue;
       decodedFields.delete(sheet);
       bitmap.close();
     }
@@ -235,7 +247,7 @@ export function poseMixer(width: number, height: number, onReady: () => void) {
       const bitmap = await createImageBitmap(await response.blob(), {
         premultiplyAlpha: "none", colorSpaceConversion: "none",
       });
-      if (controller.signal.aborted || Math.abs(sheet - primary) > 2 || gpu.isContextLost()) {
+      if (controller.signal.aborted || Math.abs(sheet - primary) > fieldWindow || gpu.isContextLost()) {
         bitmap.close();
         return;
       }
@@ -266,11 +278,16 @@ export function poseMixer(width: number, height: number, onReady: () => void) {
       const index = pairs.get(a + "/" + b);
       if (index === undefined) return;
       const sheet = Math.floor(index / perSheet);
-      if (sheet === primary && fields.has(sheet)) return;
-      primary = sheet;
-      trim();
-      installField(sheet);
-      void fetchField(sheet);
+      if (sheet !== primary) {
+        primary = sheet;
+        trim();
+      }
+      if (!fields.has(sheet)) {
+        installField(sheet);
+        void fetchField(sheet);
+      }
+      // A neighbor may have been skipped while all decode slots were busy.
+      // Retry as slots free up, even when the current field is already ready.
       void fetchField(sheet + 1);
       void fetchField(sheet - 1);
     },
@@ -279,13 +296,14 @@ export function poseMixer(width: number, height: number, onReady: () => void) {
       return index !== undefined && fields.has(Math.floor(index / perSheet)) && !gpu.isContextLost();
     },
     render(first: ImageBitmap, rectA: Region, second: ImageBitmap, rectB: Region, a: number, b: number,
-      mix: number, full: boolean, warp: boolean, edgeFeather: number, artWidth: number) {
+      mix: number, fullFirst: boolean, fullSecond: boolean, warp: boolean,
+      edgeFeather: number, artWidth: number) {
       const index = pairs.get(a + "/" + b);
       const field = warp && index !== undefined ? fields.get(Math.floor(index / perSheet)) : undefined;
-      if (!uploadPose(first, 0, full) || !uploadPose(second, 1, full)) return false;
+      if (!uploadPose(first, 0, fullFirst) || !uploadPose(second, 1, fullSecond)) return false;
       gpu.activeTexture(gpu.TEXTURE2);
       // Keep all sampler units complete even during the plain blend.
-      gpu.bindTexture(gpu.TEXTURE_2D, field ?? (full ? stills : atlases).get(first)!);
+      gpu.bindTexture(gpu.TEXTURE_2D, field ?? (fullFirst ? stills : atlases).get(first)!);
       setRect(firstRect, rectA, first.width, first.height);
       setRect(secondRect, rectB, second.width, second.height);
       if (field && index !== undefined) {

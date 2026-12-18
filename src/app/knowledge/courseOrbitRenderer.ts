@@ -293,7 +293,7 @@ export function createCourseOrbit(canvas: HTMLCanvasElement, onTextureUpdate: ()
       const camera = 22.2;
       const fy = small ? 3.06 : 3.28;
       const fx = fy / aspect;
-      const shiftX = (small ? .36 : 2.68) - pointerX * .35;
+      const shiftX = (small ? .08 : 2.1) - pointerX * .35;
       const shiftY = (small ? .49 : .54) - pointerY * .24;
       const strength = Math.min(1, Math.abs(velocity) * .35);
       const positions: Hit[] = [];
@@ -334,12 +334,12 @@ export function createCourseOrbit(canvas: HTMLCanvasElement, onTextureUpdate: ()
         const focus = Math.exp(-Math.abs(distance) * 1.8);
         const artId = courseArt(course.id).order % 20 || 0;
         const variation = Math.sin(artId * 2.4 + .8);
-        const x = shiftX + sine * (small ? 6.35 : 8.05) + Math.sin(angle * 2) * .27;
+        const x = shiftX + sine * (small ? 7.45 : 8.05) + Math.sin(angle * 2) * .27;
         const y = shiftY - sine * 1.14 + Math.sin(angle * 2 + .2) * .59 + variation * .62 * (1 - focus) + focus * .19;
-        const z = cosine * 5.25 - sine * .66 + focus * 1.16;
-        const scale = (small ? .91 : 1.0) * (.96 + focus * .14);
-        rotation(matrix, angle * .76 - .11 + variation * .13 * (1 - focus) + pointerX * .11 * focus,
-          -.07 - sine * .20 + pointerY * .12 * focus, -.058 - sine * .16 + variation * .10 * (1 - focus));
+        const z = cosine * 5.25 - sine * .66 + focus * (small ? 1.65 : 1.16);
+        const scale = (small ? .72 : 1.0) * (.96 + focus * .14);
+        rotation(matrix, angle * (small ? .54 : .76) - (small ? .06 : .11) + variation * (small ? .07 : .13) * (1 - focus) + pointerX * .11 * focus,
+          -.07 - sine * (small ? .14 : .20) + pointerY * .12 * focus, -.058 - sine * (small ? .1 : .16) + variation * (small ? .05 : .10) * (1 - focus));
         gl.uniform3f(u.uCenter, x, y, z);
         gl.uniformMatrix3fv(u.uRotation, false, matrix);
         gl.uniform1f(u.uFocus, focus);

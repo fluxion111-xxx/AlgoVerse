@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useAccountEntry } from "@/components/AuthEntryProvider";
 import { WorkbenchIcon as PanelIcon } from "@/components/experiments/WorkbenchIcon";
 import { StudyAdvice } from "@/components/StudyAdvice";
+import { counterexampleHref, matchCounterexample } from "@/lib/experiments/counterexamples";
 import type { LearningRecords } from "@/lib/learningRecords";
 import type { GalleryCourse } from "./courseGalleryData";
 import { approvedPhotos } from "./coursePhotography";
@@ -91,13 +92,20 @@ function LearningBody({ course }: { course?: GalleryCourse }) {
         {records.mistakes.length ? <details className="orbit-learning-mistakes">
           <summary>{records.mistakeCount > records.mistakes.length ? `查看最近 ${records.mistakes.length} 道` : "查看错题"}
             <PanelIcon icon="chevron-down" width={15} /></summary>
-          <ol className="orbit-learning-list">{records.mistakes.map((item, index) => <li key={item.id}>
-            <Link href={item.href} prefetch={false}>
-              <span className="orbit-question-number">{String(index + 1).padStart(2, "0")}</span>
-              <span><strong>{item.prompt}</strong><small>{item.course} · {item.title}</small><RecordTime at={item.at} /></span>
-              <PanelIcon icon="arrow-up-right" width={14} />
-            </Link>
-          </li>)}</ol>
+          <ol className="orbit-learning-list">{records.mistakes.map((item, index) => {
+            const ce = matchCounterexample({ topicId: item.id, prompt: `${item.course} ${item.title} ${item.prompt}` });
+            return <li key={item.id}>
+              <Link href={item.href} prefetch={false}>
+                <span className="orbit-question-number">{String(index + 1).padStart(2, "0")}</span>
+                <span><strong>{item.prompt}</strong><small>{item.course} · {item.title}</small><RecordTime at={item.at} /></span>
+                <PanelIcon icon="arrow-up-right" width={14} />
+              </Link>
+              <Link href={counterexampleHref(ce, { prompt: item.prompt })} prefetch={false}
+                style={{ display: "inline-flex", marginLeft: 28, marginBottom: 6, fontSize: 12, color: "#d6d7d2", textDecoration: "underline", textUnderlineOffset: 3 }}>
+                反例实验验证 ↗
+              </Link>
+            </li>;
+          })}</ol>
         </details> : <p>暂无待复习的错题。</p>}
       </section>
       <div className="orbit-learning-advice">

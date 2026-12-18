@@ -255,7 +255,12 @@
   .orbit-learning-dock { --dock-inset: 5px; height: min(700px, calc(100dvh - 104px)); }
   .orbit-learning-head { padding: 16px 13px 12px 18px; }
   .orbit-learning-scroll { padding: 16px 18px max(14px, env(safe-area-inset-bottom)); }
-  .orbit-learning-trigger { min-height: 100px; }
+  .orbit-learning-trigger {
+    top: 76%;
+    min-height: 92px;
+    width: 38px;
+    padding: 8px 4px;
+  }
   .orbit-learning-resume-link { gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {

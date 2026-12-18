@@ -1,6 +1,35 @@
-.arlo-offline { min-height: 100vh; }
-.arlo-offline main { padding: clamp(50px, 10vw, 130px) var(--content-pad); max-width: 900px; }
-.arlo-offline h1 { margin: 22px 0; font-size: var(--av-type-title); line-height: var(--av-leading-heading); }
-.arlo-offline p { margin: 14px 0; color: var(--muted); }
+.arlo-offline {
+  min-height: calc(100dvh - 68px);
+  display: flex;
+  align-items: center;
+}
+.arlo-offline main {
+  width: 100%;
+  padding: clamp(32px, 6vw, 72px) var(--content-pad);
+  max-width: 900px;
+  animation: arlo-entry-in 0.28s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+@keyframes arlo-entry-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arlo-offline main { animation: none; }
+}
+.arlo-offline h1 { margin: 16px 0 14px; font-size: var(--av-type-title); line-height: var(--av-leading-heading); }
+.arlo-offline p { margin: 12px 0; color: var(--muted); }
 .arlo-offline main a { display: inline-block; margin-top: 22px; border-bottom: 1px solid var(--signal); padding-block: 10px; }
-.arlo-offline .account-entry button { margin-top: 10px; padding: 9px 15px; border: 0; background: var(--av-button); color: var(--av-on-button); }
+.arlo-offline .account-entry button {
+  margin-top: 16px;
+  padding: 10px 20px;
+  border: 1px solid var(--av-button);
+  background: var(--av-button);
+  color: var(--av-on-button);
+  font-weight: var(--av-weight-medium);
+  cursor: pointer;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.arlo-offline .account-entry button:hover { opacity: 0.9; }
+.arlo-offline .account-entry button:active { transform: translateY(1px); }
+@media (max-width: 760px) {
+  .arlo-offline { min-height: calc(100dvh - 88px); }
+}

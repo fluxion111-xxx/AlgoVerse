@@ -59,7 +59,7 @@ export function StudyAdvice({ program }: { program?: string }) {
       {user ? <button className="editorial-button editorial-button-primary" type="button" disabled={!ready || busy} onClick={generate}>
         {busy ? "正在生成…" : error ? "重试" : advice ? "换个角度" : "生成建议"}
       </button> : <button className="editorial-button editorial-button-primary" type="button" onClick={() => open("login")}>登录后生成</button>}
-      <Link className="study-guide-link" href="/ai-tutor" target="_blank" rel="noopener" prefetch={false}>打开阿洛</Link>
+      <Link className="study-guide-link" href={program ? `/ai-tutor?${new URLSearchParams({ topic: program }).toString()}` : "/ai-tutor"} target="_blank" rel="noopener" prefetch={false}>打开阿洛</Link>
     </div>
     {error && <p role="alert">{error}</p>}
     {message && <p role="status">{message}</p>}

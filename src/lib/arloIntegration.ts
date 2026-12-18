@@ -1,7 +1,7 @@
 // Entry routing only. Chat, credentials, history and inference belong to LibreChat.
 export const arloLegacyCookie = "algoverse_arlo_legacy";
 export const arloDefaultSpec = "arlo-deepseek-flash";
-export type ArloEntryContext = { topic?: unknown; runId?: unknown };
+export type ArloEntryContext = { topic?: unknown; runId?: unknown; snapshotId?: unknown; source?: unknown; chapter?: unknown; agentId?: unknown };
 export type ArloIntegration = { backend: "librechat"; origin: string | null; chatUrl: string | null };
 
 export function getArloIntegration(env: NodeJS.ProcessEnv = process.env): ArloIntegration {
@@ -21,6 +21,10 @@ export function arloChatLink(chatUrl: string, context: ArloEntryContext = {}) {
   // Reference IDs only. Ownership is still checked by the site's download API.
   if (typeof context.topic === "string" && /^[a-z0-9-]{1,100}$/.test(context.topic)) url.searchParams.set("av_topic", context.topic);
   if (typeof context.runId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(context.runId)) url.searchParams.set("av_run", context.runId);
+  if (typeof context.snapshotId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(context.snapshotId)) url.searchParams.set("av_snapshot", context.snapshotId);
+  if (typeof context.source === "string" && /^[a-z0-9_-]{1,80}$/i.test(context.source)) url.searchParams.set("av_source", context.source);
+  if (typeof context.chapter === "string" && context.chapter.length > 0 && context.chapter.length <= 180) url.searchParams.set("av_chapter", context.chapter);
+  if (typeof context.agentId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(context.agentId)) url.searchParams.set("av_agent", context.agentId);
   return url.href;
 }
 

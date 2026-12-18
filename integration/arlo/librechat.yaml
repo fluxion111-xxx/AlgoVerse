@@ -118,3 +118,10 @@ memory:
   charLimit: 2000
   maxInputTokens: 8000
   messageWindowSize: 5
+
+mcpServers:
+  algoverse:
+    type: streamable-http
+    url: http://host.docker.internal:3000/api/mcp
+    timeout: 20000
+    serverInstructions: true

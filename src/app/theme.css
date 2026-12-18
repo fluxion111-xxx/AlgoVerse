@@ -26,26 +26,38 @@ body { background: var(--av-bg); color: var(--av-text); }
 .av-brand svg { width: 26px; height: 26px; }
 .av-brand small { display: block; font-size: .75rem; font-weight: var(--av-weight-regular); line-height: var(--av-leading-control); margin-top: 2px; }
 .av-links { gap: clamp(18px,3vw,48px); }
-.av-links a { display: inline-flex; align-items: center; min-height: 50px; white-space: nowrap; color: var(--av-muted); }
+.av-links a { display: inline-flex; align-items: center; min-height: 50px; white-space: nowrap; color: var(--av-muted); transition: color .18s ease; }
 .av-links a:is(:hover,[aria-current]) { color: var(--av-text); text-decoration: underline; text-underline-offset: 8px; }
 .av-links a[aria-current] { font-weight: var(--av-weight-medium); }
 .av-tools { justify-self: end; gap: 14px; }
-.av-tools > a { height: 40px; width: 32px; justify-content: center; }
+.av-tools > a { height: 40px; width: 32px; justify-content: center; border-radius: 4px; transition: background-color .18s ease, opacity .18s ease, transform .14s ease; }
+.av-tools > a:hover { background-color: #ffffff12; }
+.av-tools > a:active { transform: scale(.94); }
 .av-tools svg, .av-search svg { width: 19px; height: 19px; }
 :is(.av-header,.av-frame-account) .account-entry { color: var(--av-text); gap: 10px; }
-:is(.av-header,.av-frame-account) .account-entry button, :is(.av-header,.av-frame-account) .account-entry a { font: inherit; font-weight: var(--av-weight-medium); border: 1px solid var(--av-line); padding: 6px 11px; background: transparent; color: inherit; white-space: nowrap; }
+:is(.av-header,.av-frame-account) .account-entry button, :is(.av-header,.av-frame-account) .account-entry a { font: inherit; font-weight: var(--av-weight-medium); border: 1px solid var(--av-line); padding: 6px 11px; background: transparent; color: inherit; white-space: nowrap; cursor: pointer; transition: opacity .18s ease, background-color .18s ease, border-color .18s ease, transform .14s ease; }
+:is(.av-header,.av-frame-account) .account-entry :is(button,a):hover { border-color: var(--av-muted); background-color: #ffffff0d; }
+:is(.av-header,.av-frame-account) .account-entry :is(button,a):active { transform: translateY(1px); }
 :is(.av-header,.av-frame-account) .account-entry :is(button[aria-haspopup],.account-entry-login) { color: var(--av-on-button); background: var(--av-button); border-color: var(--av-button); }
+:is(.av-header,.av-frame-account) .account-entry :is(button[aria-haspopup],.account-entry-login):hover { opacity: .9; background: var(--av-button); border-color: var(--av-button); }
 :is(.av-header,.av-frame-account) .account-entry-profile { display: inline-flex; align-items: center; gap: 7px; }
 .account-entry-profile span { border-radius: 50%; padding: 3px; min-width: 23px; background: var(--av-text); color: var(--av-bg); text-align: center; }
 .av-header :focus-visible, .av-search :focus-visible { outline: 2px solid var(--av-text); outline-offset: 3px; }
 .av-search { margin: auto; width: min(520px,94vw); max-height: 80dvh; padding: 24px; border: 1px solid var(--av-line); background: var(--av-wash); }
+.av-search[open] { animation: av-dialog-in .2s cubic-bezier(.2,.75,.2,1) both; }
+@keyframes av-dialog-in { from { opacity: 0; transform: translateY(-6px) scale(.985); } }
 .av-search::backdrop { background: rgb(0 0 0 / .7); }
 .av-search .dialog-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
 .av-search h2 { font-size: var(--av-type-section); }
 .av-search small { font-size: var(--av-type-caption); }
-.av-search input { display: block; width: 100%; margin: 8px 0 18px; border: 1px solid var(--av-muted); padding: 9px 12px; background: var(--av-bg); color: var(--av-text); }
-.av-search a { display: flex; gap: 12px; align-items: baseline; border-top: 1px solid var(--av-line); padding: 10px 0; }
-.av-search small { color: var(--av-muted); }
+.av-search input { display: block; width: 100%; margin: 8px 0 18px; border: 1px solid var(--av-muted); padding: 9px 12px; background: var(--av-bg); color: var(--av-text); transition: border-color .18s ease; }
+.av-search input:focus { border-color: var(--av-text); }
+.av-search a { display: flex; gap: 12px; align-items: baseline; border-top: 1px solid var(--av-line); padding: 10px 4px; transition: background-color .16s ease, padding-inline-start .16s ease; }
+.av-search a:hover { background-color: #ffffff0a; padding-inline-start: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .av-search[open], .av-links a, .av-tools > a, :is(.av-header,.av-frame-account) .account-entry :is(button,a), .av-search a { animation: none; transition: none; }
+}
+.av-search small { color: var(--av-muted); flex-shrink: 0; white-space: nowrap; }
 @media (max-width: 760px) {
   .av-header { grid-template-columns: 1fr auto; gap: 0 8px; padding-top: 8px; }
   .av-links { grid-row: 2; grid-column: 1/-1; justify-content: space-between; gap: 8px; }

@@ -12,6 +12,7 @@ import type { AgentTask, TutorContext, TutorConversationSummary } from "@/lib/ex
 import { experimentEvidence } from "@/lib/experiments/evidence";
 import type { ComparisonRun } from "@/lib/experiments/runComparison";
 import type { PracticeAttempts, PracticeDetail, PracticeDetails } from "@/lib/knowledgePractice";
+import type { ExperimentReport, ExperimentSnapshot } from "@/lib/experiments/snapshotTypes";
 import { quickStartQuestion, type Diagnosis, type QuickStartPlan } from "@/lib/quickStart";
 import { agentWorkbenchLink } from "@/lib/navigation";
 import { isWorkbenchFocus, type WorkbenchHistoryItem, type WorkbenchView } from "@/lib/workbenchHistory";
@@ -916,4 +917,59 @@ export async function getWorkbenchResume() {
   } catch { partial = true; }
   const history = await getWorkbenchHistory();
   return { item: history.items[0] ?? null, partial: partial || history.partial };
+}
+
+type StoredSnapshot = ExperimentSnapshot & { recordKind: "snapshot" };
+type StoredReport = ExperimentReport & { recordKind: "report" };
+
+export async function saveExperimentSnapshot(snapshot: Omit<ExperimentSnapshot, "id" | "createdAt">): Promise<ExperimentSnapshot> {
+  const owner = await ensureVisitor();
+  const record: StoredSnapshot = {
+    ...snapshot,
+    id: randomUUID(),
+    createdAt: new Date().toISOString(),
+    recordKind: "snapshot",
+  };
+  return writeOnce(recordPath(owner, "quick-starts", record.id), record);
+}
+
+export async function getExperimentSnapshot(id: string): Promise<ExperimentSnapshot | null> {
+  if (!isRecordId(id)) return null;
+  const owner = await visitor();
+  if (!owner) return null;
+  const raw = await readRecord<StoredSnapshot>(recordPath(owner, "quick-starts", id));
+  return raw?.recordKind === "snapshot" ? raw : null;
+}
+
+export async function listExperimentSnapshots(spaceFilter?: string): Promise<ExperimentSnapshot[]> {
+  const owner = await visitor();
+  if (!owner) return [];
+  const files = await collectionFiles(owner, "quick-starts");
+  const ids = files.map((name) => (name.endsWith(".json") ? name.slice(0, -5) : name)).filter(isRecordId);
+  const items: ExperimentSnapshot[] = [];
+  for (let offset = 0; offset < ids.length; offset += 16) {
+    const batch = await Promise.all(
+      ids.slice(offset, offset + 16).map((id) => readRecord<StoredSnapshot>(recordPath(owner, "quick-starts", id)).catch(() => null)),
+    );
+    for (const item of batch) {
+      if (!item || item.recordKind !== "snapshot") continue;
+      if (spaceFilter && item.space !== spaceFilter) continue;
+      items.push(item);
+    }
+  }
+  return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function saveExperimentReport(report: ExperimentReport): Promise<ExperimentReport> {
+  const owner = await ensureVisitor();
+  const record: StoredReport = { ...report, recordKind: "report" };
+  return writeOnce(recordPath(owner, "diagnoses", record.id), record);
+}
+
+export async function getExperimentReport(id: string): Promise<ExperimentReport | null> {
+  if (!isRecordId(id)) return null;
+  const owner = await visitor();
+  if (!owner) return null;
+  const raw = await readRecord<StoredReport>(recordPath(owner, "diagnoses", id));
+  return raw?.recordKind === "report" ? raw : null;
 }

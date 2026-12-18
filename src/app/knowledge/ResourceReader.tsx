@@ -224,7 +224,7 @@ export default function ResourceReader({ resource, filters, embedded = false }: 
             <p className="knowledge-resource-kind">{metadata.title}{(metadata.nonCommercial || chapter.reading_license) && <span>本机非商业预览</span>}</p>
             <ChapterTitle id="knowledge-chapter-title">{(mode === "source" || mode === "raw") && translated ? chapter.original_title ?? chapter.title : chapter.title}</ChapterTitle>
             <div className="lesson-toolbar">
-              <Link href="/ai-tutor">向阿洛提问 <Icon icon="lucide:arrow-up-right" width={15} aria-hidden="true" /></Link>
+              <Link href={`/ai-tutor?${new URLSearchParams({ source: resource.id, chapter: chapter.path }).toString()}`}>向阿洛提问 <Icon icon="lucide:arrow-up-right" width={15} aria-hidden="true" /></Link>
               {mode !== "raw" && (chapter.bilingual_reading ? <div className="lesson-reading-modes" role="group" aria-label="教材语言">
                 {reviewedModes.map(([value, label]) => <button key={value} type="button" disabled={!ready} aria-pressed={mode === value}
                   onClick={() => setMode(value)}>{label}</button>)}

@@ -11,7 +11,7 @@ import {
   subscribeNavigationFeedback,
 } from "@/lib/navigationFeedback";
 
-const displayDelay = 200;
+const displayDelay = 110;
 
 type BrowserNavigationEvent = Event & {
   destination: { url: string; sameDocument: boolean };

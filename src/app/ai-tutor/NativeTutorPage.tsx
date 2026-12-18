@@ -7,7 +7,7 @@ import { AccountEntry } from "@/components/AccountEntry";
 import "../home-editorial.css";
 import "./native-entry.css";
 
-type Params = { runId?: string; from?: string; topic?: string; agentId?: string; new?: string };
+type Params = { runId?: string; from?: string; topic?: string; agentId?: string; new?: string; source?: string; chapter?: string; snapshotId?: string };
 export default async function NativeTutorPage({ searchParams }: { searchParams: Promise<Params> }) {
   const config = getArloIntegration();
   const params = await searchParams;
