@@ -130,7 +130,7 @@ mcpSettings:
 mcpServers:
   algoverse:
     type: streamable-http
-    url: ${ALGOVERSE_MCP_URL}
+    url: http://algoverse.railway.internal:8080/api/mcp
     timeout: 20000
     requiresOAuth: false
     serverInstructions: true
