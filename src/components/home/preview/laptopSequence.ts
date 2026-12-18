@@ -1,5 +1,6 @@
 import refinement from "./refinement-plan.json";
 import { poseMixer } from "./poseMixer";
+import { fetchExploreAsset } from "./exploreAssets";
 import { navigationPendingSince, subscribeNavigationFeedback } from "@/lib/navigationFeedback";
 
 const LAST = 240;
@@ -45,8 +46,8 @@ export function laptopSequence(
   const ctx = canvas.getContext("2d");
   const mobile = matchMedia("(max-width:759px)").matches;
   const folder = mobile ? "mobile" : "desktop";
-  const base = "/explore-v41/" + folder + "/";
-  const detail = "/explore-v41/refinement/" + folder + "/";
+  const base = "/" + folder + "/";
+  const detail = "/refinement/" + folder + "/";
   const width = mobile ? 720 : 1600;
   const height = mobile ? 656 : 1458;
   const cellWidth = mobile ? 544 : 896;
@@ -63,6 +64,8 @@ export function laptopSequence(
   const cache = new Map<string, ImageBitmap>();
   const loading = new Map<string, { controller: AbortController; startedAt: number }>();
   const failed = new Map<string, number>();
+  const warmedDisk = new Set<string>();
+  const warmingDisk = new Map<string, AbortController>();
   let ewmaLoadMs = 0;
   const slowNet = () => {
     const rtt = (navigator as Navigator & { connection?: { rtt?: number } }).connection?.rtt ?? 0;
@@ -71,6 +74,8 @@ export function laptopSequence(
   const unsubNav = subscribeNavigationFeedback(() => {
     if (navigationPendingSince() !== null) {
       for (const entry of loading.values()) entry.controller.abort();
+      for (const c of warmingDisk.values()) c.abort();
+      warmingDisk.clear();
       stillController?.abort();
     } else if (!dead && active && !quiet) {
       pump();
@@ -126,7 +131,7 @@ export function laptopSequence(
       : detail + "strips/" + key.slice(7) + ".webp?v=playback-365";
   }
   async function decode(address: string, controller: AbortController, priority: RequestPriority) {
-    const response = await fetch(address, { signal: controller.signal, cache: "force-cache", priority });
+    const response = await fetchExploreAsset(address, { signal: controller.signal, cache: "force-cache", priority });
     if (!response.ok) throw new Error("Image unavailable");
     const blob = await response.blob();
     if (controller.signal.aborted) throw controller.signal.reason;
@@ -296,27 +301,59 @@ export function laptopSequence(
       scheduleIdleWarm();
     }
   }
+  function scheduleDiskPreload() {
+    if (dead || !active || quiet || document.hidden || navigationPendingSince() !== null) return;
+    if (loading.size > 0 || warmingDisk.size >= 2) return;
+    const maxBase = Math.floor(LAST / 6);
+    const startIdx = Math.max(0, Math.floor(current / 6));
+    for (let offset = 0; offset <= maxBase; offset++) {
+      const idx = (startIdx + offset) % (maxBase + 1);
+      const key = "base/" + idx;
+      if (cache.has(key) || loading.has(key) || warmedDisk.has(key) || warmingDisk.has(key)) continue;
+      if (performance.now() - (failed.get(key) ?? -Infinity) < 5000) continue;
+      const controller = new AbortController();
+      warmingDisk.set(key, controller);
+      void fetchExploreAsset(url(key), { signal: controller.signal, cache: "force-cache", priority: "low" })
+        .then(async (res) => {
+          if (res.ok) {
+            await res.arrayBuffer();
+            warmedDisk.add(key);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (warmingDisk.get(key) === controller) warmingDisk.delete(key);
+          if (!dead && active && !quiet && !document.hidden && navigationPendingSince() === null) {
+            scheduleIdleWarm();
+          }
+        });
+      if (warmingDisk.size >= 2) break;
+    }
+  }
   function scheduleIdleWarm() {
-    if (dead || mobile || !active || quiet || !ctx || !window.createImageBitmap ||
+    if (dead || !active || quiet || !ctx || !window.createImageBitmap ||
         navigationPendingSince() !== null ||
         idleWarmHandle !== undefined || typeof window.requestIdleCallback !== "function") return;
     idleWarmHandle = window.requestIdleCallback((deadline) => {
       idleWarmHandle = undefined;
       if (dead || !active || quiet || document.hidden || navigationPendingSince() !== null || deadline.timeRemaining() < 6) return;
-      if (loading.size >= 2 || bytes >= pixelBudget - sheetBytes("base/0")) return;
-      const baseIndex = Math.floor(current / 6);
-      const maxBase = Math.floor(LAST / 6);
-      for (let step = 1; step <= 10; step++) {
-        const idx = baseIndex + step * direction;
-        if (idx < 0 || idx > maxBase) continue;
-        const key = "base/" + idx;
-        if (cache.has(key) || loading.has(key)) continue;
-        if (performance.now() - (failed.get(key) ?? -Infinity) < 2500) continue;
-        const controller = new AbortController();
-        loading.set(key, { controller, startedAt: performance.now() });
-        void load(key, controller, false);
-        break;
+      if (!mobile && loading.size < 2 && bytes < pixelBudget - sheetBytes("base/0")) {
+        const baseIndex = Math.floor(current / 6);
+        const maxBase = Math.floor(LAST / 6);
+        for (let step = 1; step <= 10; step++) {
+          const idx = baseIndex + step * direction;
+          if (idx < 0 || idx > maxBase) continue;
+          const key = "base/" + idx;
+          if (cache.has(key) || loading.has(key)) continue;
+          if (performance.now() - (failed.get(key) ?? -Infinity) < 2500) continue;
+          const controller = new AbortController();
+          loading.set(key, { controller, startedAt: performance.now() });
+          void load(key, controller, false);
+          return;
+        }
       }
+      // Once immediate decode window is satisfied, gently pre-warm remaining base sheets into HTTP disk cache.
+      scheduleDiskPreload();
     }, { timeout: 900 });
   }
   function pump() {
@@ -607,6 +644,8 @@ export function laptopSequence(
       canvas.style.visibility = "";
       unsubNav();
       for (const entry of loading.values()) entry.controller.abort();
+      for (const c of warmingDisk.values()) c.abort();
+      warmingDisk.clear();
       for (const image of cache.values()) image.close();
       cache.clear();
       for (const image of still.values()) image.close();

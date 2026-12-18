@@ -1,4 +1,5 @@
 import plan from "./flow-plan.json";
+import { fetchExploreAsset } from "./exploreAssets";
 
 type Region = [x: number, y: number, width: number, height: number];
 const perSheet = plan.columns * plan.rows;
@@ -240,7 +241,7 @@ export function poseMixer(width: number, height: number, onReady: () => void) {
         unavailable.has(sheet) || loading.size >= 3 || controller.signal.aborted) return;
     loading.add(sheet);
     try {
-      const response = await fetch("/explore-v41/flow/" + sheet + ".png", {
+      const response = await fetchExploreAsset("/flow/" + sheet + ".png", {
         signal: controller.signal, cache: "force-cache", priority: sheet === primary ? "high" : "low",
       });
       if (!response.ok) throw new Error("Motion field unavailable");

@@ -1,0 +1,4 @@
+/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+  Timing-Allow-Origin: *
