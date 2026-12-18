@@ -1,0 +1,31 @@
+FROM registry.librechat.ai/librechat-ai/librechat:v0.8.9
+
+COPY integration/arlo/librechat.railway.yaml /app/arlo.yaml
+COPY integration/arlo/site.cjs /app/algoverse-site.cjs
+
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    CONFIG_PATH=/app/arlo.yaml \
+    APP_TITLE="阿洛 · 智算万象" \
+    CUSTOM_FOOTER="" \
+    ENDPOINTS=custom,agents \
+    ALLOW_EMAIL_LOGIN=true \
+    ALLOW_REGISTRATION=true \
+    ALLOW_SOCIAL_LOGIN=false \
+    ALLOW_SOCIAL_REGISTRATION=false \
+    SEARCH=false \
+    USE_REDIS=false \
+    DEBUG_LOGGING=false \
+    DEBUG_CONSOLE=false \
+    LIMIT_CONCURRENT_MESSAGES=true \
+    CONCURRENT_MESSAGE_MAX=2 \
+    LIMIT_MESSAGE_IP=true \
+    MESSAGE_IP_MAX=40 \
+    MESSAGE_IP_WINDOW=1 \
+    LIMIT_MESSAGE_USER=true \
+    MESSAGE_USER_MAX=12 \
+    MESSAGE_USER_WINDOW=1 \
+    SCARF_ANALYTICS=false
+
+EXPOSE 3080
+CMD ["node", "--require", "/app/algoverse-site.cjs", "api/server/index.js"]

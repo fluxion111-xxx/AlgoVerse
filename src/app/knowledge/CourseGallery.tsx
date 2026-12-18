@@ -291,14 +291,14 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
     motion.current.hold = performance.now() + 4200;
   }
 
-  useEffect(() => {
-    const href = focused?.href;
-    if (!href) return;
+  const prefetchedCourses = useRef(new Set<string>());
+  function warmCourse(href?: string) {
+    if (!href || prefetchedCourses.current.has(href)) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
-    const timer = window.setTimeout(() => router.prefetch(href), 180);
-    return () => window.clearTimeout(timer);
-  }, [focused?.href, router]);
+    prefetchedCourses.current.add(href);
+    router.prefetch(href);
+  }
 
   function navigate(course: GalleryCourse) {
     if (leaving.current) return;
@@ -420,7 +420,9 @@ export function CourseGallery({ courses, subjects, initialQuery, initialSubject,
           <p className="orbit-selection-id">{String(focusedPosition + 1).padStart(2, "0")}<span />{String(filtered.length).padStart(2, "0")}</p>
           <h2>{focused.title}</h2>
           <p className="orbit-description">{focused.description}</p>
-          <Link href={focused.href} prefetch={false} className="orbit-enter" onNavigate={event => { event.preventDefault(); navigate(focused); }}>
+          <Link href={focused.href} prefetch={false} className="orbit-enter"
+            onPointerEnter={() => warmCourse(focused.href)} onFocus={() => warmCourse(focused.href)}
+            onNavigate={event => { event.preventDefault(); navigate(focused); }}>
             进入课程 <Icon icon="lucide:arrow-up-right" width={17} aria-hidden="true" />
           </Link>
         </> : <div className="orbit-empty"><h2>没有匹配的课程</h2><button type="button" onClick={() => updateFilters("", "", 1, "", "")}>清除筛选</button></div>}

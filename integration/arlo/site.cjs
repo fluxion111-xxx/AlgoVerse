@@ -11,7 +11,10 @@ let bridgeToken;
 
 // Expose bridge token & MCP URL into LibreChat process env before CONFIG_PATH loads,
 // keeping secrets out of librechat.yaml while remaining overrideable via env on Railway.
-if (!process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN) {
+if (process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN && tokenPattern.test(process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN.trim())) {
+  bridgeToken = process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN.trim();
+  process.env.ALGOVERSE_ARLO_BRIDGE_TOKEN = bridgeToken;
+} else {
   try {
     const fileToken = readFileSync('/run/bridge/token', 'utf8').trim();
     if (tokenPattern.test(fileToken)) {

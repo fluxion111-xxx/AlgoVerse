@@ -1,5 +1,6 @@
 import refinement from "./refinement-plan.json";
 import { poseMixer } from "./poseMixer";
+import { navigationPendingSince, subscribeNavigationFeedback } from "@/lib/navigationFeedback";
 
 const LAST = 240;
 export const OPENING_STILL = 3;
@@ -60,8 +61,21 @@ export function laptopSequence(
   const pixelBudget = (mobile ? 56 : 240) * 1024 * 1024;
   const maxPlannedSheets = mobile ? 6 : 12;
   const cache = new Map<string, ImageBitmap>();
-  const loading = new Map<string, AbortController>();
+  const loading = new Map<string, { controller: AbortController; startedAt: number }>();
   const failed = new Map<string, number>();
+  let ewmaLoadMs = 0;
+  const slowNet = () => {
+    const rtt = (navigator as Navigator & { connection?: { rtt?: number } }).connection?.rtt ?? 0;
+    return ewmaLoadMs >= 350 || rtt >= 220;
+  };
+  const unsubNav = subscribeNavigationFeedback(() => {
+    if (navigationPendingSince() !== null) {
+      for (const entry of loading.values()) entry.controller.abort();
+      stillController?.abort();
+    } else if (!dead && active && !quiet) {
+      pump();
+    }
+  });
   let bytes = 0;
   let dead = false;
   let active = false;
@@ -221,7 +235,7 @@ export function laptopSequence(
     if (key.startsWith("base/")) {
       // Keep an in-flight decode within the fast-scroll and reversal runway.
       const distance = (index * 6 + 2.5 - current) * direction;
-      return distance >= -30 && distance <= 48;
+      return slowNet() ? distance >= -48 && distance <= 90 : distance >= -30 && distance <= 48;
     }
     if (key.startsWith("dense/")) return Math.abs(denseTicks[index * 4] / ticksPerFrame - current) <= 4;
     if (key.startsWith("continuity/")) return Math.abs(continuityTicks[index * 4] / ticksPerFrame - current) <= 10;
@@ -254,8 +268,11 @@ export function laptopSequence(
     }
   }
   async function load(key: string, controller: AbortController, urgent: boolean) {
+    const startedAt = performance.now();
     try {
       const image = await decode(url(key), controller, urgent ? "high" : "low");
+      const elapsed = performance.now() - startedAt;
+      ewmaLoadMs = ewmaLoadMs ? ewmaLoadMs * 0.65 + elapsed * 0.35 : elapsed;
       // Once createImageBitmap starts it cannot be cancelled. Keep its result
       // if the strip is back in range by the time the decode completes.
       if (dead || controller.signal.aborted && !(active && nearby(key))) {
@@ -274,17 +291,18 @@ export function laptopSequence(
     } catch {
       if (!controller.signal.aborted) failed.set(key, performance.now());
     } finally {
-      if (loading.get(key) === controller) loading.delete(key);
+      if (loading.get(key)?.controller === controller) loading.delete(key);
       pump();
       scheduleIdleWarm();
     }
   }
   function scheduleIdleWarm() {
     if (dead || mobile || !active || quiet || !ctx || !window.createImageBitmap ||
+        navigationPendingSince() !== null ||
         idleWarmHandle !== undefined || typeof window.requestIdleCallback !== "function") return;
     idleWarmHandle = window.requestIdleCallback((deadline) => {
       idleWarmHandle = undefined;
-      if (dead || !active || quiet || document.hidden || deadline.timeRemaining() < 6) return;
+      if (dead || !active || quiet || document.hidden || navigationPendingSince() !== null || deadline.timeRemaining() < 6) return;
       if (loading.size >= 2 || bytes >= pixelBudget - sheetBytes("base/0")) return;
       const baseIndex = Math.floor(current / 6);
       const maxBase = Math.floor(LAST / 6);
@@ -295,7 +313,7 @@ export function laptopSequence(
         if (cache.has(key) || loading.has(key)) continue;
         if (performance.now() - (failed.get(key) ?? -Infinity) < 2500) continue;
         const controller = new AbortController();
-        loading.set(key, controller);
+        loading.set(key, { controller, startedAt: performance.now() });
         void load(key, controller, false);
         break;
       }
@@ -303,24 +321,34 @@ export function laptopSequence(
   }
   function pump() {
     if (dead || !active || quiet || !ctx || !window.createImageBitmap) return;
+    if (navigationPendingSince() !== null) {
+      // Yield network bandwidth immediately so route transitions are never starved.
+      for (const [, entry] of loading) entry.controller.abort();
+      return;
+    }
     const order = priorities();
-    const baseOnly = fastScrub();
-    for (const [key, controller] of loading) {
-      if (!order.includes(key) && (!nearby(key) || baseOnly && !key.startsWith("base/"))) {
-        controller.abort();
+    const highLatency = slowNet();
+    const baseOnly = fastScrub() || (highLatency && Math.abs(velocity) > 0.045);
+    const now = performance.now();
+    for (const [key, entry] of loading) {
+      const isBase = key.startsWith("base/");
+      // On high-latency links, avoid discarding in-flight base sheets that already invested >350ms.
+      if (highLatency && isBase && now - entry.startedAt >= 350 && nearby(key)) continue;
+      if (!order.includes(key) && (!nearby(key) || baseOnly && !isBase)) {
+        entry.controller.abort();
       }
     }
     // Allocate the cache budget before decoding. Never decode sheets which
     // would immediately be evicted and requested again.
-    const maxConcurrent = baseOnly ? 6 : 4;
+    const maxConcurrent = highLatency ? 3 : (baseOnly ? 6 : 4);
     for (const [index, key] of order.entries()) {
       if (loading.size >= maxConcurrent) break;
       if (baseOnly && !key.startsWith("base/")) continue;
-      if (loading.size >= 3 && !key.startsWith("base/")) continue;
+      if (loading.size >= (highLatency ? 2 : 3) && !key.startsWith("base/")) continue;
       if (cache.has(key) || loading.has(key)) continue;
       if (performance.now() - (failed.get(key) ?? -Infinity) < 2500) continue;
       const controller = new AbortController();
-      loading.set(key, controller);
+      loading.set(key, { controller, startedAt: now });
       void load(key, controller, index === 0);
     }
   }
@@ -540,7 +568,7 @@ export function laptopSequence(
       }
       if (!active) {
         mixer?.prepareAtlas(undefined);
-        for (const controller of loading.values()) controller.abort();
+        for (const entry of loading.values()) entry.controller.abort();
         return;
       }
       if (!quiet) {
@@ -577,7 +605,8 @@ export function laptopSequence(
       mixer?.dispose();
       art?.removeAttribute("data-gpu-plate");
       canvas.style.visibility = "";
-      for (const controller of loading.values()) controller.abort();
+      unsubNav();
+      for (const entry of loading.values()) entry.controller.abort();
       for (const image of cache.values()) image.close();
       cache.clear();
       for (const image of still.values()) image.close();

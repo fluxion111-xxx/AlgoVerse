@@ -14,10 +14,22 @@ const nextConfig = (phase: string): NextConfig => ({
   devIndicators: false,
   experimental: { cpus: 4, agentUpgrade: false },
   async headers() {
-    return [{ source: "/:path*", headers: [
-      { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    ] }];
+    const mediaCache = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }];
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+      { source: "/explore-v41/:path*", headers: mediaCache },
+      { source: "/knowledge/orbit-photography/:path*", headers: mediaCache },
+      { source: "/phase-one/:path*", headers: mediaCache },
+      { source: "/phase-two/:path*", headers: mediaCache },
+      { source: "/lab/:path*", headers: mediaCache },
+      { source: "/cinema-assets/:path*", headers: mediaCache },
+    ];
   },
   async redirects() {
     return [
