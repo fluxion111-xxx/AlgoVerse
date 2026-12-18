@@ -67,9 +67,11 @@ export function laptopSequence(
   const warmedDisk = new Set<string>();
   const warmingDisk = new Map<string, AbortController>();
   let ewmaLoadMs = 0;
+  const isRemoteHost = typeof window !== "undefined" && !["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
   const slowNet = () => {
     const rtt = (navigator as Navigator & { connection?: { rtt?: number } }).connection?.rtt ?? 0;
-    return ewmaLoadMs >= 350 || rtt >= 220;
+    if (ewmaLoadMs > 0) return ewmaLoadMs >= 250 || rtt >= 200;
+    return isRemoteHost || rtt >= 200;
   };
   const unsubNav = subscribeNavigationFeedback(() => {
     if (navigationPendingSince() !== null) {
@@ -240,7 +242,7 @@ export function laptopSequence(
     if (key.startsWith("base/")) {
       // Keep an in-flight decode within the fast-scroll and reversal runway.
       const distance = (index * 6 + 2.5 - current) * direction;
-      return slowNet() ? distance >= -48 && distance <= 90 : distance >= -30 && distance <= 48;
+      return slowNet() ? distance >= -90 && distance <= 150 : distance >= -30 && distance <= 48;
     }
     if (key.startsWith("dense/")) return Math.abs(denseTicks[index * 4] / ticksPerFrame - current) <= 4;
     if (key.startsWith("continuity/")) return Math.abs(continuityTicks[index * 4] / ticksPerFrame - current) <= 10;
@@ -303,7 +305,7 @@ export function laptopSequence(
   }
   function scheduleDiskPreload() {
     if (dead || !active || quiet || document.hidden || navigationPendingSince() !== null) return;
-    if (loading.size > 0 || warmingDisk.size >= 4) return;
+    if (loading.size > 0 || warmingDisk.size >= 2) return;
     const maxBase = Math.floor(LAST / 6);
     const startIdx = Math.max(0, Math.floor(current / 6));
     for (let offset = 0; offset <= maxBase; offset++) {
@@ -327,7 +329,7 @@ export function laptopSequence(
             scheduleIdleWarm();
           }
         });
-      if (warmingDisk.size >= 4) break;
+      if (warmingDisk.size >= 2) break;
     }
   }
   function scheduleIdleWarm() {
@@ -367,10 +369,15 @@ export function laptopSequence(
     const highLatency = slowNet();
     const baseOnly = fastScrub() || (highLatency && Math.abs(velocity) > 0.045);
     const now = performance.now();
+    // Pause background disk preloading when active scroll needs bandwidth.
+    if (Math.abs(velocity) > 0.02 && warmingDisk.size > 0) {
+      for (const c of warmingDisk.values()) c.abort();
+      warmingDisk.clear();
+    }
     for (const [key, entry] of loading) {
       const isBase = key.startsWith("base/");
-      // On high-latency links, avoid discarding in-flight base sheets that already invested >350ms.
-      if (highLatency && isBase && now - entry.startedAt >= 350 && nearby(key)) continue;
+      // On high-latency links, let in-flight base sheets finish into cache instead of wasting bandwidth.
+      if (highLatency && isBase && nearby(key)) continue;
       if (!order.includes(key) && (!nearby(key) || baseOnly && !isBase)) {
         entry.controller.abort();
       }
