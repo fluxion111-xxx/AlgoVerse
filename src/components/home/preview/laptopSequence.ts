@@ -387,35 +387,64 @@ export function laptopSequence(
     }
     const order = priorities();
     const highLatency = slowNet();
+    const baseIndex = Math.floor(current / 6);
+    const maxBase = Math.floor(LAST / 6);
+    const currentBaseKey = "base/" + baseIndex;
+    const currentBaseCached = cache.has(currentBaseKey);
     const runwayReady = !highLatency || baseRunwayReady();
     // On high-latency links, focus exclusively on base strips until scroll settles AND directional base runway is ready.
     const baseOnly = fastScrub() || (highLatency && (Math.abs(velocity) > 0.015 || !runwayReady));
+    if (highLatency && !currentBaseCached && warmingDisk.size > 0) {
+      // Yield background disk-warming streams immediately when the visible strip is missing.
+      for (const c of warmingDisk.values()) c.abort();
+      warmingDisk.clear();
+    }
     const now = performance.now();
-    for (const [key, entry] of loading) {
+    for (const [key, entry] of [...loading]) {
       const isBase = key.startsWith("base/");
-      // On high-latency links, never abort an in-flight base strip so downloaded bytes are never wasted.
-      if (highLatency && isBase) continue;
+      if (highLatency && isBase) {
+        // Keep nearby in-flight base strips to avoid wasted aborts during continuous scrolling,
+        // but abort stale strips far behind/ahead after a fast jump so they never choke the pipe.
+        const stripIdx = Number(key.slice(5));
+        if (!order.includes(key) && Math.abs(stripIdx - baseIndex) > 5) {
+          entry.controller.abort();
+          loading.delete(key);
+        }
+        continue;
+      }
       if (!order.includes(key) && (!nearby(key) || baseOnly && !isBase)) {
         entry.controller.abort();
+        loading.delete(key);
       }
     }
-    // Allocate the cache budget before decoding. Never decode sheets which
-    // would immediately be evicted and requested again.
-    const maxConcurrent = highLatency ? 6 : (baseOnly ? 6 : 4);
-    const currentBaseKey = "base/" + Math.floor(current / 6);
-    // Guarantee the exact current base strip is NEVER starved even if all 6 slots are finishing prior strips.
-    if (highLatency && !cache.has(currentBaseKey) && !loading.has(currentBaseKey) &&
+    // Allocate the cache budget before decoding. Keep concurrency tight on high-latency links
+    // so HTTP/2 streams do not starve the visible strip.
+    const maxConcurrent = highLatency ? 3 : (baseOnly ? 6 : 4);
+    if (highLatency && !currentBaseCached && !loading.has(currentBaseKey) &&
         performance.now() - (failed.get(currentBaseKey) ?? -Infinity) >= 2500) {
+      if (loading.size >= maxConcurrent) {
+        let victimKey: string | undefined;
+        let victimDist = 2;
+        for (const key of loading.keys()) {
+          const dist = key.startsWith("base/") ? Math.abs(Number(key.slice(5)) - baseIndex) : 100;
+          if (dist > victimDist) {
+            victimDist = dist;
+            victimKey = key;
+          }
+        }
+        if (victimKey) {
+          loading.get(victimKey)?.controller.abort();
+          loading.delete(victimKey);
+        }
+      }
       const controller = new AbortController();
       loading.set(currentBaseKey, { controller, startedAt: now });
       void load(currentBaseKey, controller, true);
     }
     const queue = highLatency && baseOnly
       ? (() => {
-          const baseIndex = Math.floor(current / 6);
-          const maxBase = Math.floor(LAST / 6);
           const list: string[] = [];
-          for (let step = 0; step <= 6; step++) {
+          for (let step = 0; step <= 4; step++) {
             const idx = baseIndex + step * direction;
             if (idx >= 0 && idx <= maxBase) list.push("base/" + idx);
           }
@@ -656,7 +685,7 @@ export function laptopSequence(
         for (const entry of loading.values()) entry.controller.abort();
         return;
       }
-      if (!quiet) {
+      if (!quiet && (!slowNet() || (cache.has("base/" + Math.floor(current / 6)) && !fastScrub()))) {
         const a = Math.min(lower, poses.length - 2);
         mixer?.warm(poses[a], poses[lower === upper ? a + 1 : upper]);
       }
