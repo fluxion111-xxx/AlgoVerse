@@ -303,13 +303,31 @@ export function laptopSequence(
       scheduleIdleWarm();
     }
   }
+  function baseRunwayReady() {
+    const baseIndex = Math.floor(current / 6);
+    const maxBase = Math.floor(LAST / 6);
+    for (let step = 0; step <= 3; step++) {
+      const idx = baseIndex + step * direction;
+      if (idx >= 0 && idx <= maxBase && !cache.has("base/" + idx)) return false;
+    }
+    return true;
+  }
   function scheduleDiskPreload() {
     if (dead || !active || quiet || document.hidden || navigationPendingSince() !== null) return;
-    if (loading.size > 0 || warmingDisk.size >= 2) return;
+    if (loading.size >= 3 || warmingDisk.size >= 2) return;
     const maxBase = Math.floor(LAST / 6);
     const startIdx = Math.max(0, Math.floor(current / 6));
-    for (let offset = 0; offset <= maxBase; offset++) {
-      const idx = (startIdx + offset) % (maxBase + 1);
+    // Pre-warm all 41 base strips (13.36 MB total) in directional order into HTTP disk cache.
+    const candidates: number[] = [];
+    for (let step = 0; step <= maxBase; step++) {
+      const fwd = startIdx + step * direction;
+      if (fwd >= 0 && fwd <= maxBase) candidates.push(fwd);
+    }
+    for (let step = 1; step <= maxBase; step++) {
+      const bwd = startIdx - step * direction;
+      if (bwd >= 0 && bwd <= maxBase) candidates.push(bwd);
+    }
+    for (const idx of candidates) {
       const key = "base/" + idx;
       if (cache.has(key) || loading.has(key) || warmedDisk.has(key) || warmingDisk.has(key)) continue;
       if (performance.now() - (failed.get(key) ?? -Infinity) < 5000) continue;
@@ -363,29 +381,42 @@ export function laptopSequence(
     if (navigationPendingSince() !== null) {
       // Yield network bandwidth immediately so route transitions are never starved.
       for (const [, entry] of loading) entry.controller.abort();
+      for (const c of warmingDisk.values()) c.abort();
+      warmingDisk.clear();
       return;
     }
     const order = priorities();
     const highLatency = slowNet();
-    const baseOnly = fastScrub() || (highLatency && Math.abs(velocity) > 0.045);
+    const runwayReady = !highLatency || baseRunwayReady();
+    // On high-latency links, focus exclusively on base strips until scroll settles AND directional base runway is ready.
+    const baseOnly = fastScrub() || (highLatency && (Math.abs(velocity) > 0.015 || !runwayReady));
     const now = performance.now();
-    // Pause background disk preloading when active scroll needs bandwidth.
-    if (Math.abs(velocity) > 0.02 && warmingDisk.size > 0) {
-      for (const c of warmingDisk.values()) c.abort();
-      warmingDisk.clear();
-    }
     for (const [key, entry] of loading) {
       const isBase = key.startsWith("base/");
-      // On high-latency links, let in-flight base sheets finish into cache instead of wasting bandwidth.
-      if (highLatency && isBase && nearby(key)) continue;
+      // On high-latency links, NEVER abort an in-flight base strip: let it complete into 7-day HTTP cache.
+      if (highLatency && isBase) continue;
       if (!order.includes(key) && (!nearby(key) || baseOnly && !isBase)) {
         entry.controller.abort();
       }
     }
     // Allocate the cache budget before decoding. Never decode sheets which
     // would immediately be evicted and requested again.
-    const maxConcurrent = highLatency ? 3 : (baseOnly ? 6 : 4);
-    for (const [index, key] of order.entries()) {
+    const maxConcurrent = highLatency ? 4 : (baseOnly ? 6 : 4);
+    const queue = highLatency && baseOnly
+      ? (() => {
+          const baseIndex = Math.floor(current / 6);
+          const maxBase = Math.floor(LAST / 6);
+          const list: string[] = [];
+          for (let step = 0; step <= 8; step++) {
+            const idx = baseIndex + step * direction;
+            if (idx >= 0 && idx <= maxBase) list.push("base/" + idx);
+          }
+          const back = baseIndex - direction;
+          if (back >= 0 && back <= maxBase) list.push("base/" + back);
+          return list;
+        })()
+      : order;
+    for (const [index, key] of queue.entries()) {
       if (loading.size >= maxConcurrent) break;
       if (baseOnly && !key.startsWith("base/")) continue;
       if (loading.size >= (highLatency ? 2 : 3) && !key.startsWith("base/")) continue;
@@ -630,11 +661,11 @@ export function laptopSequence(
         settleTimer = window.setTimeout(() => {
           velocity = recentSpeed = 0;
           pump();
-        }, 48);
+        }, slowNet() ? 220 : 48);
       }
       if (changed && !stillTicks.every(tick => still.has(tick))) {
         stillTimer = window.setTimeout(() => void prepareStill(stillTicks),
-          quiet || shown < 0 && current <= OPENING_STILL ? 0 : 450);
+          quiet || shown < 0 && current <= OPENING_STILL ? 0 : slowNet() ? 900 : 450);
       }
       scheduleIdleWarm();
     },
