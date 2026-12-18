@@ -393,19 +393,28 @@ export function laptopSequence(
     const now = performance.now();
     for (const [key, entry] of loading) {
       const isBase = key.startsWith("base/");
+      // On high-latency links, never abort an in-flight base strip so downloaded bytes are never wasted.
+      if (highLatency && isBase) continue;
       if (!order.includes(key) && (!nearby(key) || baseOnly && !isBase)) {
         entry.controller.abort();
       }
     }
     // Allocate the cache budget before decoding. Never decode sheets which
     // would immediately be evicted and requested again.
-    const maxConcurrent = highLatency ? 4 : (baseOnly ? 6 : 4);
+    const maxConcurrent = highLatency ? 6 : (baseOnly ? 6 : 4);
+    const currentBaseKey = "base/" + Math.floor(current / 6);
+    // Guarantee the exact current base strip is NEVER starved even if all 6 slots are finishing prior strips.
+    if (highLatency && !cache.has(currentBaseKey) && !loading.has(currentBaseKey) &&
+        performance.now() - (failed.get(currentBaseKey) ?? -Infinity) >= 2500) {
+      const controller = new AbortController();
+      loading.set(currentBaseKey, { controller, startedAt: now });
+      void load(currentBaseKey, controller, true);
+    }
     const queue = highLatency && baseOnly
       ? (() => {
           const baseIndex = Math.floor(current / 6);
           const maxBase = Math.floor(LAST / 6);
           const list: string[] = [];
-          // Always put the exact current base strip and immediate directional neighbors first.
           for (let step = 0; step <= 6; step++) {
             const idx = baseIndex + step * direction;
             if (idx >= 0 && idx <= maxBase) list.push("base/" + idx);
@@ -415,18 +424,6 @@ export function laptopSequence(
           return list;
         })()
       : order;
-    // If current base strip is missing and all slots are busy with other strips, free a non-current slot immediately.
-    if (highLatency) {
-      const currentBaseKey = "base/" + Math.floor(current / 6);
-      if (!cache.has(currentBaseKey) && !loading.has(currentBaseKey) && loading.size >= maxConcurrent) {
-        for (const [key, entry] of loading) {
-          if (key !== currentBaseKey && !queue.slice(0, 2).includes(key)) {
-            entry.controller.abort();
-            break;
-          }
-        }
-      }
-    }
     for (const [index, key] of queue.entries()) {
       if (loading.size >= maxConcurrent) break;
       if (baseOnly && !key.startsWith("base/")) continue;
