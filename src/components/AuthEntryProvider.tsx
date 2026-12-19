@@ -10,7 +10,7 @@ import { SameOriginAuthFrame } from "./SameOriginAuthFrame";
 
 type Intent = "login" | "register";
 type User = { id: string; name: string; email?: string; avatar?: string };
-type AccountContext = { user: User | null; nativeOrigin: string | null; open: (intent?: Intent) => void; logout: () => Promise<void>; busy: boolean; error: string };
+type AccountContext = { user: User | null; nativeOrigin: string | null; cloudAuth: boolean; open: (intent?: Intent) => void; logout: () => Promise<void>; busy: boolean; error: string };
 const Account = createContext<AccountContext | null>(null);
 const client = createAuthClient();
 const preferenceKey = "algoverse.auth.entry-dismissed.v1";
@@ -258,7 +258,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
       }
     }
   }
-  return <Account.Provider value={{ user, nativeOrigin, open, logout, busy, error }}>
+  return <Account.Provider value={{ user, nativeOrigin, cloudAuth, open, logout, busy, error }}>
     {children}
     <AuthModal open={isOpen} intent={intent} setIntent={mode => { setIntent(mode); setError(""); }}
       enabled={enabled} busy={busy} error={error} dismiss={dismiss} start={start}

@@ -17,7 +17,7 @@ type SettingsAttempt = { id: number; section: Section; path: string };
 export function AccountEntry({ label = "登录 / 注册", highlightLogin = false, embedded = false }: {
   label?: string; highlightLogin?: boolean; embedded?: boolean;
 }) {
-  const { user, nativeOrigin, open, logout, busy, error } = useAccountEntry();
+  const { user, nativeOrigin, cloudAuth, open, logout, busy, error } = useAccountEntry();
   const path = usePathname();
   const [expanded, setExpanded] = useState(false);
   const [attempt, setAttempt] = useState<SettingsAttempt | null>(null);
@@ -116,6 +116,11 @@ export function AccountEntry({ label = "登录 / 注册", highlightLogin = false
   }, [sitePage, ready]);
 
   function show(item: Section) {
+    if (!nativeOrigin && cloudAuth) {
+      setExpanded(false);
+      window.location.assign(`/ai-tutor?settings=${encodeURIComponent(item.id)}`);
+      return;
+    }
     if (active.current) return;
     const next = { id: ++sequence.current, section: item, path };
     active.current = next;
@@ -147,7 +152,7 @@ export function AccountEntry({ label = "登录 / 注册", highlightLogin = false
       {(user || embedded) && <div id={links} className="account-entry-dropdown" hidden={!expanded}>
         {user ? <>
           <div className="account-entry-info">{avatar()}<div><strong>{user.name}</strong>{user.email && <small>{user.email}</small>}</div></div>
-          {nativeOrigin && sections.map(item => <button type="button" key={item.id} onClick={() => show(item)}>
+          {(nativeOrigin || cloudAuth) && sections.map(item => <button type="button" key={item.id} onClick={() => show(item)}>
             <Icon icon={"lucide:" + item.icon} width={16} aria-hidden="true" />{item.label}
           </button>)}
           <button type="button" className="account-entry-logout" onClick={logout} disabled={busy}>

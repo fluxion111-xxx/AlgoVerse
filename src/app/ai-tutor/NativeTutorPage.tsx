@@ -22,6 +22,7 @@ type Params = {
   chapter?: string;
   snapshotId?: string;
   compareWith?: string;
+  settings?: string;
 };
 
 async function buildEntryPrompt(params: Params): Promise<string | undefined> {
@@ -99,7 +100,14 @@ export default async function NativeTutorPage({ searchParams }: { searchParams: 
   }
   if (available && config.chatUrl) {
     const prompt = await buildEntryPrompt(params);
-    const target = arloChatLink(config.chatUrl, { ...params, prompt });
+    const settingsSection = params.settings && ["profile", "security", "general"].includes(params.settings)
+      ? params.settings : undefined;
+    let target = arloChatLink(config.chatUrl, { ...params, prompt });
+    if (settingsSection) {
+      const targetWithSettings = new URL(target);
+      targetWithSettings.searchParams.set("av_settings", settingsSection);
+      target = targetWithSettings.href;
+    }
     if (local && localUser && target.startsWith("https://")) {
       const targetUrl = new URL(target);
       if (targetUrl.origin !== localSiteOrigin) {

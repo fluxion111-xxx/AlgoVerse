@@ -133,6 +133,14 @@
       });
       return;
     }
+    if (parent === window && entry.pathname === '/c/new' && preferenceSections.has(requestedSettings)) {
+      const clean = new URL(window.location.href);
+      clean.searchParams.delete('av_settings');
+      history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
+      void openSettings(requestedSettings).then(dialog => {
+        if (dialog) watchSettings(dialog);
+      });
+    }
     if (accountFrame) {
       let openingSettings = false;
       window.addEventListener('message', event => {
