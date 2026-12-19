@@ -32,6 +32,7 @@ export function ClockWorkbench({ language, concurrent, reordered, relay, observa
   const [actions, setActions] = useState(initial);
   const [cursor, setCursor] = useState(initialCursor);
   const [playing, setPlaying] = useState(false);
+  const [resetNote, setResetNote] = useState("");
   const [first, setFirst] = useState(course?.pair[0] ?? 0);
   const [last, setLast] = useState(course?.pair[1] ?? 1);
   const [from, setFrom] = useState(0);
@@ -111,10 +112,11 @@ export function ClockWorkbench({ language, concurrent, reordered, relay, observa
         <button type="button" disabled={cursor >= actions.length} onClick={() => seek(cursor + 1)}>{labels.next}</button>
         <button type="button" onClick={() => { if (!playing && cursor >= actions.length) setCursor(0); setPlaying(!playing); }}>{playing ? labels.pause : labels.play}</button>
         <button type="button" onClick={() => {setActions(initial); seek(initialCursor); setFirst(course?.pair[0] ?? 0); setLast(course?.pair[1] ?? 1);
-          if(course){setNodeCount(course.nodes);setFrom(0);setTo(1);}}}>{labels.reset}</button>
-        <input aria-label={labels.position} type="range" min={0} max={actions.length} value={cursor} onChange={event => seek(Number(event.target.value))} />
+          if(course){setNodeCount(course.nodes);setFrom(0);setTo(1);} setResetNote(language === "en" ? "Reset to initial trace." : "已重置为初始事件序列。");}}>{labels.reset}</button>
+        <input aria-label={labels.position} type="range" min={0} max={actions.length} value={cursor} onChange={event => { setResetNote(""); seek(Number(event.target.value)); }} />
         <output aria-live="polite">{cursor} / {actions.length}</output>
       </div>
+      {resetNote && <small role="status">{resetNote}</small>}
       <p>{labels.comparison} {relationLabel && <output data-clock-relation>{first + 1} → {last + 1} · {relationLabel}</output>}</p>
     </section>
     <aside className="clock-controls">

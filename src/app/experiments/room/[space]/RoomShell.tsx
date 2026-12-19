@@ -120,6 +120,7 @@ export function RoomShell({
   const [panel, setPanel] = useState<SideView>();
   const [savingSnapshot, setSavingSnapshot] = useState(false);
   const [savedSnapshot, setSavedSnapshot] = useState<{ reportHref: string; compareHref: string } | null>(null);
+  const [snapshotError, setSnapshotError] = useState<string | null>(null);
   const [restoredSnapshot, setRestoredSnapshot] = useState<{ id: string; title: string; status: "restoring" | "restored" | "partial" } | null>(null);
   const shell = useRef<HTMLElement>(null);
   const overlayChange = useRef(0);
@@ -513,6 +514,7 @@ export function RoomShell({
     if (savingSnapshot) return;
     setSavingSnapshot(true);
     setSavedSnapshot(null);
+    setSnapshotError(null);
     try {
       const obs = await observe().catch(() => ({ summary: "", fields: {} as Record<string, string> }));
       const fields: Record<string, string> = { ...(obs.fields ?? {}) };
@@ -551,7 +553,11 @@ export function RoomShell({
       if (res.ok) {
         const data = await res.json();
         setSavedSnapshot({ reportHref: data.reportHref, compareHref: data.compareHref });
+      } else {
+        setSnapshotError(language === "en" ? "Could not save snapshot. Please try again." : "快照保存失败，请稍后重试。");
       }
+    } catch {
+      setSnapshotError(language === "en" ? "Network error while saving snapshot." : "网络异常，快照未能保存。");
     } finally {
       setSavingSnapshot(false);
     }
@@ -709,6 +715,31 @@ export function RoomShell({
               ×
             </button>
           </span>
+        </div>
+      )}
+      {snapshotError && (
+        <div
+          role="alert"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            padding: "8px 16px",
+            borderBottom: "1px solid #3f1d1d",
+            background: "#221212",
+            color: "#fca5a5",
+            fontSize: 13,
+          }}
+        >
+          <span>{snapshotError}</span>
+          <button
+            type="button"
+            onClick={() => setSnapshotError(null)}
+            style={{ background: "none", border: 0, color: "#fca5a5", cursor: "pointer", padding: 0 }}
+          >
+            ×
+          </button>
         </div>
       )}
       {theme && <section className="room-inquiry" data-inquiry={theme.id}>

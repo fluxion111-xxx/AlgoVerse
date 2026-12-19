@@ -473,8 +473,30 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
           <h3>{language === "en" ? "Run summary" : "本轮结果"}</h3>
           <ProgramLessonEvidence lesson={lesson} result={state.result} language={language} />
         </div>}
-        <div className="program-notes"><label>{labels.prediction}<input value={state.prediction ?? ""} maxLength={140} onChange={(event) => update({ prediction: event.target.value })} /></label>
-        {state.result?.state === "ok" && state.mode !== "compile" && <button type="button" onClick={() => pinBaseline({ language: state.language, result: state.result! })}>{labels.pin}</button>}
+        <div className="program-notes"><label>{labels.prediction}<input value={state.prediction ?? ""} maxLength={140} placeholder={language === "en" ? "Type expected stdout…" : "输入预期输出，运行后自动核对…"} onChange={(event) => update({ prediction: event.target.value })} /></label>
+        {state.prediction?.trim() && state.result?.state === "ok" && state.mode !== "compile" && (() => {
+          const expected = state.prediction.trim();
+          const actual = state.result.stdout.trim();
+          const matched = expected === actual;
+          return <small role="status" data-program-prediction-feedback style={{ color: matched ? "#86efac" : "#fca5a5" }}>
+            {matched
+              ? (language === "en" ? "✓ Matches actual output" : "✓ 与实际输出一致")
+              : (language === "en" ? `× Actual output: ${actual || "(empty)"}` : `× 实际输出：${actual || "（空）"}`)}
+          </small>;
+        })()}
+        {state.result?.state === "ok" && state.mode !== "compile" && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <button type="button" onClick={() => pinBaseline({ language: state.language, result: state.result! })}>
+            {matchedBaseline ? (language === "en" ? "Result A pinned ✓ (Update)" : "已保留结果 A ✓（点此更新）") : labels.pin}
+          </button>
+          {matchedBaseline && <button type="button" onClick={() => pinBaseline(undefined)}>
+            {language === "en" ? "Clear A" : "清除结果 A"}
+          </button>}
+        </div>}
+        {matchedBaseline && <small role="status" data-program-baseline-note>
+          {language === "en"
+            ? `Result A: ${matchedBaseline.stdout.trim().slice(0, 60) || "(empty)"} — change input and run again to compare.`
+            : `已固定结果 A（输出：${matchedBaseline.stdout.trim().slice(0, 60) || "空"}），修改输入并再次运行即可对照差异。`}
+        </small>}
         <details className="program-terms"><summary>{copy.notes}</summary><ul><li>{copy.explainStack}</li><li>{copy.beforeLine}</li><li>{copy.explainMemory}</li><li>{copy.resultLimit}</li></ul></details>
         {state.result && <small className="program-timing">{copy.runtime} {state.result.elapsedMs} ms</small>}
         </div>

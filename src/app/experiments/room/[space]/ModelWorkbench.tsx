@@ -52,6 +52,7 @@ const knnSample = knnEngine.preset(0);
 function Neighbors({ language, observation }: Props) {
   const words = labels[language];
   const [config, setConfig] = useState(knnSample);
+  const [notice, setNotice] = useState("");
   const result = useMemo(() => knnEngine.run(config), [config]);
   const plot = ({x,y}: Point) => ({ x: 30 + 28 * x, y: 310 - 28 * y });
   const query = plot(config.query);
@@ -79,7 +80,8 @@ function Neighbors({ language, observation }: Props) {
       {config.samples.map((_,index) => <option key={index}>{index + 1}</option>)}</select></label>
     <label>{words.distance}<select aria-label={words.distance} value={config.metric} onChange={event => setConfig({ ...config, metric: event.target.value === "manhattan" ? "manhattan" : "euclidean" })}>
       <option value="euclidean">{words.euclidean}</option><option value="manhattan">{words.manhattan}</option></select></label>
-    <button type="button" onClick={() => setConfig(knnSample)}>{words.reset}</button>
+    <button type="button" onClick={() => { setConfig(knnSample); setNotice(language === "en" ? "Reset to initial sample." : "已恢复初始示例。"); }}>{words.reset}</button>
+    {notice && <small role="status">{notice}</small>}
   </>} />;
 }
 
@@ -98,6 +100,7 @@ function Clusters({ language, observation }: Props) {
   const [selected, setSelected] = useState(0);
   const [cursor, setCursor] = useState(1);
   const [invalid, setInvalid] = useState(false);
+  const [notice, setNotice] = useState("");
   const result = useMemo(() => kMeansEngine.run(config), [config]);
   const observed = result.steps[cursor-1];
   const centers = observed?.centers ?? config.initialCenters;
@@ -188,7 +191,8 @@ function Clusters({ language, observation }: Props) {
       {config.initialCenters.map((_, i) => <option key={i} value={i}>#{i+1}</option>)}</select></label>
     <AxisControl point={config.initialCenters[selected]} range={[-20,20]} update={move} />
     {invalid && <p role="alert">{words.duplicate}</p>}
-    <button type="button" onClick={() => {setConfig(clusterSample); setCursor(1); setInvalid(false);}}>{words.reset}</button>
+    <button type="button" onClick={() => {setConfig(clusterSample); setCursor(1); setInvalid(false); setNotice(language === "en" ? "Reset to initial sample." : "已恢复初始示例。");}}>{words.reset}</button>
+    {notice && <small role="status">{notice}</small>}
   </>} />;
 }
 
@@ -198,6 +202,7 @@ function Gradient({ language, observation }: Props) {
   const [config, setConfig] = useState(gradientSample);
   const [cursor, setCursor] = useState(1);
   const [baseline, setBaseline] = useState<number[]>();
+  const [notice, setNotice] = useState("");
   const result = useMemo(() => gradientDescentEngine.run(config), [config]);
   const point = result.steps[cursor-1] ?? result.initial;
   const active = [result.initial.loss, ...result.steps.map(step => step.loss)];
@@ -222,9 +227,10 @@ function Gradient({ language, observation }: Props) {
       {[0.05,0.25,0.5,0.85,1.25].map(value => <option key={value}>{value}</option>)}</select></label>
     <label>{words.start} <output>{config.start}</output><input type="range" min={-20} max={20} value={config.start}
       onChange={event => {setConfig({...config,start:Number(event.target.value)}); setCursor(0);}} /></label>
-    <button type="button" onClick={() => setBaseline(active)}>{words.baseline}</button>
-    {baseline && <button type="button" onClick={() => setBaseline(undefined)}>{words.clear}</button>}
-    <button type="button" onClick={() => {setConfig(gradientSample);setCursor(1);setBaseline(undefined);}}>{words.reset}</button>
+    <button type="button" onClick={() => { setBaseline(active); setNotice(language === "en" ? "Baseline saved." : "已保留本轮曲线作基线。"); }}>{baseline ? (language === "en" ? "Baseline saved ✓" : "已保留基线 ✓") : words.baseline}</button>
+    {baseline && <button type="button" onClick={() => { setBaseline(undefined); setNotice(language === "en" ? "Baseline cleared." : "已清除基线。"); }}>{words.clear}</button>}
+    <button type="button" onClick={() => {setConfig(gradientSample);setCursor(1);setBaseline(undefined);setNotice(language === "en" ? "Reset to initial sample." : "已恢复初始示例。");}}>{words.reset}</button>
+    {notice && <small role="status">{notice}</small>}
   </>} />;
 }
 

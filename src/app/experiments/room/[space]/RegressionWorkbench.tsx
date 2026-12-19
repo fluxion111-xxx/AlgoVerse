@@ -31,6 +31,7 @@ export function RegressionWorkbench({ language, lesson, observation }: {
   const [curve, setCurve] = useState(false);
   const [baseline, setBaseline] = useState<RuntimeTrial>();
   const [prediction, setPrediction] = useState("");
+  const [feedback, setFeedback] = useState("");
   const trial = useMemo(() => trainRegression(JSON.stringify(inputs)), [inputs]);
   const metrics = [
     [labels.slope, "斜率"], [labels.predicted, "预测值"], [labels.train, "训练均方误差"], [labels.test, "留出均方误差"],
@@ -66,9 +67,22 @@ export function RegressionWorkbench({ language, lesson, observation }: {
         onChange={event => setInputs({ ...inputs, trainCount: Number(event.target.value) })} /></label>
       <label>{labels.position} <output>{inputs.predictAt}</output><input type="range" min={-10} max={20} value={inputs.predictAt}
         onChange={event => setInputs({ ...inputs, predictAt: Number(event.target.value) })} /></label>
-      <label>{language === "en" ? "Your prediction" : "你的猜想"}<input type="text" maxLength={150} value={prediction} onChange={event => setPrediction(event.target.value)} /></label>
-      <button type="button" onClick={() => setBaseline(trial)}>{labels.pin}</button>
-      <button type="button" onClick={() => { setInputs(initial); setSelected(outlier ? 4 : 1); setBaseline(undefined); setPrediction(""); }}>{labels.reset}</button>
+      <label>{language === "en" ? "Your prediction" : "你的猜想"}<input type="text" maxLength={150} placeholder={language === "en" ? "Enter predicted value…" : "输入预期预测值…"} value={prediction} onChange={event => setPrediction(event.target.value)} /></label>
+      {prediction.trim() && !Number.isNaN(Number(prediction.trim())) && typeof trial.metrics["预测值"] === "number" && (
+        <small role="status">
+          {language === "en"
+            ? `Model prediction: ${number(trial.metrics["预测值"])} (diff ${number(Math.abs(Number(prediction.trim()) - trial.metrics["预测值"]))})`
+            : `当前模型预测值：${number(trial.metrics["预测值"])}（偏差 ${number(Math.abs(Number(prediction.trim()) - trial.metrics["预测值"]))}）`}
+        </small>
+      )}
+      <button type="button" onClick={() => { setBaseline(trial); setFeedback(language === "en" ? "Baseline saved." : "已保存当前拟合结果为基线。"); }}>
+        {baseline ? (language === "en" ? "Baseline saved ✓ (Update)" : "已保存基线 ✓（点击更新）") : labels.pin}
+      </button>
+      {baseline && <button type="button" onClick={() => { setBaseline(undefined); setFeedback(language === "en" ? "Baseline cleared." : "已清除基线。"); }}>
+        {language === "en" ? "Clear baseline" : "清除基线"}
+      </button>}
+      <button type="button" onClick={() => { setInputs(initial); setSelected(outlier ? 4 : 1); setBaseline(undefined); setPrediction(""); setFeedback(language === "en" ? "Reset to initial sample." : "已恢复初始示例。"); }}>{labels.reset}</button>
+      {feedback && <small role="status">{feedback}</small>}
       <p><a href="/lab-runtime/licenses/training.txt" target="_blank" rel="noreferrer">ml.js · {language === "en" ? "Source and license" : "来源和许可"}</a></p>
     </aside>
   </section>;
