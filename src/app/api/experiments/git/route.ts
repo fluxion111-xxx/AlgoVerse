@@ -5,8 +5,9 @@ export async function POST(request: Request) {
   const origin=request.headers.get("origin");
   const caller=request.headers.get("sec-fetch-site");
   const url=new URL(request.url);
-  const host=request.headers.get("host")??url.host;
-  if ((origin && origin!==url.protocol+"//"+host) || (caller && caller!=="same-origin" && caller!=="none"))
+  const host=request.headers.get("x-forwarded-host")?.split(",",1)[0]?.trim() || request.headers.get("host") || url.host;
+  const proto=(request.headers.get("x-forwarded-proto")?.split(",",1)[0]?.trim() || url.protocol.replace(":","")) + ":";
+  if ((origin && origin!==proto+"//"+host) || (caller && caller!=="same-origin" && caller!=="none"))
     return Response.json({error:"请从本站运行。"},{status:403});
   try {
     const { source,lesson,variant } = await readRequestJSON(request, 18_000) as {

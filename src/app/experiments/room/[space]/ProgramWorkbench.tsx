@@ -10,6 +10,7 @@ import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
 import { WorkbenchIcon } from "@/components/experiments/WorkbenchIcon";
 import { programLanguages, programSourceLimit, programStdinLimit, type ProgramLanguage, type ProgramMode, type ProgramResult } from "@/lib/experiments/programRunner";
+import { runBrowserPython } from "@/lib/experiments/browserPythonRunner";
 import type { ProgramCommand } from "@/lib/experiments/liveRoom";
 import type { RoomObservation } from "@/lib/experiments/roomObservation";
 import type { RoomLanguage } from "@/lib/experiments/roomLanguage";
@@ -229,12 +230,30 @@ export default function ProgramWorkbench({ language, guide, closeGuide, adapter,
     update({ busy: true, mode, drafts: { ...current.drafts, [current.language]: draft }, result: undefined, failure: "ready", step: 0 });
     setFrame(0); setChannel("output"); setPlaying(false);
     try {
-      const response = await fetch("/api/experiments/program", { method: "POST", headers: { "Content-Type": "application/json" }, signal: abort.signal,
-        body: JSON.stringify({ language: current.language, mode, source: draft, stdin: current.stdin }) });
-      const body = await response.json();
-      if (request.current !== abort) return;
-      if (!response.ok) { update({ failure: errorKey(body.error) }); return; }
-      const result = body as ProgramResult;
+      const isLocalHost = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+      let result: ProgramResult | undefined;
+
+      if (current.language === "python" && !isLocalHost) {
+        result = await runBrowserPython({ language: "python", mode, source: draft, stdin: current.stdin }, abort.signal);
+      } else {
+        const response = await fetch("/api/experiments/program", { method: "POST", headers: { "Content-Type": "application/json" }, signal: abort.signal,
+          body: JSON.stringify({ language: current.language, mode, source: draft, stdin: current.stdin }) });
+        const body = await response.json();
+        if (request.current !== abort) return;
+        if (!response.ok) {
+          const failure = errorKey(body.error);
+          if (current.language === "python" && (failure === "local-only" || failure === "unavailable")) {
+            result = await runBrowserPython({ language: "python", mode, source: draft, stdin: current.stdin }, abort.signal);
+          } else {
+            update({ failure });
+            return;
+          }
+        } else {
+          result = body as ProgramResult;
+        }
+      }
+
+      if (request.current !== abort || !result) return;
       if (result.state === "compile-error" || result.state === "runner-error") setChannel("diagnostics");
       else if (result.state === "runtime-error" && result.stderr) setChannel("error");
       else if (mode === "compile" && result.diagnostics) setChannel("diagnostics");

@@ -20,8 +20,10 @@ function sameOrigin(request: Request) {
   const site = request.headers.get("sec-fetch-site");
   const origin = request.headers.get("origin");
   const url = new URL(request.url);
+  const host = request.headers.get("x-forwarded-host")?.split(",", 1)[0]?.trim() || request.headers.get("host") || url.host;
+  const proto = (request.headers.get("x-forwarded-proto")?.split(",", 1)[0]?.trim() || url.protocol.replace(":", "")) + ":";
   return (!site || site === "same-origin" || site === "none")
-    && (!origin || origin === `${url.protocol}//${request.headers.get("host") ?? url.host}`);
+    && (!origin || origin === `${proto}//${host}`);
 }
 
 function containsKey(request: Request, text: string) {

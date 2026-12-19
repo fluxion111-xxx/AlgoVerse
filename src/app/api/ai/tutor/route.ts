@@ -104,8 +104,9 @@ export async function POST(request: Request) {
     const origin = request.headers.get("origin");
     const site = request.headers.get("sec-fetch-site");
     const url = new URL(request.url);
-    const host = request.headers.get("host") ?? url.host;
-    if (shared && ((site && site !== "same-origin" && site !== "none") || (origin && origin !== `${url.protocol}//${host}`))) {
+    const host = request.headers.get("x-forwarded-host")?.split(",", 1)[0]?.trim() || request.headers.get("host") || url.host;
+    const proto = (request.headers.get("x-forwarded-proto")?.split(",", 1)[0]?.trim() || url.protocol.replace(":", "")) + ":";
+    if (shared && ((site && site !== "same-origin" && site !== "none") || (origin && origin !== `${proto}//${host}`))) {
       return aiJson({ status: "error", message: "请在本站操作。" }, 403);
     }
     if (starting && (!operationId || payload.agentId !== undefined)) return aiJson({ status: "error", message: "会话请求格式有误。" }, 400);
