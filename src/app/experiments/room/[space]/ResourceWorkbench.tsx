@@ -70,9 +70,11 @@ function Heap({language, observation, lesson}:Props & {lesson?: string}) {
         <h3>{words[policy]}</h3>
         <div className="resource-blocks" aria-label={words[policy]}>{blocks.map(block => <div key={block.start}
           style={{ width:`${100 * block.size / config.heapSize}%` }} data-occupied={Boolean(block.owner)} title={`[${block.start}, ${block.start+block.size})`}>
-          <span>{block.owner ?? "·"}</span><small>{block.size}</small></div>)}</div>
-        <p>{words.total} {step?.freeUnits ?? config.heapSize} · {words.largest} {step?.largest ?? config.heapSize}</p>
-        {step && <strong data-resource-result>{words[step.outcome]}</strong>}
+          <span>{block.owner ?? words.free}</span><small>{block.size}</small></div>)}</div>
+        <p className="resource-summary">
+          <span>{words.total} {step?.freeUnits ?? config.heapSize} · {words.largest} {step?.largest ?? config.heapSize}</span>
+          {step && <span className="resource-badge" data-resource-result>{words[step.outcome]}</span>}
+        </p>
       </section>;
     })}
     <Progress words={words} cursor={cursor} count={config.commands.length} setCursor={setCursor}/>
@@ -107,9 +109,15 @@ function Banker({language, observation}:Props) {
     <div className="resource-processes">{config.allocation.map((_,index) => {
       const finished = audit.sequence.indexOf(index) >= 0 && audit.sequence.indexOf(index) < cursor;
       const blocked = cursor === audit.steps.length && audit.blocked.includes(index);
-      return <div data-finished={finished} key={index}><strong>P{index}</strong><code>
-        [{result.need[index].map((units,col) => index === config.process && result.trial ? units-config.request[col] : units).join(", ")}]
-      </code><small>{finished ? words.safe : blocked ? words.blocked : words.pending}</small></div>;
+      const needVec = result.need[index].map((units, col) => index === config.process && result.trial ? units - config.request[col] : units);
+      const allocVec = config.allocation[index].map((units, col) => index === config.process && result.trial ? units + config.request[col] : units);
+      return <div data-finished={finished} key={index}>
+        <strong>P{index}</strong>
+        <span className="resource-meta">{language === "en" ? "Need" : "剩余需求"}</span>
+        <code>[{needVec.join(", ")}]</code>
+        <span className="resource-meta">{language === "en" ? "Alloc" : "已分配"} [{allocVec.join(", ")}]</span>
+        <small>{finished ? words.safe : blocked ? words.blocked : words.pending}</small>
+      </div>;
     })}</div>
     <Progress words={words} cursor={cursor} count={audit.steps.length} setCursor={setCursor}/>
     {cursor === audit.steps.length && <strong data-resource-result>{words[result.decision]}</strong>}

@@ -76,7 +76,8 @@ export async function StudyTopicReader({ entry, progress, toTopic, runId, inCour
     </header>
     {readings.primary ? <TopicTextbook resource={readings.primary}
       course={program?.materials.includes(readings.primary.id) ? program.id : undefined} />
-      : <p>{readings.unavailable ? "教材暂时读不到。" : "本知识点暂无可读教材。"}</p>}
+      : readings.unavailable ? <p className="knowledge-trail">教材暂时读不到，以下为本站讲义与练习。</p>
+      : !lesson && topic.sections.length === 0 ? <p className="knowledge-trail">本知识点暂无可读教材。</p> : null}
     {readings.available.slice(readings.primary ? 1 : 0).map(reading =>
       <p key={textbookHref(reading)} className="av-reading">
         <Link href={textbookHref(reading, program?.materials.includes(reading.source) ? program.id : undefined)}>{reading.book} · {reading.title}</Link>

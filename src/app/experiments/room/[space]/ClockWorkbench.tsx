@@ -87,13 +87,13 @@ export function ClockWorkbench({ language, concurrent, reordered, relay, observa
       <p>{labels.simulation}</p>
       <h2>{concurrent ? labels.vector : labels.title}</h2>
       <p>{course?course.task[language==="en"?1:0]:labels.guide}</p>
-      <div className="clock-scroll"><div className="clock-lanes" style={{minWidth: 128 + Math.max(cursor, 1) * 105}}>
+      <div className="clock-scroll"><div className="clock-lanes" style={{minWidth: 184 + Math.max(cursor, 1) * 114}}>
         <svg className="clock-transfers" aria-hidden="true">
           <defs><marker id={markerId} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={6} markerHeight={6} orient="auto"><path d="M0 0L10 5L0 10z" fill="#b2c7bd"/></marker></defs>
           {transfers.map(link => {
-            const sourceX=126+105*link.index+83, destX=126+105*link.received+8;
+            const sourceX=180+114*link.index+90, destX=180+114*link.received+8;
             const direction=link.receiver>link.sender?1:-1;
-            return <line key={link.id} x1={sourceX} y1={35+78*link.sender+17*direction} x2={destX} y2={35+78*link.receiver-17*direction}
+            return <line key={link.id} x1={sourceX} y1={38+86*link.sender+18*direction} x2={destX} y2={38+86*link.receiver-18*direction}
               stroke="#b2c7bd" strokeWidth={1.6} markerEnd={`url(#${markerId})`}/>;
           })}
         </svg>

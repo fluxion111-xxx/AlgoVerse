@@ -40,9 +40,9 @@ Algorithm.Sort.Comparison = class ComparisonSort extends Algorithm.Sort {
 
     DEFAULT_ARRAY_SIZE = 25;
     ARRAY_SIZES = [25, 50, 100, 200];
-    ARRAY_SIZE_LABELS = ["Small (25)", "Medium (50)", "Large (100)", "Huge (200)"];
+    ARRAY_SIZE_LABELS = ["小规模 (25)", "中规模 (50)", "大规模 (100)", "超大规模 (200)"];
 
-    DEFAULT_ALGORITHM = "insertion";
+    DEFAULT_ALGORITHM = "bubble";
     ALGORITHMS = ["insertion", "selection", "bubble", "quick", "merge", "shell"];
     ALGORITHM_LABELS = ["Insertion sort", "Selection sort", "Bubble sort", "Quicksort", "Merge sort", "Shellsort"];
 
@@ -78,7 +78,7 @@ Algorithm.Sort.Comparison = class ComparisonSort extends Algorithm.Sort {
         this.sizeSelect.onchange = this.resetAll.bind(this);
         this.addBreakToAlgorithmBar();
 
-        this.addLabelToAlgorithmBar("Algorithm:");
+        this.addLabelToAlgorithmBar("排序算法：");
         this.algorithmSelect = this.addSelectToAlgorithmBar(this.ALGORITHMS, this.ALGORITHM_LABELS);
         this.algorithmSelect.value = this.DEFAULT_ALGORITHM;
         this.sortButton = this.addButtonToAlgorithmBar("Run");

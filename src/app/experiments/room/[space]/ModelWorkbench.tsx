@@ -83,7 +83,15 @@ function Neighbors({ language, observation }: Props) {
   </>} />;
 }
 
-const clusterSample = kMeansEngine.preset(0);
+const clusterSample = {
+  ...kMeansEngine.preset(0),
+  points: [
+    { x: -12, y: 8 }, { x: -10, y: 10 }, { x: -9, y: 6 }, { x: -13, y: 5 }, { x: -8, y: 9 }, { x: -11, y: 12 },
+    { x: 10, y: 9 }, { x: 12, y: 7 }, { x: 8, y: 11 }, { x: 13, y: 10 }, { x: 9, y: 6 }, { x: 11, y: 12 },
+    { x: -2, y: -9 }, { x: 1, y: -11 }, { x: 3, y: -8 }, { x: -4, y: -12 }, { x: 0, y: -7 }, { x: 2, y: -13 },
+  ],
+  initialCenters: [{ x: -4, y: 2 }, { x: 4, y: 1 }, { x: 0, y: -2 }],
+};
 function Clusters({ language, observation }: Props) {
   const words = labels[language];
   const [config, setConfig] = useState(clusterSample);
@@ -93,7 +101,30 @@ function Clusters({ language, observation }: Props) {
   const result = useMemo(() => kMeansEngine.run(config), [config]);
   const observed = result.steps[cursor-1];
   const centers = observed?.centers ?? config.initialCenters;
-  const plot = ({x,y}: Point) => ({x:170+x*7, y:170-y*7});
+  const allPoints = [...config.points, ...centers, ...(observed?.previousCenters ?? [])];
+  const rawMinX = Math.min(...allPoints.map(p => p.x));
+  const rawMaxX = Math.max(...allPoints.map(p => p.x));
+  const rawMinY = Math.min(...allPoints.map(p => p.y));
+  const rawMaxY = Math.max(...allPoints.map(p => p.y));
+  const padX = Math.max(1.5, (rawMaxX - rawMinX) * 0.2);
+  const padY = Math.max(1.5, (rawMaxY - rawMinY) * 0.25);
+  const minX = Math.floor(rawMinX - padX);
+  const maxX = Math.ceil(rawMaxX + padX);
+  const minY = Math.floor(rawMinY - padY);
+  const maxY = Math.ceil(rawMaxY + padY);
+  const spanX = Math.max(4, maxX - minX);
+  const spanY = Math.max(4, maxY - minY);
+  const left = 48, right = 442, top = 24, bottom = 278;
+  const plot = ({ x, y }: Point) => ({
+    x: left + ((x - minX) / spanX) * (right - left),
+    y: bottom - ((y - minY) / spanY) * (bottom - top),
+  });
+  const xTicks = Array.from({ length: 5 }, (_, i) => Number((minX + (spanX * i) / 4).toFixed(1)));
+  const yTicks = Array.from({ length: 5 }, (_, i) => Number((minY + (spanY * i) / 4).toFixed(1)));
+  const origin = plot({ x: 0, y: 0 });
+  const clusterCounts = centers.map((_, idx) =>
+    observed ? observed.assignments.filter(g => g === idx).length : 0,
+  );
   useEffect(() => {
     observation.current = { problem: "K-means clustering", epoch: String(cursor), lossTrain: String(observed?.loss ?? ""),
       settings: JSON.stringify({ config, visibleIteration: observed, converged: cursor === result.steps.length && result.converged }) };
@@ -104,21 +135,51 @@ function Clusters({ language, observation }: Props) {
     else setInvalid(true);
   }
   return <Stage words={words} name="clusters" title={words.clusters} caption={words.move} graph={<>
-    <svg className="model-scatter" viewBox="0 0 340 340" role="img" aria-label={words.clusters}>
-      <path d="M30 170H310 M170 30V310" className="model-grid"/>
+    <svg className="model-scatter" viewBox="0 0 470 310" role="img" aria-label={words.clusters}>
+      {xTicks.map((val, i) => {
+        const px = plot({ x: val, y: minY }).x;
+        return <g key={"x" + i}>
+          <line x1={px} y1={top} x2={px} y2={bottom} className="model-grid" />
+          <text x={px} y={bottom + 18} textAnchor="middle" className="model-tick">{val}</text>
+        </g>;
+      })}
+      {yTicks.map((val, i) => {
+        const py = plot({ x: minX, y: val }).y;
+        return <g key={"y" + i}>
+          <line x1={left} y1={py} x2={right} y2={py} className="model-grid" />
+          <text x={left - 8} y={py + 4} textAnchor="end" className="model-tick">{val}</text>
+        </g>;
+      })}
+      <rect x={left} y={top} width={right - left} height={bottom - top} className="model-axis" />
+      {origin.x >= left && origin.x <= right && <line x1={origin.x} y1={top} x2={origin.x} y2={bottom} className="model-axis" />}
+      {origin.y >= top && origin.y <= bottom && <line x1={left} y1={origin.y} x2={right} y2={origin.y} className="model-axis" />}
       {config.points.map((point, i) => {
         const p = plot(point), group = observed?.assignments[i];
         const end = group === undefined ? undefined : plot(centers[group]);
-        return <g key={i}>{end && <line className="model-link" x1={p.x} y1={p.y} x2={end.x} y2={end.y} />}
-          <circle cx={p.x} cy={p.y} r={5} fill={group === undefined ? "#ddd" : colors[group]} /></g>;
+        return <g key={i}>
+          {end && <line className="model-link" x1={p.x} y1={p.y} x2={end.x} y2={end.y} />}
+          <circle cx={p.x} cy={p.y} r={6.5} fill={group === undefined ? "#d8dedb" : colors[group % colors.length]} stroke="#101412" strokeWidth="1.5" />
+        </g>;
       })}
       {centers.map((center, i) => {
         const current = plot(center), previous = plot(observed?.previousCenters[i] ?? center);
-        return <g key={i} stroke={colors[i]} strokeWidth="2">
-          <line x1={previous.x} y1={previous.y} x2={current.x} y2={current.y} strokeDasharray="3 3"/>
-          <path d={`M${current.x-8} ${current.y}h16 M${current.x} ${current.y-8}v16`}/></g>;
+        const col = colors[i % colors.length];
+        return <g key={i}>
+          <line x1={previous.x} y1={previous.y} x2={current.x} y2={current.y} stroke={col} strokeWidth="1.8" strokeDasharray="4 3" />
+          <circle cx={current.x} cy={current.y} r={10} fill="#141716" stroke={col} strokeWidth="2.2" />
+          <path d={`M${current.x - 5} ${current.y}h10 M${current.x} ${current.y - 5}v10`} stroke={col} strokeWidth="2" />
+          <text x={current.x + 13} y={current.y - 8} fill={col} fontSize="11" fontWeight="600">C{i + 1}</text>
+        </g>;
       })}
     </svg>
+    <div className="model-legend">
+      {centers.map((c, i) => (
+        <span key={i} className="model-legend-item">
+          <i className="model-legend-dot" style={{ background: colors[i % colors.length] }} />
+          <span>{language === "en" ? `Cluster #${i + 1}` : `簇 #${i + 1}`} ({c.x.toFixed(1)}, {c.y.toFixed(1)}){observed ? ` · ${clusterCounts[i]} ${language === "en" ? "pts" : "点"}` : ""}</span>
+        </span>
+      ))}
+    </div>
     <Step words={words} cursor={cursor} total={result.steps.length} seek={setCursor}/>
     <p data-model-result>{observed ? words.loss + " " + observed.loss.toFixed(2) : words.zero}
       {cursor === result.steps.length && ` · ${result.converged ? words.converged : words.limit}`}</p>

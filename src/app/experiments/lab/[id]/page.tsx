@@ -5,6 +5,13 @@ import {
   type CourseTaskSearch,
 } from "../../room/[space]/CourseTask";
 
+const LEGACY_ALIASES: Record<string, string> = {
+  scheduling: "cpu-scheduling",
+  network: "dynamic-routing",
+  memory: "memory-allocation",
+  knn: "knn-classification",
+};
+
 export const dynamic = "force-dynamic";
 export default async function LegacyExperiment({
   params,
@@ -13,7 +20,8 @@ export default async function LegacyExperiment({
   params: Promise<{ id: string }>;
   searchParams: Promise<CourseTaskSearch>;
 }) {
-  const { id } = await params;
+  const { id: rawId } = await params;
+  const id = LEGACY_ALIASES[rawId] ?? rawId;
   const query = await searchParams;
   if (labDirectory.some((lab) => lab.id === id)) {
     const next = new URLSearchParams();

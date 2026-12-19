@@ -38,13 +38,16 @@ function placement(anchors: GuideRect[], width: number, height: number) {
   const maxX = Math.max(pad, viewport.width - width - pad);
   const maxY = Math.max(pad, viewport.height - height - pad);
   const clamp = (value: number, upper: number) => Math.min(upper, Math.max(pad, value));
-  const candidates = target ? [
-    [target.left + target.width + pad, target.top],
-    [target.left - width - pad, target.top],
-    [target.left, target.top + target.height + pad],
-    [target.left, target.top - height - pad],
-  ] : [];
-  candidates.push([maxX, maxY], [pad, maxY], [maxX, 126], [pad, 126]);
+  const candidates = [[maxX, maxY], [pad, maxY]];
+  if (target) {
+    candidates.push(
+      [target.left + target.width + pad, target.top],
+      [target.left - width - pad, target.top],
+      [target.left, target.top + target.height + pad],
+      [target.left, target.top - height - pad],
+    );
+  }
+  candidates.push([maxX, 126], [pad, 126]);
   const tutor = document.querySelector<HTMLElement>("[data-workbench-active] #room-tutor")?.getBoundingClientRect();
   const controls = targets.filter((box) => box.width < viewport.width * .8 || box.height < viewport.height * .6);
   const toolbar = Array.from(document.querySelectorAll<HTMLElement>(".av-header, [data-workbench-active] .room-tools, [data-workbench-active] .PGliteRepl-toolbar, [data-workbench-active] .db-tabs"))

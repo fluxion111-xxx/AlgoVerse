@@ -8,8 +8,9 @@
 .lesson-progress label, .lesson-progress nav strong { display: block; font-size: .9rem; font-weight: var(--av-weight-semibold); }
 .lesson-progress progress { width: min(100%, 160px); accent-color: var(--lesson-rust); }
 .lesson-progress nav a { display: block; min-height: 32px; margin-top: 3px; line-height: 1.5; }
-.lesson-index { display: flex; flex-wrap: wrap; gap: 0 13px; border-block: 1px solid var(--lesson-line); }
-.lesson-index a { display: inline-flex; min-height: 42px; align-items: center; color: var(--av-text); text-decoration: underline; text-underline-offset: 4px; font-size: 14px; }
+.lesson-index { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 12px; border-block: 1px solid var(--lesson-line); }
+.lesson-index a { display: inline-flex; min-height: 32px; padding: 4px 12px; align-items: center; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--av-line) 65%, transparent); color: var(--av-text); text-decoration: none; font-size: 13px; transition: background-color .15s, border-color .15s; }
+.lesson-index a:hover { background: color-mix(in srgb, var(--av-text) 10%, transparent); border-color: var(--av-text); }
 .lesson-section { margin-top: clamp(18px, 4vw, 36px); padding-top: 13px; border-top: 1px solid var(--lesson-line); }
 .knowledge-reading .lesson-section > h6 { margin-bottom: 8px; font-size: clamp(21px, 2.4vw, 34px); line-height: 1.22; letter-spacing: normal; }
 .lesson-section > p { max-width: 47em; }

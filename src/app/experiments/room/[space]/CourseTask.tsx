@@ -145,18 +145,32 @@ export async function CourseTask({
           )}
         </div>
       </header>
-      {!lab && !snapshot && (
-        <section className="lab-block">
-          <h2>此实验已归档</h2>
-          <p>历史结果可在记录中回看。</p>
-          {successors[id] && (
-            <p>
-              <Link href={labHref(successors[id])}>进入新版实验 →</Link>
-            </p>
-          )}
-          <Link href="/experiments/compare">查看我的记录 →</Link>
-        </section>
-      )}
+      {!lab && !snapshot && (() => {
+        const domainRooms: Record<string, { href: string; label: string }> = {
+          algorithms: { href: "/experiments/room/structures", label: "前往算法与结构工作台" },
+          systems: { href: "/experiments/room/systems", label: "前往资源调度工作台" },
+          networks: { href: "/experiments/room/networks", label: "前往网络传输工作台" },
+          databases: { href: "/experiments/room/database", label: "前往数据库工作台" },
+          programming: { href: "/experiments/room/programming", label: "前往程序执行工作台" },
+          ai: { href: "/experiments/room/learning", label: "前往模型训练工作台" },
+        };
+        const targetRoom = engine?.domain ? domainRooms[engine.domain] : undefined;
+        return (
+          <section className="lab-block" style={{ maxWidth: "42rem", padding: "1.4rem 1.6rem", borderRadius: "14px", border: "1px solid #ffffff1a", background: "#171717" }}>
+            <h2 style={{ marginTop: 0 }}>此旧版实验已升级至新版工作台</h2>
+            <p style={{ color: "#b9b9b9", marginBottom: "1.1rem" }}>历史运行记录仍完整保留，可直接前往对应新版交互工作台继续实验。</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.7rem", alignItems: "center" }}>
+              {successors[id] ? (
+                <Link href={labHref(successors[id])} style={{ display: "inline-flex", alignItems: "center", padding: "0.52rem 1.15rem", borderRadius: "9999px", background: "#ffffff", color: "#141414", fontWeight: 500, textDecoration: "none" }}>进入新版实验 →</Link>
+              ) : targetRoom ? (
+                <Link href={targetRoom.href} style={{ display: "inline-flex", alignItems: "center", padding: "0.52rem 1.15rem", borderRadius: "9999px", background: "#ffffff", color: "#141414", fontWeight: 500, textDecoration: "none" }}>{targetRoom.label} →</Link>
+              ) : null}
+              <Link href="/experiments/compare" style={{ display: "inline-flex", alignItems: "center", padding: "0.5rem 1.05rem", borderRadius: "9999px", border: "1px solid #ffffff30", color: "#e8e8e8", textDecoration: "none" }}>查看我的记录</Link>
+              <Link href="/experiments" style={{ display: "inline-flex", alignItems: "center", padding: "0.5rem 1.05rem", borderRadius: "9999px", border: "1px solid #ffffff20", color: "#bdbdbd", textDecoration: "none" }}>返回实验中心</Link>
+            </div>
+          </section>
+        );
+      })()}
       {engine && (lab || run) && (
         <EngineStation
           key={run?.id ?? context?.session?.id ?? proposal?.id ?? id}
