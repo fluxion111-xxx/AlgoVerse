@@ -16,9 +16,12 @@ export async function POST(request: NextRequest) {
       if (!native.ok) return new Response(null, { status: 503 });
       const headers = new Headers({ "Cache-Control": "no-store" });
       for (const cookie of native.headers.getSetCookie()) headers.append("Set-Cookie", cookie);
-      if (native.status === 204) {
+      if (native.status === 204 || localSiteOrigin.startsWith("https:")) {
+        const attrs = localSiteOrigin.startsWith("https:")
+          ? "Path=/; Max-Age=0; SameSite=Lax; HttpOnly; Secure"
+          : "Path=/; Max-Age=0; SameSite=Strict; HttpOnly";
         for (const name of ["refreshToken", "token_provider", "session_hint"]) {
-          headers.append("Set-Cookie", `${name}=; Path=/; Max-Age=0; SameSite=Strict; HttpOnly`);
+          headers.append("Set-Cookie", `${name}=; ${attrs}`);
         }
       }
       revokeCredentialSessions(request, headers);

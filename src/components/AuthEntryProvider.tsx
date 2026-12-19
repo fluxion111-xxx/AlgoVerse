@@ -64,6 +64,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false);
   const [embeddedLogin, setEmbeddedLogin] = useState(false);
   const [nativeOrigin, setNativeOrigin] = useState<string | null>(null);
+  const [cloudAuth, setCloudAuth] = useState(false);
   const [isOpen, setOpen] = useState(false);
   const [intent, setIntent] = useState<Intent>("login");
   const [busy, setBusy] = useState(false);
@@ -114,7 +115,9 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
           return;
         }
         setUser(nextUser); setEnabled(data.enabled === true); setEmbeddedLogin(data.embeddedLogin === true);
-        setNativeOrigin(isNativeOrigin(data.nativeOrigin) ? data.nativeOrigin : null);
+        const isLocalNative = isNativeOrigin(data.nativeOrigin);
+        setNativeOrigin(isLocalNative ? data.nativeOrigin : null);
+        setCloudAuth(!isLocalNative && typeof data.nativeOrigin === "string" && data.nativeOrigin.startsWith("https://"));
         if (changed) router.refresh();
         const requested = requestedIntent === "login" || requestedIntent === "register";
         const guestReturn = requestedIntent === "guest";
@@ -230,22 +233,52 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
     const timer = window.setInterval(check, 800);
     return () => window.clearInterval(timer);
   }, [isOpen, nativeOrigin, embeddedComplete]);
+  async function submitCredentials(payload: { name: string; email: string; password: string }) {
+    const currentAttempt = ++attempt.current;
+    setBusy(true); setError("");
+    storePosition(pagePath());
+    try {
+      const response = await fetch("/api/identity/credentials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ intent, ...payload }),
+      });
+      const result = await response.json().catch(() => ({})) as { success?: boolean; error?: string };
+      if (attempt.current !== currentAttempt) return;
+      if (!response.ok || !result.success) {
+        setError(result.error || "登录服务暂未连上。");
+        setBusy(false);
+        return;
+      }
+      await embeddedComplete();
+    } catch {
+      if (attempt.current === currentAttempt) {
+        setError("登录服务暂未连上。");
+        setBusy(false);
+      }
+    }
+  }
   return <Account.Provider value={{ user, nativeOrigin, open, logout, busy, error }}>
     {children}
     <AuthModal open={isOpen} intent={intent} setIntent={mode => { setIntent(mode); setError(""); }}
       enabled={enabled} busy={busy} error={error} dismiss={dismiss} start={start}
+      cloudAuth={cloudAuth} submitCredentials={submitCredentials}
       embeddedLogin={embeddedLogin} embeddedComplete={embeddedComplete} nativeOrigin={nativeOrigin} />
   </Account.Provider>;
 }
 
-function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, start, embeddedLogin, embeddedComplete, nativeOrigin }: {
+function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, start, cloudAuth, submitCredentials, embeddedLogin, embeddedComplete, nativeOrigin }: {
   open: boolean; intent: Intent; setIntent: (mode: Intent) => void; enabled: boolean;
   busy: boolean; error: string; dismiss: () => void; start: () => Promise<void>;
+  cloudAuth: boolean; submitCredentials: (payload: { name: string; email: string; password: string }) => Promise<void>;
   embeddedLogin: boolean; embeddedComplete: () => Promise<void>;
   nativeOrigin: string | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [visible, setVisible] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
@@ -281,9 +314,38 @@ function AuthModal({ open, intent, setIntent, enabled, busy, error, dismiss, sta
       <div id="auth-panel">
         <h2 id="auth-title" tabIndex={-1}>欢迎来到智算万象</h2>
         <p id="auth-description">开启你的计算机科学探索之旅</p>
-        <button className="auth-primary" type="button" disabled={busy || !enabled} onClick={start}>
-          {busy ? "正在跳转…" : intent === "login" ? "登录" : "注册账号"}
-        </button>
+        {cloudAuth ? (
+          <form className="auth-form" onSubmit={event => {
+            event.preventDefault();
+            if (!busy && enabled) void submitCredentials({ name, email, password });
+          }}>
+            {intent === "register" && (
+              <label className="auth-field">
+                <span>昵称</span>
+                <input type="text" name="name" autoComplete="name" required maxLength={80}
+                  placeholder="请输入昵称" value={name} onChange={event => setName(event.target.value)} disabled={busy} />
+              </label>
+            )}
+            <label className="auth-field">
+              <span>邮箱</span>
+              <input type="email" name="email" autoComplete="email" required maxLength={160}
+                placeholder="name@example.com" value={email} onChange={event => setEmail(event.target.value)} disabled={busy} />
+            </label>
+            <label className="auth-field">
+              <span>密码</span>
+              <input type="password" name="password" autoComplete={intent === "register" ? "new-password" : "current-password"}
+                required minLength={8} maxLength={128} placeholder={intent === "register" ? "至少 8 位密码" : "请输入密码"}
+                value={password} onChange={event => setPassword(event.target.value)} disabled={busy} />
+            </label>
+            <button className="auth-primary" type="submit" disabled={busy || !enabled}>
+              {busy ? (intent === "login" ? "正在登录…" : "正在注册…") : intent === "login" ? "登录" : "注册账号"}
+            </button>
+          </form>
+        ) : (
+          <button className="auth-primary" type="button" disabled={busy || !enabled} onClick={start}>
+            {busy ? "正在跳转…" : intent === "login" ? "登录" : "注册账号"}
+          </button>
+        )}
         {!enabled && <p className="auth-handoff">请先启动本地认证。</p>}
         {error && <p className="auth-error" role="alert">{error}</p>}
       </div>
