@@ -1,10 +1,22 @@
 FROM registry.librechat.ai/librechat-ai/librechat:v0.8.9
 
+USER root
+RUN apk add --no-cache nginx && \
+    mkdir -p /source/shell /usr/share/nginx/html /tmp/arlo-shell /tmp/nginx /run/nginx /var/log/nginx /var/lib/nginx && \
+    chown -R node:node /tmp/arlo-shell /tmp/nginx /run/nginx /var/log/nginx /var/lib/nginx
+
 COPY integration/arlo/librechat.railway.yaml /app/arlo.yaml
 COPY integration/arlo/site.cjs /app/algoverse-site.cjs
+COPY integration/arlo/nginx.conf /source/nginx.conf
+COPY integration/arlo/arlo.css /usr/share/nginx/html/arlo.css
+COPY integration/arlo/shell /source/shell
+COPY integration/arlo/start-railway.sh /app/start-railway.sh
+RUN sed -i 's/\r$//' /app/start-railway.sh /source/nginx.conf /source/shell/*.conf && chmod +x /app/start-railway.sh
+
+USER node
 
 ENV NODE_ENV=production \
-    HOST=0.0.0.0 \
+    HOST=127.0.0.1 \
     CONFIG_PATH=/app/arlo.yaml \
     APP_TITLE="阿洛 · 智算万象" \
     CUSTOM_FOOTER="" \
@@ -28,4 +40,4 @@ ENV NODE_ENV=production \
     SCARF_ANALYTICS=false
 
 EXPOSE 3080
-CMD ["node", "--require", "/app/algoverse-site.cjs", "api/server/index.js"]
+CMD ["sh", "/app/start-railway.sh"]
