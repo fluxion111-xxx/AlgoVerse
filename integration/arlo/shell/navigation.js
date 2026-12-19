@@ -144,19 +144,37 @@
     if (accountFrame) {
       let openingSettings = false;
       let lastSyncedKey = null;
+      let syncInFlight = null;
+      const fetchSessionUser = async () => {
+        const resp = await fetch('/api/auth/arlo-session', { credentials: 'same-origin', cache: 'no-store' });
+        if (!resp.ok) return undefined;
+        const data = await resp.json();
+        return data?.user ?? null;
+      };
       const syncAccountState = async (force = false) => {
-        try {
-          const resp = await fetch('/api/auth/arlo-session', { credentials: 'same-origin', cache: 'no-store' });
-          if (!resp.ok) return;
-          const data = await resp.json();
-          const u = data?.user ?? null;
-          const key = u ? `${u.id}:${u.name}:${u.email ?? ''}` : 'anon';
-          if (!force && key === lastSyncedKey) return;
-          lastSyncedKey = key;
-          accountFrame.contentWindow?.postMessage({ type: 'av-account-sync', user: u }, mainOrigin);
-        } catch {
-          // Ignore transient network errors.
-        }
+        if (syncInFlight) return syncInFlight;
+        syncInFlight = (async () => {
+          try {
+            let u = await fetchSessionUser();
+            if (u === undefined) return;
+            // LibreChat rotates refreshToken on initial /api/auth/refresh; confirm once after
+            // 650ms before downgrading to anonymous on authenticated pages.
+            if (u === null && !isAuthPage()) {
+              await new Promise(resolve => setTimeout(resolve, 650));
+              const retry = await fetchSessionUser();
+              if (retry !== undefined) u = retry;
+            }
+            const key = u ? `${u.id}:${u.name}:${u.email ?? ''}` : 'anon';
+            if (!force && key === lastSyncedKey) return;
+            lastSyncedKey = key;
+            accountFrame.contentWindow?.postMessage({ type: 'av-account-sync', user: u }, mainOrigin);
+          } catch {
+            // Ignore transient network errors.
+          } finally {
+            syncInFlight = null;
+          }
+        })();
+        return syncInFlight;
       };
       accountFrame.addEventListener('load', () => { void syncAccountState(true); });
       window.addEventListener('focus', () => { void syncAccountState(false); });
