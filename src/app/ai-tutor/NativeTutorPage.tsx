@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { arloChatLink, arloIdentityLink, getArloIntegration, isArloAvailable } from "@/lib/arloIntegration";
 import { identityEnabled } from "@/lib/auth/config";
 import { currentIdentity } from "@/lib/auth/server";
-import { currentLocalUser, localIdentityEnabled } from "@/lib/auth/local";
+import { currentLocalUser, localArloRequest, localIdentityEnabled, localSiteOrigin } from "@/lib/auth/local";
 import { getKnowledgeTopic } from "@/lib/knowledge";
 import { buildComparisonRows } from "@/lib/experiments/reportBuilder";
 import { visibleSnapshotFields } from "@/lib/experiments/snapshotTypes";
@@ -100,6 +100,27 @@ export default async function NativeTutorPage({ searchParams }: { searchParams: 
   if (available && config.chatUrl) {
     const prompt = await buildEntryPrompt(params);
     const target = arloChatLink(config.chatUrl, { ...params, prompt });
+    if (local && localUser && target.startsWith("https://")) {
+      const targetUrl = new URL(target);
+      if (targetUrl.origin !== localSiteOrigin) {
+        try {
+          const handoff = await localArloRequest({ action: "issue-handoff" });
+          if (handoff.ok) {
+            const { code } = (await handoff.json()) as { code?: unknown };
+            if (typeof code === "string" && /^[a-f0-9]{64}$/.test(code)) {
+              const nextPath = targetUrl.pathname + targetUrl.search + targetUrl.hash;
+              const ssoUrl = new URL("/api/auth/sso-handoff", targetUrl.origin);
+              ssoUrl.searchParams.set("code", code);
+              ssoUrl.searchParams.set("next", nextPath);
+              redirect(ssoUrl.href);
+            }
+          }
+        } catch (error) {
+          if (error && typeof error === "object" && "digest" in error) throw error;
+          // Fall back to direct Arlo link if handoff could not be issued.
+        }
+      }
+    }
     redirect(!local && identityEnabled() && process.env.ALGOVERSE_ARLO_OIDC_HANDOFF === "true" ? arloIdentityLink(target) : target);
   }
   return <div className="editorial-home arlo-offline">

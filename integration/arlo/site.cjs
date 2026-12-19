@@ -229,9 +229,20 @@ exports.handleTaskAI = async function handleTaskAI(req, res, deps) {
 };
 
 exports.mount = function mount(router, models, logout) {
-  const { createHash } = require('node:crypto');
+  const { createHash, randomBytes } = require('node:crypto');
   const { parse } = require('cookie');
   const mongoose = require('mongoose');
+  const handoffCodes = new Map();
+  const safeNextPath = (raw) => (
+    typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') &&
+    !/[\r\n\\]/.test(raw) && raw.length <= 2048 ? raw : '/c/new?spec=arlo-deepseek-flash'
+  );
+  const pruneHandoffs = () => {
+    const now = Date.now();
+    for (const [k, v] of handoffCodes) {
+      if (v.expiresAt <= now) handoffCodes.delete(k);
+    }
+  };
   const { createOptionalShareFileAuth, clearCloudFrontCookies, tenantContextMiddleware, getAppConfigOptionsFromUser,
     getCustomEndpointConfig, isUserProvided, getBalanceConfig } = require('@librechat/api');
   const { extractEnvVariable } = require('librechat-data-provider');
@@ -257,6 +268,14 @@ exports.mount = function mount(router, models, logout) {
     const user = req.user && { id: String(req.user._id), name: req.user.name, email: req.user.email, avatar: safeAvatar };
     if (action === 'session') return res.json({ user: user || null });
     if (action === 'logout') return user ? logout(req, res) : res.sendStatus(204);
+    if (action === 'issue-handoff') {
+      if (!user) return res.status(401).json({ error: 'authentication' });
+      pruneHandoffs();
+      if (handoffCodes.size >= 500) handoffCodes.delete(handoffCodes.keys().next().value);
+      const code = randomBytes(32).toString('hex');
+      handoffCodes.set(code, { userId: user.id, expiresAt: Date.now() + 30_000 });
+      return res.json({ code });
+    }
     if (action === 'ai-models' || action === 'ai-complete') {
       if (!user) return res.status(401).json({ code: 'authentication' });
       const { getAppConfig } = require('/app/api/server/services/Config');
@@ -308,5 +327,24 @@ exports.mount = function mount(router, models, logout) {
     const saved = await records.findOneAndUpdate(filter, { $setOnInsert: { payload, updatedAt: new Date() } },
       { upsert: true, returnDocument: 'after' });
     return res.json(saved.payload);
+  });
+
+  router.get('/sso-handoff', async (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    res.set('Pragma', 'no-cache');
+    res.set('Referrer-Policy', 'no-referrer');
+    const code = typeof req.query?.code === 'string' ? req.query.code.trim() : '';
+    const nextPath = safeNextPath(req.query?.next);
+    if (!/^[a-f0-9]{64}$/.test(code)) return res.redirect(302, '/login');
+    const entry = handoffCodes.get(code);
+    handoffCodes.delete(code);
+    if (!entry || entry.expiresAt <= Date.now()) return res.redirect(302, '/login');
+    try {
+      const { setAuthTokens } = require('/app/api/server/services/AuthService');
+      await setAuthTokens(entry.userId, res);
+      return res.redirect(302, nextPath);
+    } catch {
+      return res.redirect(302, '/login');
+    }
   });
 };
