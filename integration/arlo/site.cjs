@@ -267,7 +267,13 @@ exports.mount = function mount(router, models, logout) {
     const safeAvatar = typeof avatar === 'string' && /^\/(?:images|uploads)\/[a-zA-Z0-9_./%-]+$/.test(avatar) && !avatar.includes('..') && !avatar.includes('%') ? avatar : undefined;
     const user = req.user && { id: String(req.user._id), name: req.user.name, email: req.user.email, avatar: safeAvatar };
     if (action === 'session') return res.json({ user: user || null });
-    if (action === 'logout') return user ? logout(req, res) : res.sendStatus(204);
+    if (action === 'logout') {
+      if (!user) return res.sendStatus(204);
+      if (req.body?.scope === 'all' && req.user?._id) {
+        try { await mongoose.connection.db.collection('sessions').deleteMany({ user: req.user._id }); } catch {}
+      }
+      return logout(req, res);
+    }
     if (action === 'issue-handoff') {
       if (!user) return res.status(401).json({ error: 'authentication' });
       pruneHandoffs();
@@ -327,6 +333,23 @@ exports.mount = function mount(router, models, logout) {
     const saved = await records.findOneAndUpdate(filter, { $setOnInsert: { payload, updatedAt: new Date() } },
       { upsert: true, returnDocument: 'after' });
     return res.json(saved.payload);
+  });
+
+  router.get('/arlo-session', verifySession, (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    res.set('Vary', 'Cookie');
+    const avatar = req.user?.avatar;
+    const safeAvatar = typeof avatar === 'string' && /^\/(?:images|uploads)\/[a-zA-Z0-9_./%-]+$/.test(avatar) && !avatar.includes('..') && !avatar.includes('%') ? avatar : undefined;
+    const user = req.user ? { id: String(req.user._id), name: req.user.name, email: req.user.email, avatar: safeAvatar } : null;
+    return res.json({ user });
+  });
+
+  router.post('/arlo-logout', verifySession, async (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    if (req.get('sec-fetch-site') && req.get('sec-fetch-site') !== 'same-origin') return res.sendStatus(403);
+    if (!req.user?._id) return res.sendStatus(204);
+    try { await mongoose.connection.db.collection('sessions').deleteMany({ user: req.user._id }); } catch {}
+    return logout(req, res);
   });
 
   router.get('/sso-handoff', async (req, res) => {

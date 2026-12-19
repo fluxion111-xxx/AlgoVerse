@@ -10,7 +10,7 @@ import { SameOriginAuthFrame } from "./SameOriginAuthFrame";
 
 type Intent = "login" | "register";
 type User = { id: string; name: string; email?: string; avatar?: string };
-type AccountContext = { user: User | null; nativeOrigin: string | null; cloudAuth: boolean; open: (intent?: Intent) => void; logout: () => Promise<void>; busy: boolean; error: string };
+type AccountContext = { user: User | null; nativeOrigin: string | null; arloOrigin: string | null; cloudAuth: boolean; open: (intent?: Intent) => void; logout: () => Promise<void>; busy: boolean; error: string };
 const Account = createContext<AccountContext | null>(null);
 const client = createAuthClient();
 const preferenceKey = "algoverse.auth.entry-dismissed.v1";
@@ -64,6 +64,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false);
   const [embeddedLogin, setEmbeddedLogin] = useState(false);
   const [nativeOrigin, setNativeOrigin] = useState<string | null>(null);
+  const [arloOrigin, setArloOrigin] = useState<string | null>(null);
   const [cloudAuth, setCloudAuth] = useState(false);
   const [isOpen, setOpen] = useState(false);
   const [intent, setIntent] = useState<Intent>("login");
@@ -117,6 +118,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
         setUser(nextUser); setEnabled(data.enabled === true); setEmbeddedLogin(data.embeddedLogin === true);
         const isLocalNative = isNativeOrigin(data.nativeOrigin);
         setNativeOrigin(isLocalNative ? data.nativeOrigin : null);
+        setArloOrigin(typeof data.nativeOrigin === "string" && /^https?:\/\/[^/\s]+$/.test(data.nativeOrigin) ? data.nativeOrigin : null);
         setCloudAuth(!isLocalNative && typeof data.nativeOrigin === "string" && data.nativeOrigin.startsWith("https://"));
         if (changed) router.refresh();
         const requested = requestedIntent === "login" || requestedIntent === "register";
@@ -258,7 +260,7 @@ export function AuthEntryProvider({ children }: { children: ReactNode }) {
       }
     }
   }
-  return <Account.Provider value={{ user, nativeOrigin, cloudAuth, open, logout, busy, error }}>
+  return <Account.Provider value={{ user, nativeOrigin, arloOrigin, cloudAuth, open, logout, busy, error }}>
     {children}
     <AuthModal open={isOpen} intent={intent} setIntent={mode => { setIntent(mode); setError(""); }}
       enabled={enabled} busy={busy} error={error} dismiss={dismiss} start={start}

@@ -17,7 +17,9 @@ type SettingsAttempt = { id: number; section: Section; path: string };
 export function AccountEntry({ label = "登录 / 注册", highlightLogin = false, embedded = false }: {
   label?: string; highlightLogin?: boolean; embedded?: boolean;
 }) {
-  const { user, nativeOrigin, cloudAuth, open, logout, busy, error } = useAccountEntry();
+  const { user, nativeOrigin, arloOrigin, cloudAuth, open, logout, busy, error } = useAccountEntry();
+  const [syncedUser, setSyncedUser] = useState<{ id: string; name: string; email?: string; avatar?: string } | null>(null);
+  const displayUser = user ?? (embedded ? syncedUser : null);
   const path = usePathname();
   const [expanded, setExpanded] = useState(false);
   const [attempt, setAttempt] = useState<SettingsAttempt | null>(null);
@@ -61,14 +63,43 @@ export function AccountEntry({ label = "登录 / 注册", highlightLogin = false
   useEffect(() => {
     if (!embedded || parent === window) return;
     if (!parentOrigin.current && document.referrer) {
-      const origin = new URL(document.referrer).origin;
-      if (/^http:\/\/localhost:\d+$/.test(origin)) parentOrigin.current = origin;
+      try {
+        const origin = new URL(document.referrer).origin;
+        if (/^http:\/\/localhost:\d+$/.test(origin) || (arloOrigin && origin === arloOrigin)) {
+          parentOrigin.current = origin;
+        }
+      } catch {
+        // Ignore invalid referrer.
+      }
     }
-    if (parentOrigin.current) parent.postMessage({type:"av-account-layout", expanded, settingsError:showError}, parentOrigin.current);
-  }, [embedded, expanded, showError]);
+    if (parentOrigin.current) {
+      parent.postMessage({ type: "av-account-layout", expanded, settingsError: showError }, parentOrigin.current);
+      parent.postMessage({ type: "av-account-sync-request" }, parentOrigin.current);
+    }
+  }, [embedded, expanded, showError, arloOrigin]);
+  useEffect(() => {
+    if (!embedded || parent === window) return;
+    function receiveSync(event: MessageEvent) {
+      if (event.source !== parent || !parentOrigin.current || event.origin !== parentOrigin.current) return;
+      if (event.data?.type !== "av-account-sync") return;
+      const incoming = event.data.user;
+      if (incoming && typeof incoming === "object" && typeof incoming.id === "string" && typeof incoming.name === "string") {
+        setSyncedUser({
+          id: incoming.id,
+          name: incoming.name,
+          email: typeof incoming.email === "string" ? incoming.email : undefined,
+          avatar: typeof incoming.avatar === "string" ? incoming.avatar : undefined,
+        });
+      } else {
+        setSyncedUser(null);
+      }
+    }
+    window.addEventListener("message", receiveSync);
+    return () => window.removeEventListener("message", receiveSync);
+  }, [embedded]);
   useLayoutEffect(() => {
     if (!attempt) return;
-    if (attempt.path !== path || !nativeOrigin || (embedded && !parentOrigin.current)) {
+    if (attempt.path !== path || (!nativeOrigin && !embedded) || (embedded && !parentOrigin.current)) {
       active.current = null;
       setAttempt(null);
       setReady(false);
@@ -116,7 +147,7 @@ export function AccountEntry({ label = "登录 / 注册", highlightLogin = false
   }, [sitePage, ready]);
 
   function show(item: Section) {
-    if (!nativeOrigin && cloudAuth) {
+    if (!embedded && !nativeOrigin && cloudAuth) {
       setExpanded(false);
       window.location.assign(`/ai-tutor?settings=${encodeURIComponent(item.id)}`);
       return;
@@ -129,33 +160,42 @@ export function AccountEntry({ label = "登录 / 注册", highlightLogin = false
     setFailed(null);
     setAttempt(next);
   }
+  function handleLogout() {
+    if (embedded && !user && syncedUser && parent !== window && parentOrigin.current) {
+      setExpanded(false);
+      parent.postMessage({ type: "av-account-logout-request" }, parentOrigin.current);
+      return;
+    }
+    void logout();
+  }
   function avatar() {
+    const originForAvatar = nativeOrigin ?? (embedded ? parentOrigin.current || null : null);
     return <span className="account-entry-avatar" aria-hidden="true">
-      {user?.avatar && nativeOrigin ? <img src={nativeOrigin + user.avatar} alt=""
+      {displayUser?.avatar && originForAvatar ? <img src={originForAvatar + displayUser.avatar} alt=""
         onError={event => {event.currentTarget.hidden = true}} /> : null}
-      {Array.from(user?.name || "我")[0]}
+      {Array.from(displayUser?.name || "我")[0]}
     </span>;
   }
 
   return (
     <span className="account-entry" ref={root}>
-      {user || embedded ? <button ref={opener} type="button" className={user ? "account-entry-profile" : "account-entry-login"}
-        aria-expanded={expanded} aria-controls={links} aria-label={user ? "个人中心" : undefined}
+      {displayUser || embedded ? <button ref={opener} type="button" className={displayUser ? "account-entry-profile" : "account-entry-login"}
+        aria-expanded={expanded} aria-controls={links} aria-label={displayUser ? "个人中心" : undefined}
         aria-busy={loading || undefined} aria-disabled={loading || undefined}
         onClick={() => { if (!active.current) setExpanded(value => !value); }}>
-        {user ? <>{avatar()}<b className="account-entry-label">
+        {displayUser ? <>{avatar()}<b className="account-entry-label">
           <i data-loading={loading}>个人中心</i>
           {loading && <b className="account-entry-dots" aria-hidden="true"><i /><i /><i /></b>}
         </b></> : label}
       </button> : <button className={highlightLogin ? "account-entry-login" : undefined}
         type="button" aria-haspopup="dialog" onClick={() => open()}>{label}</button>}
-      {(user || embedded) && <div id={links} className="account-entry-dropdown" hidden={!expanded}>
-        {user ? <>
-          <div className="account-entry-info">{avatar()}<div><strong>{user.name}</strong>{user.email && <small>{user.email}</small>}</div></div>
-          {(nativeOrigin || cloudAuth) && sections.map(item => <button type="button" key={item.id} onClick={() => show(item)}>
+      {(displayUser || embedded) && <div id={links} className="account-entry-dropdown" hidden={!expanded}>
+        {displayUser ? <>
+          <div className="account-entry-info">{avatar()}<div><strong>{displayUser.name}</strong>{displayUser.email && <small>{displayUser.email}</small>}</div></div>
+          {(nativeOrigin || cloudAuth || (embedded && parentOrigin.current)) && sections.map(item => <button type="button" key={item.id} onClick={() => show(item)}>
             <Icon icon={"lucide:" + item.icon} width={16} aria-hidden="true" />{item.label}
           </button>)}
-          <button type="button" className="account-entry-logout" onClick={logout} disabled={busy}>
+          <button type="button" className="account-entry-logout" onClick={handleLogout} disabled={busy}>
             <Icon icon="lucide:log-out" width={16} aria-hidden="true" />{busy ? "正在退出…" : "退出登录"}
           </button>
           {error && <span role="alert">{error}</span>}

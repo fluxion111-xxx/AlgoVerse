@@ -143,8 +143,42 @@
     }
     if (accountFrame) {
       let openingSettings = false;
+      let lastSyncedKey = null;
+      const syncAccountState = async (force = false) => {
+        try {
+          const resp = await fetch('/api/auth/arlo-session', { credentials: 'same-origin', cache: 'no-store' });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const u = data?.user ?? null;
+          const key = u ? `${u.id}:${u.name}:${u.email ?? ''}` : 'anon';
+          if (!force && key === lastSyncedKey) return;
+          lastSyncedKey = key;
+          accountFrame.contentWindow?.postMessage({ type: 'av-account-sync', user: u }, mainOrigin);
+        } catch {
+          // Ignore transient network errors.
+        }
+      };
+      accountFrame.addEventListener('load', () => { void syncAccountState(true); });
+      window.addEventListener('focus', () => { void syncAccountState(false); });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) void syncAccountState(false); });
+      let lastPath = window.location.pathname;
+      const watchPath = () => {
+        if (window.location.pathname !== lastPath) {
+          lastPath = window.location.pathname;
+          void syncAccountState(true);
+        }
+      };
+      new MutationObserver(watchPath).observe(root, { childList: true, subtree: true });
+      void syncAccountState(true);
       window.addEventListener('message', event => {
         if (event.origin !== mainOrigin || event.source !== accountFrame.contentWindow) return;
+        if (event.data?.type === 'av-account-sync-request') { void syncAccountState(true); return; }
+        if (event.data?.type === 'av-account-logout-request') {
+          void fetch('/api/auth/arlo-logout', { method: 'POST', credentials: 'same-origin' })
+            .catch(() => {})
+            .finally(() => { window.location.assign(mainOrigin + '/ai-tutor'); });
+          return;
+        }
         if (event.data?.type === 'av-account-logout') window.location.assign(mainOrigin + '/ai-tutor');
         if (event.data?.type === 'av-account-layout') {
           accountFrame.dataset.expanded = String(event.data.expanded === true);

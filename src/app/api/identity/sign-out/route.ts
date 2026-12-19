@@ -12,7 +12,10 @@ export async function POST(request: NextRequest) {
       return new Response(null, { status: 403 });
     }
     try {
-      const native = await localArloRequest({ action: "logout" });
+      const native = await localArloRequest({
+        action: "logout",
+        scope: localSiteOrigin.startsWith("https:") ? "all" : "single",
+      });
       if (!native.ok) return new Response(null, { status: 503 });
       const headers = new Headers({ "Cache-Control": "no-store" });
       for (const cookie of native.headers.getSetCookie()) headers.append("Set-Cookie", cookie);
