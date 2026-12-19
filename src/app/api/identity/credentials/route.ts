@@ -51,8 +51,11 @@ function mapRegisterError(status: number, message: string): string {
 function mapLoginError(status: number, message: string): string {
   const lower = message.toLowerCase();
   if (status === 429) return "登录尝试过多，请稍后再试。";
-  if (status === 401 || status === 403 || status === 400 || lower.includes("invalid") || lower.includes("credential")) {
-    return "邮箱或密码错误，请重试。";
+  if (
+    status === 400 || status === 401 || status === 403 || status === 404 || status === 422 ||
+    lower.includes("invalid") || lower.includes("credential") || lower.includes("not found") || lower.includes("password")
+  ) {
+    return "邮箱或密码错误；云端与本地数据库相互独立，如尚未在云端注册请先点击下方「立即注册」。";
   }
   return "登录服务暂时不可用，请稍后重试。";
 }
@@ -147,7 +150,8 @@ export async function POST(request: NextRequest) {
 
     if (!loginResponse.ok) {
       const message = await readErrorMessage(loginResponse);
-      const status = [400, 401, 403, 429].includes(loginResponse.status) ? loginResponse.status : 502;
+      const isAuthFailure = [400, 401, 403, 404, 422].includes(loginResponse.status);
+      const status = loginResponse.status === 429 ? 429 : isAuthFailure ? 401 : 502;
       return NextResponse.json({ error: mapLoginError(loginResponse.status, message) }, { status, headers });
     }
 
