@@ -19,6 +19,7 @@ export function AccountEntry({ label = "登录 / 注册", highlightLogin = false
 }) {
   const { user, nativeOrigin, arloOrigin, cloudAuth, open, logout, busy, error } = useAccountEntry();
   const [syncedUser, setSyncedUser] = useState<{ id: string; name: string; email?: string; avatar?: string } | null>(null);
+  const syncReceived = useRef(false);
   const displayUser = user ?? (embedded ? syncedUser : null);
   const path = usePathname();
   const [expanded, setExpanded] = useState(false);
@@ -72,16 +73,37 @@ export function AccountEntry({ label = "登录 / 注册", highlightLogin = false
         // Ignore invalid referrer.
       }
     }
+    if (!parentOrigin.current && arloOrigin && arloOrigin.startsWith("https://")) {
+      parentOrigin.current = arloOrigin;
+    }
     if (parentOrigin.current) {
       parent.postMessage({ type: "av-account-layout", expanded, settingsError: showError }, parentOrigin.current);
-      parent.postMessage({ type: "av-account-sync-request" }, parentOrigin.current);
+      if (!syncReceived.current) {
+        parent.postMessage({ type: "av-account-sync-request" }, parentOrigin.current);
+      }
     }
   }, [embedded, expanded, showError, arloOrigin]);
   useEffect(() => {
     if (!embedded || parent === window) return;
+    const timers: number[] = [];
+    if (arloOrigin) {
+      const target = parentOrigin.current || arloOrigin;
+      for (const delay of [250, 900, 2000]) {
+        timers.push(window.setTimeout(() => {
+          if (!syncReceived.current) {
+            parent.postMessage({ type: "av-account-sync-request" }, target);
+          }
+        }, delay));
+      }
+    }
     function receiveSync(event: MessageEvent) {
-      if (event.source !== parent || !parentOrigin.current || event.origin !== parentOrigin.current) return;
+      if (event.source !== parent) return;
+      const expected = parentOrigin.current || arloOrigin;
+      if (!expected || event.origin !== expected) return;
       if (event.data?.type !== "av-account-sync") return;
+      if (!parentOrigin.current) parentOrigin.current = event.origin;
+      syncReceived.current = true;
+      for (const t of timers) window.clearTimeout(t);
       const incoming = event.data.user;
       if (incoming && typeof incoming === "object" && typeof incoming.id === "string" && typeof incoming.name === "string") {
         setSyncedUser({
@@ -95,8 +117,11 @@ export function AccountEntry({ label = "登录 / 注册", highlightLogin = false
       }
     }
     window.addEventListener("message", receiveSync);
-    return () => window.removeEventListener("message", receiveSync);
-  }, [embedded]);
+    return () => {
+      for (const t of timers) window.clearTimeout(t);
+      window.removeEventListener("message", receiveSync);
+    };
+  }, [embedded, arloOrigin]);
   useLayoutEffect(() => {
     if (!attempt) return;
     if (attempt.path !== path || (!nativeOrigin && !embedded) || (embedded && !parentOrigin.current)) {
